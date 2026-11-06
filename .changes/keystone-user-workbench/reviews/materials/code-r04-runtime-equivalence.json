@@ -1,0 +1,10 @@
+{
+  "purpose": "Bounded applicability proof for R03 actual runtime checks, not a fabricated R04 browser run",
+  "r03ClientSha256": "2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+  "r04ClientSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+  "onlyReferenceChoicesChanged": true,
+  "allOtherClientBytesExact": true,
+  "readerBootstrapDILifecycleCSSBytesExact": true,
+  "priorActualRuntime": ".changes/keystone-user-workbench/reviews/materials/qa-task36-r03-technical.json",
+  "remainingActualGate": "Independent roleC must preview and natively download on the final R04 installed package"
+}

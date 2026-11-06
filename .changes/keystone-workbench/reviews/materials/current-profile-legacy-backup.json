@@ -1,0 +1,14 @@
+{
+  "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.keystone/keystone.sqlite",
+  "target": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/current-profile-upgrade/legacy-before-0.2.0.sqlite",
+  "schemaVersion": 1,
+  "integrity": "ok",
+  "logicalFingerprint": "3061e309215738170ddc31e99e471642e46a9d8ac32b54e609ec06038bbdc392",
+  "sha256": "dedb959921b299238b83020228c9572e479bf56f5dfc9d289e6bf29797349681",
+  "counts": {
+    "requirements": 1,
+    "history": 18,
+    "requests": 18
+  },
+  "sourceUnmodified": true
+}

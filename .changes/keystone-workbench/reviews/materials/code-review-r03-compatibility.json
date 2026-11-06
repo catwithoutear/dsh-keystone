@@ -1,0 +1,19 @@
+{
+  "snapshot_digest": "sha256:5276a3f5a46bea6d92b341d063ee55c765716d72248b6ab027bbe14a6eef3903",
+  "outsideReviewedClientBlocksByteEqual": true,
+  "taskHooksAndFiltersByteEqual": true,
+  "addTaskPropsAndOccurrencePreserved": true,
+  "workbenchHooksCallbacksByteEqual": true,
+  "importWarningOwnerAndRenderBeforeProjectByteEqual": true,
+  "localeKeysOtherThanS2Equal": true,
+  "runtimeOnlyExpectedWordingReplacement": true,
+  "units": [
+    "CSS status badges",
+    "WORKBENCH_CSS controls/summary/tools",
+    "TasksView presentation and ActionButton relocation",
+    "Workbench summary/tools presentation",
+    "import.already embedded/en/zh wording",
+    "Runtime launch prompt execution-root wording"
+  ],
+  "disposition": "keep; S2/S3 applied, S1 deferred; runtime meaning unchanged, visual acceptance separate"
+}

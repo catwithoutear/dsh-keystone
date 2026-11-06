@@ -1,0 +1,39 @@
+{
+  "baselineArchive": "dist/dsh-keystone-0.2.0.tgz",
+  "baselineClientSha256": "3ae09532a3a4956ee468b58fb25f618a3c89f0e966271cd1865ae1eabbab1e45",
+  "priorR01ClientSha256": "4c31ddb3b95c63f60ad14f2363a9c7f87e7a14b6cc2f8802795c4c88f359d34c",
+  "priorF1ClientSha256": "06127483350caadb5229f5135d0ad42ea75eadfbed7991a20c569792540cc9d0",
+  "currentClientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93",
+  "comparisons": [
+    {
+      "name": "RPC envelope and business errors",
+      "equal": true,
+      "beforeSha256": "8460681f80b1505c54e444d4ba75a59b5d988b993f46040ed08e05343d769c5c",
+      "afterSha256": "8460681f80b1505c54e444d4ba75a59b5d988b993f46040ed08e05343d769c5c"
+    },
+    {
+      "name": "Data/CAS/exact request IDs/versions/checkpoint/rebase",
+      "equal": true,
+      "beforeSha256": "f06998e3521d8f41cdfa027529892588d5194cdb173595cf48665a44f330762f",
+      "afterSha256": "f06998e3521d8f41cdfa027529892588d5194cdb173595cf48665a44f330762f"
+    },
+    {
+      "name": "Explicit form seed",
+      "equal": true,
+      "beforeSha256": "28d2ce6874bd6a2a042a96084c0a70b76827b842e90713f7ce257b97abb011ae",
+      "afterSha256": "28d2ce6874bd6a2a042a96084c0a70b76827b842e90713f7ce257b97abb011ae"
+    },
+    {
+      "name": "ActionForm non-render logic: context/stale/update/switchMode/rebase/submit",
+      "equal": true,
+      "beforeSha256": "c3992a9c8b0e242e0302b15bb0041b0af5f856501543992a7b432a0bd4bc4287",
+      "afterSha256": "c3992a9c8b0e242e0302b15bb0041b0af5f856501543992a7b432a0bd4bc4287"
+    },
+    {
+      "name": "TextLines local raw update handler",
+      "equal": true,
+      "beforeSha256": "ac397ca1b0e5de6a495450d221a41852b9ba4a2ed384fa50175a76d17958c9dc",
+      "afterSha256": "ac397ca1b0e5de6a495450d221a41852b9ba4a2ed384fa50175a76d17958c9dc"
+    }
+  ]
+}

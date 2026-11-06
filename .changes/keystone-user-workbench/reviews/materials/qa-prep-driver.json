@@ -1,0 +1,81 @@
+{
+  "artifact": "qa-preparation-material",
+  "task": "task-37",
+  "owner": "docker-scout",
+  "status": "ready_not_started",
+  "change": "keystone-user-workbench",
+  "stateRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+  "scope": "owned user-workbench driver/environment/shared-evidence and this qa-prep material only",
+  "protocol": ".cache/docker-workbench/user-workbench/environment/protocol.md",
+  "driver": ".cache/docker-workbench/user-workbench/driver.mjs",
+  "driverSha256": "7d170db08b17ba44edd527b2022077f0f94873519dc7a6ae72dfd94e58e71316",
+  "verification": ".cache/docker-workbench/user-workbench/environment/preparation-verification.json",
+  "verificationCommand": "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node .cache/docker-workbench/user-workbench/environment/verify-preparation.mjs",
+  "checks": {
+    "syntax": { "status": "verified", "fidelity": "exact", "files": 4 },
+    "actualFixtureHashesSchemaCountsBindings": { "status": "verified", "fidelity": "exact" },
+    "emptyFreezeTemplateRejectedBeforeDocker": { "status": "verified", "fidelity": "exact" },
+    "nativeDownloadAndWaitCliHelp": { "status": "verified", "fidelity": "exact", "browserStarted": false },
+    "driverHelp": { "status": "verified", "fidelity": "exact" },
+    "task36OwnedContainerQuery": { "status": "verified", "names": [] },
+    "managedJobQuery": { "status": "verified", "jobs": [] },
+    "frozenCandidateBrowserBlobAndCurrentCallerUi": { "status": "not run", "reason": "Task37 prepares only; exact Lead-frozen candidate and Root task36 start instruction are not yet supplied" }
+  },
+  "fixtures": {
+    "planning": {
+      "revision": 6,
+      "bytes": 126976,
+      "sha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+      "plannedReadOnlyTasks": 2,
+      "attempts": 0,
+      "artifacts": 0,
+      "registeredIssues": 0,
+      "noRiskInferred": false,
+      "originalBindingAndLeaderRetained": true
+    },
+    "delivered": {
+      "revision": 18,
+      "bytes": 446464,
+      "sha256": "bda5e0b70c72b39ea7168b00bb2ad4e3e4ecdf83988a025493dbc270a59ffbc9",
+      "artifactRecords": 2,
+      "distinctPhysicalOutputFiles": 1,
+      "outputBytes": 354,
+      "outputSha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+      "plannedPrivateOriginalHomeTmpfsAndOwnedEmptyWorkspace": true,
+      "actualHostHomeMounted": false,
+      "originalBindingAndLeaderRetained": true
+    }
+  },
+  "downloadProtocol": {
+    "trigger": "driver native-download NAME fresh-@ref /tmp/user-workbench-downloads/NEW-FILE uses native browser click/save",
+    "proof": "CLI success plus completed regular file creates a session/scene/ref/path/size/mtime/inode completion receipt",
+    "retrieve": "docker exec live mount namespace, bounded raw chunks, before/after metadata match, completion receipt, expected byte length and SHA256, exclusive new Host file",
+    "notUsed": ["docker cp", "DOM blob extraction", "base64 reconstruction", "fixture copied as download", "private file route", "read.text reconstructed as original bytes"],
+    "downloadCapBytes": 33554432,
+    "pngCapBytes": 16777216,
+    "transferChunkBytes": 65536
+  },
+  "handoff": {
+    "task36": "after task34 plus task37: technical candidate identity/main path/independent role-entry delivery; may complete before roles",
+    "task38A": "after task35 and task36 plus Root dispatch: minimum actual ordinary planning-project submission by current caller and next-step explanation; planned read-only task only if naturally reachable",
+    "task39B": "after task35 and task36 plus Root dispatch: independent unchanged r6; no registered issues is not no risk",
+    "task40C": "after task35 and task36 plus Root dispatch: independent r18 preview/native actual same-354B-file download",
+    "task41": "sustained role jobs/TTL and final data/cleanup; stop finished roles while others continue; complete only after all roles and all jobs collected"
+  },
+  "preparationSideEffects": {
+    "candidatePacked": false,
+    "guiStarted": false,
+    "ttlStarted": false,
+    "productFilesWritten": false,
+    "production34645Touched": false,
+    "profileAuthProviderModelTouched": false,
+    "roleDirectoriesWritten": false,
+    "oldChangesOrPackagesWritten": false,
+    "managedJobsStarted": []
+  },
+  "verificationNotes": [
+    "The first offline checker incorrectly assumed one planning task and failed. Reading the original manifest and actual DB showed two planned/readOnly tasks. Only that checker expectation was corrected; final check passes and both DB hashes remain the original approved values.",
+    "harness-change-doc resolve was unavailable on this session PATH (exit 127). The assigned change README was read and matches the explicit Root scope. This JSON is raw evidence material only; no regulated review round, index, task map or gate artifact was created or changed.",
+    "Prepared source and prior proven setup are not proof of the new driver's runtime mount behavior or actual Blob saving. These remain exact task36 checks after freeze. PNG signature check in extract is followed by full CRC/IEND validation at final evidence collection."
+  ]
+}

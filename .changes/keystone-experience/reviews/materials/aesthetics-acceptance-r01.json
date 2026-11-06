@@ -1,0 +1,3329 @@
+{
+  "format": "aesthetics-focused-acceptance",
+  "version": 1,
+  "task": "task-25",
+  "reviewer": "delivery-engineer",
+  "phase": "R01 targeted GUI evidence complete; R01 release is not ready due to its independent Compact responsibility-summary defect; final candidate R02 is separate",
+  "at": "2026-11-04T07:56:54.620Z",
+  "candidate": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r01.tgz",
+    "sha256": "173ff2b2041195d431eb4e15f9e4193848da7ec836c3d720ef1eddca77194360",
+    "bytes": 142939,
+    "members": 22,
+    "clientSha256": "4c31ddb3b95c63f60ad14f2363a9c7f87e7a14b6cc2f8802795c4c88f359d34c"
+  },
+  "baselineSource": ".changes/keystone-experience/reviews/materials/acceptance-baseline-r01.json",
+  "conditions": {
+    "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "locale": "en",
+    "storyScope": "*",
+    "sidebar": "expanded at 1440; native collapsed rail at 390",
+    "viewportCases": [
+      [
+        1440,
+        960
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "initialDensity": "comfortable",
+    "initialView": "board",
+    "listCases": "grouped list, both closed or first task only expanded",
+    "feedback": "real user leader-transfer success visible in canonical workbench cases; absent in discarded new-project form",
+    "noForcedUiFeedback": true,
+    "newRootOnlyDelta": {
+      "revision": {
+        "input": 6,
+        "baseline": 7
+      },
+      "leaderInput": "session-c61e22b2-5bb2-4737-8621-e80f2b959107",
+      "leaderBaseline": "session-fafb2278-c5d4-455c-9413-48c0a65be2d0",
+      "taskAssigneesPreserved": true
+    }
+  },
+  "provenance": {
+    "screenshotsAndDomMetrics": "docker-scout task-23, formal Docker capture of unchanged candidate package",
+    "visualJudgment": "Independently read_image and compare by delivery-engineer; no author/Lead verdict substituted",
+    "reviewerStartedDocker": false,
+    "reviewerTouchedActiveBrowser": false,
+    "ownBackgroundJobs": []
+  },
+  "comparisons": [
+    {
+      "label": "list-closed-comfortable-light-1440",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/02-list-closed-comfortable-light-1440.png",
+        "bytes": 130908,
+        "sha256": "22664d464ba60cb152c6a4ce078a149a9d735abf52dacbae56b1a50f90d249eb",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/01-list-closed-comfortable-light-1440.png",
+        "bytes": 111419,
+        "sha256": "681526a39fa70cb20867db8f10021040470adef93b9b784de4f0e706b9091aa8",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-closed-comfortable-light-1440",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 455.53125,
+            "height": 35.4375,
+            "left": 1231.4375,
+            "right": 1325.53125,
+            "top": 420.09375,
+            "width": 94.09375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 50.59375,
+              "height": 28.59375,
+              "left": 344,
+              "right": 547.46875,
+              "top": 22,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 213.53125,
+              "height": 24.75,
+              "left": 302,
+              "right": 592.90625,
+              "top": 188.78125,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 552.71875,
+                  "height": 24.75,
+                  "left": 325,
+                  "right": 560.859375,
+                  "top": 527.96875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 700.046875,
+                  "height": 33.796875,
+                  "left": 325,
+                  "right": 425.046875,
+                  "top": 666.25,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 851.890625,
+              "height": 337.921875,
+              "left": 311,
+              "right": 669.328125,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 552.71875,
+              "height": 24.75,
+              "left": 325,
+              "right": 560.859375,
+              "top": 527.96875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 626.96875,
+                  "height": 99,
+                  "left": 692.328125,
+                  "right": 1022.65625,
+                  "top": 527.96875,
+                  "width": 330.328125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 782.09375,
+                  "height": 33.796875,
+                  "left": 692.328125,
+                  "right": 792.375,
+                  "top": 748.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 851.890625,
+              "height": 337.921875,
+              "left": 678.328125,
+              "right": 1036.65625,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 626.96875,
+              "height": 99,
+              "left": 692.328125,
+              "right": 1022.65625,
+              "top": 527.96875,
+              "width": 330.328125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      },
+      "afterMetric": {
+        "label": "list-closed-comfortable-light-1440",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 383.859375,
+            "height": 35.4375,
+            "left": 1318.90625,
+            "right": 1413,
+            "top": 348.421875,
+            "width": 94.09375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 140.53125,
+              "height": 29.6875,
+              "left": 302,
+              "right": 728.65625,
+              "top": 110.84375,
+              "width": 426.65625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "29.7px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 480.046875,
+                  "height": 24.75,
+                  "left": 326,
+                  "right": 561.859375,
+                  "top": 455.296875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 489.09375,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 455.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 610.28125,
+              "height": 167.984375,
+              "left": 311,
+              "right": 1404,
+              "top": 442.296875,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 480.046875,
+              "height": 24.75,
+              "left": 326,
+              "right": 561.859375,
+              "top": 455.296875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 681.78125,
+                  "height": 49.5,
+                  "left": 326,
+                  "right": 1276.953125,
+                  "top": 632.28125,
+                  "width": 950.953125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 666.078125,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 632.28125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 802.96875,
+              "height": 183.6875,
+              "left": 311,
+              "right": 1404,
+              "top": 619.28125,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 681.78125,
+              "height": 49.5,
+              "left": 326,
+              "right": 1276.953125,
+              "top": 632.28125,
+              "width": 950.953125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "label": "list-first-open-comfortable-light-1440",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/03-list-first-open-comfortable-light-1440.png",
+        "bytes": 137739,
+        "sha256": "8f3cada14ab84fe3da01237d4031d2d68cc5b37e86f246c5e898a1ea49ffcd39",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/05-list-first-open-comfortable-light-1440.png",
+        "bytes": 107159,
+        "sha256": "b5419b0046850a06c4c8df6fc29df96f034a1b5cb7a3ad5613a537b3015c6097",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-first-open-comfortable-light-1440",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 552.71875,
+            "height": 24.75,
+            "left": 325,
+            "right": 560.859375,
+            "top": 527.96875,
+            "width": 235.859375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 50.59375,
+              "height": 28.59375,
+              "left": 344,
+              "right": 547.46875,
+              "top": 22,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 213.53125,
+              "height": 24.75,
+              "left": 302,
+              "right": 592.90625,
+              "top": 188.78125,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 552.71875,
+                  "height": 24.75,
+                  "left": 325,
+                  "right": 560.859375,
+                  "top": 527.96875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 700.046875,
+                  "height": 33.796875,
+                  "left": 325,
+                  "right": 425.046875,
+                  "top": 666.25,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              },
+              {
+                "box": {
+                  "bottom": 1543.484375,
+                  "height": 33.796875,
+                  "left": 325,
+                  "right": 465.046875,
+                  "top": 1509.6875,
+                  "width": 140.046875
+                },
+                "disabled": false,
+                "text": "Submit existing results"
+              },
+              {
+                "box": {
+                  "bottom": 1543.484375,
+                  "height": 33.796875,
+                  "left": 470.046875,
+                  "right": 536.078125,
+                  "top": 1509.6875,
+                  "width": 66.03125
+                },
+                "disabled": false,
+                "text": "Edit task"
+              },
+              {
+                "box": {
+                  "bottom": 1543.484375,
+                  "height": 33.796875,
+                  "left": 541.078125,
+                  "right": 623.78125,
+                  "top": 1509.6875,
+                  "width": 82.703125
+                },
+                "disabled": false,
+                "text": "Cancel task"
+              }
+            ],
+            "expanded": "true",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1565.484375,
+              "height": 1051.515625,
+              "left": 311,
+              "right": 669.328125,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 552.71875,
+              "height": 24.75,
+              "left": 325,
+              "right": 560.859375,
+              "top": 527.96875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 626.96875,
+                  "height": 99,
+                  "left": 692.328125,
+                  "right": 1022.65625,
+                  "top": 527.96875,
+                  "width": 330.328125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 782.09375,
+                  "height": 33.796875,
+                  "left": 692.328125,
+                  "right": 792.375,
+                  "top": 748.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1565.484375,
+              "height": 1051.515625,
+              "left": 678.328125,
+              "right": 1036.65625,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 626.96875,
+              "height": 99,
+              "left": 692.328125,
+              "right": 1022.65625,
+              "top": 527.96875,
+              "width": 330.328125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      },
+      "afterMetric": {
+        "label": "list-first-open-comfortable-light-1440",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 480.046875,
+            "height": 24.75,
+            "left": 326,
+            "right": 561.859375,
+            "top": 455.296875,
+            "width": 235.859375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 140.53125,
+              "height": 29.6875,
+              "left": 302,
+              "right": 728.65625,
+              "top": 110.84375,
+              "width": 426.65625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "29.7px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 480.046875,
+                  "height": 24.75,
+                  "left": 326,
+                  "right": 561.859375,
+                  "top": 455.296875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 489.09375,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 455.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              },
+              {
+                "box": {
+                  "bottom": 1250.9375,
+                  "height": 33.796875,
+                  "left": 326,
+                  "right": 466.046875,
+                  "top": 1217.140625,
+                  "width": 140.046875
+                },
+                "disabled": false,
+                "text": "Submit existing results"
+              },
+              {
+                "box": {
+                  "bottom": 1250.9375,
+                  "height": 33.796875,
+                  "left": 471.046875,
+                  "right": 537.078125,
+                  "top": 1217.140625,
+                  "width": 66.03125
+                },
+                "disabled": false,
+                "text": "Edit task"
+              },
+              {
+                "box": {
+                  "bottom": 1250.9375,
+                  "height": 33.796875,
+                  "left": 542.078125,
+                  "right": 624.78125,
+                  "top": 1217.140625,
+                  "width": 82.703125
+                },
+                "disabled": false,
+                "text": "Cancel task"
+              }
+            ],
+            "expanded": "true",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1271.9375,
+              "height": 829.640625,
+              "left": 311,
+              "right": 1404,
+              "top": 442.296875,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 480.046875,
+              "height": 24.75,
+              "left": 326,
+              "right": 561.859375,
+              "top": 455.296875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 1343.4375,
+                  "height": 49.5,
+                  "left": 326,
+                  "right": 1276.953125,
+                  "top": 1293.9375,
+                  "width": 950.953125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1327.734375,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 1293.9375,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1464.625,
+              "height": 183.6875,
+              "left": 311,
+              "right": 1404,
+              "top": 1280.9375,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 1343.4375,
+              "height": 49.5,
+              "left": 326,
+              "right": 1276.953125,
+              "top": 1293.9375,
+              "width": 950.953125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "label": "list-closed-comfortable-dark-1440",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/04-list-closed-comfortable-dark-1440.png",
+        "bytes": 133837,
+        "sha256": "0c0c42eae5fc33cc8a0f28d015291667c736a551144c9b92ed74031e686b5188",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/04-list-closed-comfortable-dark-1440.png",
+        "bytes": 113206,
+        "sha256": "830b8fec153b0a4d1310714cab6aa59a65c07ccc92c9d881cac65dca2588b756",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-closed-comfortable-dark-1440",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 950,
+            "height": 32,
+            "left": 8,
+            "right": 272,
+            "top": 918,
+            "width": 264
+          },
+          "label": "Account menu",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 50.59375,
+              "height": 28.59375,
+              "left": 344,
+              "right": 547.46875,
+              "top": 22,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 213.53125,
+              "height": 24.75,
+              "left": 302,
+              "right": 592.90625,
+              "top": 188.78125,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(21, 21, 23)",
+          "className": "ks-root ks-density-comfortable",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 552.71875,
+                  "height": 24.75,
+                  "left": 325,
+                  "right": 560.859375,
+                  "top": 527.96875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 700.046875,
+                  "height": 33.796875,
+                  "left": 325,
+                  "right": 425.046875,
+                  "top": 666.25,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 851.890625,
+              "height": 337.921875,
+              "left": 311,
+              "right": 669.328125,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 552.71875,
+              "height": 24.75,
+              "left": 325,
+              "right": 560.859375,
+              "top": 527.96875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 626.96875,
+                  "height": 99,
+                  "left": 692.328125,
+                  "right": 1022.65625,
+                  "top": 527.96875,
+                  "width": 330.328125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 782.09375,
+                  "height": 33.796875,
+                  "left": 692.328125,
+                  "right": 792.375,
+                  "top": 748.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 851.890625,
+              "height": 337.921875,
+              "left": 678.328125,
+              "right": 1036.65625,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 626.96875,
+              "height": 99,
+              "left": 692.328125,
+              "right": 1022.65625,
+              "top": 527.96875,
+              "width": 330.328125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      },
+      "afterMetric": {
+        "label": "list-closed-comfortable-dark-1440",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 950,
+            "height": 32,
+            "left": 8,
+            "right": 272,
+            "top": 918,
+            "width": 264
+          },
+          "label": "Account menu",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 140.53125,
+              "height": 29.6875,
+              "left": 302,
+              "right": 728.65625,
+              "top": 110.84375,
+              "width": 426.65625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "29.7px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(21, 21, 23)",
+          "className": "ks-root ks-density-comfortable ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 480.046875,
+                  "height": 24.75,
+                  "left": 326,
+                  "right": 561.859375,
+                  "top": 455.296875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 489.09375,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 455.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 610.28125,
+              "height": 167.984375,
+              "left": 311,
+              "right": 1404,
+              "top": 442.296875,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 480.046875,
+              "height": 24.75,
+              "left": 326,
+              "right": 561.859375,
+              "top": 455.296875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 681.78125,
+                  "height": 49.5,
+                  "left": 326,
+                  "right": 1276.953125,
+                  "top": 632.28125,
+                  "width": 950.953125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 666.078125,
+                  "height": 33.796875,
+                  "left": 1288.953125,
+                  "right": 1389,
+                  "top": 632.28125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 802.96875,
+              "height": 183.6875,
+              "left": 311,
+              "right": 1404,
+              "top": 619.28125,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 681.78125,
+              "height": 49.5,
+              "left": 326,
+              "right": 1276.953125,
+              "top": 632.28125,
+              "width": 950.953125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "label": "list-closed-comfortable-dark-390",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/05-list-closed-comfortable-dark-390.png",
+        "bytes": 64699,
+        "sha256": "1df5605701763381122b36cb7a6b2b602fe7de7b14d2d52b34f2d5982c71fbea",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/03-list-closed-comfortable-dark-390.png",
+        "bytes": 58297,
+        "sha256": "dd517afd6db077b799431332482cff277a7dd4783246590276d895e3a1337ca5",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-closed-comfortable-dark-390",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 390,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 828,
+            "height": 36,
+            "left": 9.5,
+            "right": 45.5,
+            "top": 792,
+            "width": 36
+          },
+          "label": "Account menu",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 42.59375,
+              "height": 28.59375,
+              "left": 112,
+              "right": 315.46875,
+              "top": 14,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 333.765625,
+              "height": 24.75,
+              "left": 70,
+              "right": 360.90625,
+              "top": 309.015625,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(21, 21, 23)",
+          "className": "ks-root ks-density-comfortable",
+          "scrollTop": 0,
+          "scrollWidth": 329,
+          "width": 329
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 990.671875,
+                  "height": 24.75,
+                  "left": 93,
+                  "right": 328.859375,
+                  "top": 965.921875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 1138,
+                  "height": 33.796875,
+                  "left": 93,
+                  "right": 193.046875,
+                  "top": 1104.203125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1207.796875,
+              "height": 255.875,
+              "left": 79,
+              "right": 362,
+              "top": 951.921875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 990.671875,
+              "height": 24.75,
+              "left": 93,
+              "right": 328.859375,
+              "top": 965.921875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 1354.546875,
+                  "height": 123.75,
+                  "left": 93,
+                  "right": 348,
+                  "top": 1230.796875,
+                  "width": 255
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1509.671875,
+                  "height": 33.796875,
+                  "left": 93,
+                  "right": 193.046875,
+                  "top": 1475.875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1579.46875,
+              "height": 362.671875,
+              "left": 79,
+              "right": 362,
+              "top": 1216.796875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 1354.546875,
+              "height": 123.75,
+              "left": 93,
+              "right": 348,
+              "top": 1230.796875,
+              "width": 255
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 844,
+          "width": 390
+        }
+      },
+      "afterMetric": {
+        "label": "list-closed-comfortable-dark-390",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 390,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 828,
+            "height": 36,
+            "left": 9.5,
+            "right": 45.5,
+            "top": 792,
+            "width": 36
+          },
+          "label": "Account menu",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 151.796875,
+              "height": 54,
+              "left": 70,
+              "right": 371,
+              "top": 97.796875,
+              "width": 301
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "20px",
+              "fontWeight": "650",
+              "lineHeight": "27px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(21, 21, 23)",
+          "className": "ks-root ks-density-comfortable ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 329,
+          "width": 329
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 638.28125,
+                  "height": 24.75,
+                  "left": 94,
+                  "right": 329.859375,
+                  "top": 613.53125,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 781.75,
+                  "height": 33.796875,
+                  "left": 94,
+                  "right": 194.046875,
+                  "top": 747.953125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 845.546875,
+              "height": 245.015625,
+              "left": 79,
+              "right": 362,
+              "top": 600.53125,
+              "width": 283
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 638.28125,
+              "height": 24.75,
+              "left": 94,
+              "right": 329.859375,
+              "top": 613.53125,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 991.296875,
+                  "height": 123.75,
+                  "left": 94,
+                  "right": 347,
+                  "top": 867.546875,
+                  "width": 253
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1134.765625,
+                  "height": 33.796875,
+                  "left": 94,
+                  "right": 194.046875,
+                  "top": 1100.96875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1198.5625,
+              "height": 344.015625,
+              "left": 79,
+              "right": 362,
+              "top": 854.546875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 991.296875,
+              "height": 123.75,
+              "left": 94,
+              "right": 347,
+              "top": 867.546875,
+              "width": 253
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 844,
+          "width": 390
+        }
+      }
+    },
+    {
+      "label": "list-closed-comfortable-light-390",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/06-list-closed-comfortable-light-390.png",
+        "bytes": 63133,
+        "sha256": "f7fab9ebacaa1040fcdea3441cd95abc030563e68ea9fe00a5416bfd5a66b7d0",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/02-list-closed-comfortable-light-390.png",
+        "bytes": 57324,
+        "sha256": "fb08a552b897fa47dc06082488d9ee987fc25291778b93332fb65eb78f3e553e",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-closed-comfortable-light-390",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 390,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 828,
+            "height": 36,
+            "left": 9.5,
+            "right": 45.5,
+            "top": 792,
+            "width": 36
+          },
+          "label": "Account menu",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 42.59375,
+              "height": 28.59375,
+              "left": 112,
+              "right": 315.46875,
+              "top": 14,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 333.765625,
+              "height": 24.75,
+              "left": 70,
+              "right": 360.90625,
+              "top": 309.015625,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable",
+          "scrollTop": 0,
+          "scrollWidth": 329,
+          "width": 329
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 990.671875,
+                  "height": 24.75,
+                  "left": 93,
+                  "right": 328.859375,
+                  "top": 965.921875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 1138,
+                  "height": 33.796875,
+                  "left": 93,
+                  "right": 193.046875,
+                  "top": 1104.203125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1207.796875,
+              "height": 255.875,
+              "left": 79,
+              "right": 362,
+              "top": 951.921875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 990.671875,
+              "height": 24.75,
+              "left": 93,
+              "right": 328.859375,
+              "top": 965.921875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 1354.546875,
+                  "height": 123.75,
+                  "left": 93,
+                  "right": 348,
+                  "top": 1230.796875,
+                  "width": 255
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1509.671875,
+                  "height": 33.796875,
+                  "left": 93,
+                  "right": 193.046875,
+                  "top": 1475.875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1579.46875,
+              "height": 362.671875,
+              "left": 79,
+              "right": 362,
+              "top": 1216.796875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 1354.546875,
+              "height": 123.75,
+              "left": 93,
+              "right": 348,
+              "top": 1230.796875,
+              "width": 255
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 844,
+          "width": 390
+        }
+      },
+      "afterMetric": {
+        "label": "list-closed-comfortable-light-390",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 390,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 542.09375,
+            "height": 35.4375,
+            "left": 132.703125,
+            "right": 226.796875,
+            "top": 506.65625,
+            "width": 94.09375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 151.796875,
+              "height": 54,
+              "left": 70,
+              "right": 371,
+              "top": 97.796875,
+              "width": 301
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "20px",
+              "fontWeight": "650",
+              "lineHeight": "27px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-comfortable ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 329,
+          "width": 329
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 638.28125,
+                  "height": 24.75,
+                  "left": 94,
+                  "right": 329.859375,
+                  "top": 613.53125,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 781.75,
+                  "height": 33.796875,
+                  "left": 94,
+                  "right": 194.046875,
+                  "top": 747.953125,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 845.546875,
+              "height": 245.015625,
+              "left": 79,
+              "right": 362,
+              "top": 600.53125,
+              "width": 283
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 638.28125,
+              "height": 24.75,
+              "left": 94,
+              "right": 329.859375,
+              "top": 613.53125,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 991.296875,
+                  "height": 123.75,
+                  "left": 94,
+                  "right": 347,
+                  "top": 867.546875,
+                  "width": 253
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1134.765625,
+                  "height": 33.796875,
+                  "left": 94,
+                  "right": 194.046875,
+                  "top": 1100.96875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1198.5625,
+              "height": 344.015625,
+              "left": 79,
+              "right": 362,
+              "top": 854.546875,
+              "width": 283
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 991.296875,
+              "height": 123.75,
+              "left": 94,
+              "right": 347,
+              "top": 867.546875,
+              "width": 253
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 844,
+          "width": 390
+        }
+      }
+    },
+    {
+      "label": "list-closed-compact-light-1440",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/08-list-closed-compact-light-1440.png",
+        "bytes": 130329,
+        "sha256": "3ad6cbec9c6f3a36457168983a9fa721636a596c1fb05641019f926e0017189d",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/07-list-closed-compact-light-1440.png",
+        "bytes": 106377,
+        "sha256": "c5ecf5f150b000a5ea6b911be840e06de5c023104a9ffa461e2d67d85be2d906",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-closed-compact-light-1440",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 960,
+            "height": 960,
+            "left": 0,
+            "right": 1440,
+            "top": 0,
+            "width": 1440
+          },
+          "label": null,
+          "tag": "BODY",
+          "visible": false
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 50.59375,
+              "height": 28.59375,
+              "left": 344,
+              "right": 547.46875,
+              "top": 22,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 213.53125,
+              "height": 24.75,
+              "left": 302,
+              "right": 592.90625,
+              "top": 188.78125,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-compact",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 549.71875,
+                  "height": 24.75,
+                  "left": 322,
+                  "right": 557.859375,
+                  "top": 524.96875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 668.046875,
+                  "height": 33.796875,
+                  "left": 322,
+                  "right": 422.046875,
+                  "top": 634.25,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 805.09375,
+              "height": 291.125,
+              "left": 311,
+              "right": 669.328125,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 549.71875,
+              "height": 24.75,
+              "left": 322,
+              "right": 557.859375,
+              "top": 524.96875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 623.96875,
+                  "height": 99,
+                  "left": 689.328125,
+                  "right": 1025.65625,
+                  "top": 524.96875,
+                  "width": 336.328125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 742.296875,
+                  "height": 33.796875,
+                  "left": 689.328125,
+                  "right": 789.375,
+                  "top": 708.5,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 805.09375,
+              "height": 291.125,
+              "left": 678.328125,
+              "right": 1036.65625,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 623.96875,
+              "height": 99,
+              "left": 689.328125,
+              "right": 1025.65625,
+              "top": 524.96875,
+              "width": 336.328125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      },
+      "afterMetric": {
+        "label": "list-closed-compact-light-1440",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 960,
+            "height": 960,
+            "left": 0,
+            "right": 1440,
+            "top": 0,
+            "width": 1440
+          },
+          "label": null,
+          "tag": "BODY",
+          "visible": false
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 140.53125,
+              "height": 29.6875,
+              "left": 302,
+              "right": 728.65625,
+              "top": 110.84375,
+              "width": 426.65625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "29.7px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-compact ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 476.046875,
+                  "height": 24.75,
+                  "left": 324,
+                  "right": 559.859375,
+                  "top": 451.296875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 485.09375,
+                  "height": 33.796875,
+                  "left": 1290.953125,
+                  "right": 1391,
+                  "top": 451.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 573.484375,
+              "height": 131.1875,
+              "left": 311,
+              "right": 1404,
+              "top": 442.296875,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 476.046875,
+              "height": 24.75,
+              "left": 324,
+              "right": 559.859375,
+              "top": 451.296875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 640.984375,
+                  "height": 49.5,
+                  "left": 324,
+                  "right": 1280.953125,
+                  "top": 591.484375,
+                  "width": 956.953125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 625.28125,
+                  "height": 33.796875,
+                  "left": 1290.953125,
+                  "right": 1391,
+                  "top": 591.484375,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 729.375,
+              "height": 146.890625,
+              "left": 311,
+              "right": 1404,
+              "top": 582.484375,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 640.984375,
+              "height": 49.5,
+              "left": 324,
+              "right": 1280.953125,
+              "top": 591.484375,
+              "width": 956.953125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "label": "list-first-open-compact-light-1440",
+      "beforeScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/09-list-first-open-compact-light-1440.png",
+        "bytes": 138856,
+        "sha256": "dc28314137b63a204dcc2cbf798941e49ea8d8b79aa16da758d1ebcfe3f3dcf5",
+        "readImageByReviewer": true
+      },
+      "afterScreenshot": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/08-list-first-open-compact-light-1440.png",
+        "bytes": 107260,
+        "sha256": "a7cd3420a89871acc72a7fa0c3fba699b2288c7b61ab7e38e376d5f1d3d1ea2e",
+        "readImageByReviewer": true
+      },
+      "beforeMetric": {
+        "label": "list-first-open-compact-light-1440",
+        "packageVersion": "0.2.0",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 549.71875,
+            "height": 24.75,
+            "left": 322,
+            "right": 557.859375,
+            "top": 524.96875,
+            "width": 235.859375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 50.59375,
+              "height": 28.59375,
+              "left": 344,
+              "right": 547.46875,
+              "top": 22,
+              "width": 203.46875
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "28.6px",
+              "position": "static"
+            },
+            "text": "Keystone"
+          },
+          {
+            "box": {
+              "bottom": 213.53125,
+              "height": 24.75,
+              "left": 302,
+              "right": 592.90625,
+              "top": 188.78125,
+              "width": 290.90625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "650",
+              "lineHeight": "24.75px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-compact",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 549.71875,
+                  "height": 24.75,
+                  "left": 322,
+                  "right": 557.859375,
+                  "top": 524.96875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 668.046875,
+                  "height": 33.796875,
+                  "left": 322,
+                  "right": 422.046875,
+                  "top": 634.25,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              },
+              {
+                "box": {
+                  "bottom": 1507.484375,
+                  "height": 33.796875,
+                  "left": 322,
+                  "right": 462.046875,
+                  "top": 1473.6875,
+                  "width": 140.046875
+                },
+                "disabled": false,
+                "text": "Submit existing results"
+              },
+              {
+                "box": {
+                  "bottom": 1507.484375,
+                  "height": 33.796875,
+                  "left": 467.046875,
+                  "right": 533.078125,
+                  "top": 1473.6875,
+                  "width": 66.03125
+                },
+                "disabled": false,
+                "text": "Edit task"
+              },
+              {
+                "box": {
+                  "bottom": 1507.484375,
+                  "height": 33.796875,
+                  "left": 538.078125,
+                  "right": 620.78125,
+                  "top": 1473.6875,
+                  "width": 82.703125
+                },
+                "disabled": false,
+                "text": "Cancel task"
+              }
+            ],
+            "expanded": "true",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1526.484375,
+              "height": 1012.515625,
+              "left": 311,
+              "right": 669.328125,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 549.71875,
+              "height": 24.75,
+              "left": 322,
+              "right": 557.859375,
+              "top": 524.96875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 623.96875,
+                  "height": 99,
+                  "left": 689.328125,
+                  "right": 1025.65625,
+                  "top": 524.96875,
+                  "width": 336.328125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 742.296875,
+                  "height": 33.796875,
+                  "left": 689.328125,
+                  "right": 789.375,
+                  "top": 708.5,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1526.484375,
+              "height": 1012.515625,
+              "left": 678.328125,
+              "right": 1036.65625,
+              "top": 513.96875,
+              "width": 358.328125
+            },
+            "rowClass": "ks-task-card",
+            "rowStyle": {
+              "display": "flex",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 623.96875,
+              "height": 99,
+              "left": 689.328125,
+              "right": 1025.65625,
+              "top": 524.96875,
+              "width": 336.328125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      },
+      "afterMetric": {
+        "label": "list-first-open-compact-light-1440",
+        "packageVersion": "0.2.1",
+        "inputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+        "documentWidth": 1440,
+        "feedbackPresent": true,
+        "focus": {
+          "box": {
+            "bottom": 476.046875,
+            "height": 24.75,
+            "left": 324,
+            "right": 559.859375,
+            "top": 451.296875,
+            "width": 235.859375
+          },
+          "label": null,
+          "tag": "BUTTON",
+          "visible": true
+        },
+        "form": null,
+        "heading": [
+          {
+            "box": {
+              "bottom": 140.53125,
+              "height": 29.6875,
+              "left": 302,
+              "right": 728.65625,
+              "top": 110.84375,
+              "width": 426.65625
+            },
+            "style": {
+              "display": "block",
+              "fontSize": "22px",
+              "fontWeight": "650",
+              "lineHeight": "29.7px",
+              "position": "static"
+            },
+            "text": "[PM review fixture] Onboarding checklist"
+          }
+        ],
+        "layoutClass": "ks-list-view",
+        "root": {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-root ks-density-compact ks-selected-workspace",
+          "scrollTop": 0,
+          "scrollWidth": 1155,
+          "width": 1155
+        },
+        "taskRows": [
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 476.046875,
+                  "height": 24.75,
+                  "left": 324,
+                  "right": 559.859375,
+                  "top": 451.296875,
+                  "width": 235.859375
+                },
+                "disabled": false,
+                "text": "[PM fixture] Draft guide headings"
+              },
+              {
+                "box": {
+                  "bottom": 485.09375,
+                  "height": 33.796875,
+                  "left": 1290.953125,
+                  "right": 1391,
+                  "top": 451.296875,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              },
+              {
+                "box": {
+                  "bottom": 1218.140625,
+                  "height": 33.796875,
+                  "left": 324,
+                  "right": 464.046875,
+                  "top": 1184.34375,
+                  "width": 140.046875
+                },
+                "disabled": false,
+                "text": "Submit existing results"
+              },
+              {
+                "box": {
+                  "bottom": 1218.140625,
+                  "height": 33.796875,
+                  "left": 469.046875,
+                  "right": 535.078125,
+                  "top": 1184.34375,
+                  "width": 66.03125
+                },
+                "disabled": false,
+                "text": "Edit task"
+              },
+              {
+                "box": {
+                  "bottom": 1218.140625,
+                  "height": 33.796875,
+                  "left": 540.078125,
+                  "right": 622.78125,
+                  "top": 1184.34375,
+                  "width": 82.703125
+                },
+                "disabled": false,
+                "text": "Cancel task"
+              }
+            ],
+            "expanded": "true",
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "rowBox": {
+              "bottom": 1235.140625,
+              "height": 792.84375,
+              "left": 311,
+              "right": 1404,
+              "top": 442.296875,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[PM fixture] Draft guide headings",
+            "titleBox": {
+              "bottom": 476.046875,
+              "height": 24.75,
+              "left": 324,
+              "right": 559.859375,
+              "top": 451.296875,
+              "width": 235.859375
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          },
+          {
+            "actions": [
+              {
+                "box": {
+                  "bottom": 1302.640625,
+                  "height": 49.5,
+                  "left": 324,
+                  "right": 1280.953125,
+                  "top": 1253.140625,
+                  "width": 956.953125
+                },
+                "disabled": false,
+                "text": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion"
+              },
+              {
+                "box": {
+                  "bottom": 1286.9375,
+                  "height": 33.796875,
+                  "left": 1290.953125,
+                  "right": 1391,
+                  "top": 1253.140625,
+                  "width": 100.046875
+                },
+                "disabled": false,
+                "text": "Start execution"
+              }
+            ],
+            "expanded": "false",
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "rowBox": {
+              "bottom": 1391.03125,
+              "height": 146.890625,
+              "left": 311,
+              "right": 1404,
+              "top": 1244.140625,
+              "width": 1093
+            },
+            "rowClass": "ks-task-card ks-task-row",
+            "rowStyle": {
+              "display": "grid",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "21.45px",
+              "position": "static"
+            },
+            "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+            "titleBox": {
+              "bottom": 1302.640625,
+              "height": 49.5,
+              "left": 324,
+              "right": 1280.953125,
+              "top": 1253.140625,
+              "width": 956.953125
+            },
+            "titleStyle": {
+              "display": "block",
+              "fontSize": "15px",
+              "fontWeight": "700",
+              "lineHeight": "24.75px",
+              "position": "static"
+            }
+          }
+        ],
+        "viewport": {
+          "height": 960,
+          "width": 1440
+        }
+      }
+    }
+  ],
+  "summary": {
+    "desktopHeadingPx": {
+      "before": "15px",
+      "after": "22px"
+    },
+    "phoneFirstTaskTitleTop": {
+      "before": 965.921875,
+      "after": 613.53125
+    },
+    "bodyFontSizePx": {
+      "before": "13px",
+      "after": "13px"
+    },
+    "taskTitleFontSizePx": {
+      "before": "15px",
+      "after": "15px"
+    },
+    "unexpandedNeighborHeight": {
+      "beforeClosed": 337.921875,
+      "beforeFirstOpened": 1051.515625,
+      "afterClosed": 183.6875,
+      "afterFirstOpened": 183.6875
+    },
+    "compactUnexpandedNeighborHeight": {
+      "beforeClosed": 291.125,
+      "beforeFirstOpened": 1012.515625,
+      "afterClosed": 146.890625,
+      "afterFirstOpened": 146.890625
+    }
+  },
+  "results": {
+    "A1": {
+      "observed": "verified (exact), sampled Comfortable light/dark desktop and phone",
+      "findingClosure": "resolved for the matched sampled scenario; nonzero/held branch not covered by these images"
+    },
+    "A2": {
+      "observed": "verified (exact) for Comfortable and Compact scan/expansion layout in the ordinary planned-task fixture",
+      "findingClosure": "resolved for this visual scenario; responsibility-summary exception remains pending R02 code gate",
+      "responsibilitySummaryRisk": {
+        "source": "Lead message relaying non-author code review; not independently discovered or source-reviewed by this visual reviewer",
+        "candidate": "R01",
+        "description": "Compact currently hides all planned summaries including held/unknown/attention combinations",
+        "disposition": "R01 must not be treated as fully ready; author applying narrow predicate/helper correction for R02; no synthetic held business state created for a screenshot"
+      }
+    },
+    "A3": {
+      "observed": "verified (exact) in the sampled desktop business form and phone light/dark ordinary/JSON/focus cases",
+      "findingClosure": "resolved for these targeted scenarios; not full-site keyboard/screen-reader or all-action coverage"
+    }
+  },
+  "identityNote": "Lead confirmed full client hash ...d34c; earlier ...934c was an abbreviated message typo. Initial suffix-only assertion exit1 was corrected to exact full-byte identity, not a runtime/source failure.",
+  "limits": [
+    "No independent runtime interaction in this turn",
+    "No production/profile/source/index edits",
+    "Auth/session/clipboard or user decisions not accessed",
+    "198/198 author checks are not counted as this visual acceptance"
+  ],
+  "exitCode": 0,
+  "supplementalVisuals": [
+    {
+      "purpose": "Board status lanes remain a distinct presentation; densities differ so not a strict size delta",
+      "before": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/01-board-comfortable-light-1440.png",
+        "bytes": 124269,
+        "sha256": "49ae3daa1b5116aa8b4de4bde3a5b94f04fc50d857c7be3859610f87e0697761",
+        "readImageByReviewer": true
+      },
+      "after": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/09-board-lanes-compact-light-1440.png",
+        "bytes": 112216,
+        "sha256": "6620f8cc7975474d9835ef17a6a52eba70fbd3d2ce3a0b1c8d332a3e85a73f4d",
+        "readImageByReviewer": true
+      }
+    }
+  ],
+  "updatedAt": "2026-11-04T08:31:04.158Z",
+  "formEvidence": {
+    "state": "verified (exact) for the sampled business form, JSON roundtrip and unobscured light/dark focus cases",
+    "screenshots": [
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/11-locked-scope-current-session-form.png",
+        "bytes": 87912,
+        "sha256": "8643aa6526d728c2798aad1861b78e37f54e7668cc0263f2997b98f5dbf428a2",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/12-task-json-mode.png",
+        "bytes": 121153,
+        "sha256": "90a289507d7c9eedce85d6e367d1254a88b6f0877670e6c9f3a539e5cfad6ec5",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/15-project-form-top-light-1440.png",
+        "bytes": 97477,
+        "sha256": "dda52cda0ca436a2ce335fac0a46e16771f1bc02e7d5028668ac19e273314053",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/16-project-form-top-light-390.png",
+        "bytes": 51665,
+        "sha256": "5073f3ae240554ec51dcba47663dfb681d928c466d67f30c338614bb4d206638",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/17-project-required-policy-error-390.png",
+        "bytes": 46641,
+        "sha256": "577bbdf33ad0c1a6adb36696df9f1b3a240c60e6f47dcf8d7a3f7167f414fcac",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/18-project-last-required-error-focus-390.png",
+        "bytes": 46617,
+        "sha256": "79d290e34a5f4736358597e3aba6234d917d43c4ab2f6894f0cac8fdc306b5b4",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/19-project-tab-focus-390.png",
+        "bytes": 45764,
+        "sha256": "aedc5420963e22899de3f00f48947e2da5f85ea7286877bb28523cdd0a7d0edf",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/20-project-json-focus-advanced-closed-390.png",
+        "bytes": 56717,
+        "sha256": "09dae714759c45269ed26d82fa940b00e9767931da66fd8582ab1600626d809a",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/24-task-json-dark-focus-390.png",
+        "bytes": 56186,
+        "sha256": "0e4dbbc0019a173f01b2c9b975f123289b4e52dad82a0bc0fe833e72b6812d39",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/25-task-dark-last-required-focus-390.png",
+        "bytes": 51521,
+        "sha256": "fec1599d0a9e383d78273dd51328ba096b099581d349fb216bdaf3c0c6a2ea29",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/14-friendly-task-update-submit.png",
+        "bytes": 124598,
+        "sha256": "b8fad36d41f3e78f1e04ef8a1b582aded0125d8209f62c46995c5b380ec4a010",
+        "readImageByReviewer": true
+      }
+    ],
+    "sameSixShortFieldLengths": true,
+    "formHeight": {
+      "before": 1602.65625,
+      "after": 1529.03125
+    },
+    "textAreas": [
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": true,
+        "valueLength": 63
+      },
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": true,
+        "valueLength": 79
+      },
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": false,
+        "valueLength": 49
+      },
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": false,
+        "valueLength": 50
+      },
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": false,
+        "valueLength": 60
+      },
+      {
+        "label": null,
+        "height": 78.390625,
+        "required": false,
+        "valueLength": 0
+      }
+    ],
+    "lastRequired": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-project-last-required-error-focus-390.json",
+        "bytes": 23873,
+        "sha256": "973faf21d9bb60332048d6e2c8aa359da5ee3844342b7944f13499d8d3694253"
+      },
+      "focus": {
+        "box": {
+          "bottom": 477.890625,
+          "height": 37.4375,
+          "left": 102,
+          "right": 339,
+          "top": 440.453125,
+          "width": 237
+        },
+        "label": "Target or reference *",
+        "tag": "INPUT",
+        "visible": true
+      },
+      "footer": [
+        {
+          "box": {
+            "bottom": 844,
+            "height": 56.4375,
+            "left": 89,
+            "right": 352,
+            "top": 787.5625,
+            "width": 263
+          },
+          "position": "sticky"
+        }
+      ],
+      "centerUnobscured": true
+    },
+    "nextTab": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-project-tab-focus-390.json",
+        "bytes": 23855,
+        "sha256": "7492dd376178d5d27a15a157c5b294a0475ea43e3f7e1219478ba65c257da6da"
+      },
+      "focus": {
+        "box": {
+          "bottom": 686.078125,
+          "height": 78.390625,
+          "left": 89,
+          "right": 352,
+          "top": 607.6875,
+          "width": 263
+        },
+        "label": "Shared agreements",
+        "tag": "TEXTAREA",
+        "visible": true
+      },
+      "footer": [
+        {
+          "box": {
+            "bottom": 844,
+            "height": 56.4375,
+            "left": 89,
+            "right": 352,
+            "top": 787.5625,
+            "width": 263
+          },
+          "position": "sticky"
+        }
+      ],
+      "centerUnobscured": true
+    },
+    "desktopTaskJsonRoundtrip": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-edit-task-friendly-after-json.json",
+        "bytes": 37543,
+        "sha256": "e971d3e8cd99e9cefb7483d3835265938ffb83a7129d579abddd31488bf250ee"
+      },
+      "goalValue": "[JSON roundtrip] Describe planned guide headings without execution.",
+      "markerRetained": true
+    },
+    "pending": [],
+    "phoneJsonAdvancedClosed": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-project-json-focus-advanced-closed-390.json",
+        "bytes": 13583,
+        "sha256": "c6796e5ad6e4d8a5be3916cc1ce8ee514f10d55969b56444e29aea51a2c844b7"
+      },
+      "focus": {
+        "box": {
+          "bottom": 588.671875,
+          "height": 348.75,
+          "left": 89,
+          "right": 352,
+          "top": 239.921875,
+          "width": 263
+        },
+        "label": "Action · create_requirement",
+        "tag": "TEXTAREA",
+        "visible": true
+      },
+      "centerUnobscured": true,
+      "footer": [
+        {
+          "box": {
+            "bottom": 786.46875,
+            "height": 56.4375,
+            "left": 89,
+            "right": 352,
+            "top": 730.03125,
+            "width": 263
+          },
+          "position": "sticky"
+        }
+      ]
+    },
+    "darkJson": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-dark-json-focus-390.json",
+        "bytes": 19625,
+        "sha256": "0f82acfb1a2df10bf04e79b04aee8c889be85116c583ec2e8995ad73d9c10042"
+      },
+      "focus": {
+        "box": {
+          "bottom": 394.078125,
+          "height": 348.75,
+          "left": 89,
+          "right": 352,
+          "top": 45.328125,
+          "width": 263
+        },
+        "label": "Action · add_task",
+        "tag": "TEXTAREA",
+        "visible": true
+      },
+      "centerUnobscured": true,
+      "footer": [
+        {
+          "box": {
+            "bottom": 606.6875,
+            "height": 56.4375,
+            "left": 89,
+            "right": 352,
+            "top": 550.25,
+            "width": 263
+          },
+          "position": "sticky"
+        }
+      ]
+    },
+    "darkLastRequired": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/inspection-dark-last-required-focus-390.json",
+        "bytes": 28952,
+        "sha256": "709c956624370504d14b583665b147e9469414c3ed6f3415487f55d14e67ca2a"
+      },
+      "focus": {
+        "box": {
+          "bottom": 121.046875,
+          "height": 37.4375,
+          "left": 89,
+          "right": 352,
+          "top": 83.609375,
+          "width": 263
+        },
+        "label": "Responsible session *",
+        "tag": "INPUT",
+        "visible": true
+      },
+      "centerUnobscured": true,
+      "footer": [
+        {
+          "box": {
+            "bottom": 523.75,
+            "height": 56.4375,
+            "left": 89,
+            "right": 352,
+            "top": 467.3125,
+            "width": 263
+          },
+          "position": "sticky"
+        }
+      ]
+    },
+    "persistedRoundtrip": {
+      "source": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/functional-control.json",
+        "bytes": 17313,
+        "sha256": "ecc5b29d92a9fc48b64b36a99d658c731ef7bebdb31370c44a5f1596df1833eb"
+      },
+      "databaseSha256": "b5a177fc6d71f4812727851cc8db5b571106c4421aff285a8e40e86d0a9343db",
+      "originalRevision": 9,
+      "originalTaskCount": 3,
+      "allOriginalTasksPlannedAndReadOnly": true,
+      "originalAttemptCount": 0,
+      "taskId": "task-fb7c7307-4dbf-45c3-8a2e-1a7e2b300ac7",
+      "goal": "[JSON roundtrip] Describe planned guide headings without execution.",
+      "newProjectRevision": 1,
+      "newProjectPolicy": {
+        "mode": "every_stage",
+        "checkpoints": []
+      },
+      "newProjectDelivery": {
+        "kind": "documents",
+        "target": "/tmp/keystone-workspace/planned-outline.md"
+      }
+    }
+  }
+}

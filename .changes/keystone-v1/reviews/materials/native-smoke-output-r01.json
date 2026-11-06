@@ -1,0 +1,15 @@
+{
+  "attemptId": "attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f",
+  "childSessionId": "1bd7f227-bdec-4f10-95e2-40ec4247511a",
+  "stopReason": "completed",
+  "output": [
+    {
+      "type": "reasoning",
+      "text": ""
+    },
+    {
+      "type": "text",
+      "text": "KEYSTONE_SMOKE_OK\ncwd: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone"
+    }
+  ]
+}

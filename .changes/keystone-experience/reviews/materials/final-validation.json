@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+    "--state-root",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "--change",
+    "keystone-experience",
+    "--strict-layout"
+  ],
+  "exitCode": 0,
+  "stdout": "INFO: keystone-experience: mode=structured_proposal errors=0 warnings=0\nNEXT_ACTION: keystone-experience: ready\nINFO: validated_changes=1 errors=0 warnings=0\nNEXT_ACTION: summary: ready\n",
+  "stderr": ""
+}

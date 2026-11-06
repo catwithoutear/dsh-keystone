@@ -1,0 +1,365 @@
+import { SqliteStore } from './store.js';
+import { ProjectStorage } from './storage.js';
+import { configValue, defaultStorageRoot } from './config.js';
+import { KeystoneEngine } from './engine.js';
+import { KeystoneError, ensure } from './errors.js';
+import { PUBLIC_ACTIONS, USER_ACTIONS, LIMITS, validateRunRequest, validateQuery, validateExecute } from './contracts.js';
+export { validateRunRequest } from './contracts.js';
+import { KeystoneRuntime, requirementOf } from './runtime.js';
+import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, queueIntegration, verifyIntegration } from './git.js';
+
+const HOST_ACTIONS = new Set(['bind_workspace', 'queue_integration', 'record_integration']);
+const CHILD_WRITES = new Set(['register_artifact', 'record_verification', 'submit_task', 'record_issue']);
+
+function plainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+}
+
+function publicError(cause) {
+  if (cause instanceof KeystoneError) return { ok: false, error: { code: cause.code, message: cause.message, details: cause.details } };
+  if (cause?.name === 'AbortError') return { ok: false, error: { code: 'CANCELLED', message: '操作已取消。', details: {} } };
+  return { ok: false, error: { code: 'INFRASTRUCTURE_ERROR', message: 'Keystone 未能完成操作。', details: { reason: String(cause?.message || cause).slice(0, 4096) } } };
+}
+
+/** The only application entry: trusted caller identity and project routing are never read from JSON. */
+export class KeystoneService {
+  constructor(ctx, config = {}) {
+    this.ctx = ctx;
+    this.storage = new ProjectStorage(configValue(config.storageRoot, defaultStorageRoot()));
+    this.store = null;
+    this.engine = null;
+    this.opening = null;
+    this.entries = new Map();
+    this.children = new Map();
+    this.operations = new Set();
+    this.closing = false;
+    this.runtime = new KeystoneRuntime(ctx, {
+      notify: (entry, id) => this.notify(entry, id),
+      bindChild: (childId, entry, requirementId, taskId, attemptId) => {
+        this.children.set(childId, { entry, requirementId, taskId, attemptId });
+      },
+    });
+  }
+
+  entry(root) {
+    if (!this.entries.has(root)) this.entries.set(root, {
+      root, store: this.store, engine: this.engine, storage: this.storage, watchers: new Set(),
+    });
+    return this.entries.get(root);
+  }
+
+  restoreBindings(ids) {
+    for (const id of ids) {
+      const project = this.storage.project(this.store, id);
+      const requirement = this.store.get(id);
+      ensure(requirement, 'STORAGE_CORRUPT', '工程目录关联缺少业务记录。', { projectId: id });
+      const entry = this.entry(project.workspaceRoot);
+      for (const attempt of requirement.attempts) {
+        ensure(attempt.projectRoot === project.workspaceRoot, 'WORKSPACE_MISMATCH', '保存的执行根与工程绑定不符，未重新指定执行位置。',
+          { attemptId: attempt.id, expected: project.workspaceRoot, actual: attempt.projectRoot });
+        this.children.set(attempt.childSessionId, { entry, requirementId: id, taskId: attempt.taskId, attemptId: attempt.id });
+      }
+    }
+  }
+
+  async initialize() {
+    if (!this.opening) {
+      const opening = (async () => {
+        await this.storage.prepare();
+        const store = new SqliteStore(this.storage.databasePath);
+        this.store = store;
+        this.engine = new KeystoneEngine(store);
+        try {
+          let count = 0;
+          for (const binding of store.projectBindings()) { this.restoreBindings([binding.id]); count++; }
+          ensure(count === store.directory({ limit: 1 }).total, 'STORAGE_CORRUPT', 'HOME 库存在缺少可信执行目录的工程，未从当前会话猜测绑定。');
+          return store;
+        } catch (cause) {
+          store.close();
+          this.store = null;
+          this.engine = null;
+          this.entries.clear();
+          this.children.clear();
+          throw cause;
+        }
+      })();
+      this.opening = opening;
+      opening.catch(() => { if (this.opening === opening) this.opening = null; });
+    }
+    return this.opening;
+  }
+
+  async open(root) {
+    ensure(!this.closing, 'RUNTIME_CLOSED', 'Keystone 正在卸载。');
+    await this.initialize();
+    return this.entry(root);
+  }
+
+  isRootAgent(agent) {
+    if (!agent || this.ctx.agents.get(agent.id) !== agent) return false;
+    if (agent.session?.header?.origin === 'subagent') return false;
+    // Desktop 0.2.2-rc.1 builds predate AgentRegistry.roots(); durable origin and
+    // exact live identity stay authoritative there. Newer runtimes keep the extra check.
+    if (typeof this.ctx.agents.roots !== 'function') return true;
+    return this.ctx.agents.roots().includes(agent);
+  }
+
+  assertRoot(agent) {
+    ensure(this.isRootAgent(agent),
+      'PROJECT_NOT_OPEN', '该子会话的原工程绑定尚未恢复，请先在主会话打开 Keystone。');
+  }
+
+  async entryFor(agent, requirementId) {
+    const binding = this.children.get(agent.id);
+    if (binding) return { entry: binding.entry, binding };
+    this.assertRoot(agent);
+    await this.initialize();
+    if (requirementId) {
+      ensure(this.store.get(requirementId), 'NOT_FOUND', '工程不存在。', { requirementId });
+      const project = await this.storage.prepareProject(this.store, requirementId);
+      return { entry: this.entry(project.workspaceRoot), binding: null };
+    }
+    const root = await canonicalDirectory(this.ctx.workingDirectory.get(agent.session));
+    return { entry: this.entry(root), binding: null };
+  }
+
+  response(result, entry, actor, binding, request) {
+    const id = result.requirementId ?? request.requirementId;
+    const current = id ? this.store.get(id) : null;
+    const project = id ? this.storage.project(this.store, id) : null;
+    if (result.result?.requirements) result = { ...result, result: { ...result.result,
+      requirements: result.result.requirements.map(item => ({ ...item, project: this.storage.project(this.store, item.id) })),
+    } };
+    return { ...result, storage: this.storage.info(), ...(project ? { project } : {}),
+      projectRoot: project?.workspaceRoot ?? entry.root, capabilities: this.capabilities(actor, binding, current) };
+  }
+
+  capabilities(actor, binding, requirement) {
+    return {
+      projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn',
+      canMutate: !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
+      canDecide: actor.kind === 'user' && !binding,
+      canTransfer: actor.kind === 'user' && !binding,
+      ...(binding ? { reason: '专家子会话仅能提交自己当前任务的成果，不能改写整体计划或人工决定。' }
+        : requirement && requirement.leaderSessionId !== actor.sessionId
+          ? { reason: '当前会话不是此需求的有效主会话；用户可显式移交。' } : {}),
+    };
+  }
+
+  assertChildWrite(binding, requirement, request) {
+    ensure(request.requirementId === binding.requirementId, 'FORBIDDEN', '不能改写其他需求。');
+    ensure(CHILD_WRITES.has(request.action), 'FORBIDDEN', '专家子会话没有整体计划或验收权限。');
+    const task = requirement.tasks.find(item => item.id === binding.taskId);
+    const latest = requirement.attempts.findLast(item => item.taskId === binding.taskId);
+    ensure(task && latest?.id === binding.attemptId && latest.childSessionId,
+      'FORBIDDEN', '该专家的任务责任已被新的执行尝试替代。');
+    if (request.action === 'record_verification') {
+      ensure(request.data.targetType === 'task' && request.data.targetId === task.id,
+        'FORBIDDEN', '专家只能登记自己任务的验证。');
+    } else {
+      ensure(request.data.taskId === task.id, 'FORBIDDEN', '成果必须关联当前专家自己的任务。');
+      if (request.data.stageId !== undefined) ensure(request.data.stageId === task.stageId, 'FORBIDDEN', '成果阶段与当前任务不符。');
+      if (request.data.storyId !== undefined) ensure(request.data.storyId === task.storyId, 'FORBIDDEN', '成果 Story 与当前任务不符。');
+      if (request.action === 'submit_task' && request.data.attemptId !== undefined) ensure(request.data.attemptId === binding.attemptId,
+        'FORBIDDEN', '不能以另一次执行的身份提交。');
+    }
+  }
+
+  notify(entry, requirementId) {
+    for (const watcher of [...entry.watchers]) watcher(requirementId);
+  }
+
+  async wait(entry, requirementId, afterRevision, timeoutMs, signal) {
+    ensure(!signal?.aborted, 'CANCELLED', '观察已取消。');
+    let requirement = requirementOf(entry, requirementId);
+    if (requirement.revision !== afterRevision || timeoutMs === 0) return {
+      ok: true, requirementId, revision: requirement.revision,
+      result: { requirement, changed: requirement.revision !== afterRevision },
+    };
+    await new Promise((resolve, reject) => {
+      let timer;
+      let done = false;
+      const cleanup = () => { clearTimeout(timer); entry.watchers.delete(changed); signal?.removeEventListener('abort', aborted); };
+      const finish = (error) => { if (done) return; done = true; cleanup(); if (error) reject(error); else resolve(); };
+      const changed = id => { if (id === requirementId || id === null) finish(id === null ? new KeystoneError('RUNTIME_CLOSED', 'Keystone 已卸载。') : undefined); };
+      const aborted = () => finish(new KeystoneError('CANCELLED', '观察已取消。'));
+      entry.watchers.add(changed);
+      signal?.addEventListener('abort', aborted, { once: true });
+      timer = setTimeout(() => finish(), timeoutMs);
+      if (signal?.aborted) aborted();
+      else if (requirementOf(entry, requirementId).revision !== afterRevision) finish();
+    });
+    requirement = requirementOf(entry, requirementId);
+    return { ok: true, requirementId, revision: requirement.revision,
+      result: { requirement, changed: requirement.revision !== afterRevision } };
+  }
+
+  async mutate(entry, request, actor, signal) {
+    if (['transfer_leader', 'complete_story', 'deliver_requirement'].includes(request.action)) {
+      const receipt = entry.engine.replay(request, actor);
+      if (receipt) return receipt;
+    }
+    if (request.action === 'transfer_leader') {
+      const target = this.ctx.agents.get(request.data.newSessionId);
+      ensure(target, 'NOT_FOUND', '移交目标必须是当前有效的主会话。');
+      ensure(this.isRootAgent(target),
+        'FORBIDDEN', '不能把总负责人绑定到专家子会话。');
+      const directory = this.ctx.workingDirectory.get(target.session);
+      const root = await canonicalDirectory(directory);
+      ensure(root === entry.root, 'WORKSPACE_MISMATCH', '移交目标必须打开同一个原工程。');
+      ensure(this.ctx.workingDirectory.get(target.session) === directory && this.isRootAgent(target),
+      'NOT_FOUND', '目录核对期间移交目标已变化，请重新选择真实主会话。');
+    }
+    if (['complete_story', 'deliver_requirement'].includes(request.action)) {
+      const requirement = requirementOf(entry, request.requirementId);
+      const scoped = request.action === 'complete_story'
+        ? { ...requirement, stories: requirement.stories.filter(story => story.id === request.data.storyId) }
+        : requirement;
+      await assertDeliveryBaseline(entry.root, scoped, { signal });
+    }
+    if (request.action === 'create_requirement') return entry.engine.execute(request, actor, {
+      projectBinding: { workspaceRoot: entry.root, projectsRoot: this.storage.projectsRoot },
+    });
+    if (!HOST_ACTIONS.has(request.action)) return entry.engine.execute(request, actor);
+    try {
+      // Receipt replay precedes observations. New Host operations stop here until verified facts are supplied.
+      return entry.engine.execute(request, actor);
+    } catch (cause) { if (cause.code !== 'HOST_OPERATION_REQUIRED') throw cause; }
+    const requirement = requirementOf(entry, request.requirementId);
+    let facts;
+    if (request.action === 'bind_workspace') {
+      facts = { workspace: await bindWorkspace(entry.root, request.data.path, request.data.expectedBranch, { signal }) };
+    } else if (request.action === 'queue_integration') {
+      const story = requirement.stories.find(item => item.id === request.data.storyId);
+      const workspace = requirement.workspaces.find(item => item.id === story?.workspaceId);
+      ensure(workspace, 'WORKSPACE_MISMATCH', 'Story 尚未绑定实际工作区。');
+      facts = { queue: await queueIntegration(entry.root, workspace, request.data.sourceCommit, request.data.targetBranch, { signal }) };
+    } else {
+      const integration = requirement.integrations.find(item => item.id === request.data.integrationId);
+      ensure(integration, 'NOT_FOUND', '没有找到集成队列记录。');
+      try { facts = { integration: await verifyIntegration(entry.root, integration, { signal }) }; }
+      catch (cause) {
+        if (cause.code === 'BASELINE_CHANGED') this.runtime.internal(entry, requirement.id, '_stale_integration', {
+          integrationId: integration.id, reason: cause.message,
+        }, `stale:${request.requestId}`, requirement.leaderSessionId);
+        throw cause;
+      }
+    }
+    return entry.engine.execute(request, actor, facts);
+  }
+
+  handle(agent, payload, source, options = {}) {
+    if (this.closing) return Promise.resolve(publicError(new KeystoneError('RUNTIME_CLOSED', 'Keystone 正在卸载。')));
+    const operation = this.handleAdmitted(agent, payload, source, options);
+    this.operations.add(operation);
+    return operation.finally(() => this.operations.delete(operation));
+  }
+
+  async handleAdmitted(agent, payload, source, { commandId, signal } = {}) {
+    let entry;
+    let binding;
+    let actor;
+    try {
+      ensure(!this.closing, 'RUNTIME_CLOSED', 'Keystone 正在卸载。');
+      ensure(['user', 'agent'].includes(source), 'FORBIDDEN', '无效的调用来源。');
+      ensure(agent && this.ctx.agents.get(agent.id) === agent, 'FORBIDDEN', '调用会话不是当前有效的宿主实例。');
+      ensure(plainObject(payload), 'INVALID_INPUT', 'Keystone 请求必须为 JSON 对象。');
+      ensure(Buffer.byteLength(JSON.stringify(payload)) <= LIMITS.requestBytes, 'INPUT_TOO_LARGE', '请求超过 1 MiB。');
+      ensure(!signal?.aborted, 'CANCELLED', '操作已取消。');
+      actor = { kind: source, sessionId: agent.id, ...(source === 'user' && commandId ? { commandId } : {}) };
+      const { type = payload.view ? 'query' : 'mutate', ...request } = payload;
+      ensure(['query', 'mutate', 'run', 'storage'].includes(type), 'INVALID_INPUT', '未知请求类型。');
+      if (type === 'query' && !this.children.has(agent.id)) validateQuery(request);
+      if (type === 'run') validateRunRequest(request);
+      if (type === 'mutate') {
+        ensure(PUBLIC_ACTIONS.includes(request.action) || USER_ACTIONS.includes(request.action), 'UNKNOWN_ACTION', '此动作不是公开 Keystone 操作。');
+        ensure(source === 'user' || !USER_ACTIONS.includes(request.action), 'USER_ONLY', '该操作只能来自真实用户命令，Agent 无权代为决定。');
+        validateExecute(request);
+        if (request.action === 'create_requirement') {
+          this.assertRoot(agent);
+          await this.initialize();
+          const receipt = this.engine.replay(request, actor);
+          if (receipt) {
+            const project = this.storage.project(this.store, receipt.requirementId);
+            return this.response(receipt, this.entry(project.workspaceRoot), actor, null, request);
+          }
+        }
+      }
+      if (type === 'storage') {
+        ensure(Object.keys(request).every(key => ['action', 'expectedFingerprint'].includes(key))
+          && ['inspect', 'import'].includes(request.action), 'INVALID_INPUT', '未知的存储操作或参数。');
+        ensure(request.action === 'import'
+          ? typeof request.expectedFingerprint === 'string' && /^[a-f0-9]{64}$/.test(request.expectedFingerprint)
+          : request.expectedFingerprint === undefined, 'INVALID_INPUT', '导入需使用检查返回的快照指纹；检查不接受指纹参数。');
+        this.assertRoot(agent);
+      }
+      ({ entry, binding } = await this.entryFor(agent, request.requirementId));
+      if (binding && !['contract', 'templates'].includes(request.view)) {
+        if (type === 'query' && !request.requirementId) request.requirementId = binding.requirementId;
+        ensure(request.requirementId === binding.requirementId, 'FORBIDDEN', '专家只能访问已绑定需求的工程上下文。');
+      }
+      let result;
+      if (type === 'storage') {
+        if (request.action === 'inspect') result = { ok: true,
+          result: { legacy: await this.storage.inspectLegacy(this.store, entry.root) } };
+        else {
+          const imported = await this.storage.importLegacy(this.store, entry.root, request.expectedFingerprint);
+          this.restoreBindings(imported.projectIds);
+          result = { ok: true, result: imported };
+        }
+      } else if (type === 'query') {
+        if (request.view === 'overview') {
+          const query = { ...request };
+          if (binding) delete query.requirementId;
+          validateQuery(query);
+          result = { ok: true, result: { ...this.store.directory({ offset: request.offset, limit: request.limit,
+            ...(binding ? { id: binding.requirementId } : {}) }),
+          templates: binding ? [] : entry.engine.query({ view: 'templates' }).result.templates } };
+        } else result = entry.engine.query(request);
+      } else if (type === 'mutate') {
+        if (binding) this.assertChildWrite(binding, requirementOf(entry, binding.requirementId), request);
+        result = await this.mutate(entry, request, actor, signal);
+        this.notify(entry, result.requirementId);
+      } else {
+        validateRunRequest(request);
+        ensure(!binding, 'FORBIDDEN', '专家不能通过 Keystone 改写总分派计划。');
+        const requirement = requirementOf(entry, request.requirementId);
+        if (request.action === 'wait') result = await this.wait(entry, requirement.id,
+          request.data.afterRevision, request.data.timeoutMs ?? 30_000, signal);
+        else {
+          ensure(requirement.leaderSessionId === actor.sessionId, 'NOT_LEADER', '只有当前有效主会话可以组织执行。');
+          if (request.action === 'dispatch') result = await this.runtime.dispatch(entry, request, actor, agent, signal);
+          else if (request.action === 'cancel') result = await this.runtime.cancel(entry, request, actor, agent);
+          else result = await this.runtime.reconcile(entry, request, signal, actor);
+        }
+      }
+      return this.response(result, entry, actor, binding, request);
+    } catch (cause) {
+      return { ...publicError(cause), ...(entry ? { projectRoot: entry.root } : {}) };
+    }
+  }
+
+  async command(invocation) {
+    let payload;
+    try { payload = invocation.rawInput.trim() ? JSON.parse(invocation.rawInput.trim()) : { type: 'query', view: 'overview' }; }
+    catch { return { kind: 'error', text: 'Keystone 命令需要有效的 JSON 请求。' }; }
+    const result = await this.handle(invocation.agent, payload, 'user', {
+      commandId: invocation.commandId, signal: invocation.signal,
+    });
+    // Command transport completion is distinct from the business envelope's ok flag.
+    return { kind: 'success', text: JSON.stringify(result) };
+  }
+
+  async close() {
+    if (this.closing) return;
+    this.closing = true;
+    if (this.opening) await this.opening.catch(() => {});
+    for (const entry of this.entries.values()) this.notify(entry, null);
+    await this.runtime.close();
+    await Promise.allSettled([...this.operations]);
+    this.store?.close();
+    this.children.clear();
+    this.entries.clear();
+  }
+}

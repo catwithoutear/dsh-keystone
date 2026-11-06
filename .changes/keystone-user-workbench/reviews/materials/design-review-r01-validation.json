@@ -1,0 +1,62 @@
+{
+  "review": "ordinary-design-r01",
+  "kind": "ordinary-design-readiness",
+  "scope": "OW-01..07, seven planning artifacts, file-access-contract and ui-plan-contract",
+  "snapshotDigest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+  "node": "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+  "checks": [
+    {
+      "check": "canonical roots",
+      "command": "node agent-harness-core/bin/harness-change-doc.js --state-root /home/scutech-yyh/WORKSPACE/harness/dsh-keystone resolve --change keystone-user-workbench --json",
+      "status": "verified",
+      "fidelity": "exact",
+      "exitCode": 0,
+      "stateRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+      "codeRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+      "isLinkedWorktree": false
+    },
+    {
+      "check": "strict-layout",
+      "command": "node agent-harness-core/bin/harness-change-validate.js --state-root /home/scutech-yyh/WORKSPACE/harness/dsh-keystone --change keystone-user-workbench --strict-layout",
+      "status": "verified",
+      "fidelity": "exact",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 0,
+      "nextAction": "ready",
+      "proves": "artifact structure only"
+    },
+    {
+      "check": "source-snapshot/source-inventory/source-read",
+      "status": "verified",
+      "fidelity": "exact",
+      "snapshot": "design-review-r01-source.json",
+      "readReceipts": "design-review-r01-reads.json",
+      "targetArtifacts": 9,
+      "context": "frozen 0.2.1 Client, helper tests, manifest"
+    },
+    {
+      "check": "source-check",
+      "command": "review-target-digest.mjs source-check --code-root /home/scutech-yyh/WORKSPACE/harness/dsh-keystone --snapshot .changes/keystone-user-workbench/reviews/materials/design-review-r01-source.json --evidence .changes/keystone-user-workbench/reviews/materials/design-review-r01-reads.json --json",
+      "status": "verified",
+      "fidelity": "exact",
+      "exitCode": 0,
+      "sourceIdentityVerified": true,
+      "semanticsVerified": false,
+      "gaps": []
+    }
+  ],
+  "correctedToolFailures": [
+    "Bare harness-change-doc was not in PATH (exit 127); the existing fixed Node/helper path resolved without installation or PATH/config change.",
+    "The first source-snapshot include set omitted its planning targets (SOURCE_OUTSIDE_SCOPE, exit 1); explicit target includes corrected the scope and the snapshot was rebuilt and source-checked."
+  ],
+  "notRunAtDesignGate": [
+    "new production implementation and full regression suite",
+    "new Client UI network read and native Blob download",
+    "deployed caps for the new calls",
+    "ordinary-user A/B/C success on the new package",
+    "candidate runtime/source/package/installed identity and HOME/output retention"
+  ],
+  "formalNativeReviewGate": false,
+  "interpretation": "Readiness permits implementation. Identity/structure checks do not prove semantic correctness, actual download, or user success."
+}

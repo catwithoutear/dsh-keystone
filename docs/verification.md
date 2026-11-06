@@ -1,0 +1,139 @@
+# Keystone 0.4.2 desktop 兼容与崩溃定位验证记录
+
+0.4.2 处理 0.4.1 在 dsh desktop 上的两件事：一是 `engines.dsh` 精确钉在 `0.2.2-alpha.2`，desktop 升级到 `0.2.2-rc.1` 后安装被兼容门禁拒绝；二是 desktop 0.2.2-rc.1 的实际构建缺少插件依赖的两个宿主 API，导致 Keystone 面板只能返回 `INFRASTRUCTURE_ERROR`。本文同时给出 2026-11-05 崩溃日志的定位证据：**现有证据不支持“插件安装导致 desktop 崩溃”的因果归因**，崩溃发生在 Keystone 已打开并返回工程约 12 分钟后的一次宿主 CDP 探测期间。
+
+本文区分源码/测试事实、精确 desktop 运行时的隔离验证、Docker 实际渲染、独立复审和仍未覆盖的范围，不以静态检查或修复意图代替运行事实。
+
+## 版本与身份
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.4.2（`package.json`） |
+| 适用 DSH | `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 0.2.2-rc.1-4e7f363） |
+| Node | >=22.13（使用 `node:sqlite`）；desktop 运行时实际 Node 24.21.0，Docker 验证镜像 Node 24.22.2 |
+| 受测候选 | `.cache/compat/dsh-keystone-0.4.2-candidate-r02.tgz`（另存 `dist/dsh-keystone-0.4.2-candidate-r02.tgz`），178,273 B，22 成员，SHA-256 `9ef5890588cb14b169060663a9f1941574a23c25cd2f9f2368478956538aa9c8` |
+| 最终归档 | `dist/dsh-keystone-0.4.2.tgz`，22 成员；运行资源与受测候选逐字节一致，差异仅为更新后的 README/验证记录；最终 SHA 记录在 `.changes/keystone-0.4.2-desktop-compat/README.md`（避免文档自指） |
+| 受测源码 | `client.js` SHA-256 `e41bc626b0acde820fe7beb90a1a7658c27890cca5277a553491bc865ce86729`；`src/service.js` `9a446d0918716c8284afcab313dd3403a741d5ce4d5af95f731a4ae9d655c88d`；`src/runtime.js` `83f1db5faf09f819e9f06bc1459b62bf2bd97eb1c36edc6ec58b37bb1433bcc3`；`package.json` `f5f9734f007c41b07889075b0cc2cf724b55d0cbd707f34ecd582e4a8864fd1d` |
+| desktop 构建 | `/opt/DeepSeek Harness/resources/app.asar` 的 `dsh/` 子树，`@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`，Web UI 构建串 `0.2.2-rc.1-4e7f363` |
+| 安装状态 | **未安装到当前 desktop profile**；本轮不修改用户 profile、不重启 desktop。 |
+
+`client.js` 与 0.4.1 逐字节一致；本轮运行时代码只改 `src/service.js`、`src/runtime.js`、`package.json`，并更新测试/文档。最终归档由冻结源码重新打包，运行资源与受测候选逐字节一致，差异仅为更新后的 README/验证记录/变更记录。
+
+## 问题与根因
+
+### 1. 0.2.2-rc.1 安装被精确版本门禁拒绝
+
+0.4.1 的 `engines.dsh` 是精确值 `0.2.2-alpha.2`。用 desktop 同源的 dsh 0.2.2-rc.1 执行本地归档安装时，门禁在 pnpm 前拒绝：
+
+```text
+dsh: installation rejected: Plugin dsh-keystone@0.4.1 is incompatible with dsh 0.2.2-rc.1:
+requirements {"engines.dsh":"0.2.2-alpha.2"}. Running it may cause crashes or data loss.
+...
+dsh: restored package.json, pnpm-lock.yaml, and node_modules.
+```
+
+这正是“升级 desktop 到 0.2.2-rc.1 后不兼容”的直接原因，不是运行时异常。0.4.2 改为 `>=0.2.2-alpha.2 <0.2.3-0`；DSH 门禁使用 `semver.satisfies(..., { includePrerelease: true })`，该范围同时接受 alpha.2、rc.1、0.2.2 正式版，并排除 0.2.3 预发布。
+
+### 2. desktop 0.2.2-rc.1 的实际构建与 npm 0.2.2-rc.1 不是同一份代码
+
+desktop 的 `@deepseek-ai/dsh-desktop-runtime` 版本号是 0.2.2-rc.1，但 `dsh/` 子树里的 `dsh-agent` 和 `dsh-subagent` 虽然版本号相同，构建却不同（缺少运行所有权与 `roots()` 等能力）。对 desktop 运行中的 Host 调用 `cordis_inspect_query`（Service 目录）与直接在 app.asar 中读取 `dsh-agent/lib/index.js`，得到：
+
+| 插件使用的 API | desktop 0.2.2-rc.1-4e7f363 | npm 0.2.2-rc.1 | 0.4.1 行为 | 0.4.2 处置 |
+|---|---|---|---|---|
+| `ctx.agents.roots()` | **不存在**（`AgentRegistry` 只有 `get/list/register/enter/announce`） | 存在 | `assertRoot`/负责人移交直接抛 `TypeError: roots is not a function` | 新增 `isRootAgent`：有 `roots()` 时保留原检查；没有时以 `get(id) === agent` 与持久 `header.origin !== 'subagent'` 判定，任一项不满足即拒绝 |
+| `ctx.subagents.drainChildren(parent, ids)` | **不存在**（只有整树 `drainDescendants(parents)`） | 存在 | 冷启动后的显式停止路径会抛 `TypeError`，尝试被记为 `unknown` | 新增 `releaseColdChild`：有目标释放时用目标释放；desktop 没有时只中断精确子会话（ancestor 授权用真实父会话）并以 `RUNTIME_UNCONFIRMED` 保留未知；**不调用整树 `drainDescendants`**，避免关闭仍在继续的主会话的子代理准入 |
+| `engines.dsh` | 运行版本 0.2.2-rc.1 | 0.2.2-rc.1 | 精确 `0.2.2-alpha.2`，安装被拒 | `>=0.2.2-alpha.2 <0.2.3-0` |
+| `@deepseek-ai/schemastery` peer | 3.19.0 | 3.19.0 | 声明 `~3.18.6-alpha.1`，与 3.19.0 不匹配；未在本次安装门禁中报错（optional） | `>=3.18.6-alpha.1 <4`，避免 pnpm 警告并明确运行时解析范围 |
+
+复现证据：在精确 desktop 运行时（Electron-as-Node，Node 24.21.0）建立独立 HOME，给 0.4.1 授予 exact-version exemption 后安装并打开 Keystone，面板显示 `业务操作被拒绝 · INFRASTRUCTURE_ERROR`；宿主 stderr 为：
+
+```text
+TypeError: this.ctx.agents.roots is not a function
+    at KeystoneService.assertRoot (.../src/service.js:101:28)
+    at KeystoneService.entryFor (...)
+    at KeystoneService.handleAdmitted (...)
+```
+
+修复后同一运行时、同一独立 HOME 不再出现该错误，工程列表正常返回（见下文“精确 desktop 运行时”）。
+
+### 3. 2026-11-05 的 desktop 崩溃时间线
+
+崩溃日志：`~/.config/@deepseek-ai/dsh-desktop/logs/crash-2026-11-05T14-42-10-368Z-host.log`。0.4.1 是**热应用**到已运行两天的宿主，不是重启后加载：`plugin-operations/operations.jsonl` 的 0.4.1 记录与 11-03 起同一 `runId a4135612`，下一次宿主生命周期 `3e0a3d2e` 在 14:50 才出现；该记录的 `application: applied` 没有 `restartReason`，与 HMR 在运行宿主内应用一致。
+
+| 时间（UTC / 本地） | 事实 | 来源 |
+|---|---|---|
+| 14:20:18 / 22:20:18 | 0.4.1 安装并热启用，`application: applied` | `plugin-operations/operations.jsonl` |
+| 14:25:11、14:25:31、14:32:01 | 更早的宿主 Electron binding 探测已发生；当时没有立即写出崩溃日志 | 会话工具调用 |
+| 14:29:57 | Keystone 面板已打开，实际返回 1 个工程（`loaded 1/1`） | 会话 assistant/message |
+| 14:34:03 | 点击进入 Keystone 设置页 | 会话 assistant/message |
+| 14:38:38 | 工具结果 `remounted keystone` | 会话工具结果 |
+| 14:41:13 / 22:41:13 | CDP 在宿主目标执行 `process.getBuiltinModule('module')._load('electron', null, true)` | 会话工具调用 |
+| 14:41:24 / 22:41:24 | 该调用返回 `ERR Cannot find module 'electron'`；桌面主进程开始输出 `GLib-GObject-CRITICAL: g_object_ref/g_object_unref: assertion 'G_IS_OBJECT (object)' failed` | 工具结果 + 崩溃日志 |
+| 14:41:34 / 22:41:34 | 下一次工具调用继续在宿主进程探测 `process._linkedBinding('electron_browser_*')`；未产生结果 | 会话工具调用 |
+| 14:41:45 / 22:41:45 | turn 被 interrupted | 会话记录 |
+| 14:42:10 / 22:42:10 | desktop 记录 `dsh desktop host stopped` | 崩溃日志 |
+
+崩溃日志的 `app` 为 `@deepseek-ai/dsh-desktop 0.2.2-alpha.2.20261029.17`；错误详情只有宿主停止和 GLib 断言，没有插件 JS 异常、SQLite 错误或 Keystone 调用栈。插件在崩溃前不是空闲的：它已经打开面板、返回工程并进入设置页。这使“插件从未运行所以无关”的简单解释不成立。
+
+**结论**：现有日志没有把崩溃归因到插件代码，也不能排除热应用、UI 交互或宿主探测的组合；**因果未证实**。时间上最接近的机制仍是宿主内的 Electron binding 探测：`_load('electron')` 返回错误后约 67 ms 出现第一条 GLib 断言；但 14:25/14:32 已有同类探测，因此它也不是唯一关联。本轮没有重复该高危探测，也没有复现插件驱动的 desktop 崩溃。如果用户能提供“只安装/启用插件、不做 live 宿主探测”路径下的新崩溃日志，应以新日志重新定位；当前不把安装成功或时间相邻当作崩溃证据，也不宣称插件已被排除。
+
+## 修复内容
+
+| 文件 | 改动 |
+|---|---|
+| `package.json` | 0.4.2；`engines.dsh` 改为 `>=0.2.2-alpha.2 <0.2.3-0`；schemastery peer 改为 `>=3.18.6-alpha.1 <4` |
+| `src/service.js` | 新增 `isRootAgent` 能力探测回退；`assertRoot`、负责人移交与目录复核统一使用它 |
+| `src/runtime.js` | 新增 `releaseColdChild`：有 `drainChildren` 时做目标释放；desktop 缺失时只中断确切子会话并保留 `RUNTIME_UNCONFIRMED`，绝不调用会关闭仍在继续的主会话子代理准入的整树 `drainDescendants`；中断授权在父会话存在时使用真实父会话 |
+| `test/service.test.js` | 新增 desktop 无 `roots()` 时顶层会话可用、子会话不可用、移交拒绝的回归 |
+| `test/runtime.test.js` | 新增两条冷停止回归：有目标释放的宿主可完成并置 `interrupted`；desktop 无 `drainChildren()` 时不得调用整树释放，只中断确切的子会话并保留 `unknown`，且 ancestor 授权使用真实父会话 |
+| `scripts/check.mjs` | 静态检查同步新的 engines/peer 值 |
+
+未改 Host/Engine/Store/RPC/CAS/权限/文件读取合同；`client.js`、locale、`index.js`、`cordis.patch.yml`、`icon.svg` 与 0.4.1 逐字节一致。
+
+## 静态与自动化
+
+| 检查 | 结果 |
+|---|---|
+| `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
+
+## 隔离 Docker 实际启用
+
+- 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`（ID `sha256:1745b7c74f44f8609a3137bc0fc107bd4142c283e73ffe88bf7127debf829bc4`）以现有隔离验证镜像为底，把 desktop app.asar 的 `dsh/` 子树逐文件复制到 `/opt/desktop-dsh`；**容器内 dsh 就是 desktop 的同一份代码**，`dsh --version` 为 `0.2.2-rc.1`，运行时包为 `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`，Web UI 构建串 `0.2.2-rc.1-4e7f363` 与 desktop 一致。容器 Node 为 24.22.2（desktop 内置 24.21.0），这是本验证与 desktop 的唯一运行时补丁级差异。
+- 运行参数：`--network=none --read-only --user 1000:1000 --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=512 --memory=4g --cpus=4 --tmpfs /tmp`；插件只从只读 `/bundle/keystone.tgz` 离线安装。
+- 安装命令：`dsh plugin --profile web add --offline --ignore-scripts /bundle/keystone.tgz`；**未授予任何 exact-version exemption**，exit 0。挂载的归档 SHA-256 为 `9ef58905…`，已记录在 `/out/bundle.sha256`。结果：`+ dsh-keystone file:/bundle/keystone.tgz`，profile dependency 记录为 `file:/bundle/keystone.tgz`，`dsh.profile.bundles` 包含 `dsh-keystone`，安装版本 `0.4.2`，门禁判定 desktop 0.2.2-rc.1 被 `engines.dsh` 接受。
+- 为了得到真实会话而不引入模型凭据，先在容器内执行 `dsh --profile headless "smoke session for compat"`；该命令因没有 `DEEPSEEK_API_KEY` 以 `MISSING_CREDENTIAL` 结束，但已持久化一个真实会话日志。随后启动 `dsh web --no-open --host 127.0.0.1 --port 3080`，用 Chromium 通过真实 token URL 打开。
+- 浏览器断言全部通过：侧栏出现 `Keystone`；点击后面板出现 `New project`、`Loaded 0 / 0`、`Start your first project`，说明 Host 的 `overview` 查询已执行并返回 0 个工程；设置页出现 `Keystone settings`；没有 `业务操作被拒绝`、`INFRASTRUCTURE_ERROR` 或 `WORKSPACE_MISMATCH`。若 `roots()` 回退不生效，这里会直接显示 `INFRASTRUCTURE_ERROR`。
+- 宿主日志 `/tmp/web.log` 无 `TypeError`、`is not a function`、`INFRASTRUCTURE_ERROR`、`drainChildren` 或 `roots is not`。
+- 最终输出：
+
+```json
+{"ok":true,"dshVersion":"0.2.2-rc.1","runtimePackage":"@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1","desktopBuildHashMatch":true,"installWithoutExemption":true,"bundleSelected":true,"panelOpened":true,"hostQueryRendered":true,"settingsRendered":true}
+```
+
+- 证据：`.cache/compat/rc1-out/keystone-list.png`、`keystone-settings.png`、`result.json`、`manifest.json`、`bundle.sha256`；脚本 `.cache/compat/verify-rc1.sh`、Dockerfile `.cache/compat/Dockerfile.desktop-rc1`；镜像通过 `.cache/compat/extract-asar-dsh.mjs` 从 app.asar 提取的 `dsh/` 子树构建（提取树在验证后清理，镜像保留）。
+
+## 精确 desktop 运行时（Electron-as-Node + 真实数据）
+
+- 用 desktop 的 Electron 44.7.0 以 `ELECTRON_RUN_AS_NODE=1` 运行 app.asar 内的 dsh 0.2.2-rc.1，Node 24.21.0；独立 `DSH_HOME`，安装 0.4.2 源码（link），不授予 exemption。
+- 将既有 UI 夹具数据库复制到独立 HOME，并把 `projects.workspace_root`/`data_path` 与尝试的 `projectRoot` 重写到该 HOME 的真实目录；这是测试夹具适配，不改变插件业务逻辑。
+- 实际渲染：工程列表 2 个工程；打开第一个工程后概览（阶段、需要你处理、成果）、工作、交付、记录、设置页均正常；日期为本地 `YYYY-MM-DD HH:mm`；无 `INFRASTRUCTURE_ERROR`。截图：`.cache/compat/host-verify/01-project-list.png`、`02-overview.png`、`03-records.png`、`04-settings.png`。
+- 这是对 desktop 的 dsh 宿主与 Web 客户端的验证，不是 desktop Electron 窗口/GTK 路径的启动验证；本轮没有重启用户的 desktop GUI。
+
+## 独立复审
+
+| 轮次 | 结论 | 证据 |
+|---|---|---|
+| 深度复审 r01 | 第一轮 **NOT_READY**：desktop 冷停止误用整树 `drainDescendants` 会让继续中的主会话关闭子代理准入；归档滞后；崩溃章节声称“插件空闲”与会话证据矛盾。修复后复核 **READY_WITH_NOTES**：无 `src/` 级 P1，剩余 P2 为文档旧句并已修正。 | `.changes/keystone-0.4.2-desktop-compat/reviews/r01-independent.md` |
+| 简化复审 r01 | **SIMPLIFY** → 删除整树分支、dead payload、重复授权映射与 dead `signal`，合并冷停止测试；复核 **KEEP_AS_IS**。 | 同上 |
+
+## 未覆盖与边界
+
+- 容器和精确运行时都没有模型凭据：真实成功执行、运行中状态、停止成功后的交付、原生模型端到端路径未实测。`drainChildren` 回退用真实服务接口形状的夹具覆盖，不等同于真实 spawn 子会话在 desktop 进程内的释放。
+- desktop 缺少 `drainChildren()` 时，冷停止只能中断确切子会话并把尝试保留为 `unknown`；宿主没有公开的“按子会话 dispose”API，不能把中断当作已结束，后续仍需核对。
+- 没有在 desktop Electron 窗口内重新安装/重启验证，也没有复现或重跑导致 2026-11-05 崩溃的 CDP 探测；desktop 主进程/GTK 崩溃路径不在 Docker 的 `dsh web` 范围内。
+- desktop 构建与 npm 0.2.2-rc.1 的 API 差异只按插件实际使用面核对；future 0.2.2 预发布若再改 API，仍需按同一方法确认。
+- Docker 默认英文界面；中文界面在同一 client 代码上已由 0.4.1 的历史中文验证覆盖，本轮未在容器内切换语言再跑一遍。
+- 容器 Node 24.22.2 与 desktop 24.21.0 的补丁级差异未单独做 A/B；dsh 代码与 desktop 完全相同。
+- 无 commit/push/远程发布；0.4.1 归档与源码基线保留，可回装。

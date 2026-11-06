@@ -1,0 +1,22 @@
+{
+  "format": "native-output-verification",
+  "version": 1,
+  "verifiedBy": "delivery-engineer",
+  "node": "24.21.0",
+  "method": "Read complete original JSON; parse and compare bytes and SHA-256 using Node fs and crypto; compare canonical archive byte for byte",
+  "source": ".keystone/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+  "archive": ".changes/keystone-v1/reviews/materials/native-smoke-output-r01.json",
+  "attemptId": "attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f",
+  "childSessionId": "1bd7f227-bdec-4f10-95e2-40ec4247511a",
+  "stopReason": "completed",
+  "expectedText": "KEYSTONE_SMOKE_OK\ncwd: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+  "originalBytes": 354,
+  "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+  "validJson": true,
+  "byteIdentical": true,
+  "exitCode": 0,
+  "status": "verified",
+  "fidelity": "exact",
+  "archiveCorrection": "Initial copy omitted one terminal newline and failed byte comparison (exit 1, 353 bytes); restored the newline and reran the exact-byte check successfully.",
+  "limits": ["Execution completion alone does not establish Task acceptance or Requirement delivery.", "No Keystone business mutations were performed by delivery-engineer."]
+}

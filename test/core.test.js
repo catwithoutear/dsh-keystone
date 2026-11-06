@@ -1,0 +1,827 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SqliteStore } from '../src/store.js';
+import { KeystoneEngine } from '../src/engine.js';
+import { KeystoneError } from '../src/errors.js';
+import { DEFAULT_TEMPLATE } from '../src/templates.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const leader = { kind: 'agent', sessionId: 'leader' };
+const runtime = { kind: 'runtime', sessionId: 'leader' };
+const user = { kind: 'user', sessionId: 'leader', commandId: 'user-command' };
+const code = expected => error => error instanceof KeystoneError && error.code === expected;
+const boundary = (title = 'Scope') => ({ title, goal: `${title} observable outcome`, scope: `${title} responsibility`, nonGoals: ['No duplicate scheduler or UI'], acceptance: [`${title} works`], qualityChecks: [] });
+
+let fixtureSerial = 0;
+function setup(t, { mode = 'autonomous', checkpoints = [], delivery = { kind: 'documents', target: 'reviewable documents' }, template, store: sharedStore } = {}) {
+  const store = sharedStore ?? new SqliteStore(':memory:');
+  if (!sharedStore) t.after(() => store.close());
+  const engine = new KeystoneEngine(store);
+  const prefix = ++fixtureSerial;
+  let serial = 0;
+  const created = engine.execute({ action: 'create_requirement', requestId: `intent-${prefix}-${++serial}`, data: { ...boundary('Requirement'),
+    policy: { mode, checkpoints }, delivery, shared: 'contract version one', ...(template ? { template } : {}) } }, leader);
+  const requirementId = created.requirementId;
+  const r = () => engine.query({ view: 'requirement', requirementId }).result.requirement;
+  const request = (action, data, overrides = {}) => ({ action, requirementId, expectedRevision: r().revision, requestId: `intent-${prefix}-${++serial}`, data, ...overrides });
+  const run = (action, data, actor = leader, overrides = {}, facts) => engine.execute(request(action, data, overrides), actor, facts);
+  const stage = (key, storyId = null) => r().stages.find(s => s.stageKey === key && s.storyId === storyId);
+  const story = title => run('add_story', boundary(title)).result.entity;
+  const artifact = (stageId, taskId) => run('register_artifact', { stageId, ...(taskId ? { taskId } : {}), kind: 'document', title: 'Discoverable result', uri: 'file:///result.txt', content: 'Verified result' }).result.entity;
+  const verify = (targetType, targetId, check, result = 'passed', reason) => {
+    const current = r();
+    const targets = { requirement: [current], story: current.stories, task: current.tasks, stage: current.stages, integration: current.integrations };
+    const target = targets[targetType].find(value => value.id === targetId);
+    return run('record_verification', { targetType, targetId, targetVersion: targetType === 'stage' ? target.contentVersion : target.version,
+      check, result, evidence: 'independent executable evidence', ...(reason ? { reason } : {}) }).result.entity;
+  };
+  const approve = stageId => {
+    const current = r(); const s = current.stages.find(s => s.id === stageId);
+    if (s.status !== 'waiting_confirmation') return;
+    const cp = current.checkpoints.findLast(cp => cp.stageId === stageId && cp.reportId === s.reportId);
+    return run('checkpoint_decide', { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion, decision: 'approved', reason: 'Reviewed this exact report' }, user);
+  };
+  const report = (stageId, verificationIds = []) => {
+    const current = r();
+    const stage = current.stages.find(s => s.id === stageId);
+    const artifactIds = current.artifacts.filter(a => a.stageId === stageId && a.iteration === stage.iteration && a.applicable !== false
+      && (!a.taskId || current.tasks.find(task => task.id === a.taskId)?.submittedArtifactIds?.includes(a.id))
+      && !current.artifacts.some(newer => newer.supersedes === a.id)).map(a => a.id);
+    return run('report_stage', { stageId, summary: 'Stage outcome', results: 'Observable results saved',
+      artifactIds, verificationIds, risks: [], nextSteps: 'Proceed to the next applicable activity' }).result.entity;
+  };
+  const finish = (key, storyId = null, verificationIds = [], approveNow = true) => {
+    const s = stage(key, storyId);
+    if (s.status === 'pending') run('start_stage', { stageId: s.id });
+    if (!r().artifacts.some(a => a.stageId === s.id)) artifact(s.id);
+    report(s.id, verificationIds);
+    const receipt = run('advance_stage', { stageId: s.id });
+    if (approveNow) approve(s.id);
+    return receipt;
+  };
+  const shared = () => { finish('scope'); run('skip_stage', { stageId: stage('design').id, reason: 'No separate architecture work applies' }); approve(stage('design').id); };
+  const task = (stageId, extras = {}) => run('add_task', { ...boundary('Task'), stageId, inputs: 'Effective shared inputs', outputs: 'Reviewable result', assignee: 'specialist', ...extras }).result.entity;
+  const accept = taskId => {
+    const current = r().tasks.find(t => t.id === taskId);
+    const a = artifact(current.stageId, taskId);
+    run('submit_task', { taskId, summary: 'Ready for independent review', artifactIds: [a.id] });
+    run('review_task', { taskId, decision: 'accepted', summary: 'Checked current result', checks: [...current.acceptance, ...current.qualityChecks].map(criterion => ({ criterion, result: 'passed', evidence: 'Checked known expected output' })) });
+    return r().verifications.filter(v => v.targetType === 'task' && v.targetId === taskId && v.targetVersion === current.version).map(v => v.id);
+  };
+  const reserve = (taskId, extra = {}, actor = runtime, overrides = {}) => run('_reserve_attempt', { taskId, childSessionId: `child-${prefix}-${++serial}`,
+    parentSessionId: actor.sessionId, projectRoot: '/project', provider: 'spawn', cwd: '/project', baseline: {}, ...extra }, actor, overrides).result.entity;
+  return { store, engine, requirementId, r, run, request, stage, story, artifact, verify, approve, report, finish, shared, task, accept, reserve };
+}
+
+for (const policy of [
+  { mode: 'every_stage', checkpoints: [] },
+  { mode: 'selected_stages', checkpoints: ['validation', 'delivery'] },
+  { mode: 'autonomous', checkpoints: [] },
+]) test(`full document delivery honors ${policy.mode}, with execution/acceptance kept separate`, t => {
+  const f = setup(t, policy); const story = f.story('Story A'); f.shared();
+  const implementation = f.stage('implementation', story.id); f.run('start_stage', { stageId: implementation.id });
+  const task = f.task(implementation.id, { qualityChecks: ['quality check'] });
+  const a = f.artifact(implementation.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'Submitted, not accepted', artifactIds: [a.id] });
+  assert.equal(f.r().tasks[0].status, 'submitted');
+  f.report(implementation.id);
+  assert.throws(() => f.run('advance_stage', { stageId: implementation.id }), code('DEPENDENCY_UNMET'));
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Criteria checked', checks: [
+    { criterion: 'Task works', result: 'passed', evidence: 'Known expected result' },
+    { criterion: 'quality check', result: 'not_applicable', evidence: '', reason: 'Document only; no executable runtime' },
+  ] });
+  const taskVerifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
+  f.finish('implementation', story.id, taskVerifications);
+  const storyCheck = f.verify('story', story.id, 'Story A works');
+  f.finish('validation', story.id, [storyCheck.id]);
+  f.run('complete_story', { storyId: story.id, summary: 'Story delivery definition met' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works');
+  f.finish('delivery', null, [overall.id]);
+  const deliveryArtifact = f.r().artifacts.find(a => a.stageId === f.stage('delivery').id);
+  f.run('deliver_requirement', { summary: 'Configured document result delivered', artifactIds: [deliveryArtifact.id], verificationIds: [overall.id] });
+  assert.equal(f.r().status, 'delivered');
+  assert.equal(f.r().tasks[0].status, 'accepted');
+  assert.ok(f.r().stages.every(s => ['completed', 'skipped'].includes(s.status)));
+  if (policy.mode === 'autonomous') {
+    assert.equal(f.r().checkpoints.length, 0);
+    assert.ok(f.r().stages.every(s => s.completionBasis.kind === 'policy'));
+  } else assert.ok(f.r().checkpoints.every(cp => cp.decision === 'approved' && cp.source.commandId));
+});
+
+test('selected checkpoints do not insert an implicit final approval', t => {
+  const f = setup(t, { mode: 'selected_stages', checkpoints: ['design'] });
+  f.finish('scope');
+  f.run('skip_stage', { stageId: f.stage('design').id, reason: 'N/A, but selected checkpoint still required' });
+  assert.equal(f.stage('design').status, 'waiting_confirmation');
+  assert.throws(() => f.run('start_stage', { stageId: f.stage('delivery').id }), code('DEPENDENCY_UNMET'));
+  f.approve(f.stage('design').id);
+  assert.equal(f.stage('design').status, 'skipped');
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works');
+  f.finish('delivery', null, [overall.id]);
+  assert.equal(f.stage('delivery').completionBasis.kind, 'policy');
+  assert.equal(f.r().checkpoints.length, 1);
+});
+
+test('one Story waiting for approval does not stop an independent Story or stale its confirmation', t => {
+  const f = setup(t, { mode: 'every_stage' }); const a = f.story('A'), b = f.story('B'); f.shared();
+  f.finish('implementation', a.id, [], false);
+  assert.equal(f.stage('implementation', a.id).status, 'waiting_confirmation');
+  assert.throws(() => f.run('start_stage', { stageId: f.stage('validation', a.id).id }), code('DEPENDENCY_UNMET'));
+  f.run('start_stage', { stageId: f.stage('implementation', b.id).id });
+  f.task(f.stage('implementation', b.id).id);
+  f.approve(f.stage('implementation', a.id).id);
+  assert.equal(f.stage('implementation', a.id).status, 'completed');
+  assert.equal(f.stage('implementation', b.id).status, 'active');
+});
+
+test('optional skip requires reason, satisfied prerequisites and no required tasks; mandatory stages cannot be skipped', t => {
+  const f = setup(t);
+  assert.throws(() => f.run('skip_stage', { stageId: f.stage('scope').id, reason: 'shortcut' }), code('STAGE_BLOCKED'));
+  assert.throws(() => f.run('skip_stage', { stageId: f.stage('design').id, reason: 'too early' }), code('DEPENDENCY_UNMET'));
+  f.finish('scope'); f.task(f.stage('design').id);
+  assert.throws(() => f.run('skip_stage', { stageId: f.stage('design').id, reason: 'required task exists' }), code('STAGE_BLOCKED'));
+  assert.equal(f.stage('design').status, 'pending');
+});
+
+test('verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence', t => {
+  const f = setup(t, { mode: 'every_stage' }); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); f.artifact(s.id);
+  const before = f.stage('implementation', story.id);
+  const verification = f.verify('stage', s.id, 'smoke');
+  const after = f.stage('implementation', story.id);
+  assert.equal(after.contentVersion, before.contentVersion);
+  assert.equal(after.evidenceVersion, before.evidenceVersion + 1);
+  assert.equal(verification.targetVersion, after.contentVersion);
+  f.report(s.id, [verification.id]); f.run('advance_stage', { stageId: s.id });
+  const cp = f.r().checkpoints.at(-1);
+  const failure = f.verify('stage', s.id, 'smoke', 'failed');
+  assert.throws(() => f.run('checkpoint_decide', { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion, decision: 'approved', reason: 'Old report' }, user), code('STALE_REPORT'));
+  f.report(s.id, [failure.id]);
+  assert.throws(() => f.run('advance_stage', { stageId: s.id }), code('CHECK_FAILED'));
+  assert.equal(f.r().checkpoints.at(-1).decision, 'pending');
+});
+
+test('checkpoint decisions are user-only; forged source fields and old report versions fail', t => {
+  const f = setup(t, { mode: 'every_stage' }); f.finish('scope', null, [], false);
+  const cp = f.r().checkpoints[0];
+  const data = { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion, decision: 'approved', reason: 'Explicit user approval' };
+  assert.throws(() => f.run('checkpoint_decide', data), code('USER_ONLY'));
+  assert.throws(() => f.run('checkpoint_decide', data, { kind: 'user', sessionId: 'leader' }), code('USER_ONLY'));
+  assert.throws(() => f.run('checkpoint_decide', { ...data, source: { kind: 'user' } }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('checkpoint_decide', { ...data, reportVersion: cp.reportVersion + 1 }, user), code('STALE_REPORT'));
+  f.run('checkpoint_decide', { ...data, decision: 'deferred' }, user);
+  assert.equal(f.stage('scope').status, 'waiting_confirmation');
+  f.run('checkpoint_decide', data, { ...user, commandId: 'later-command' });
+  assert.equal(f.stage('scope').status, 'completed');
+  assert.equal(f.r().checkpoints[0].decisionHistory.length, 2);
+});
+
+test('Story milestone dependencies wait for the named stage, not entire Story, and cycles are atomic refusals', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B');
+  f.run('add_dependency', { kind: 'story', fromId: a.id, toId: b.id, stageKey: 'implementation' });
+  const revision = f.r().revision;
+  assert.throws(() => f.run('add_dependency', { kind: 'story', fromId: b.id, toId: a.id }), code('CYCLE'));
+  assert.equal(f.r().revision, revision); assert.deepEqual(f.r().stories.find(s => s.id === b.id).dependencies, []);
+  f.shared();
+  assert.throws(() => f.run('start_stage', { stageId: f.stage('implementation', a.id).id }), code('DEPENDENCY_UNMET'));
+  f.finish('implementation', b.id);
+  assert.notEqual(f.r().stories.find(s => s.id === b.id).status, 'completed');
+  f.run('start_stage', { stageId: f.stage('implementation', a.id).id });
+  assert.equal(f.stage('implementation', a.id).status, 'active');
+});
+
+test('task dependency requires acceptance, and task graph cycles are rejected', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const stage = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: stage.id });
+  const a = f.task(stage.id), b = f.task(stage.id, { dependencies: [a.id] });
+  assert.throws(() => f.reserve(b.id), code('DEPENDENCY_UNMET'));
+  assert.throws(() => f.run('add_dependency', { kind: 'task', fromId: a.id, toId: b.id }), code('CYCLE'));
+  const art = f.artifact(stage.id, a.id); f.run('submit_task', { taskId: a.id, summary: 'not reviewed', artifactIds: [art.id] });
+  assert.throws(() => f.reserve(b.id), code('DEPENDENCY_UNMET'));
+  f.run('review_task', { taskId: a.id, decision: 'accepted', summary: 'reviewed', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Checked output' }] });
+  const attempt = f.reserve(b.id); assert.equal(attempt.taskId, b.id);
+});
+
+test('task reviews require complete checks and artifacts, preserve changes requested, and forbid N/A acceptance', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { qualityChecks: ['quality'] });
+  assert.throws(() => f.run('submit_task', { taskId: task.id, summary: 'empty claim', artifactIds: [] }), code('MISSING_ARTIFACT'));
+  const a = f.artifact(s.id, task.id); f.run('submit_task', { taskId: task.id, summary: 'result', artifactIds: [a.id] });
+  assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'no checks', checks: [] }), code('CHECK_FAILED'));
+  assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'N/A acceptance', checks: [
+    { criterion: 'Task works', result: 'not_applicable', evidence: '', reason: 'cannot skip requirement' },
+    { criterion: 'quality', result: 'passed', evidence: 'checked' },
+  ] }), code('CHECK_FAILED'));
+  f.run('review_task', { taskId: task.id, decision: 'changes_requested', summary: 'Needs correction', checks: [{ criterion: 'Task works', result: 'failed', evidence: 'Reproducer' }] });
+  assert.equal(f.r().tasks[0].status, 'planned'); assert.equal(f.r().tasks[0].version, 2);
+  assert.equal(f.r().verifications[0].result, 'failed');
+  assert.throws(() => f.run('submit_task', { taskId: task.id, summary: 'reuse obsolete artifact', artifactIds: [a.id] }), code('MISSING_ARTIFACT'));
+});
+
+test('scoped baseline changes affect only declared Stories and their actual dependents', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'), c = f.story('C');
+  f.run('add_dependency', { kind: 'story', fromId: c.id, toId: a.id, stageKey: 'implementation' }); f.shared();
+  f.run('start_stage', { stageId: f.stage('implementation', a.id).id }); f.run('start_stage', { stageId: f.stage('implementation', b.id).id });
+  const ta = f.task(f.stage('implementation', a.id).id), tb = f.task(f.stage('implementation', b.id).id);
+  const oldB = f.stage('implementation', b.id);
+  f.run('update_requirement', { shared: 'contract version two', reason: 'A contract correction', impactStoryIds: [a.id] });
+  const r = f.r();
+  assert.equal(r.version, 2); assert.equal(r.shared.version, 2);
+  assert.equal(r.tasks.find(t => t.id === ta.id).needsReassessment, true);
+  assert.equal(r.tasks.find(t => t.id === tb.id).needsReassessment, false);
+  assert.equal(f.stage('implementation', b.id).contentVersion, oldB.contentVersion);
+  assert.deepEqual(new Set(r.changes.at(-1).impactStoryIds), new Set([a.id, c.id]));
+  assert.throws(() => f.reserve(ta.id), code('STAGE_BLOCKED'));
+  f.run('acknowledge_task', { taskId: ta.id, reason: 'Updated task against effective contract' });
+  assert.equal(f.r().tasks.find(t => t.id === ta.id).version, 2);
+  assert.equal(f.r().changes.at(-1).previous.shared.content, 'contract version one');
+  f.reserve(tb.id);
+});
+
+test('dispatch context carries full own and adjacent boundaries, global catalog, skills and frozen inputs', t => {
+  const f = setup(t); const a = f.story('Approval'), b = f.story('Execution'); f.shared();
+  const s = f.stage('implementation', a.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { skills: [{ name: 'local-method', version: '2' }] });
+  const context = f.engine.query({ view: 'context', requirementId: f.requirementId, taskId: task.id }).result.context;
+  assert.equal(context.story.scope, 'Approval responsibility');
+  assert.deepEqual(context.story.nonGoals, ['No duplicate scheduler or UI']);
+  assert.equal(context.task.outputs, 'Reviewable result');
+  assert.ok(context.adjacentStories.some(s => s.id === b.id && s.scope === 'Execution responsibility' && s.nonGoals.length));
+  assert.equal(context.storyDirectory.length, 2);
+  assert.deepEqual(context.skills, [{ name: 'local-method', version: '2' }]);
+  const attempt = f.reserve(task.id, { runtimeEpoch: 'host-pid:monotonic-origin' });
+  assert.equal(attempt.runtimeEpoch, 'host-pid:monotonic-origin');
+  assert.equal(attempt.requestId.startsWith('intent-'), true);
+  assert.equal(attempt.inputContext.shared.content, 'contract version one');
+  f.run('update_requirement', { shared: 'new contract', reason: 'Change input', impactStoryIds: [a.id] });
+  const saved = f.r().attempts[0];
+  assert.equal(saved.inputContext.shared.content, 'contract version one');
+  assert.deepEqual(saved.skills, [{ name: 'local-method', version: '2' }]);
+});
+
+test('unknown and cancelling attempts keep write responsibility; read-only work may run and retry needs confirmed end', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const a = f.task(s.id), b = f.task(s.id), read = f.task(s.id, { readOnly: true });
+  const first = f.reserve(a.id);
+  f.run('_attempt_status', { attemptId: first.id, status: 'unknown', reason: 'Native acknowledgement missing' }, runtime);
+  assert.throws(() => f.reserve(a.id), code('STAGE_BLOCKED'));
+  assert.throws(() => f.reserve(b.id), code('WORKSPACE_BUSY'));
+  assert.throws(() => f.run('cancel_task', { taskId: a.id, reason: 'Cancel request does not prove stop' }), code('WORKSPACE_BUSY'));
+  f.reserve(read.id);
+  f.run('_attempt_status', { attemptId: first.id, status: 'running', messageId: 'accepted-message', actualCwd: '/project' }, runtime);
+  f.run('_attempt_status', { attemptId: first.id, status: 'cancelling', reason: 'Stop requested' }, runtime);
+  f.run('_attempt_status', { attemptId: first.id, status: 'running' }, runtime);
+  assert.equal(f.r().attempts[0].status, 'cancelling');
+  assert.equal(f.r().attempts[0].messageId, 'accepted-message');
+  assert.throws(() => f.reserve(b.id), code('WORKSPACE_BUSY'));
+  f.run('_settle_attempt', { attemptId: first.id, stopReason: 'interrupted', output: 'Confirmed terminal event' }, runtime);
+  assert.equal(f.r().tasks.find(t => t.id === a.id).status, 'planned');
+  const retry = f.reserve(a.id); assert.equal(retry.ordinal, 2);
+});
+
+test('attempt semantic event keys stay distinct; late old output cannot overwrite a newer running attempt', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id); const old = f.reserve(task.id);
+  f.run('_attempt_status', { attemptId: old.id, status: 'running' }, runtime, { requestId: `${old.id}:launch-running` });
+  f.run('_attempt_status', { attemptId: old.id, status: 'unknown', reason: 'Observation one' }, runtime, { requestId: `${old.id}:reconcile-one` });
+  f.run('_settle_attempt', { attemptId: old.id, stopReason: 'failed', output: 'Original failure' }, runtime, { requestId: `${old.id}:terminal` });
+  const current = f.reserve(task.id);
+  f.run('_settle_attempt', { attemptId: old.id, stopReason: 'completed', output: 'Late old result' }, runtime, { requestId: `${old.id}:late-observation` });
+  assert.equal(f.r().tasks[0].status, 'running');
+  assert.equal(f.r().attempts.find(a => a.id === old.id).status, 'failed');
+  assert.equal(f.r().attempts.find(a => a.id === old.id).lateResults[0].output, 'Late old result');
+  assert.equal(f.r().artifacts.at(-1).applicable, false);
+  const terminal = f.request('_settle_attempt', { attemptId: current.id, stopReason: 'completed', output: 'New result', outputUri: 'file:///project/.keystone/outputs/result.json', outputMeta: { sha256: 'b'.repeat(64), originalBytes: 100000, truncated: true } }, { requestId: `${current.id}:terminal` });
+  const receipt = f.engine.execute(terminal, runtime);
+  assert.equal(f.r().tasks[0].status, 'submitted');
+  assert.equal(receipt.result.entity.outputMeta.originalBytes, 100000);
+  assert.equal(f.r().artifacts.at(-1).outputMeta.truncated, true);
+  const count = f.r().artifacts.length;
+  const replay = f.engine.execute({ ...terminal, expectedRevision: f.r().revision }, runtime);
+  assert.deepEqual(replay, receipt); assert.equal(f.r().artifacts.length, count);
+});
+
+test('leader transfer rejects old planning and receipt replays but preserves old-parent terminal facts', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const request = f.request('add_task', { ...boundary('Task'), stageId: s.id, inputs: '', outputs: 'Result', assignee: 'specialist' });
+  const task = f.engine.execute(request, leader).result.entity;
+  const attempt = f.reserve(task.id);
+  f.run('transfer_leader', { newSessionId: 'new-leader', reason: 'User transferred coordination' }, user);
+  assert.throws(() => f.engine.execute({ ...request, expectedRevision: f.r().revision }, leader), code('NOT_LEADER'));
+  assert.throws(() => f.run('add_story', boundary('Unauthorized')), code('NOT_LEADER'));
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Original native result retained' }, runtime);
+  assert.equal(f.r().attempts[0].status, 'completed');
+  assert.equal(f.r().tasks[0].status, 'submitted');
+  assert.throws(() => f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Forged owner' }, { kind: 'runtime', sessionId: 'new-leader' }), code('FORBIDDEN'));
+});
+
+test('child tools may write only the latest bound task and cannot plan or approve', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
+  const sa = f.stage('implementation', a.id); f.run('start_stage', { stageId: sa.id });
+  const task = f.task(sa.id); const attempt = f.reserve(task.id); const child = { kind: 'agent', sessionId: attempt.childSessionId };
+  const artifact = f.run('register_artifact', { stageId: sa.id, taskId: task.id, kind: 'document', title: 'Child result', uri: 'file:///result' }, child).result.entity;
+  f.run('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, check: 'Task works', result: 'passed', evidence: 'Observed expected value' }, child);
+  f.run('record_issue', { taskId: task.id, title: 'Adjacent contract', detail: 'Needs leader decision', severity: 'advisory', owner: 'leader' }, child);
+  f.run('submit_task', { taskId: task.id, attemptId: attempt.id, summary: 'Submitted', artifactIds: [artifact.id] }, child);
+  assert.throws(() => f.run('add_story', boundary('Forbidden'), child), code('NOT_LEADER'));
+  assert.throws(() => f.run('register_artifact', { stageId: f.stage('implementation', b.id).id, taskId: task.id, kind: 'document', title: 'Cross boundary', uri: 'file:///bad' }, child), code('FORBIDDEN'));
+  assert.throws(() => f.run('record_verification', { targetType: 'requirement', targetId: f.requirementId, targetVersion: 1, check: 'Requirement works', result: 'passed', evidence: 'Claim' }, child), code('NOT_LEADER'));
+  assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Self acceptance', checks: [] }, child), code('NOT_LEADER'));
+});
+
+test('running input changes cannot be silently overwritten; obsolete success is retained but not accepted', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id), attempt = f.reserve(task.id);
+  assert.throws(() => f.run('update_task', { taskId: task.id, goal: 'New input', reason: 'Would mutate live work' }), code('WORKSPACE_BUSY'));
+  f.run('update_requirement', { shared: 'changed baseline', reason: 'New agreement', impactStoryIds: [story.id] });
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Old input result' }, runtime);
+  assert.equal(f.r().attempts[0].status, 'completed');
+  assert.equal(f.r().tasks[0].status, 'planned'); assert.equal(f.r().tasks[0].needsReassessment, true);
+  assert.equal(f.r().artifacts.at(-1).applicable, false);
+  f.run('acknowledge_task', { taskId: task.id, reason: 'Explicitly reassessed inputs' });
+  assert.equal(f.r().tasks[0].version, 2);
+  assert.equal(f.r().tasks[0].needsReassessment, false);
+});
+
+test('blocking issues and coordinated resolution are retained and stale old reports', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); f.artifact(s.id); f.report(s.id);
+  const issue = f.run('record_issue', { stageId: s.id, title: 'Contract conflict', detail: 'Two owners disagree', severity: 'blocking', owner: 'leader' }).result.entity;
+  assert.throws(() => f.run('advance_stage', { stageId: s.id }), code('STAGE_BLOCKED'));
+  f.run('resolve_issue', { issueId: issue.id, resolution: 'Explicit ownership selected using interface evidence', decision: 'A owns the state rule; B owns dispatch' });
+  assert.equal(f.r().issues[0].status, 'resolved'); assert.equal(f.r().decisions[0].issueId, issue.id);
+  assert.throws(() => f.run('advance_stage', { stageId: s.id }), code('STALE_REPORT'));
+  f.report(s.id); f.run('advance_stage', { stageId: s.id }); assert.equal(f.stage('implementation', story.id).status, 'completed');
+});
+
+test('completed-stage content requires explicit reopen; reports and checkpoint history remain immutable', t => {
+  const f = setup(t); f.finish('scope'); const original = f.r().reports[0];
+  assert.throws(() => f.artifact(f.stage('scope').id), code('STAGE_BLOCKED'));
+  f.run('reopen_stage', { stageId: f.stage('scope').id, reason: 'Rework with retained history' });
+  assert.equal(f.stage('scope').iteration, 2); assert.equal(f.stage('scope').status, 'active');
+  f.artifact(f.stage('scope').id); f.report(f.stage('scope').id); f.run('advance_stage', { stageId: f.stage('scope').id });
+  assert.deepEqual(f.r().reports[0], original); assert.equal(f.r().reports[1].version, 2);
+});
+
+test('host facts are outside the public intent hash and authorized receipt replay precedes fresh Git observations', t => {
+  const f = setup(t); const story = f.story('A');
+  const request = f.request('bind_workspace', { storyId: story.id, path: '/project/worktree' });
+  assert.throws(() => f.engine.execute(request, user), code('HOST_OPERATION_REQUIRED'));
+  const workspace = { path: '/project/worktree', commonDir: '/project/.git', repository: '/project', branch: 'story-a', head: 'a'.repeat(40), verifiedAt: '2026-11-03T00:00:00Z' };
+  const receipt = f.engine.execute(request, user, { workspace });
+  const replay = f.engine.execute({ ...request, expectedRevision: f.r().revision }, { ...user, commandId: 'new-command' }, { workspace: { ...workspace, verifiedAt: '2026-11-04T00:00:00Z' } });
+  assert.deepEqual(replay, receipt); assert.equal(f.r().workspaces.length, 1);
+  assert.deepEqual(f.engine.execute({ ...request, expectedRevision: f.r().revision }, user), receipt);
+  assert.throws(() => f.engine.execute({ ...request, data: { ...request.data, path: '/different' } }, user, { workspace }), code('IDEMPOTENCY_CONFLICT'));
+});
+
+test('workspace/baseline checks and parent/child write-directory overlap are enforced before reservation', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
+  const workspace = { path: '/project/worktree', commonDir: '/project/.git', repository: '/project', branch: 'a', head: 'a'.repeat(40), verifiedAt: 'now' };
+  f.run('_bind_workspace', { storyId: a.id, workspace }, runtime);
+  f.run('_bind_workspace', { storyId: b.id, workspace: { ...workspace, path: '/project/worktree/nested', branch: 'b' } }, runtime);
+  for (const story of [a, b]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+  const ta = f.task(f.stage('implementation', a.id).id), tb = f.task(f.stage('implementation', b.id).id);
+  assert.throws(() => f.reserve(ta.id, { cwd: '/wrong', baseline: workspace }), code('WORKSPACE_MISMATCH'));
+  assert.throws(() => f.reserve(ta.id, { cwd: workspace.path, baseline: { ...workspace, head: 'b'.repeat(40) } }), code('BASELINE_CHANGED'));
+  f.reserve(ta.id, { cwd: workspace.path, baseline: workspace });
+  assert.throws(() => f.reserve(tb.id, { cwd: '/project/worktree/nested', baseline: { ...workspace, path: '/project/worktree/nested', branch: 'b' } }), code('WORKSPACE_BUSY'));
+});
+
+test('integration and overall delivery distinguish local verification, frozen target and stale baselines', t => {
+  const f = setup(t, { delivery: { kind: 'integrated_branch', target: 'candidate' } }); const story = f.story('A'); f.shared();
+  const workspace = { path: '/project/worktree', commonDir: '/project/.git', repository: '/project', branch: 'a', head: 'a'.repeat(40), verifiedAt: 'now' };
+  f.run('_bind_workspace', { storyId: story.id, workspace }, runtime);
+  f.finish('implementation', story.id); const local = f.verify('story', story.id, 'A works'); f.finish('validation', story.id, [local.id]);
+  assert.throws(() => f.run('complete_story', { storyId: story.id, summary: 'Only locally validated' }), code('CHECK_FAILED'));
+  const queueIntent = f.request('queue_integration', { storyId: story.id, sourceCommit: 'a'.repeat(40), targetBranch: 'candidate' });
+  const queueReceipt = f.engine.execute(queueIntent, leader, { queue: { targetCommit: 'c'.repeat(40), targetTree: 'd'.repeat(40), verifiedAt: 'now' } });
+  const queue = queueReceipt.result.entity;
+  assert.equal(queue.status, 'queued');
+  assert.deepEqual(f.engine.execute({ ...queueIntent, expectedRevision: f.r().revision }, leader, { queue: { targetCommit: 'e'.repeat(40), targetTree: 'f'.repeat(40), verifiedAt: 'new observation' } }), queueReceipt);
+  const integrationCheck = f.verify('integration', queue.id, 'combination');
+  const inapplicable = f.verify('integration', queue.id, 'nonexistent platform', 'not_applicable', 'This target has no implementation for that platform');
+  assert.throws(() => f.run('_record_integration', { integrationId: queue.id, targetCommit: 'e'.repeat(40), targetTree: queue.targetTree, verificationIds: [integrationCheck.id], verifiedAt: 'now' }, runtime), code('BASELINE_CHANGED'));
+  f.run('record_integration', { integrationId: queue.id, verificationIds: [integrationCheck.id, inapplicable.id] }, leader, {}, { integration: { targetCommit: queue.targetCommit, targetTree: queue.targetTree, verifiedAt: 'later' } });
+  f.run('complete_story', { storyId: story.id, summary: 'Integrated and combination checked' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works'); f.finish('delivery', null, [integrationCheck.id, inapplicable.id, overall.id]);
+  const final = f.r().artifacts.find(a => a.stageId === f.stage('delivery').id);
+  f.run('deliver_requirement', { summary: 'Real target snapshot supplied by host', artifactIds: [final.id], verificationIds: [overall.id] });
+  assert.equal(f.r().status, 'delivered');
+  f.run('_stale_integration', { integrationId: queue.id, reason: 'Host observed a changed target' }, runtime);
+  assert.equal(f.r().status, 'active'); assert.equal(f.r().integrations[0].status, 'stale');
+  assert.throws(() => f.run('deliver_requirement', { summary: 'Cannot reuse old target', artifactIds: [final.id], verificationIds: [overall.id] }), code('DEPENDENCY_UNMET'));
+});
+
+test('query receipts, bounded pagination and precise detail views expose persisted facts without state changes', t => {
+  const f = setup(t); f.finish('scope');
+  const revision = f.r().revision;
+  const contract = f.engine.query({ view: 'contract', action: 'submit_task' }); assert.equal(contract.result.action, 'submit_task');
+  assert.equal(f.engine.query({ view: 'templates' }).result.templates[0].id, 'keystone-default');
+  const overview = f.engine.query({ view: 'overview', limit: 1 }); assert.equal(overview.result.total, 1); assert.equal(overview.result.hasMore, false);
+  const page = f.engine.query({ view: 'history', requirementId: f.requirementId, limit: 1 }); assert.equal(page.result.hasMore, true); assert.equal(page.result.history.length, 1);
+  const artifact = f.r().artifacts[0];
+  assert.equal(f.engine.query({ view: 'artifact', requirementId: f.requirementId, artifactId: artifact.id }).result.artifact.content, 'Verified result');
+  const report = f.r().reports[0]; assert.equal(f.engine.query({ view: 'report', requirementId: f.requirementId, reportId: report.id }).result.report.id, report.id);
+  assert.equal(f.r().revision, revision);
+});
+
+for (const stopReason of ['max-tokens', 'refusal']) test(`native terminal ${stopReason} releases responsibility as failed, not unknown`, t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id), attempt = f.reserve(task.id);
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason, output: 'Native explicit terminal evidence' }, runtime);
+  assert.equal(f.r().attempts[0].status, 'failed'); assert.equal(f.r().attempts[0].stopReason, stopReason);
+  assert.equal(f.r().tasks[0].status, 'planned'); assert.equal(f.reserve(task.id).ordinal, 2);
+});
+
+test('a new failed check invalidates full-Story prerequisites but not unrelated or already-attained milestone dependencies', t => {
+  const f = setup(t); const source = f.story('Source'), dependent = f.story('Dependent'), unrelated = f.story('Unrelated'), milestone = f.story('Milestone');
+  f.run('add_dependency', { kind: 'story', fromId: dependent.id, toId: source.id });
+  f.run('add_dependency', { kind: 'story', fromId: milestone.id, toId: source.id, stageKey: 'implementation' }); f.shared();
+  const sourceImpl = f.stage('implementation', source.id); f.run('start_stage', { stageId: sourceImpl.id });
+  const sourceTask = f.task(sourceImpl.id); const taskChecks = f.accept(sourceTask.id); f.finish('implementation', source.id, taskChecks);
+  const sourceCheck = f.verify('story', source.id, 'Source works'); f.finish('validation', source.id, [sourceCheck.id]); f.run('complete_story', { storyId: source.id, summary: 'Completed on current evidence' });
+  for (const story of [dependent, unrelated, milestone]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+  const blocked = f.task(f.stage('implementation', dependent.id).id);
+  const independentTask = f.task(f.stage('implementation', unrelated.id).id, { readOnly: true });
+  const milestoneTask = f.task(f.stage('implementation', milestone.id).id, { readOnly: true });
+  const oldContent = f.stage('validation', source.id).contentVersion;
+  const failed = f.verify('story', source.id, 'Source works', 'not_run');
+  assert.equal(failed.targetVersion, f.r().stories.find(s => s.id === source.id).version);
+  assert.equal(f.stage('validation', source.id).contentVersion, oldContent);
+  assert.throws(() => f.reserve(blocked.id), error => ['DEPENDENCY_UNMET', 'STAGE_BLOCKED'].includes(error.code));
+  f.reserve(independentTask.id); f.reserve(milestoneTask.id);
+});
+
+test('a failed task check after Story completion blocks dependent Story dispatch', t => {
+  const f = setup(t); const source = f.story('Source'), dependent = f.story('Dependent');
+  f.run('add_dependency', { kind: 'story', fromId: dependent.id, toId: source.id }); f.shared();
+  const stage = f.stage('implementation', source.id); f.run('start_stage', { stageId: stage.id });
+  const task = f.task(stage.id); const checks = f.accept(task.id); f.finish('implementation', source.id, checks);
+  const storyCheck = f.verify('story', source.id, 'Source works'); f.finish('validation', source.id, [storyCheck.id]); f.run('complete_story', { storyId: source.id, summary: 'Completed' });
+  f.run('start_stage', { stageId: f.stage('implementation', dependent.id).id }); const dependentTask = f.task(f.stage('implementation', dependent.id).id);
+  const contentVersion = f.stage('implementation', source.id).contentVersion;
+  f.verify('task', task.id, 'Task works', 'failed');
+  assert.equal(f.stage('implementation', source.id).contentVersion, contentVersion);
+  assert.throws(() => f.reserve(dependentTask.id), error => ['DEPENDENCY_UNMET', 'STAGE_BLOCKED'].includes(error.code));
+});
+
+test('HEAD rebind invalidates only related Story proofs; first planning bind does not bump baseline versions', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
+  const workspace = { path: '/project/a', repository: '/project', commonDir: '/project/.git', branch: 'a', head: 'a'.repeat(40), verifiedAt: 'now' };
+  f.run('_bind_workspace', { storyId: a.id, workspace }, runtime);
+  assert.equal(f.r().stories.find(s => s.id === a.id).version, 1);
+  f.finish('implementation', a.id); const proof = f.verify('story', a.id, 'A works'); f.finish('validation', a.id, [proof.id]); f.run('complete_story', { storyId: a.id, summary: 'A baseline complete' });
+  f.run('start_stage', { stageId: f.stage('implementation', b.id).id }); const unrelated = f.task(f.stage('implementation', b.id).id, { readOnly: true });
+  const bVersion = f.stage('implementation', b.id).contentVersion;
+  f.run('_bind_workspace', { storyId: a.id, workspace: { ...workspace, head: 'b'.repeat(40), verifiedAt: 'later' } }, runtime);
+  assert.equal(f.r().stories.find(s => s.id === a.id).version, 2);
+  assert.equal(f.r().stories.find(s => s.id === a.id).needsReassessment, true);
+  assert.equal(f.stage('implementation', b.id).contentVersion, bVersion);
+  assert.throws(() => f.run('complete_story', { storyId: a.id, summary: 'Must not reuse old HEAD proof' }), code('STAGE_BLOCKED'));
+  f.reserve(unrelated.id);
+});
+
+test('host-facts public actions cannot mutate a delivered requirement before explicit reopen', t => {
+  const f = setup(t); const optional = f.run('add_story', { ...boundary('Optional'), required: false }).result.entity;
+  f.shared(); const overall = f.verify('requirement', f.requirementId, 'Requirement works'); f.finish('delivery', null, [overall.id]);
+  const final = f.r().artifacts.find(a => a.stageId === f.stage('delivery').id); f.run('deliver_requirement', { summary: 'Delivered', artifactIds: [final.id], verificationIds: [overall.id] });
+  const workspace = { path: '/project/a', repository: '/project', commonDir: '/project/.git', branch: 'a', head: 'a'.repeat(40), verifiedAt: 'now' };
+  assert.throws(() => f.run('bind_workspace', { storyId: optional.id, path: workspace.path }, leader, {}, { workspace }), code('STAGE_BLOCKED'));
+  assert.equal(f.r().status, 'delivered');
+});
+
+test('trusted user recovery can decide and take over from a different real session, but cannot plan before takeover', t => {
+  const f = setup(t, { mode: 'every_stage' }); f.finish('scope', null, [], false);
+  const newcomer = { kind: 'user', sessionId: 'recovery-session', commandId: 'recovery-command' };
+  const cp = f.r().checkpoints[0];
+  f.run('checkpoint_decide', { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion, decision: 'approved', reason: 'Real user reviewed the saved report' }, newcomer);
+  assert.equal(f.stage('scope').status, 'completed');
+  assert.throws(() => f.run('add_story', boundary('Not yet leader'), newcomer), code('NOT_LEADER'));
+  f.run('transfer_leader', { newSessionId: newcomer.sessionId, reason: 'Explicit user recovery takeover' }, newcomer);
+  f.run('add_story', boundary('Recovered'), { kind: 'agent', sessionId: newcomer.sessionId });
+  assert.equal(f.r().leaderSessionId, newcomer.sessionId);
+  assert.throws(() => f.run('add_story', boundary('Old leader')), code('NOT_LEADER'));
+});
+
+test('task dependency outputs are frozen in Attempt input and stale late results cannot be reused', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
+  for (const story of [a, b]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+  const source = f.task(f.stage('implementation', a.id).id); f.accept(source.id);
+  const dependent = f.task(f.stage('implementation', b.id).id, { dependencies: [source.id] });
+  const attempt = f.reserve(dependent.id);
+  assert.equal(attempt.inputVersion.dependencyVersions[0].taskId, source.id);
+  f.run('update_task', { taskId: source.id, goal: 'Corrected upstream result contract', reason: 'Explicit input change' });
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Result based on obsolete source' }, runtime);
+  assert.equal(f.r().tasks.find(t => t.id === dependent.id).status, 'planned');
+  assert.equal(f.r().tasks.find(t => t.id === dependent.id).needsReassessment, true);
+  assert.equal(f.r().artifacts.at(-1).applicable, false);
+});
+
+test('task prerequisites cannot point into an activity that must wait for the blocked task activity', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const early = f.task(f.stage('implementation', story.id).id), late = f.task(f.stage('validation', story.id).id);
+  const revision = f.r().revision;
+  assert.throws(() => f.run('add_dependency', { kind: 'task', fromId: early.id, toId: late.id }), code('DEPENDENCY_UNMET'));
+  assert.equal(f.r().revision, revision);
+});
+
+test('same-store requirements share write ownership and a native child id cannot be reserved twice', t => {
+  const first = setup(t), second = setup(t, { store: first.store });
+  const a = first.story('A'), b = second.story('B'); first.shared(); second.shared();
+  first.run('start_stage', { stageId: first.stage('implementation', a.id).id });
+  second.run('start_stage', { stageId: second.stage('implementation', b.id).id });
+  const writer = first.task(first.stage('implementation', a.id).id);
+  const otherWriter = second.task(second.stage('implementation', b.id).id);
+  const reader = second.task(second.stage('implementation', b.id).id, { readOnly: true });
+  const active = first.reserve(writer.id);
+  first.run('_attempt_status', { attemptId: active.id, status: 'unknown', reason: 'Uncertain native acknowledgement' }, runtime);
+  assert.throws(() => second.reserve(otherWriter.id), code('WORKSPACE_BUSY'));
+  assert.throws(() => second.reserve(reader.id, { childSessionId: active.childSessionId }), code('INVALID_INPUT'));
+  second.reserve(reader.id);
+});
+
+test('an N/A request cannot acquire tasks without explicit reopen and retains the old user report', t => {
+  const f = setup(t, { mode: 'every_stage' }); f.finish('scope');
+  f.run('skip_stage', { stageId: f.stage('design').id, reason: 'Initially N/A' });
+  const original = f.r().reports.at(-1);
+  assert.throws(() => f.task(f.stage('design').id), code('STAGE_BLOCKED'));
+  f.run('reopen_stage', { stageId: f.stage('design').id, reason: 'Design work is now applicable' });
+  f.task(f.stage('design').id);
+  assert.deepEqual(f.r().reports.find(r => r.id === original.id), original);
+  assert.equal(f.stage('design').skipRequested, false);
+});
+
+test('dispatch refuses an oversized complete boundary catalog rather than silently losing other Story scopes', t => {
+  const f = setup(t); const own = f.story('Own');
+  for (let n = 0; n < 9; n++) f.run('add_story', { ...boundary(`Neighbor${n}`), scope: 'x'.repeat(60000) });
+  f.shared(); const stage = f.stage('implementation', own.id); f.run('start_stage', { stageId: stage.id }); const task = f.task(stage.id);
+  assert.throws(() => f.engine.query({ view: 'context', requirementId: f.requirementId, taskId: task.id }), code('INPUT_TOO_LARGE'));
+  const revision = f.r().revision;
+  assert.throws(() => f.reserve(task.id), code('INPUT_TOO_LARGE'));
+  assert.equal(f.r().revision, revision); assert.equal(f.r().attempts.length, 0);
+});
+
+test('full Story prerequisites recursively recheck an already-completed Task-free intermediate Story', t => {
+  const f = setup(t); const source = f.story('Source'), middle = f.story('Middle'), consumer = f.story('Consumer');
+  f.run('add_dependency', { kind: 'story', fromId: middle.id, toId: source.id });
+  f.run('add_dependency', { kind: 'story', fromId: consumer.id, toId: middle.id }); f.shared();
+  for (const story of [source, middle]) {
+    f.finish('implementation', story.id); const check = f.verify('story', story.id, `${story.title} works`);
+    f.finish('validation', story.id, [check.id]); f.run('complete_story', { storyId: story.id, summary: 'Local and prerequisite proof valid' });
+  }
+  f.run('start_stage', { stageId: f.stage('implementation', consumer.id).id });
+  const task = f.task(f.stage('implementation', consumer.id).id);
+  f.verify('story', source.id, 'Source works', 'failed');
+  assert.throws(() => f.reserve(task.id), code('DEPENDENCY_UNMET'));
+});
+
+test('new upstream output cannot be hidden by repeating completion of an old accepted dependent result', t => {
+  const f = setup(t); const a = f.story('Source'), b = f.story('Consumer'); f.shared();
+  for (const story of [a, b]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+  const source = f.task(f.stage('implementation', a.id).id); f.accept(source.id);
+  const dependent = f.task(f.stage('implementation', b.id).id, { dependencies: [source.id] }); const checks = f.accept(dependent.id);
+  f.finish('implementation', b.id, checks); const storyCheck = f.verify('story', b.id, 'Consumer works'); f.finish('validation', b.id, [storyCheck.id]);
+  f.run('complete_story', { storyId: b.id, summary: 'Initial completion was valid' });
+  f.artifact(f.stage('implementation', a.id).id, source.id);
+  assert.throws(() => f.run('complete_story', { storyId: b.id, summary: 'Must recheck actual task dependencies' }), error => ['DEPENDENCY_UNMET', 'STAGE_BLOCKED'].includes(error.code));
+});
+
+test('a real SQLite reopen preserves linked core entities, paused ownership and the exact frozen execution context', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'keystone-core-'));
+  const filename = join(directory, 'facts.sqlite'); let store = new SqliteStore(filename);
+  try {
+    const f = setup(t, { store }); const story = f.story('Durable Story'); f.shared();
+    const stage = f.stage('implementation', story.id); f.run('start_stage', { stageId: stage.id });
+    const task = f.task(stage.id, { skills: [{ name: 'method', version: '3' }] });
+    const attempt = f.reserve(task.id, { runtimeEpoch: 'pid:origin' });
+    f.run('_attempt_status', { attemptId: attempt.id, status: 'unknown', reason: 'No conclusive native acknowledgement' }, runtime);
+    const artifact = f.artifact(stage.id, task.id);
+    const issue = f.run('record_issue', { taskId: task.id, title: 'Boundary question', detail: 'Needs coordination', severity: 'advisory', owner: 'leader' }).result.entity;
+    f.run('record_decision', { title: 'Ownership clarified', reason: 'Examined actual contract', decision: 'Keep runtime outside this Story', storyIds: [story.id], taskIds: [task.id] });
+    const cancelled = f.task(stage.id); f.run('cancel_task', { taskId: cancelled.id, reason: 'Responsibility merged into existing task' });
+    f.run('set_paused', { paused: true, reason: 'Wait for necessary input, not a stop proof' });
+    const before = f.r(); store.close(); store = new SqliteStore(filename);
+    const engine = new KeystoneEngine(store);
+    const after = engine.query({ view: 'requirement', requirementId: f.requirementId }).result.requirement;
+    assert.deepEqual(after, before);
+    assert.equal(after.status, 'paused'); assert.equal(after.attempts[0].status, 'unknown');
+    assert.equal(after.attempts[0].runtimeEpoch, 'pid:origin');
+    assert.equal(after.attempts[0].inputContext.story.scope, 'Durable Story responsibility');
+    assert.deepEqual(after.attempts[0].skills, [{ name: 'method', version: '3' }]);
+    assert.equal(after.issues[0].id, issue.id); assert.equal(after.decisions[0].taskIds[0], task.id);
+    assert.equal(after.tasks.find(t => t.id === cancelled.id).status, 'cancelled');
+    assert.equal(engine.query({ view: 'artifact', requirementId: f.requirementId, artifactId: artifact.id }).result.artifact.content, 'Verified result');
+    assert.equal(engine.query({ view: 'attempt', requirementId: f.requirementId, attemptId: attempt.id }).result.attempt.inputVersion.taskVersion, 1);
+    assert.ok(engine.query({ view: 'history', requirementId: f.requirementId }).result.total > 10);
+  } finally {
+    store.close();
+    assert.equal(resolve(directory), directory); assert.ok(directory.startsWith(join(tmpdir(), 'keystone-core-')));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('C1: old Task versions and non-submitted artifacts cannot cover a current result or human checkpoint', t => {
+  const f = setup(t, { mode: 'every_stage' }); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); const task = f.task(s.id);
+  f.accept(task.id); const old = f.r().artifacts.find(a => a.taskId === task.id);
+  f.run('update_task', { taskId: task.id, goal: 'Version two result', reason: 'Corrected input boundary' });
+  const current = f.artifact(s.id, task.id), unsubmitted = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'Only this exact result is submitted', artifactIds: [current.id] });
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Version two checked', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Current submitted artifact inspected' }] });
+  const verifications = f.r().verifications.filter(v => v.targetId === task.id && v.targetVersion === 2).map(v => v.id);
+  const report = artifactIds => f.run('report_stage', { stageId: s.id, summary: 'Exact current result', results: 'Version two', artifactIds, verificationIds: verifications, risks: [], nextSteps: 'User review' });
+  assert.throws(() => report([old.id]), code('MISSING_ARTIFACT'));
+  assert.throws(() => report([unsubmitted.id]), code('MISSING_ARTIFACT'));
+  assert.throws(() => report([current.id, old.id]), code('MISSING_ARTIFACT'));
+  report([current.id]); f.run('advance_stage', { stageId: s.id }); f.approve(s.id);
+  assert.equal(f.stage('implementation', story.id).status, 'completed');
+  assert.deepEqual(f.r().reports.at(-1).artifactIds, [current.id]);
+  assert.ok(f.r().artifacts.some(a => a.id === old.id));
+});
+
+for (const stopReason of ['failed', 'interrupted']) test(`C1: ${stopReason} Attempt output cannot leak into a same-version retry submission`, t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id), first = f.reserve(task.id), firstChild = { kind: 'agent', sessionId: first.childSessionId };
+  const old = f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'Old partial file', uri: 'file:///old' }, firstChild).result.entity;
+  f.run('submit_task', { taskId: task.id, attemptId: first.id, summary: 'Partial', artifactIds: [old.id] }, firstChild);
+  f.run('_settle_attempt', { attemptId: first.id, stopReason, output: 'Old unsuccessful output' }, runtime);
+  const oldOutput = f.r().artifacts.at(-1);
+  const second = f.reserve(task.id), secondChild = { kind: 'agent', sessionId: second.childSessionId };
+  const current = f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'Current file', uri: 'file:///current' }, secondChild).result.entity;
+  f.run('_settle_attempt', { attemptId: second.id, stopReason: 'completed', output: 'Current output' }, runtime);
+  const currentOutput = f.r().artifacts.at(-1);
+  const savedTask = f.r().tasks.find(t => t.id === task.id);
+  assert.equal(savedTask.version, 1);
+  assert.deepEqual(new Set(savedTask.submittedArtifactIds), new Set([current.id, currentOutput.id]));
+  assert.equal(oldOutput.applicable, false);
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Current retry checked', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Current files and output' }] });
+  const verifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
+  assert.throws(() => f.run('report_stage', { stageId: s.id, summary: 'Not current', results: 'Old output only', artifactIds: [old.id], verificationIds: verifications, risks: [], nextSteps: 'Cannot pass' }), code('MISSING_ARTIFACT'));
+  f.run('report_stage', { stageId: s.id, summary: 'Current retry only', results: 'Expected output', artifactIds: [currentOutput.id], verificationIds: verifications, risks: [], nextSteps: 'Continue' });
+  f.run('advance_stage', { stageId: s.id }); assert.equal(f.stage('implementation', story.id).status, 'completed');
+});
+
+test('C1: explicit reuse registers a new current reference and does not erase old Attempt history', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id), attempt = f.reserve(task.id);
+  const old = f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'Partial', uri: 'file:///reused' }, { kind: 'agent', sessionId: attempt.childSessionId }).result.entity;
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'failed', output: 'Preserved failure' }, runtime);
+  assert.throws(() => f.run('submit_task', { taskId: task.id, summary: 'Cannot silently reuse partial', artifactIds: [old.id] }), code('MISSING_ARTIFACT'));
+  const fresh = f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'Explicitly reassessed reference', uri: old.uri, content: 'Rechecked against current inputs' }).result.entity;
+  f.run('submit_task', { taskId: task.id, summary: 'Reassessed manual result', artifactIds: [fresh.id] });
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'New reference inspected', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Explicit current reference' }] });
+  assert.notEqual(fresh.id, old.id); assert.equal(f.r().artifacts.find(a => a.id === old.id).uri, old.uri);
+  assert.deepEqual(f.r().tasks[0].submittedArtifactIds, [fresh.id]);
+});
+
+for (const field of ['goal', 'shared']) test(`C2: current shared Task must reassess changed ${field}, while historic shared results and unrelated Story continue`, t => {
+  const f = setup(t); const optional = f.run('add_story', { ...boundary('Independent'), required: false }).result.entity;
+  const scope = f.stage('scope'); f.run('start_stage', { stageId: scope.id }); const historic = f.task(scope.id); const historicChecks = f.accept(historic.id);
+  f.finish('scope', null, historicChecks); f.run('skip_stage', { stageId: f.stage('design').id, reason: 'No extra design' });
+  const independentStage = f.stage('implementation', optional.id); f.run('start_stage', { stageId: independentStage.id });
+  const independent = f.task(independentStage.id, { readOnly: true, dependencies: [historic.id] }), independentAttempt = f.reserve(independent.id);
+  const delivery = f.stage('delivery'); f.run('start_stage', { stageId: delivery.id }); const current = f.task(delivery.id, { readOnly: true }), attempt = f.reserve(current.id);
+  const before = f.stage('scope'); const independentBefore = f.stage('implementation', optional.id);
+  f.run('update_requirement', { [field]: `Updated ${field}`, reason: 'Current shared baseline changed', impactStoryIds: [] });
+  assert.equal(f.r().tasks.find(t => t.id === current.id).needsReassessment, true);
+  assert.equal(f.r().tasks.find(t => t.id === historic.id).needsReassessment, false);
+  assert.equal(f.stage('scope').contentVersion, before.contentVersion); assert.equal(f.stage('scope').status, 'completed');
+  assert.equal(f.stage('implementation', optional.id).contentVersion, independentBefore.contentVersion);
+  f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Shared old input result' }, runtime);
+  assert.equal(f.r().artifacts.at(-1).applicable, false); assert.equal(f.r().tasks.find(t => t.id === current.id).status, 'planned');
+  f.run('_settle_attempt', { attemptId: independentAttempt.id, stopReason: 'completed', output: 'Unrelated valid result' }, runtime);
+  assert.equal(f.r().tasks.find(t => t.id === independent.id).status, 'submitted');
+  f.run('review_task', { taskId: independent.id, decision: 'accepted', summary: 'Historic prerequisite still valid', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Unchanged Story boundary' }] });
+});
+
+test('C2: a task-free shared checkpoint is invalidated by a new overall baseline', t => {
+  const f = setup(t, { mode: 'every_stage' });
+  f.finish('scope', null, [], false);
+  const before = f.stage('scope'), checkpoint = f.r().checkpoints.at(-1);
+  f.run('update_requirement', { shared: 'Incompatible new shared input', impactStoryIds: [], reason: 'Current scope report must be reassessed' });
+  assert.ok(f.stage('scope').contentVersion > before.contentVersion);
+  assert.equal(f.stage('scope').status, 'active');
+  assert.throws(() => f.run('checkpoint_decide', { checkpointId: checkpoint.id, reportId: checkpoint.reportId,
+    reportVersion: checkpoint.reportVersion, decision: 'approved', reason: 'Old report cannot approve new input' }, user), code('STAGE_BLOCKED'));
+  assert.equal(f.r().checkpoints.find(row => row.id === checkpoint.id).decision, 'pending');
+});
+
+test('C3: a shared intermediate review after Story implementation must not wait for whole Story completion', t => {
+  const template = { id: 'interleaved', version: '1', stages: [
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope' },
+    { stageKey: 'implementation', scope: 'story', title: 'Implementation', dependsOn: ['scope'] },
+    { stageKey: 'review', scope: 'requirement', title: 'Shared review', dependsOn: ['implementation'] },
+    { stageKey: 'validation', scope: 'story', title: 'Validation', dependsOn: ['review'] },
+    { stageKey: 'delivery', scope: 'requirement', title: 'Delivery', dependsOn: ['validation'] },
+  ] };
+  const f = setup(t, { template }); const story = f.story('A'); f.finish('scope'); f.finish('implementation', story.id);
+  assert.notEqual(f.r().stories[0].status, 'completed'); f.finish('review');
+  const check = f.verify('story', story.id, 'A works'); f.finish('validation', story.id, [check.id]);
+  f.run('complete_story', { storyId: story.id, summary: 'Local activities and shared review complete' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works'); f.finish('delivery', null, [overall.id]);
+  const final = f.r().artifacts.find(a => a.stageId === f.stage('delivery').id);
+  f.run('deliver_requirement', { summary: 'Interleaved workflow delivered', artifactIds: [final.id], verificationIds: [overall.id] });
+  assert.equal(f.r().status, 'delivered');
+});
+
+test('C3: only explicit terminal policy waits for completed Stories, while overall delivery always requires them', t => {
+  assert.deepEqual(DEFAULT_TEMPLATE.stages.filter(s => s.requiresStoriesCompleted).map(s => s.stageKey), ['delivery']);
+  const template = { id: 'not-implicitly-terminal', version: '1', stages: [
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope' },
+    { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['scope'] },
+    { stageKey: 'delivery', scope: 'requirement', title: 'Intermediate join despite its name', dependsOn: ['build'] },
+  ] };
+  const f = setup(t, { template }); const story = f.story('A'); f.finish('scope'); f.finish('build', story.id);
+  f.run('start_stage', { stageId: f.stage('delivery').id }); assert.equal(f.stage('delivery').requiresStoriesCompleted, false);
+  assert.throws(() => f.run('deliver_requirement', { summary: 'Whole Story is not complete', artifactIds: [], verificationIds: [] }), code('DEPENDENCY_UNMET'));
+  const explicit = structuredClone(template); explicit.id = 'explicit-terminal'; explicit.stages.at(-1).requiresStoriesCompleted = true;
+  const g = setup(t, { template: explicit }); const second = g.story('B'); g.finish('scope'); g.finish('build', second.id);
+  assert.throws(() => g.run('start_stage', { stageId: g.stage('delivery').id }), code('DEPENDENCY_UNMET'));
+});
+
+test('C4: a 59-node double-diamond workflow completes add_story within a bounded child process', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const script = `
+    import {SqliteStore} from './src/store.js'; import {KeystoneEngine} from './src/engine.js';
+    const store=new SqliteStore(':memory:'); const engine=new KeystoneEngine(store); const actor={kind:'agent',sessionId:'leader'};
+    const base={title:'x',goal:'x',scope:'x',nonGoals:[],acceptance:['x'],qualityChecks:[]};
+    const stages=[{stageKey:'root',scope:'requirement',title:'root'}]; let previous=['root'];
+    for(let n=0;n<29;n++){const keys=['a'+n,'b'+n];for(const key of keys)stages.push({stageKey:key,scope:n===28&&key===keys[1]?'story':'requirement',title:key,dependsOn:previous});previous=keys;}
+    const start=performance.now(); const created=engine.execute({action:'create_requirement',requestId:'create',data:{...base,policy:{mode:'autonomous',checkpoints:[]},delivery:{kind:'documents',target:'docs'},template:{id:'diamond',version:'1',stages}}},actor);
+    const added=engine.execute({action:'add_story',requirementId:created.requirementId,expectedRevision:created.revision,requestId:'story',data:base},actor);
+    console.log(JSON.stringify({revision:added.revision,stages:added.result.requirement.stages.length,elapsedMs:performance.now()-start}));store.close();
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, timeout: 1500, encoding: 'utf8' });
+  assert.equal(result.error?.code, undefined, `DAG processing exceeded budget: ${result.error?.message}`);
+  assert.equal(result.status, 0, result.stderr); const resultData = JSON.parse(result.stdout.trim());
+  assert.equal(resultData.revision, 2); assert.equal(resultData.stages, 59); assert.ok(resultData.elapsedMs < 1400);
+});
+
+test('C4: a 40-task accepted double-diamond graph stays bounded and rechecks changed evidence', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const script = `
+    import {SqliteStore} from './src/store.js'; import {KeystoneEngine} from './src/engine.js';
+    const store=new SqliteStore(':memory:'); const engine=new KeystoneEngine(store); const actor={kind:'agent',sessionId:'leader'};
+    const base={title:'x',goal:'x',scope:'x',nonGoals:[],acceptance:['x'],qualityChecks:[]};let serial=0;
+    const created=engine.execute({action:'create_requirement',requestId:String(++serial),data:{...base,policy:{mode:'autonomous',checkpoints:[]},delivery:{kind:'documents',target:'docs'}}},actor);
+    const requirementId=created.requirementId; const read=()=>engine.query({view:'requirement',requirementId}).result.requirement;
+    const run=(action,data)=>engine.execute({action,data,requirementId,expectedRevision:read().revision,requestId:String(++serial)},actor);
+    const stageId=read().stages.find(s=>s.stageKey==='scope').id;run('start_stage',{stageId});let previous=[],first;
+    for(let layer=0;layer<20;layer++){const next=[];for(let column=0;column<2;column++){
+      const task=run('add_task',{...base,stageId,inputs:'current',outputs:'result',assignee:'reviewer',readOnly:true,dependencies:previous}).result.entity;first??=task;
+      const artifact=run('register_artifact',{stageId,taskId:task.id,kind:'document',title:'result',uri:'inline:result'}).result.entity;
+      run('submit_task',{taskId:task.id,summary:'current',artifactIds:[artifact.id]});
+      run('review_task',{taskId:task.id,decision:'accepted',summary:'checked',checks:[{criterion:'x',result:'passed',evidence:'actual result'}]});next.push(task.id);
+    }previous=next;}
+    if(read().tasks.length!==40)throw new Error('missing tasks');
+    const consumer=run('add_task',{...base,stageId,inputs:'current',outputs:'result',assignee:'reviewer',readOnly:true,dependencies:previous}).result.entity;
+    run('record_verification',{targetType:'task',targetId:first.id,targetVersion:1,check:'x',result:'failed',evidence:'later failed check'});
+    let blocked=false;try{engine.execute({action:'_reserve_attempt',requirementId,expectedRevision:read().revision,requestId:String(++serial),data:{taskId:consumer.id,childSessionId:'child',parentSessionId:'leader',provider:'spawn',projectRoot:'/project',cwd:'/project',baseline:{}}},{kind:'runtime',sessionId:'leader'});}catch(error){if(error.code!=='DEPENDENCY_UNMET')throw error;blocked=true;}
+    if(!blocked)throw new Error('stale validation proof leaked across operations');store.close();console.log('bounded accepted task DAG');`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', timeout: 2500 });
+  assert.equal(result.error, undefined, `Task DAG processing exceeded budget: ${result.error?.message}`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /bounded accepted task DAG/);
+});
+
+test('C5: late-stage rework invalidates actual milestone/full-Story consumers, not an attained earlier milestone', t => {
+  const f = setup(t); const source = f.story('Source'), early = f.story('Early'), late = f.story('Late'), full = f.story('Full'), independent = f.story('Independent');
+  f.run('add_dependency', { kind: 'story', fromId: early.id, toId: source.id, stageKey: 'implementation' });
+  f.run('add_dependency', { kind: 'story', fromId: late.id, toId: source.id, stageKey: 'validation' });
+  f.run('add_dependency', { kind: 'story', fromId: full.id, toId: source.id }); f.shared();
+  f.finish('implementation', source.id); const check = f.verify('story', source.id, 'Source works'); f.finish('validation', source.id, [check.id]);
+  f.run('complete_story', { storyId: source.id, summary: 'Initial completion' });
+  const tasks = new Map();
+  for (const story of [early, late, full, independent]) { const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); tasks.set(story.id, f.task(s.id, { readOnly: true })); }
+  const running = f.reserve(tasks.get(early.id).id); const before = f.stage('implementation', early.id), independentBefore = f.stage('implementation', independent.id);
+  f.run('reopen_stage', { stageId: f.stage('validation', source.id).id, reason: 'Only later validation needs rework' });
+  assert.equal(f.stage('implementation', early.id).contentVersion, before.contentVersion);
+  assert.equal(f.r().tasks.find(t => t.id === tasks.get(early.id).id).needsReassessment, false);
+  assert.equal(f.stage('implementation', independent.id).contentVersion, independentBefore.contentVersion);
+  assert.equal(f.r().tasks.find(t => t.id === tasks.get(late.id).id).needsReassessment, true);
+  assert.equal(f.r().tasks.find(t => t.id === tasks.get(full.id).id).needsReassessment, true);
+  f.run('_settle_attempt', { attemptId: running.id, stopReason: 'completed', output: 'Early milestone still valid' }, runtime);
+  assert.equal(f.r().tasks.find(t => t.id === tasks.get(early.id).id).status, 'submitted');
+});
+
+test('custom data templates work without upstream paths, fixed skill names or hardcoded stage keys', t => {
+  const template = { id: 'custom', version: '7', stages: [
+    { stageKey: 'plan', scope: 'requirement', title: 'Plan', requiredArtifacts: ['document'] },
+    { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['plan'], checks: ['build proof'] },
+    { stageKey: 'finish', scope: 'requirement', title: 'Finish', dependsOn: ['build'] },
+  ] };
+  const f = setup(t, { template }); const story = f.story('Custom'); f.finish('plan');
+  f.run('start_stage', { stageId: f.stage('build', story.id).id }); f.artifact(f.stage('build', story.id).id);
+  f.report(f.stage('build', story.id).id);
+  assert.throws(() => f.run('advance_stage', { stageId: f.stage('build', story.id).id }), code('CHECK_FAILED'));
+  const stageCheck = f.verify('stage', f.stage('build', story.id).id, 'build proof');
+  const storyCheck = f.verify('story', story.id, 'Custom works');
+  f.report(f.stage('build', story.id).id, [stageCheck.id, storyCheck.id]); f.run('advance_stage', { stageId: f.stage('build', story.id).id });
+  f.run('complete_story', { storyId: story.id, summary: 'Custom outcome met' });
+  assert.equal(f.r().template.id, 'custom'); assert.equal(f.r().template.stages.length, 3);
+  assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
+});

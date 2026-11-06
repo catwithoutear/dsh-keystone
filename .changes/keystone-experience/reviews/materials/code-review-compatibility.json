@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-04T07:56:29.618Z",
+  "snapshot_digest": "sha256:3221989cbe69d17b4399e7393da964ecbc0028b36ad38ad0b39047f028859a32",
+  "comparisons": [
+    {
+      "name": "RPC and error envelopes",
+      "sha256": "0620854cf32847cc8899880af8a164616b084a491ce0071b5f7828072bb19912",
+      "equal": true
+    },
+    {
+      "name": "useWorkbench request/context state",
+      "sha256": "b1ffa4e185c2eb3e60826a761360a7bc23ee2e0975d12ec1889cc390bcb5378e",
+      "equal": true
+    },
+    {
+      "name": "formSeed",
+      "sha256": "28d2ce6874bd6a2a042a96084c0a70b76827b842e90713f7ce257b97abb011ae",
+      "equal": true
+    },
+    {
+      "name": "ActionForm state/rebase/mode/submit",
+      "sha256": "c3992a9c8b0e242e0302b15bb0041b0af5f856501543992a7b432a0bd4bc4287",
+      "equal": true
+    },
+    {
+      "name": "Workbench open/cancel/lifecycle/onSubmit",
+      "sha256": "2868ce9cad9c487fa2e9f97df8c6b2d5bf5ad8f72a77d1d95badb9fb7476301b",
+      "equal": true
+    }
+  ],
+  "projectionCrossCheck": {
+    "cases": 96,
+    "oracle": "Actual unchanged Core.prerequisiteStages compared with immutable r01 production Client helpers including real activeAttempt declaration",
+    "result": "passed",
+    "limits": "In-memory DTOs, not GUI, approval, freshness or persisted business facts"
+  },
+  "readOnlyNavigationSource": "const onNavigate = (name, nextScope) => { setTab(name); setScope(nextScope); if (name === 'tasks') setFocus('*'); };",
+  "actualClientSha256": "4c31ddb3b95c63f60ad14f2363a9c7f87e7a14b6cc2f8802795c4c88f359d34c",
+  "candidateR01Members": 22
+}

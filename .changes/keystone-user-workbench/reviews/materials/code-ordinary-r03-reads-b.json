@@ -1,0 +1,228 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 2288,
+    "end_line": 2341,
+    "lines": [
+      {
+        "number": 2288,
+        "text": "        h('p', { className: 'ks-help' }, t('policyFrozen')), h('details', null, h('summary', null, t('flow')), h('pre', { className: 'ks-code' }, pretty(req.template))));"
+      },
+      {
+        "number": 2289,
+        "text": "    }"
+      },
+      {
+        "number": 2290,
+        "text": "    function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t }) {"
+      },
+      {
+        "number": 2291,
+        "text": "      const facts = overviewFacts(req, scope);"
+      },
+      {
+        "number": 2292,
+        "text": "      const attentionCount = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;"
+      },
+      {
+        "number": 2293,
+        "text": "      return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },"
+      },
+      {
+        "number": 2294,
+        "text": "        h('div', { className: 'ks-overview-intro' }, h('div', null, h('h2', null, t('overview.heading')), h('p', null, t('overview.intro'))),"
+      },
+      {
+        "number": 2295,
+        "text": "          h(Button, { primary: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewPlan'))),"
+      },
+      {
+        "number": 2296,
+        "text": "        h('div', { className: 'ks-overview-grid' },"
+      },
+      {
+        "number": 2297,
+        "text": "          h('section', { className: 'ks-overview-card ks-tone-work' }, h('h3', null, t('overview.currentWork')),"
+      },
+      {
+        "number": 2298,
+        "text": "            facts.activeStages.length ? h('ul', { className: 'ks-fact-list' }, facts.activeStages.map(stage => h('li', { key: stage.id },"
+      },
+      {
+        "number": 2299,
+        "text": "              h('div', { className: 'ks-heading' }, h('strong', null, displayStageTitle(req, stage, t)), h(Status, { kind: 'stage', value: stage.status, t })),"
+      },
+      {
+        "number": 2300,
+        "text": "              h(StoryName, { req, storyId: stage.storyId, t }), stage.needsReassessment && h('p', { className: 'ks-help' }, t('needsReassessment')))))"
+      },
+      {
+        "number": 2301,
+        "text": "              : h('p', { className: 'ks-help' }, t('overview.noActiveStage')),"
+      },
+      {
+        "number": 2302,
+        "text": "            facts.heldTasks.length > 0 && h('p', null, t('overview.heldCount', { count: facts.heldTasks.length })),"
+      },
+      {
+        "number": 2303,
+        "text": "            h(Button, { onClick: () => onTasks('*') }, t('overview.viewTasks'))),"
+      },
+      {
+        "number": 2304,
+        "text": "          h('section', { className: 'ks-overview-card ' + (attentionCount ? 'ks-tone-attention' : 'ks-tone-plan') },"
+      },
+      {
+        "number": 2305,
+        "text": "            h('div', { className: 'ks-heading' }, h('h3', null, t('overview.needsAction')), h('span', { className: 'ks-count-pill' }, attentionCount)),"
+      },
+      {
+        "number": 2306,
+        "text": "            !attentionCount && h('p', { className: 'ks-help' }, t('overview.noRecordedActions')),"
+      },
+      {
+        "number": 2307,
+        "text": "            facts.attentionTasks.length > 0 && h('div', { className: 'ks-focus-item' }, h('strong', null, t('overview.attentionCount', { count: facts.attentionTasks.length })),"
+      },
+      {
+        "number": 2308,
+        "text": "              h('p', null, facts.attentionTasks.map(task => task.title).join(' · ')), h(Button, { onClick: () => onTasks('attention') }, t('overview.checkAttention'))),"
+      },
+      {
+        "number": 2309,
+        "text": "            facts.submittedTasks.length > 0 && h('div', { className: 'ks-focus-item' }, h('strong', null, t('overview.reviewCount', { count: facts.submittedTasks.length })),"
+      },
+      {
+        "number": 2310,
+        "text": "              h('p', null, facts.submittedTasks.map(task => task.title).join(' · ')), h(Button, { onClick: () => onTasks('submitted') }, t('overview.reviewTasks'))),"
+      },
+      {
+        "number": 2311,
+        "text": "            facts.attentionStages.map(stage => {"
+      },
+      {
+        "number": 2312,
+        "text": "              const reason = stageAttentionReason(req, stage);"
+      },
+      {
+        "number": 2313,
+        "text": "              return h('div', { className: 'ks-focus-item', key: stage.id }, h('strong', null, displayStageTitle(req, stage, t)),"
+      },
+      {
+        "number": 2314,
+        "text": "                h('p', null, t(reason)), h(Button, { onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') }, t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport')));"
+      },
+      {
+        "number": 2315,
+        "text": "            }),"
+      },
+      {
+        "number": 2316,
+        "text": "            facts.checkpoints.map(checkpoint => {"
+      },
+      {
+        "number": 2317,
+        "text": "              const stage = facts.stages.find(row => row.id === checkpoint.stageId);"
+      },
+      {
+        "number": 2318,
+        "text": "              return h('div', { className: 'ks-focus-item', key: checkpoint.id }, h('strong', null, t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation')),"
+      },
+      {
+        "number": 2319,
+        "text": "                h('p', null, displayStageTitle(req, stage, t)), h(Button, { onClick: () => onNavigate('reports', stage?.storyId || '') }, t('overview.viewConfirmation')));"
+      },
+      {
+        "number": 2320,
+        "text": "            }),"
+      },
+      {
+        "number": 2321,
+        "text": "            facts.issues.map(issue => h('div', { className: 'ks-focus-item', key: issue.id }, h('strong', null, issue.title),"
+      },
+      {
+        "number": 2322,
+        "text": "              h('p', { className: 'ks-help' }, t('enum.' + issue.severity)), h(Button, { onClick: () => onNavigate('reports', scope) }, t('overview.viewIssue'))))),"
+      },
+      {
+        "number": 2323,
+        "text": "          h('section', { className: 'ks-overview-card ks-tone-plan' }, h('h3', null, t('overview.recordedProgress')),"
+      },
+      {
+        "number": 2324,
+        "text": "            h('p', { className: 'ks-help' }, t('overview.progressHelp')),"
+      },
+      {
+        "number": 2325,
+        "text": "            facts.stages.length ? h('ol', { className: 'ks-stage-progress' }, facts.stages.map(stage => h('li', { key: stage.id, 'data-state': stage.status },"
+      },
+      {
+        "number": 2326,
+        "text": "              h('span', { className: 'ks-stage-dot', 'aria-hidden': true }), h('div', null, h('strong', null, displayStageTitle(req, stage, t)),"
+      },
+      {
+        "number": 2327,
+        "text": "                h('div', { className: 'ks-card-chips' }, h(StoryName, { req, storyId: stage.storyId, t }), h(Status, { kind: 'stage', value: stage.status, t })),"
+      },
+      {
+        "number": 2328,
+        "text": "                stage.needsReassessment && h('span', { className: 'ks-help' }, t('needsReassessment')))))) : h('p', { className: 'ks-help' }, t('overview.noStages')),"
+      },
+      {
+        "number": 2329,
+        "text": "            h(Button, { onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),"
+      },
+      {
+        "number": 2330,
+        "text": "          h('section', { className: 'ks-overview-card ks-tone-result' }, h('h3', null, t('overview.recentResults')),"
+      },
+      {
+        "number": 2331,
+        "text": "            !facts.recentArtifacts.length && h('p', { className: 'ks-help' }, t('overview.noResults')),"
+      },
+      {
+        "number": 2332,
+        "text": "            facts.recentArtifacts.map(artifact => {"
+      },
+      {
+        "number": 2333,
+        "text": "              const context = artifactRecordContext(req, artifact);"
+      },
+      {
+        "number": 2334,
+        "text": "              const body = inlineArtifactText(artifact);"
+      },
+      {
+        "number": 2335,
+        "text": "              return h('article', { className: 'ks-result-mini', key: artifact.id }, h('strong', null, artifact.title),"
+      },
+      {
+        "number": 2336,
+        "text": "                h('p', { className: 'ks-help' }, context.history ? t(context.history) : t('result.registered')),"
+      },
+      {
+        "number": 2337,
+        "text": "                body && h('p', { className: 'ks-result-excerpt' }, body),"
+      },
+      {
+        "number": 2338,
+        "text": "                context.task && h('p', { className: 'ks-help' }, t('result.relatedWork', { title: context.task.title })));"
+      },
+      {
+        "number": 2339,
+        "text": "            }), h(Button, { onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults')))));"
+      },
+      {
+        "number": 2340,
+        "text": "    }"
+      },
+      {
+        "number": 2341,
+        "text": "    function LeaderContinue({ ctx, req, sessionId, disabled, t }) {"
+      }
+    ]
+  }
+]

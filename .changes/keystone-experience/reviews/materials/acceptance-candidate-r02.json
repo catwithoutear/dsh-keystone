@@ -1,0 +1,486 @@
+{
+  "owner": "docker-scout",
+  "task": "task-23",
+  "at": "2026-11-04T08:41:28.507159+00:00",
+  "status": "verified",
+  "fidelity": "exact",
+  "scope": "Execution evidence in a real isolated DSH browser; product/aesthetics/code conclusions remain with the independent roles",
+  "commonInput": {
+    "database": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.sqlite",
+    "manifest": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.json",
+    "sha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "revision": 6
+  },
+  "driver": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/driver.mjs",
+    "bytes": 8450,
+    "sha256": "6126b9eb29f270ea4671409b18901f2df0728b1b52bdb0f47d877190616f3be7"
+  },
+  "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+  "dshVersion": "0.2.2-alpha.2",
+  "package": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r02.tgz",
+    "bytes": 144033,
+    "sha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+    "memberCount": 22,
+    "clientBytes": 191707,
+    "clientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93"
+  },
+  "packageDeltaFromR01": {
+    "changedMembers": [
+      "package/client.js",
+      "package/README.md",
+      "package/docs/usage.md"
+    ],
+    "runtimeChangedMembers": [
+      "package/client.js"
+    ],
+    "source": "Lead F1 predicate/data attr/CSS and F2 current cancelled-scope option projection; exact member bytes compared here"
+  },
+  "restore": {
+    "event": "owned-control.restore",
+    "task": "task-23",
+    "sourceSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "bytes": 126976,
+    "schemaVersion": 2,
+    "quickCheck": "ok",
+    "counts": {
+      "history": 6,
+      "imports": 0,
+      "projects": 1,
+      "requests": 6,
+      "requirements": 1
+    },
+    "facts": [
+      {
+        "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "revision": 6
+      }
+    ],
+    "copied": "Keystone control database and empty project directories only",
+    "copiedProfileOrAuthOrSessionStore": false
+  },
+  "pairedControl": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/paired-control.sqlite",
+    "bytes": 155648,
+    "sha256": "af80cd6347679476ad6caa531b7479be9de4a2ad331720953dfe252fde0d6093",
+    "facts": {
+      "source": "Candidate paired scene after real UI leader transfer; no additional functional mutations",
+      "sourceSha256": "af80cd6347679476ad6caa531b7479be9de4a2ad331720953dfe252fde0d6093",
+      "sourceBytes": 155648,
+      "projectIds": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d"
+      ],
+      "expectedCounts": {
+        "history": 7,
+        "imports": 0,
+        "projects": 1,
+        "requests": 7,
+        "requirements": 1
+      },
+      "tables": {
+        "history": {
+          "count": 7,
+          "sha256": "a3d7fe7c6f6d97823ec4ca901a67d8aee2591bddd56d0bd37cd113d16da48ec2"
+        },
+        "imports": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "projects": {
+          "count": 1,
+          "sha256": "5cfea3c314b584a2ef9d83717fe3b7aef7053caac9091ebd670eb35ff1cab107"
+        },
+        "requests": {
+          "count": 7,
+          "sha256": "089e96da9cdd04c3dc753cfa0f3768e477224214e2a520db2a7486fc7ab47a26"
+        },
+        "requirements": {
+          "count": 1,
+          "sha256": "0fe128b0938baca6c70a88a883f2804643d33e18f938f033f56d5e9c1aa82d93"
+        }
+      },
+      "quickCheck": "ok",
+      "sourceEqualsBackup": true,
+      "directories": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d/outputs"
+      ],
+      "projects": [
+        {
+          "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "workspace_root": "/tmp/keystone-workspace",
+          "data_path": "/tmp/keystone-home/.dsh/keystone/projects/requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "mode": "home"
+        }
+      ],
+      "requirementId": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+      "revision": 7,
+      "version": 1,
+      "leaderSessionId": "session-0f73181e-749d-44cb-b2a7-6bfdccb889a8",
+      "policy": {
+        "mode": "every_stage",
+        "checkpoints": []
+      },
+      "stories": [
+        {
+          "id": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "title": "[PM fixture] One-page onboarding guide",
+          "status": "planned"
+        }
+      ],
+      "stages": [
+        {
+          "id": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "title": "Scope",
+          "stageKey": "scope",
+          "storyId": null,
+          "status": "active"
+        },
+        {
+          "id": "stage-5c00de17-7528-43c2-9e72-769709750751",
+          "title": "Design",
+          "stageKey": "design",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-dc55342d-b486-4b7b-bc87-25c05e81b231",
+          "title": "Delivery",
+          "stageKey": "delivery",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-a9b5a306-ab0f-4d5b-8cdc-c6b8f3578fa1",
+          "title": "Implementation",
+          "stageKey": "implementation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        },
+        {
+          "id": "stage-a2927774-64f6-45ce-a0a8-6558fd5ca19a",
+          "title": "Validation",
+          "stageKey": "validation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+          "title": "[PM fixture] Draft guide headings",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-248eb98f-c2d1-4a1d-a4e5-6226dfbaeba3"
+        },
+        {
+          "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+          "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-c61e22b2-5bb2-4737-8621-e80f2b959107"
+        }
+      ],
+      "attempts": 0,
+      "approvedCheckpoints": 0
+    }
+  },
+  "finalControl": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/final-control.sqlite",
+    "bytes": 188416,
+    "sha256": "5f814c0d6f33d485e94cf61b9de8b776c2f19f9be306c288820c46731dcbb50b",
+    "facts": {
+      "source": "R02 after one legitimate concurrent UI project Goal edit; unsent CAS draft explicitly discarded",
+      "sourceSha256": "5f814c0d6f33d485e94cf61b9de8b776c2f19f9be306c288820c46731dcbb50b",
+      "sourceBytes": 188416,
+      "projectIds": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d"
+      ],
+      "expectedCounts": {
+        "history": 8,
+        "imports": 0,
+        "projects": 1,
+        "requests": 8,
+        "requirements": 1
+      },
+      "tables": {
+        "history": {
+          "count": 8,
+          "sha256": "e03b293da5d3fabc1802f9d63e8ced1ae131a1b120cbb6600bf1f85e3842e14c"
+        },
+        "imports": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "projects": {
+          "count": 1,
+          "sha256": "5cfea3c314b584a2ef9d83717fe3b7aef7053caac9091ebd670eb35ff1cab107"
+        },
+        "requests": {
+          "count": 8,
+          "sha256": "444b67a3480292de15abc9c6aa1c0a4ff39a4adb003a6ad667350785a89ee28f"
+        },
+        "requirements": {
+          "count": 1,
+          "sha256": "a509214b33be9090ca217585604d802cc95eac67491305ee0d21d0030bdcdf10"
+        }
+      },
+      "quickCheck": "ok",
+      "sourceEqualsBackup": true,
+      "directories": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d/outputs"
+      ],
+      "projects": [
+        {
+          "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "workspace_root": "/tmp/keystone-workspace",
+          "data_path": "/tmp/keystone-home/.dsh/keystone/projects/requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "mode": "home"
+        }
+      ],
+      "requirementId": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+      "revision": 8,
+      "version": 2,
+      "leaderSessionId": "session-0f73181e-749d-44cb-b2a7-6bfdccb889a8",
+      "policy": {
+        "mode": "every_stage",
+        "checkpoints": []
+      },
+      "stories": [
+        {
+          "id": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "title": "[PM fixture] One-page onboarding guide",
+          "status": "planned"
+        }
+      ],
+      "stages": [
+        {
+          "id": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "title": "Scope",
+          "stageKey": "scope",
+          "storyId": null,
+          "status": "active"
+        },
+        {
+          "id": "stage-5c00de17-7528-43c2-9e72-769709750751",
+          "title": "Design",
+          "stageKey": "design",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-dc55342d-b486-4b7b-bc87-25c05e81b231",
+          "title": "Delivery",
+          "stageKey": "delivery",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-a9b5a306-ab0f-4d5b-8cdc-c6b8f3578fa1",
+          "title": "Implementation",
+          "stageKey": "implementation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        },
+        {
+          "id": "stage-a2927774-64f6-45ce-a0a8-6558fd5ca19a",
+          "title": "Validation",
+          "stageKey": "validation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+          "title": "[PM fixture] Draft guide headings",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-248eb98f-c2d1-4a1d-a4e5-6226dfbaeba3"
+        },
+        {
+          "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+          "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-c61e22b2-5bb2-4737-8621-e80f2b959107"
+        }
+      ],
+      "attempts": 0,
+      "approvedCheckpoints": 0
+    }
+  },
+  "screenshots": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/01-list-comfortable-light-1440.png",
+      "bytes": 111419,
+      "sha256": "681526a39fa70cb20867db8f10021040470adef93b9b784de4f0e706b9091aa8",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/02-phone-comfortable-light-390.png",
+      "bytes": 57324,
+      "sha256": "fb08a552b897fa47dc06082488d9ee987fc25291778b93332fb65eb78f3e553e",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/03-list-compact-ordinary-planned.png",
+      "bytes": 106377,
+      "sha256": "c5ecf5f150b000a5ea6b911be840e06de5c023104a9ffa461e2d67d85be2d906",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/04-list-open-neighbor-scrolled.png",
+      "bytes": 85990,
+      "sha256": "fd021fa1c6b93903e8b218cb6e676a2959cd1db13d81e6f866a7bbdc07dae0e8",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/05-stage-design-readonly-navigation.png",
+      "bytes": 89271,
+      "sha256": "76b5e64ad0748cbb7d877a5a0f1db9610a275d834f2ba9c1ae0277a5bced5f8a",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png",
+      "bytes": 102237,
+      "sha256": "c75ec0c1302c6a162df273e93972f323f0ddc5d8e99a981b277379d10a33d7a6",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/07-r02-advanced-stale-draft-retained.png",
+      "bytes": 124494,
+      "sha256": "9f52f8f412190c69c736745aa785adf89de9879991f743518b8f3d1b65ff4a62",
+      "width": 1440,
+      "height": 960
+    }
+  ],
+  "metrics": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/metrics-list-closed-comfortable-light-1440.json",
+      "bytes": 4566,
+      "sha256": "42ca5e77d4637ece260c0cdac329ee87b5fa4a7f1197572a5b3756d51d903e0c"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/metrics-list-closed-comfortable-light-390.json",
+      "bytes": 4506,
+      "sha256": "b54eb0b89ccf77d33973d05eb6fc5370495c5c8a10672c635d76967352e7687d"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/metrics-list-closed-compact-light-1440.json",
+      "bytes": 4528,
+      "sha256": "bfec32df58544137afb70b1574c8bc99f5b5085256faec5081e0ef955da3fdad"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/metrics-list-first-open-compact-light-1440.json",
+      "bytes": 5493,
+      "sha256": "5ee7c39a6e4f4969bfab7fa061f15547f9f659c9aff02e5b5b3d10bb9f6dd9ec"
+    }
+  ],
+  "inspections": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-draft-after-concurrent-edit.json",
+      "bytes": 33284,
+      "sha256": "5ca9bad3e5a3e9cd80abda777b9913daee99514da57973b049988cef1d174855"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-unreviewed-submit-disabled.json",
+      "bytes": 33254,
+      "sha256": "b46df099ddc9ae7812564d5173c94eaadb3a5eb223aea0859cf8c1158b0eaa91"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-comfortable-summary-present.json",
+      "bytes": 20567,
+      "sha256": "bf71a9a89962b999099f1ce06c57708e527331b2abd0b2c6e4d36674a2eb5bf0"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-compact-ordinary-summary-hidden.json",
+      "bytes": 20411,
+      "sha256": "61ac7d7b895a710d6e833ebd98264d46b715698f8c3a468f1ab82cd39b0a27fa"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-r02-advanced-stale-draft-retained.json",
+      "bytes": 23788,
+      "sha256": "686094b9ac78e700eb592d11b0f0844bcd9dd19075a1c96ca7b29fce5561521e"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-r02-stage-navigation.json",
+      "bytes": 17168,
+      "sha256": "2cc8951c1dd3d69584d0d02a338bd99d5e24760046d839c339f3688f9113e748"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/collect.mjs",
+      "bytes": 3899,
+      "sha256": "15d85bf5e6708711b3eff3fdd272bb9436eb9ce2f0dbf86466a6625bc264fa0d"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspect-ui.mjs",
+      "bytes": 2638,
+      "sha256": "7b3db6a3136ea907d97e37d2ec4dc096ba0d4eede00adfe64458b226d1836cd3"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/snapshot-final.mjs",
+      "bytes": 3478,
+      "sha256": "b4eab11faa9956809b7b6b25fcaf8481c4d213a3afbfcdab8cb2818db9f389d0"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/snapshot-paired.mjs",
+      "bytes": 3473,
+      "sha256": "a2d8ae26f57c2c5569ccf2ba7d46c0f67299a19931bed7d5ffc45f65abee70a7"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/ui-actions.mjs",
+      "bytes": 4641,
+      "sha256": "eb03f17ad2894461f1469159b4eb00e1c8b5db713ee2106f364be5ed8f619b4d"
+    }
+  ],
+  "verifiedChecks": [
+    "Formal offline install of exact frozen R02; real Client/API/BOOT render and fresh user UI transfer to session-0f73181e-749d-44cb-b2a7-6bfdccb889a8 r7",
+    "Comfortable ordinary-planned summary present; Compact ordinary-planned summary absent from visible text, titles/responsibility retained",
+    "Phone title613.53125–638.28125/844 and document390 unchanged from R01",
+    "Compact unexpanded neighbor146.890625 before/after expansion; scrolled second-row screenshot included",
+    "Design read-only prerequisite navigation unchanged; advanced JSON actual rendering available",
+    "Two real UI tabs of same isolated profile: full Task draft at r7, concurrent user UI Goal update in t2 advances project to r8; original tab shows captured7/current8 warning, all entered fields retained, unreviewed submit disabled. Switching to JSON also preserves full draft and Stage UUID. No explicit draft-rebase approval clicked; draft cancelled"
+  ],
+  "casEvidence": {
+    "image": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png",
+    "friendlyInspection": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-unreviewed-submit-disabled.json",
+    "advancedInspection": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-r02-advanced-stale-draft-retained.json",
+    "capturedRevision": 7,
+    "currentRevision": 8,
+    "submissionPreventedByClientGuard": true,
+    "hostRejectionNotInvoked": true,
+    "explicitReviewNotClicked": true,
+    "draftDiscarded": true,
+    "postPairChange": "One legitimate project Goal edit with explicit reason; Core naturally marks prior planned inputs for reassessment/Needs attention2. Not reused as the common paired visual scene."
+  },
+  "notRun": [
+    "R02 full R01 matrix repeated: intentionally not rerun because exact runtime delta is F1/F2 only",
+    "R02 held/attention/cancelled GUI state fabrication: prohibited; use controlled helper and independent code-gate evidence owned by Lead",
+    "Stale draft explicit rebase acceptance and successful submit after review; only preservation and unreviewed-submit prevention were exercised",
+    "Actual task/model execution, approval, publication"
+  ],
+  "harnessObservations": [
+    "Native agent-browser rejects positional tab integers; inspected error and switched by stable id t1.",
+    "Visible-submit helper intentionally found no enabled New task while stale; inspection confirms both draft/underlying submit disabled. Did not bypass protection.",
+    "Docker stop wrapper timed out after browser.close0; read-only reconciliation found no task23 container and service job completed0. No stop retry."
+  ]
+}

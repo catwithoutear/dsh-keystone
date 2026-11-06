@@ -1,0 +1,496 @@
+{
+  "format": "independent-ui-aesthetics-evidence",
+  "version": 1,
+  "task": "task-21",
+  "reviewer": "delivery-engineer",
+  "reviewRole": "UI design/aesthetics perspective, not an external human expert",
+  "capturedAt": "2026-11-04T06:11:28.428Z",
+  "baseline": {
+    "package": "dist/dsh-keystone-0.2.0.tgz",
+    "bytes": 137289,
+    "sha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+    "members": 22
+  },
+  "container": "keystone-aesthetics-review-20261104-1347",
+  "session": "keystone-aesthetics-review",
+  "jobId": "bash-96ab91e84b814214",
+  "fixture": {
+    "method": "Real UI only, fresh owned workspace /tmp/keystone-workspace",
+    "project": "[AESTHETICS FIXTURE] Support knowledge refresh",
+    "tasks": [
+      "[FIXTURE] Audit article navigation",
+      "[FIXTURE] Improve search result labels and long article heading wrapping"
+    ],
+    "observedState": "Both To execute; no executions/results/acceptances or user approvals fabricated",
+    "secondDependsOnFirst": true,
+    "readOnlyTasks": true,
+    "modelCalls": 0,
+    "sqlWrites": 0,
+    "controlSnapshotRestored": false
+  },
+  "coverage": {
+    "desktop": {
+      "width": 1440,
+      "height": 960,
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "narrow": [
+      {
+        "width": 760,
+        "height": 960,
+        "theme": "dark"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light"
+      }
+    ],
+    "normalScreens": [
+      "project index",
+      "board",
+      "grouped list",
+      "task detail",
+      "project/task forms",
+      "settings"
+    ],
+    "densityModes": [
+      "comfortable",
+      "compact"
+    ],
+    "keyboardFocus": "Search to status filter by Tab; visible focus ring in dark theme"
+  },
+  "screenshots": [
+    {
+      "name": "01-initial-desktop.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/01-initial-desktop.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 88000,
+      "sha256": "661ebcb0374b1eb8556adb2d1ea3b007cb292f08696232ab92d65584ceacc354",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "02-workspace-desktop.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/02-workspace-desktop.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 51219,
+      "sha256": "d98aa1aa9f086ad8fb37bc32d81b81740081893952be3434fae87a9911485b21",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "03-keystone-initial.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/03-keystone-initial.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 54136,
+      "sha256": "5a6844891f0ea9552c1ae27a76ae3d1d2acb0a4af6cb9a7439f3f46962ecdb35",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "No workspace empty state",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "04-home-empty-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/04-home-empty-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 56985,
+      "sha256": "f2fac27c4bfa043cd7be1ffec15cce6c7f7a48d40516e97634b5631112b533b6",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Empty project index",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "05-project-form-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/05-project-form-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 57180,
+      "sha256": "8b65235b67d46f5cd8d8a028e829dd6e5ffd2c65e762e7bacd5bdee1d2c233e5",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "06-project-form-loaded-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/06-project-form-loaded-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 57180,
+      "sha256": "8b65235b67d46f5cd8d8a028e829dd6e5ffd2c65e762e7bacd5bdee1d2c233e5",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Create project form, business fields below schema controls",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "07-project-created-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/07-project-created-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 86610,
+      "sha256": "04a1a4054a07e19db1cebe7bafd7fa41987fb398dffaa98eb95476f5a252baa7",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "08-project-form-action-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/08-project-form-action-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 87376,
+      "sha256": "6cf5a1d3351af5234627af1e30f4e3511fa94ddd4e474c4b5e1ecb10a6375654",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Valid policy selection and visible create footer",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "09-project-after-submit.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/09-project-after-submit.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 100978,
+      "sha256": "cfac10eada5e0876690e02c7713bf5147c50e7a4cfc2980e5d7ee6fb8529d6fb",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "10-task-form-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/10-task-form-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 63456,
+      "sha256": "63e81fab94bdbc64171fa761088731c50636f1cdea10c8a6e4706dd0b6ae0cfa",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "11-board-one-task-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/11-board-one-task-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 75916,
+      "sha256": "9639971abc06c64b36108ec245c7d9d48e01cb438a0688698b979b1d45f74eee",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Filled task form before successful submission",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "12-board-first-task-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/12-board-first-task-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 79457,
+      "sha256": "5c612ecc573f07d1573dd6ec21ff99d167a800833f11eccdf1d8423cbc43c45e",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "13-task-form-json.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/13-task-form-json.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 79457,
+      "sha256": "5c612ecc573f07d1573dd6ec21ff99d167a800833f11eccdf1d8423cbc43c45e",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "14-task-form-bottom.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/14-task-form-bottom.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 79457,
+      "sha256": "5c612ecc573f07d1573dd6ec21ff99d167a800833f11eccdf1d8423cbc43c45e",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "15-task-form-submit-visible.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/15-task-form-submit-visible.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 106715,
+      "sha256": "6d1d49657c2384d5b6d52428e520f8190896a9ee3f6a43464f42045f4983df1d",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Task form footer after explicit workbench scroll",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "16-board-populated-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/16-board-populated-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 121194,
+      "sha256": "d24544741d551ff0247956a7fe5a4392d524524df51b3b392a05e38def0be152",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "17-board-two-tasks-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/17-board-two-tasks-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 124356,
+      "sha256": "c416204458ad0129d8a15598ce36ad482d002645d35b7756c1a70d5adcd2ac8b",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Two genuine To execute tasks in board",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "18-grouped-list-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/18-grouped-list-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 135679,
+      "sha256": "ac2a1ebf1f2dc008ce915f60158d1ed75b3f4b248e810f9880aa848e788ec569",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Two genuine To execute tasks in grouped list",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "19-task-detail-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/19-task-detail-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 142650,
+      "sha256": "0e2660c5351786fa78a2fc3cbd966e2c97468186e4927393fc5f86d83e5a3f37",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "First task details expanded beside collapsed second card",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "20-task-detail-body-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/20-task-detail-body-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 89327,
+      "sha256": "52e60cd16c2fe20f7e945ea92f0b8d2a9b49788316b2aecb8c9efb3cfbc6c5c2",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Expanded business and technical detail; stretched adjacent card",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "21-settings-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/21-settings-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 75388,
+      "sha256": "577096565fd0c98524f0ef8483e82f72d9abfa11d5c291b032a58e4e44a55d0d",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Settings normal state",
+      "theme": "light",
+      "density": "comfortable"
+    },
+    {
+      "name": "22-compact-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/22-compact-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 76119,
+      "sha256": "e236b43238289d2ba0c0e0089c59c9eda2d98fd0032db3f8547c5a562baa5123",
+      "primaryEvidence": false,
+      "readImageInspected": false,
+      "state": "Transitional or navigation capture; not used to support an aesthetic finding",
+      "theme": null,
+      "density": null
+    },
+    {
+      "name": "23-board-compact-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/23-board-compact-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 135176,
+      "sha256": "b0e1080c43a3a7175c148afd0d7488381a7f94c810f1fbc68700cf2bcc50d2ac",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Grouped list after saving existing Compact preference",
+      "theme": "light",
+      "density": "compact"
+    },
+    {
+      "name": "24-grouped-list-dark.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/24-grouped-list-dark.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 138832,
+      "sha256": "b54c8ac3107204794f2d6bb21a6f020958f22d7e10bd4a28ca23f5997330ad2c",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Actual dark theme from browser preferred-color-scheme",
+      "theme": "dark",
+      "density": "compact"
+    },
+    {
+      "name": "25-keyboard-focus-dark.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/25-keyboard-focus-dark.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 139292,
+      "sha256": "94fab4f70d9222522362d0e6f7aec4d581879f9fc1ebb613af17ae3793e4ff36",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Tab focus on status filter",
+      "theme": "dark",
+      "density": "compact"
+    },
+    {
+      "name": "26-narrow-dark.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/26-narrow-dark.png",
+      "width": 760,
+      "height": 960,
+      "bytes": 114524,
+      "sha256": "a173211ae31796bf9ee7228179af600af291f919bf6875c57ac7349a1ac32bde",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "760px narrow window, grouped list",
+      "theme": "dark",
+      "density": "compact"
+    },
+    {
+      "name": "27-mobile-dark.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/27-mobile-dark.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 66914,
+      "sha256": "ed519ecd9e1ad23981a8df89bb29302fa0ee1dea854f5daafe7c71e60791869e",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "390px window, task content below first viewport",
+      "theme": "dark",
+      "density": "compact"
+    },
+    {
+      "name": "28-mobile-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/28-mobile-light.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 64756,
+      "sha256": "ca1309bf59d7a4d7b2b416c35df5207335bd87f06873b0f4ed332e5bf4422e8d",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "390px window in light theme",
+      "theme": "light",
+      "density": "compact"
+    },
+    {
+      "name": "29-project-home-populated-light.png",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/29-project-home-populated-light.png",
+      "width": 1440,
+      "height": 960,
+      "bytes": 65948,
+      "sha256": "d263f6b29445439bb0bd42399ea95c52ed770d97c171907fe14133aa27f7fa3b",
+      "primaryEvidence": true,
+      "readImageInspected": true,
+      "state": "Nonempty project index with one project/two tasks",
+      "theme": "light",
+      "density": "compact"
+    }
+  ],
+  "findingsEvidence": {
+    "A1": [
+      "17-board-two-tasks-light.png",
+      "27-mobile-dark.png",
+      "28-mobile-light.png"
+    ],
+    "A2": [
+      "18-grouped-list-light.png",
+      "20-task-detail-body-light.png",
+      "23-board-compact-light.png"
+    ],
+    "A3": [
+      "06-project-form-loaded-light.png",
+      "11-board-one-task-light.png",
+      "15-task-form-submit-visible.png"
+    ]
+  },
+  "methodLimits": [
+    "No client.js or other reviewer conclusions read before or during this review",
+    "No DOM/CSS/content replacement; only read-only DOM validity/geometry inspection used when an offscreen automation click did not activate",
+    "Offscreen agent-browser clicks were corrected by explicitly scrolling .ks-root; not classified as product/service defects",
+    "No real model execution, accepted/completed mixed-status fixture, user approval, performance, formal contrast-ratio or screen-reader audit",
+    "English UI inspected; no full bilingual or cross-browser/device matrix"
+  ],
+  "runtimeLog": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01/dsh-runtime.scrubbed.log",
+    "driverMode": "log",
+    "exitCode": 0
+  },
+  "exitCode": 0,
+  "artifactValidation": {
+    "report": ".changes/keystone-experience/reviews/ui-aesthetics-r01.md",
+    "descriptionPreserved": true,
+    "status": "reviewed",
+    "tags": [
+      "review"
+    ],
+    "localLinksChecked": 17,
+    "missingLinks": [],
+    "ownedJsonChecked": 3,
+    "screenshotHashesChecked": 29,
+    "wholeChangeIndexUpdated": false,
+    "wholeChangeValidationRun": false,
+    "reason": "Lead owns reviews/README and synthesis; this check is limited to the delegated artifact scopes",
+    "exitCode": 0
+  }
+}

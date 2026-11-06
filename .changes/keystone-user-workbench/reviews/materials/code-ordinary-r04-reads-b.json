@@ -1,0 +1,416 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "test/client-data.test.js",
+    "sha256": "sha256:41e38fff481fbf0d530429242b123ce033cc8ce1905c9a485b62e2a64d04bebd",
+    "start_line": 531,
+    "end_line": 568,
+    "lines": [
+      {
+        "number": 531,
+        "text": "test('candidate context appears only for visible conflicts and full IDs resolve abbreviated-ID collisions', () => {"
+      },
+      {
+        "number": 532,
+        "text": "  const api = renderClient(), req = { stories: [{ id: 'story-first-record', title: 'Same', goal: 'Collect questions', status: 'planned' }, { id: 'story-second-record', title: 'Same', goal: 'Collect decisions', status: 'planned' }] };"
+      },
+      {
+        "number": 533,
+        "text": "  const options = api.choicesFor('storyId', {}, req, [], translate), before = JSON.stringify(options);"
+      },
+      {
+        "number": 534,
+        "text": "  const labels = Array.from(api.referenceChoices(options, 'story', req, translate), row => row.label);"
+      },
+      {
+        "number": 535,
+        "text": "  assert.notEqual(labels[0], labels[1]); assert.ok(labels[0].includes('Collect questions')); assert.ok(labels[1].includes('Collect decisions'));"
+      },
+      {
+        "number": 536,
+        "text": "  assert.ok(!labels[0].includes(req.stories[0].id)); assert.equal(JSON.stringify(options), before);"
+      },
+      {
+        "number": 537,
+        "text": "  const single = api.referenceChoices([options[0]], 'story', req, translate)[0];"
+      },
+      {
+        "number": 538,
+        "text": "  assert.equal(single.label, api.referenceLabel(api.entityReference(req, 'story', single.value), req, translate));"
+      },
+      {
+        "number": 539,
+        "text": "  req.stories = ['aaa', 'bbb'].map(part => ({ id: 'story-0123456789-' + part + '-123456', title: 'Same', goal: 'Same goal', status: 'planned' }));"
+      },
+      {
+        "number": 540,
+        "text": "  const collided = Array.from(api.referenceChoices(api.choicesFor('storyId', {}, req, [], translate), 'story', req, translate));"
+      },
+      {
+        "number": 541,
+        "text": "  assert.equal(new Set(collided.map(row => row.label)).size, 2);"
+      },
+      {
+        "number": 542,
+        "text": "  for (const row of collided) assert.ok(row.label.endsWith(row.value));"
+      },
+      {
+        "number": 543,
+        "text": "});"
+      },
+      {
+        "number": 544,
+        "text": ""
+      },
+      {
+        "number": 545,
+        "text": "test('real Engine business goals containing other candidate IDs cannot collide after final disambiguation', t => {"
+      },
+      {
+        "number": 546,
+        "text": "  const f = clientEngine(t), api = renderClient();"
+      },
+      {
+        "number": 547,
+        "text": "  for (let index = 0; index < 4; index++) f.run('add_story', { ...fixtureBoundary('Same'), goal: 'g' });"
+      },
+      {
+        "number": 548,
+        "text": "  const stories = f.current().stories, first = stories[0].id;"
+      },
+      {
+        "number": 549,
+        "text": "  const short = first.slice(0, 14) + '…' + first.slice(-6);"
+      },
+      {
+        "number": 550,
+        "text": "  f.run('update_story', { storyId: stories[2].id, goal: 'g · ' + short, reason: 'Reproduce the short-ID business-label collision' });"
+      },
+      {
+        "number": 551,
+        "text": "  f.run('update_story', { storyId: stories[3].id, goal: 'g · ' + first, reason: 'Reproduce the subsequent full-ID business-label collision' });"
+      },
+      {
+        "number": 552,
+        "text": "  const req = f.current(), before = structuredClone(req), expected = req.stories.map(row => row.id);"
+      },
+      {
+        "number": 553,
+        "text": "  for (const language of [0, 1]) {"
+      },
+      {
+        "number": 554,
+        "text": "    let submitted;"
+      },
+      {
+        "number": 555,
+        "text": "    const t = (key, values = {}) => String(messages[key]?.[language] ?? key).replace(/\\{(\\w+)\\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);"
+      },
+      {
+        "number": 556,
+        "text": "    const tree = api.SchemaField({ name: 'storyId', schema: { type: 'string' }, value: undefined, path: ['storyId'], required: true, draft: {}, req, templates: [], action: 'add_task', locked: [],"
+      },
+      {
+        "number": 557,
+        "text": "      onChange: (path, value) => { submitted = { path, value }; }, disabled: false, sessionId: f.actor.sessionId, t });"
+      },
+      {
+        "number": 558,
+        "text": "    const options = nodes(tree).filter(node => node.type === 'option' && node.props.value);"
+      },
+      {
+        "number": 559,
+        "text": "    assert.equal(new Set(options.map(treeText)).size, 4);"
+      },
+      {
+        "number": 560,
+        "text": "    assert.deepEqual(options.map(node => node.props.value), expected);"
+      },
+      {
+        "number": 561,
+        "text": "    assert.deepEqual(options.map(node => node.props.title), expected);"
+      },
+      {
+        "number": 562,
+        "text": "    for (const [index, node] of options.entries()) assert.ok(treeText(node).startsWith((index + 1) + '. '));"
+      },
+      {
+        "number": 563,
+        "text": "    nodes(tree).find(node => node.type === 'select').props.onChange({ target: { value: expected[3] } });"
+      },
+      {
+        "number": 564,
+        "text": "    assert.deepEqual(submitted, { path: ['storyId'], value: expected[3] });"
+      },
+      {
+        "number": 565,
+        "text": "  }"
+      },
+      {
+        "number": 566,
+        "text": "  assert.deepEqual(req, before);"
+      },
+      {
+        "number": 567,
+        "text": "});"
+      },
+      {
+        "number": 568,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "client.js",
+    "sha256": "sha256:7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+    "start_line": 1581,
+    "end_line": 1592,
+    "lines": [
+      {
+        "number": 1581,
+        "text": "      const readonly = path.length === 1 && locked.includes(name) || action === 'checkpoint_decide' && ['checkpointId', 'reportId', 'reportVersion'].includes(name)"
+      },
+      {
+        "number": 1582,
+        "text": "        || action === 'record_verification' && name === 'targetVersion';"
+      },
+      {
+        "number": 1583,
+        "text": "      const change = next => onChange(path, next);"
+      },
+      {
+        "number": 1584,
+        "text": "      const type = referenceType(name, draft);"
+      },
+      {
+        "number": 1585,
+        "text": "      const options = referenceChoices(choicesFor(name, draft, req, templates, t), type, req, t);"
+      },
+      {
+        "number": 1586,
+        "text": "      if (readonly && schema.type === 'string' && type) {"
+      },
+      {
+        "number": 1587,
+        "text": "        const ref = entityReference(req, type, value);"
+      },
+      {
+        "number": 1588,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1589,
+        "text": "          h('input', { id: identity, readOnly: true, value: ref ? referenceLabel(ref, req, t) : name === 'storyId' && !value ? t('sharedStages') : value ?? '' }),"
+      },
+      {
+        "number": 1590,
+        "text": "          value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));"
+      },
+      {
+        "number": 1591,
+        "text": "      }"
+      },
+      {
+        "number": 1592,
+        "text": "      if (schema.type === 'object') {"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "client.js",
+    "sha256": "sha256:7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+    "start_line": 1637,
+    "end_line": 1644,
+    "lines": [
+      {
+        "number": 1637,
+        "text": "      if (schema.type === 'string' && options) {"
+      },
+      {
+        "number": 1638,
+        "text": "        const candidates = [...options];"
+      },
+      {
+        "number": 1639,
+        "text": "        if (value && !candidates.some(option => option.value === value)) candidates.unshift({ value, label: value });"
+      },
+      {
+        "number": 1640,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1641,
+        "text": "          readonly ? h('input', { id: identity, value: value ?? '', readOnly: true })"
+      },
+      {
+        "number": 1642,
+        "text": "            : h('select', { id: identity, required, value: value ?? '', disabled, onChange: event => change(event.target.value || undefined) },"
+      },
+      {
+        "number": 1643,
+        "text": "              h('option', { value: '' }, t('choose')), candidates.map(item => h('option', { value: item.value, key: item.value, title: item.value }, item.label))),"
+      },
+      {
+        "number": 1644,
+        "text": "          type && value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "locale/en.json",
+    "sha256": "sha256:2f64b175b91d141a0d934534beed6213d4c30706aec0cc9dc3467bdc916c1d43",
+    "start_line": 1,
+    "end_line": 3,
+    "lines": [
+      {
+        "number": 1,
+        "text": "{"
+      },
+      {
+        "number": 2,
+        "text": "  \"meta\": {"
+      },
+      {
+        "number": 3,
+        "text": "    \"title\": \"DSH Keystone\","
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "locale/zh.json",
+    "sha256": "sha256:0d88f9d9842c62e7d878c5ffddb14644d053e138cf5e29730e68b8e0b9c3fc57",
+    "start_line": 1,
+    "end_line": 3,
+    "lines": [
+      {
+        "number": 1,
+        "text": "{"
+      },
+      {
+        "number": 2,
+        "text": "  \"meta\": {"
+      },
+      {
+        "number": 3,
+        "text": "    \"title\": \"DSH Keystone\","
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "package.json",
+    "sha256": "sha256:5f13c5f83ca1ad07ed07c0d301b2617a1ed9f30a92d1ee61e8cdcbd13df728cb",
+    "start_line": 1,
+    "end_line": 5,
+    "lines": [
+      {
+        "number": 1,
+        "text": "{"
+      },
+      {
+        "number": 2,
+        "text": "  \"name\": \"dsh-keystone\","
+      },
+      {
+        "number": 3,
+        "text": "  \"version\": \"0.3.0\","
+      },
+      {
+        "number": 4,
+        "text": "  \"private\": true,"
+      },
+      {
+        "number": 5,
+        "text": "  \"description\": \"Engineering collaboration and delivery for DeepSeek Harness\","
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "README.md",
+    "sha256": "sha256:9b6b8b858ec4b6133c96b289305204a891fcb2a38ad39e3e67e2df28393fa11d",
+    "start_line": 1,
+    "end_line": 4,
+    "lines": [
+      {
+        "number": 1,
+        "text": "# DSH Keystone · 拱心石"
+      },
+      {
+        "number": 2,
+        "text": ""
+      },
+      {
+        "number": 3,
+        "text": "面向 DeepSeek Harness 的工程协作与交付工作台。进入工程先看近况：正在做什么、下一步、需关注事项与最近成果；再按需要查看计划、任务、检查依据和交付记录。"
+      },
+      {
+        "number": 4,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "docs/usage.md",
+    "sha256": "sha256:58e122334b664414273d96d0b58ce6c24da4679d80beec78d41421c2e50f8e0d",
+    "start_line": 20,
+    "end_line": 24,
+    "lines": [
+      {
+        "number": 20,
+        "text": ""
+      },
+      {
+        "number": 21,
+        "text": "“计划交付”是要完成的内容，不等同于已经生成文件；“已有成果”列出实际登记的产物及检查事实。先看名称、已有说明、关联工作和适用记录，再按需展开原始编号、路径、作者对象和技术数据。缺少成果说明会明确提示，不把任务的预期输出当作已经做出的东西；历史或失效记录不冒充当前验收依据。"
+      },
+      {
+        "number": 22,
+        "text": ""
+      },
+      {
+        "number": 23,
+        "text": "登记了本地文件时，使用当前查看会话的正式文件权限预览或下载。本版接受明确的绝对本地位置或file URI；相对位置的来源基准不清楚时，会提示补登记绝对位置，避免按查看会话目录取到另一个同名文件。预览有固定范围，部分内容会注明；文本和HTML均按安全文本展示，不执行脚本。完整下载读取原字节，并核对前后文件大小、路径、版本与读取完成性；读取期间变化则提示重试，不生成部分下载。大小未知、超限、目录、符号链接、文件缺失和权限失败会明确说明。文件版本核对是变化检测，不承诺原子快照；工程的Artifact版本不代替文件版本。"
+      },
+      {
+        "number": 24,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "docs/verification.md",
+    "sha256": "sha256:587770c901562ca0a727f3dbcba0faccfbd368c1c8df48c738b97919e91eb10f",
+    "start_line": 1,
+    "end_line": 3,
+    "lines": [
+      {
+        "number": 1,
+        "text": "# Keystone 0.3.0 验证记录"
+      },
+      {
+        "number": 2,
+        "text": ""
+      },
+      {
+        "number": 3,
+        "text": "本轮验证与修复进行中，尚未形成0.3.0发行或安装通过结论。R02完整自动化通过，但正式文件主路径失败，独立复核另有两项有效P2，正在准备R03。三个普通用户角色尚未复测，当前生产profile仍0.2.1。适用DSH 0.2.2-alpha.2；无Core/Store/schema或模型配置变更。"
+      }
+    ]
+  }
+]

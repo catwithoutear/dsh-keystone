@@ -1,0 +1,289 @@
+{
+  "reviewer": "recovery-reviewer",
+  "mode": "non-author, read-only; simplification opportunities only",
+  "initialSnapshot": "sha256:3221989cbe69d17b4399e7393da964ecbc0028b36ad38ad0b39047f028859a32",
+  "scope": [
+    "client.js",
+    "locale/en.json",
+    "locale/zh.json",
+    "package.json",
+    "test/client-data.test.js"
+  ],
+  "scopeBasis": "Formal immutable 0.2.0 archive plus separately hash-verified r03 owned-test baseline. Unborn main is not treated as an empty diff.",
+  "sourceIdentityNotSemanticProof": true,
+  "unitInventoryBasis": "All 21 changed Client hunks; two locale append hunks; manifest semantic delta; two helper-test hunks; necessary callers and contract/SDK neighbors. Anchors in this file refer to immutable r01 reads, not later mutable line positions.",
+  "units": [
+    {
+      "id": "U01",
+      "path": "client.js",
+      "lines": "455-488",
+      "unit": "MESSAGES/DICTS and both locale resources",
+      "result": "30 localized additions; 444 prior keys preserved; examples remain placeholders rather than default business data"
+    },
+    {
+      "id": "U02",
+      "path": "client.js",
+      "lines": "509-514",
+      "unit": "header/list/Compact/group/sticky/container CSS",
+      "result": "All new selectors remain ks-prefixed; no additional theme-token dependencies; F1 is a real summary-visibility violation"
+    },
+    {
+      "id": "U03",
+      "path": "client.js",
+      "lines": "581-601",
+      "unit": "stagePrerequisites",
+      "result": "stageKey/scope resolution, required noncancelled Story set, shared-ancestor fallback, cycle guard, unresolved keys and instance deduplication; 96 DTO cases match actual Core resolver"
+    },
+    {
+      "id": "U04",
+      "path": "client.js",
+      "lines": "602-611",
+      "unit": "knownStageBlockers/nextStageInScope",
+      "result": "Only visible incomplete/reassessment blockers; no freshReport or Story-acceptance promise; wildcard guidance favors shared stage rather than introducing a global planner"
+    },
+    {
+      "id": "U05",
+      "path": "client.js",
+      "lines": "612-638",
+      "unit": "shortId/entityReference/referenceType/errorReferences",
+      "result": "Read-only DTO projection with truthful-ID fallback, known references only, current-object lookup and deduplication; no arbitrary lookup or mutation"
+    },
+    {
+      "id": "U06",
+      "path": "client.js",
+      "lines": "639-650",
+      "unit": "groupFields",
+      "result": "Known business categories plus other fallback; input schema is not mutated; unique current definition names and future-property test preserve exact-once coverage"
+    },
+    {
+      "id": "U07",
+      "path": "client.js",
+      "lines": "721-748",
+      "unit": "referenceLabel/sessionLabel/ErrorBox/Values/Heading",
+      "result": "Readable target/owner/status labels; original message/code/details and technical IDs remain; React escapes labels; only navigation callbacks added"
+    },
+    {
+      "id": "U08",
+      "path": "client.js",
+      "lines": "1245-1340",
+      "unit": "TextLines and SchemaField branches",
+      "result": "Raw update handler and native value/change behavior retained; friendly readonly value is display-only because submit reads draft; recursive object/array paths and original locked checks remain"
+    },
+    {
+      "id": "U09",
+      "path": "client.js",
+      "lines": "1341-1383",
+      "unit": "FormFields/checkPresence/formSeed",
+      "result": "Root groups and stable group/name keys; nested fields preserve old tree; required fields visible, unknown properties in other group, explicit policy and seed logic byte-equal"
+    },
+    {
+      "id": "U10",
+      "path": "client.js",
+      "lines": "1384-1527",
+      "unit": "ActionForm render and non-render owner",
+      "result": "No change to context/revision/checkpoint/rebase/submit state owner; editor stays keyed by spec; JSON and custom-flow controls moved, original callbacks retained; actual DOM/focus remains separate GUI verification"
+    },
+    {
+      "id": "U11",
+      "path": "client.js",
+      "lines": "1552-1575",
+      "unit": "StoriesView and StageLinks routes",
+      "result": "Pure viewing does not inherit mutation disable flag; no start/skip/report/approval effect; selected-cancelled option mismatch is F2"
+    },
+    {
+      "id": "U12",
+      "path": "client.js",
+      "lines": "1576-1601",
+      "unit": "StagesView",
+      "result": "Visible predecessor names/statuses and Host-check explanation; known blockers disable Start only; no replacement of Host freshness; same projection computed twice is optional S1"
+    },
+    {
+      "id": "U13",
+      "path": "client.js",
+      "lines": "1621-1665",
+      "unit": "TaskCard",
+      "result": "Existing held/uncertain/reassessment/submission acceptance ordering retained; current session and scoped guidance added; F1 CSS must not obscure summary for held/attention combinations"
+    },
+    {
+      "id": "U14",
+      "path": "client.js",
+      "lines": "1666-1692",
+      "unit": "TasksView",
+      "result": "Same lane/acceptance facts and Story seed; direct empty-state view route and explicit list class; shared tasks remain storyId-null rather than being reassigned"
+    },
+    {
+      "id": "U15",
+      "path": "client.js",
+      "lines": "1842-1996",
+      "unit": "Workbench callbacks/global menu/context/summary",
+      "result": "onNavigate changes tab/scope/focus only; does not select a new requirement or clear editor/spec/revision/request; context/CAS/uncertainty/import warnings preserved; only zero attention counters hidden"
+    },
+    {
+      "id": "U16",
+      "path": "package.json",
+      "lines": "1-53",
+      "unit": "manifest",
+      "result": "Deep semantic comparison excluding version matches formal 0.2.0; patch 0.2.1 only, no exports/inject/peer/default change"
+    },
+    {
+      "id": "U17",
+      "path": "test/client-data.test.js",
+      "lines": "1-244",
+      "unit": "original 14 plus new 8 helper checks",
+      "result": "Production pure helpers run without React/GUI emulation; literal expected instances and original rebase/held metadata assertions retained; focused 22 passed independently; these tests do not establish rendered GUI behavior"
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "behavior and correctness",
+      "disposition": "F1/F2 require fixes; remainder checked",
+      "evidence": "U01-U17; actual Core resolver matrix and literal unit expectations"
+    },
+    {
+      "name": "compatibility and migration",
+      "disposition": "checked",
+      "evidence": "Manifest semantic patch only; old locale keys and protected handlers unchanged; no data migration"
+    },
+    {
+      "name": "data integrity and persistence",
+      "disposition": "checked; no new write owner",
+      "evidence": "Same useWorkbench, formSeed, ActionForm non-render logic and Host/Store hashes; display strings never replace draft IDs"
+    },
+    {
+      "name": "concurrency lifecycle state transitions",
+      "disposition": "checked",
+      "evidence": "onNavigate only view state; same editor.id key, captured session/root/revision, request retry and checkpoint guards; no new listener/timer/subscription lifecycle"
+    },
+    {
+      "name": "security and trust boundaries",
+      "disposition": "checked",
+      "evidence": "Same canMutate/canDecide guards and Host calls; pure readonly routes; React escaping; only require(react), no new dependency/private SDK or alternate approvals"
+    },
+    {
+      "name": "performance and scale",
+      "disposition": "checked within current slice; optional S1",
+      "evidence": "Bounded cycle-guarded local projection; repeated resolver work can be reduced; no new RPC fan-out or claim of large-scale performance; no benchmark performed"
+    },
+    {
+      "name": "observability operations rollback",
+      "disposition": "checked",
+      "evidence": "Original error code/message/details, pending request and ownership notices retained; clearer references; same Host/data format permits Client-resource rollback"
+    },
+    {
+      "name": "documentation tests user-facing contract",
+      "disposition": "checked for code; GUI/final docs separate",
+      "evidence": "30 balanced locale additions and examples; 22 focused/static independently passed; author 198 raw output/hash verified; real Docker/task23 and final docs/repack are Root-owned"
+    },
+    {
+      "name": "operation-level reuse and necessity",
+      "disposition": "specific comparisons below; S1 optional",
+      "evidence": "Comparisons K1-K7, public SDK config/slot contracts and unchanged Core behavior; no blanket irreducibility claim"
+    },
+    {
+      "name": "project idioms naming clarity maintainability",
+      "disposition": "checked",
+      "evidence": "One existing Client module, pure helpers, t/DICTS, React native elements/useId, ks selectors and same slot owners; no second framework/state authority"
+    }
+  ],
+  "capabilityComparisons": [
+    {
+      "id": "K1",
+      "block": "stagePrerequisites",
+      "operations": "Resolve definition key, scope-aware instance set, no-Story shared ancestor, cycle guard, dedup, unresolved result",
+      "capabilityChecked": "Existing Host Core.prerequisiteStages and public Client DTO/React surface; native Array.filter/flatMap and Map/Set",
+      "alternative": "Importing Node/Host Core into plain-JS Client is not a supported capability; a local precomputed index could preserve the complete result but adds an index producer and caller contract. Boolean some/find would lose labels, routes and unresolved keys.",
+      "disposition": "keep minimum pure display mapper using native collections; do not claim irreducible or duplicate Host freshReport acceptance",
+      "validation": "96 actual-Core DTO comparisons; focused literal helper tests; no full-readiness promise"
+    },
+    {
+      "id": "K2",
+      "block": "StagesView projection + knownStageBlockers",
+      "operations": "Resolve predecessors once for labels/unresolved, then again for blocker subset",
+      "capabilityChecked": "The same local stagePrerequisites result and Array.filter",
+      "alternative": "Pass projection.stages to a blocker predicate/helper and retain req/stage wrapper only where needed; this preserves lists, unresolved keys, order and readonly behavior while avoiding the second traversal.",
+      "disposition": "optional S1 simplify; no measured defect; Lead explicitly deferred applying it this round to avoid another freeze",
+      "validation": "Source comparison only; no ablation or claimed global no-safe-simplification"
+    },
+    {
+      "id": "K3",
+      "block": "entity/reference/error/assignee labels",
+      "operations": "Resolve known current DTO, derive owner/status/short label, retain raw ID, produce navigation targets",
+      "capabilityChecked": "Existing choicesFor/objectName/StoryName and standard array/Map operations",
+      "alternative": "choicesFor alone returns choice text/value rather than typed status/Story metadata and cannot supply the full recovery destination. Direct objectName alone loses owner/status; new session-directory queries would invent unsupported authority/name data.",
+      "disposition": "keep shared local entityReference/referenceLabel with current-session comparison; technical-ID fallback",
+      "validation": "Unknown-target and direct-prerequisite literals; submit continues to consume draft ID"
+    },
+    {
+      "id": "K4",
+      "block": "groupFields/FormFields",
+      "operations": "Categorize root contract entries, preserve ordered entry identity/paths, render known groups plus unknown fallback",
+      "capabilityChecked": "Existing SchemaField/FormFields, native fieldset/section, public ConfigForm getSnapshot/mutate/set/unset and SettingsSchema APIs",
+      "alternative": "ConfigForm owns plugin configuration namespace writes rather than Keystone action/revision/checkpoint contracts; using it as a business-action owner changes the authority boundary. New UI stack or generic wizard registry is unnecessary. A one-pass name map could be equivalent but adds category/index machinery for the same small fixed set.",
+      "disposition": "keep fixed local groups and existing field renderer; do not alter required/seed or create another draft owner",
+      "validation": "Exact-once future-field test and source path/key/required inspection; actual JSON/focus re-entry remains GUI task"
+    },
+    {
+      "id": "K5",
+      "block": "readonly onNavigate callbacks",
+      "operations": "Set existing tab/scope and clear lane filter for tasks; retain requirement/editor",
+      "capabilityChecked": "Existing Workbench choose/open/focusTasks and React useState; Cordis user-actions pure-view exemption",
+      "alternative": "Reusing choose calls data.choose and changes selected-requirement state, while open attempts a write editor. A router/store/framework is unnecessary for these three local view values.",
+      "disposition": "keep direct readonly setter expression; F2 must ensure the selected value is representable by options",
+      "validation": "Source call-path inspection; editor key and protected owner bytes unchanged; no business operation performed"
+    },
+    {
+      "id": "K6",
+      "block": "ActionForm advanced/sticky render",
+      "operations": "Expose original normal/JSON render, advanced tools and same submit/cancel callbacks",
+      "capabilityChecked": "Existing switchMode/reset/rebase/submit owner plus native details/summary and sticky CSS",
+      "alternative": "A new modal/wizard or another JSON/draft state machine adds ownership and conversion semantics. Native disclosure/sticky layout can rearrange controls without replacing the existing handlers.",
+      "disposition": "keep native markup and original state owner; no new state abstractions",
+      "validation": "Byte-equal non-render region, stable root keys and required locations; source review does not establish browser focus/geometry"
+    },
+    {
+      "id": "K7",
+      "block": "Compact task summary visibility",
+      "operations": "Choose whether one visual summary may collapse using current task/attempt facts",
+      "capabilityChecked": "Existing taskLane/taskAttentionReason/activeAttempt responsibility projection",
+      "alternative": "Raw task.status=planned drops held/attention distinctions. Reusing the established projection is sufficient; a persisted visibility flag or new task-status model is unnecessary.",
+      "disposition": "F1 required minimal correction; check final helper and CSS/attribute coupling after freeze",
+      "validation": "Final combined held/attention/ordinary task matrix required; no fake runtime execution/approval"
+    }
+  ],
+  "validationEvidence": [
+    "code-review-delta.json",
+    "code-review-reads.json",
+    "code-review-verification.json",
+    "code-review-compatibility.json"
+  ],
+  "remaining": "No code finding or identity gap remains for this frozen five-file scope; S1 accepted. Real GUI/product/aesthetics and final delivery remain Root-owned.",
+  "finalReview": {
+    "snapshot_digest": "sha256:f794acce1ee1519c35a4510773fc5173887c1a1d6018e5380612b9c939a85a5a",
+    "verdict": "READY_WITH_NOTES",
+    "findings": {
+      "F1": "closed on r02; canCompactTaskSummary -> data attr -> exact CSS plus held/attention regressions",
+      "F2": "closed on r02; storyScopeChoices -> select current value plus real bilingual/nonmutation regressions"
+    },
+    "r02Comparisons": [
+      {
+        "block": "canCompactTaskSummary",
+        "capability": "Existing taskLane/taskAttentionReason and native Boolean conjunction",
+        "alternative": "On present plain DTOs a lane-only check is equivalent; current explicit status/attention guard spells out the display contract, without claiming irreducibility or least evaluation count",
+        "disposition": "keep small pure local predicate; no new state authority or measured performance issue"
+      },
+      {
+        "block": "storyScopeChoices",
+        "capability": "Native filter/map, existing status.cancelled locale and existing scope state",
+        "alternative": "Inlining is semantically equivalent; small shared pure projection follows existing helper pattern and isolates one supported historical-state view rule",
+        "disposition": "keep; current selected cancelled value retained, no scope/row mutation"
+      }
+    ],
+    "independentFocusedTests": 26,
+    "independentStatic": "13 JS/manifest/locale/SVG; exit0",
+    "sourceCheck": "ok, identity true, semantics false, gaps[]; semantic assessment separate",
+    "candidatePackedClientMatchesSource": true,
+    "S1": "optional; Lead explicitly accepted not applying this round",
+    "full198": "r01 author raw hashes verified; not repeated or renamed 202",
+    "codeGateDoesNotCloseGui": true
+  }
+}

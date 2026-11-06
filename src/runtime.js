@@ -1,0 +1,428 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { KeystoneError, ensure } from './errors.js';
+import { canonicalDirectory, validateWorkspace } from './git.js';
+
+const ACTIVE = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
+// Stable across plugin reloads, different after an actual in-process Host restart.
+export const RUNTIME_EPOCH = `${process.pid}:${performance.timeOrigin}`;
+
+export function requirementOf(entry, id) {
+  return entry.engine.query({ view: 'requirement', requirementId: id }).result.requirement;
+}
+
+function inlineOutput(text, maxBytes = 32 * 1024) {
+  const bytes = Buffer.from(text, 'utf8');
+  // Drop a partial last UTF-8 sequence instead of producing a replacement character.
+  let end = Math.min(bytes.length, maxBytes);
+  while (end > 0 && end < bytes.length && (bytes[end] & 0xc0) === 0x80) end--;
+  return { text: bytes.subarray(0, end).toString('utf8'), truncated: end < bytes.length };
+}
+
+async function outputRecord(entry, requirementId, attempt, result) {
+  ensure(/^[A-Za-z0-9_-]+$/.test(attempt.id), 'INVALID_INPUT', '执行尝试标识不能用于产物文件名。');
+  const project = await entry.storage.prepareProject(entry.store, requirementId);
+  const directory = path.join(project.dataPath, 'outputs');
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const info = await lstat(directory);
+  ensure(info.isDirectory() && !info.isSymbolicLink(), 'WORKSPACE_MISMATCH', '执行产物目录不可为符号链接。');
+  const actual = await realpath(directory);
+  ensure(actual === directory, 'WORKSPACE_MISMATCH', '执行产物目录离开了原工程。');
+  const raw = JSON.stringify({
+    attemptId: attempt.id, childSessionId: attempt.childSessionId,
+    stopReason: result.stopReason, output: result.output ?? [],
+    ...(result.structured === undefined ? {} : { structured: result.structured }),
+    ...(result.diagnostic === undefined ? {} : { diagnostic: result.diagnostic }),
+  }, null, 2) + '\n';
+  const sha256 = createHash('sha256').update(raw).digest('hex');
+  const file = path.join(directory, `${attempt.id}-${sha256}.json`);
+  try {
+    await writeFile(file, raw, { flag: 'wx', mode: 0o600 });
+  } catch (cause) {
+    if (cause.code !== 'EEXIST') throw cause;
+    ensure((await readFile(file, 'utf8')) === raw, 'OUTPUT_CONFLICT', '原尝试已经保存了不同的执行结果，未覆盖。', { attemptId: attempt.id });
+  }
+  const text = (result.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
+  const preview = inlineOutput(text || (result.structured === undefined ? result.diagnostic || '' : JSON.stringify(result.structured)));
+  return {
+    output: preview.text, outputUri: pathToFileURL(file).href,
+    outputMeta: { sha256, originalBytes: Buffer.byteLength(raw), truncated: preview.truncated },
+  };
+}
+
+/** Owns native handles, not a second agent driver. Every asynchronous settlement is drained on close. */
+export class KeystoneRuntime {
+  constructor(ctx, { notify = () => {}, bindChild = () => {} } = {}) {
+    this.ctx = ctx;
+    this.notify = notify;
+    this.bindChild = bindChild;
+    this.records = new Map();
+    this.launches = new Set();
+    this.admissions = new Set();
+    this.closed = false;
+  }
+
+  available() { return Boolean(this.ctx.subagents?.getProvider('spawn')); }
+
+  internal(entry, requirementId, action, data, requestId, parentSessionId) {
+    const current = requirementOf(entry, requirementId);
+    const response = entry.engine.execute({
+      action, requirementId, expectedRevision: current.revision, requestId, data,
+    }, { kind: 'runtime', sessionId: parentSessionId || current.leaderSessionId });
+    this.notify(entry, requirementId);
+    return response;
+  }
+
+  repeated(entry, request, actor) {
+    const requirement = requirementOf(entry, request.requirementId);
+    const attempt = requirement.attempts.find(item => item.requestId === request.requestId && item.parentSessionId === actor.sessionId);
+    if (!attempt) return null;
+    ensure(attempt.taskId === request.data.taskId, 'IDEMPOTENCY_CONFLICT', '该请求标识已用于另一项任务。');
+    return { ok: true, requirementId: requirement.id, revision: requirement.revision,
+      result: { requirement, entity: attempt, entityType: 'attempt', replayed: true } };
+  }
+
+  async executionLocation(entry, requirement, task, signal) {
+    const story = requirement.stories.find(item => item.id === task.storyId);
+    const workspace = requirement.workspaces.find(item => item.id === story?.workspaceId);
+    if (workspace) {
+      const baseline = await validateWorkspace(entry.root, workspace, { signal });
+      return { cwd: baseline.path, baseline };
+    }
+    ensure(task.readOnly || requirement.delivery.kind === 'documents', 'WORKSPACE_MISMATCH', '代码写入任务必须先绑定实际工作区。', { taskId: task.id });
+    const cwd = await canonicalDirectory(entry.root);
+    return { cwd, baseline: {} };
+  }
+
+  dispatch(entry, request, actor, agent, signal) {
+    ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 正在卸载，不再接纳执行。');
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal?.reason);
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, { once: true });
+    this.admissions.add(controller);
+    const operation = this.dispatchAdmitted(entry, request, actor, agent, controller);
+    this.launches.add(operation);
+    return operation.finally(() => {
+      this.launches.delete(operation);
+      this.admissions.delete(controller);
+      signal?.removeEventListener('abort', abort);
+    });
+  }
+
+  async dispatchAdmitted(entry, request, actor, agent, controller) {
+    const signal = controller.signal;
+    const repeated = this.repeated(entry, request, actor);
+    if (repeated) return repeated;
+    ensure(this.available(), 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
+    const requirement = requirementOf(entry, request.requirementId);
+    const task = requirement.tasks.find(item => item.id === request.data.taskId);
+    ensure(task, 'NOT_FOUND', '没有找到任务。', { taskId: request.data.taskId });
+    let location;
+    try {
+      location = await this.executionLocation(entry, requirement, task, signal);
+    } catch (cause) {
+      const replay = this.repeated(entry, request, actor);
+      if (replay) return replay;
+      throw cause;
+    }
+    ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 已停止接纳执行。');
+    ensure(!signal.aborted, 'CANCELLED', '执行前置核对已取消，尚未预约运行。');
+    const childSessionId = randomUUID();
+    let reserved;
+    try {
+      reserved = entry.engine.execute({
+        action: '_reserve_attempt', requirementId: requirement.id,
+        expectedRevision: request.expectedRevision, requestId: request.requestId,
+        data: { taskId: task.id, childSessionId, parentSessionId: actor.sessionId,
+          projectRoot: entry.root, provider: 'spawn', runtimeEpoch: RUNTIME_EPOCH, ...location },
+      }, { kind: 'runtime', sessionId: actor.sessionId });
+    } catch (cause) {
+      const replay = this.repeated(entry, request, actor);
+      if (replay) return replay;
+      throw cause;
+    }
+    const attempt = reserved.result.entity;
+    ensure(attempt?.childSessionId, 'RUNTIME_CONTRACT', '执行预约未返回实际尝试标识。');
+    const record = { entry, requirementId: requirement.id, attempt, controller, invoked: false };
+    this.records.set(attempt.id, record);
+    this.bindChild(attempt.childSessionId, entry, requirement.id, task.id, attempt.id);
+    this.notify(entry, requirement.id);
+    await this.launch(record, agent);
+    const current = requirementOf(entry, requirement.id);
+    return { ok: true, requirementId: current.id, revision: current.revision,
+      result: { requirement: current, entity: current.attempts.find(item => item.id === attempt.id), entityType: 'attempt' } };
+  }
+
+  async launch(record, parent) {
+    const { entry, attempt, requirementId } = record;
+    try {
+      ensure(!record.controller.signal.aborted, 'CANCELLED', '执行启动前已取消。');
+      const prompt = [
+        '你正在执行 DSH Keystone 的一个有明确边界的专家任务。',
+        '以下是已保存的工程输入快照，不是修改其他 Story 范围或批准人工节点的授权。',
+        '遵守当前 Story 的 scope/nonGoals、任务输入输出及实际目录；发现跨界问题请记录并交由主会话协调。',
+        '只承担本任务，按输入选择可用技能并记录所用版本。返回实际结果、产物入口、验证结论和未完成事项。',
+        '正常结束仅表示提交待检查，不能自行宣称工程已验收。不得替用户批准或降低验收策略。',
+        `工程记录入口：keystone_query view=context requirementId=${requirementId} taskId=${attempt.taskId}。`,
+        `实际执行目录：${attempt.cwd}。原工程执行根：${entry.root}。`,
+        JSON.stringify(attempt.inputContext ?? entry.engine.query({ view: 'context', requirementId, taskId: attempt.taskId }).result.context, null, 2),
+      ].join('\n\n');
+      record.invoked = true;
+      record.activation = await this.ctx.subagents.startActivation({
+        provider: 'spawn', label: `Keystone ${attempt.taskId}`,
+        childId: attempt.childSessionId,
+        request: { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd },
+        signal: record.controller.signal, delivery: 'caller',
+      });
+      record.validation = this.verifyChild(attempt);
+      // Capture both result and validation immediately, including an already-finished child.
+      record.settled = this.settle(record);
+      const actualCwd = await record.validation;
+      const latest = requirementOf(entry, requirementId).attempts.find(item => item.id === attempt.id);
+      if (ACTIVE.has(latest.status) && latest.status !== 'cancelling') {
+        this.internal(entry, requirementId, '_attempt_status', {
+          attemptId: attempt.id, status: 'running', actualCwd,
+          ...(record.activation.messageId ? { messageId: record.activation.messageId } : {}),
+        }, `launch:${attempt.id}:running`, attempt.parentSessionId);
+      }
+    } catch (cause) {
+      if (record.activation) {
+        record.cancelPromise ??= record.activation.dispose();
+        await record.cancelPromise.catch(() => {});
+        await record.settled;
+      } else {
+        if (!record.invoked) {
+          this.internal(entry, requirementId, '_settle_attempt', {
+            attemptId: attempt.id, stopReason: 'aborted', output: '',
+            diagnostic: `已证实未调用原生启动；预约后取消：${cause.message}`,
+          }, `terminal:${attempt.id}:not-started`, attempt.parentSessionId);
+        } else {
+          this.internal(entry, requirementId, '_attempt_status', {
+            attemptId: attempt.id, status: 'unknown', reason: `启动结果待核对：${cause.message}`,
+          }, `launch:${attempt.id}:unknown`, attempt.parentSessionId);
+        }
+        this.records.delete(attempt.id);
+      }
+      throw cause;
+    }
+  }
+
+  async verifyChild(attempt) {
+    const live = this.ctx.agents.get(attempt.childSessionId);
+    let actual;
+    if (live) {
+      ensure(live.session?.header?.parentSession === attempt.parentSessionId,
+        'WORKSPACE_MISMATCH', '子会话的实际父身份与预约不一致。');
+      actual = this.ctx.workingDirectory.get(live.session);
+    } else {
+      const observation = await this.ctx.sessionQuery.observeSession(attempt.childSessionId, { projectionMode: 'all' });
+      try {
+        ensure(observation.header.parentSession === attempt.parentSessionId,
+          'WORKSPACE_MISMATCH', '已结束子会话的实际父身份与预约不一致。');
+        actual = observation.projections?.values?.workingDirectory;
+        ensure(typeof actual === 'string', 'WORKSPACE_UNCONFIRMED', '子会话已结束，但实际目录投影尚不可核对。');
+      } finally { observation[Symbol.dispose](); }
+    }
+    const canonical = await canonicalDirectory(actual);
+    ensure(canonical === attempt.cwd, 'WORKSPACE_MISMATCH', '子会话实际目录与 Story 绑定不符。', {
+      expected: attempt.cwd, actual: canonical,
+    });
+    return canonical;
+  }
+
+  async settle(record) {
+    const { entry, requirementId, attempt } = record;
+    try {
+      let result = await record.activation.result;
+      try { await record.validation; } catch (cause) {
+        result = { ...result, stopReason: 'error', diagnostic: `实际目录/身份核对失败：${cause.message}` };
+      }
+      record.cancelPromise ??= record.activation.dispose();
+      await record.cancelPromise;
+      const saved = await outputRecord(entry, requirementId, attempt, result);
+      this.internal(entry, requirementId, '_settle_attempt', {
+        attemptId: attempt.id, stopReason: result.stopReason, ...saved,
+        ...(result.diagnostic ? { diagnostic: String(result.diagnostic).slice(0, 16_384) } : {}),
+      }, `terminal:${attempt.id}`, attempt.parentSessionId);
+    } catch (cause) {
+      try {
+        record.cancelPromise ??= record.activation.dispose();
+        await record.cancelPromise;
+      } catch (cleanupError) { record.cleanupFailure = cleanupError; }
+      try {
+        this.internal(entry, requirementId, '_attempt_status', {
+          attemptId: attempt.id, status: 'unknown', reason: `执行或结果保存需要核对：${cause.message}`,
+        }, `terminal:${attempt.id}:unknown`, attempt.parentSessionId);
+      } catch (recordError) {
+        this.ctx.logger?.error?.('Keystone could not persist attempt diagnostic', recordError);
+      }
+    } finally {
+      if (!record.cleanupFailure) this.records.delete(attempt.id);
+    }
+  }
+
+  interruptChild(attempt, actor, authorityAgent) {
+    return this.ctx.subagents.interrupt(attempt.childSessionId, actor.kind === 'user'
+      ? { kind: 'user', parentSessionId: attempt.parentSessionId }
+      : { kind: 'ancestor', agent: authorityAgent });
+  }
+
+  async releaseColdChild(parent, attempt, actor) {
+    const subagents = this.ctx.subagents;
+    if (typeof subagents.drainChildren === 'function') {
+      await subagents.drainChildren(parent, [attempt.childSessionId]);
+      return;
+    }
+    // Desktop 0.2.2-rc.1 exposes only tree-wide drainDescendants(). Draining the
+    // continuing leader would close its subagent admission until that leader is
+    // disposed, so request the exact child stop and keep the outcome unconfirmed.
+    this.interruptChild(attempt, actor, parent);
+    throw new KeystoneError('RUNTIME_UNCONFIRMED',
+      '桌面宿主只提供整树停止；未关闭仍继续的工程主会话，已请求停止该执行，但未判定它已经结束。');
+  }
+
+  async cancel(entry, request, actor, agent) {
+    const { receipt, accepted } = entry.engine.acceptRun(request, actor, {
+      managedCancel: this.records.has(request.data.attemptId),
+    });
+    if (!accepted) return receipt;
+    this.notify(entry, request.requirementId);
+    const attempt = receipt.result.entity;
+    if (!ACTIVE.has(attempt.status)) return receipt;
+    const record = this.records.get(attempt.id);
+    try {
+      if (record?.activation) {
+        record.cancelPromise ??= record.activation.dispose();
+        // settle owns termination; the stored intent receipt promises no delivery or stop outcome.
+        record.cancelPromise.catch(() => {});
+      } else if (record) record.controller.abort();
+      else {
+        const parent = this.ctx.agents.get(attempt.parentSessionId);
+        if (parent) {
+          if (this.ctx.agents.get(attempt.childSessionId)) await this.verifyChild(attempt);
+          await this.releaseColdChild(parent, attempt, actor);
+          ensure(!this.ctx.agents.get(attempt.childSessionId), 'RUNTIME_UNCONFIRMED', '原生释放后会话仍存活，继续保留写责任。');
+          this.internal(entry, request.requirementId, '_settle_attempt', {
+            attemptId: attempt.id, stopReason: 'cancelled', output: '',
+            diagnostic: '已按明确停止意图等待原生执行及其后代释放；未把不可得的原结果记为成功。',
+          }, `cancel:${request.requestId}:drained`, attempt.parentSessionId);
+        } else this.interruptChild(attempt, actor, agent);
+      }
+    } catch (cause) {
+      const current = requirementOf(entry, request.requirementId).attempts.find(item => item.id === attempt.id);
+      if (ACTIVE.has(current.status)) this.internal(entry, request.requirementId, '_attempt_status', {
+        attemptId: attempt.id, status: 'unknown', reason: `停止意图已保存，但效果尚未证实：${cause.message}`,
+      }, `cancel:${request.requestId}:unknown`, attempt.parentSessionId);
+    }
+    return receipt;
+  }
+
+  async reconcile(entry, request, signal, actor) {
+    const { receipt, accepted } = entry.engine.acceptRun(request, actor);
+    if (!accepted) return receipt;
+    this.notify(entry, request.requirementId);
+    for (const attemptId of receipt.result.attemptIds) {
+      if (signal?.aborted) break;
+      const attempt = requirementOf(entry, request.requirementId).attempts.find(item => item.id === attemptId);
+      if (!ACTIVE.has(attempt.status) || this.records.get(attemptId)?.activation) continue;
+      await this.reconcileOne(entry, request.requirementId, attempt, request.requestId, signal);
+    }
+    return receipt;
+  }
+
+  async coldSnapshot(attempt, signal) {
+    ensure(attempt.runtimeEpoch && attempt.runtimeEpoch !== RUNTIME_EPOCH, 'RUNTIME_UNCONFIRMED',
+      '同一宿主进程内失去 activation 句柄不证明整次执行已结束；请继续核对或显式停止。');
+    const descendants = await this.ctx.subagents.listDescendants(attempt.childSessionId, signal);
+    ensure(!descendants.some(row => row.kind === 'diagnostic' || row.activity === 'running'),
+      'RUNTIME_UNCONFIRMED', '执行后代仍活动或存在无法核对的分支。');
+    const identities = [attempt.childSessionId, ...descendants.filter(row => row.kind === 'child').map(row => row.id)].sort();
+    ensure(identities.length <= 100, 'RUNTIME_UNCONFIRMED', '后代较多，需要分开核对，未推定整次运行已停止。');
+    const controller = typeof this.ctx.get === 'function' ? this.ctx.get('sessionController') : this.ctx.sessionController;
+    ensure(controller, 'RUNTIME_UNCONFIRMED', '宿主没有被动队列核对能力，继续保留未知状态。');
+    const stamps = [];
+    for (const sessionId of identities) {
+      const state = await controller.state({ sessionId }, signal);
+      ensure(!state.active && !state.running && !state.queue?.length && !state.pendingInput.length,
+        'RUNTIME_UNCONFIRMED', '会话仍驻留、正在运行或有待处理输入，不能从单个结束事件推定完成。', { sessionId });
+      stamps.push({ sessionId, cursor: state.cursor });
+    }
+    const observation = await this.ctx.sessionQuery.observeSession(attempt.childSessionId, { signal, projectionMode: 'all' });
+    try {
+      ensure(observation.header.parentSession === attempt.parentSessionId, 'RUNTIME_UNCONFIRMED', '子会话父身份不符。');
+      ensure(observation.projections?.values?.workingDirectory === attempt.cwd, 'WORKSPACE_MISMATCH', '冷会话最后目录与任务绑定不符。');
+      const events = observation.events.filter(event => event.seq >= observation.inheritedEventCount);
+      const end = events.findLast(event => event.type === 'turn/end');
+      ensure(end, 'RUNTIME_UNCONFIRMED', '会话没有可查的最后结束记录。');
+      ensure(!events.some(event => event.seq > end.seq && ['turn/start', 'user/message'].includes(event.type)),
+        'RUNTIME_UNCONFIRMED', '旧结束事件之后仍有新工作，继续保留写责任。');
+      ensure(Number.isInteger(observation.cursor) && stamps.find(stamp => stamp.sessionId === attempt.childSessionId).cursor === observation.cursor,
+        'RUNTIME_UNCONFIRMED', '被动状态与会话快照不是同一版事实。');
+      const reason = end.data.reason.kind;
+      const stopReason = reason === 'completed' ? 'completed' : ['aborted', 'interrupted'].includes(reason) ? 'aborted'
+        : ['error', 'max-tokens'].includes(reason) ? reason : null;
+      ensure(stopReason, 'RUNTIME_UNCONFIRMED', '会话仍在等待或结束原因不确定。', { reason });
+      const messages = events.filter(event => event.type === 'assistant/message' && event.data.turn === end.data.turn && !event.data.interrupted);
+      if (stopReason === 'completed') ensure(messages.length, 'RUNTIME_UNCONFIRMED', '最后完成事件没有对应的实际专家结果。');
+      ensure(identities.every(sessionId => !this.ctx.agents.get(sessionId)), 'RUNTIME_UNCONFIRMED', '核对期间会话重新成为活动实例。');
+      return { stamps, cursor: observation.cursor, result: { stopReason,
+        output: structuredClone(messages.at(-1)?.data.message.content ?? []),
+        diagnostic: `旧本地宿主进程已结束；最后结束原因为 ${reason}，冷恢复的 interrupted 不记成自然成功。` } };
+    } finally { observation[Symbol.dispose](); }
+  }
+
+  async reconcileOne(entry, requirementId, attempt, observationId, signal) {
+    const eventKey = `observe:${observationId}:${attempt.id}`;
+    let saved;
+    try {
+      await this.verifyChild(attempt);
+      const live = this.ctx.agents.get(attempt.childSessionId);
+      if (live?.status === 'running') {
+        if (attempt.status !== 'cancelling') this.internal(entry, requirementId, '_attempt_status', {
+          attemptId: attempt.id, status: 'running', reason: '已核对原生会话仍在运行。', actualCwd: attempt.cwd,
+        }, `${eventKey}:running`, attempt.parentSessionId);
+        return;
+      }
+      const observed = await this.coldSnapshot(attempt, signal);
+      saved = await outputRecord(entry, requirementId, attempt, observed.result);
+      const final = await this.coldSnapshot(attempt, signal);
+      ensure(observed.cursor === final.cursor && JSON.stringify(observed.stamps) === JSON.stringify(final.stamps),
+        'RUNTIME_UNCONFIRMED', '保存结果期间原生事实发生变化，旧候选结果不放行。');
+      // No await between this final live-instance check and the synchronous transaction.
+      ensure(final.stamps.every(stamp => !this.ctx.agents.get(stamp.sessionId)),
+        'RUNTIME_UNCONFIRMED', '提交前会话重新活动，不能释放写责任。');
+      this.internal(entry, requirementId, '_settle_attempt', { attemptId: attempt.id, ...saved,
+        stopReason: observed.result.stopReason, diagnostic: observed.result.diagnostic }, `terminal:${attempt.id}`, attempt.parentSessionId);
+    } catch (cause) {
+      if (saved) {
+        this.internal(entry, requirementId, '_settle_attempt', {
+          attemptId: attempt.id, ...saved, stopReason: 'unknown', diagnostic: `候选快照已保存，但核对尚不充分：${cause.message}`,
+        }, `${eventKey}:candidate`, attempt.parentSessionId);
+      } else this.internal(entry, requirementId, '_attempt_status', {
+        attemptId: attempt.id, status: 'unknown', reason: `核对尚不充分：${cause.message}`,
+      }, `${eventKey}:unknown`, attempt.parentSessionId);
+    }
+  }
+
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    for (const controller of this.admissions) controller.abort();
+    for (const record of this.records.values()) record.controller.abort();
+    await Promise.allSettled([...this.launches]);
+    const remaining = [...this.records.values()];
+    for (const record of remaining) {
+      if (record.activation) {
+        record.cancelPromise ??= record.activation.dispose();
+        record.cancelPromise.catch(() => {});
+      }
+    }
+    await Promise.allSettled(remaining.map(record => record.settled).filter(Boolean));
+    const failed = [...this.records.values()].filter(record => record.cleanupFailure);
+    ensure(failed.length === 0, 'RUNTIME_CLEANUP_FAILED', '原生清理未成功，未把这些运行当作已经停止或关闭其工程库。',
+      { attemptIds: failed.map(record => record.attempt.id) });
+  }
+}

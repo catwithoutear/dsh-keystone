@@ -1,0 +1,15 @@
+{
+  "scope": "Post-upgrade running Host and already-authorized connected Client, not a synthetic browser or a claim of manual page refresh",
+  "url": "http://127.0.0.1:34645",
+  "originalPidAlive": 2320341,
+  "officialInstaller": {"bundle":"dsh-keystone","version":"0.3.0","enabled":true,"application":"applied","exitCode":0},
+  "installedSource": {"members":22,"runtimeMembers":17,"exactFinalArchiveAndWorkspace":true,"clientSha256":"7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1"},
+  "liveClientInspect": {"platform":"client","provider":"Slots","method":"listSubTree","input":{"root":"main"},"requestedRootAvailable":true,"selectedSlot":"main","keystoneOccupant":{"registrant":"Xx","key":"keystone","priority":0,"active":true}},
+  "liveBusinessServiceQuery": {"tool":"keystone_query","view":"overview","ok":true,"total":1,"id":"requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7","status":"delivered","version":1,"revision":18,"leader":"session-488d998b-d9da-408d-b765-11f747c5eb7f","stories":1,"tasks":1,"acceptedTasks":1,"activeAttempts":0,"uncertainAttempts":0,"waitingConfirmations":0,"reassessmentTasks":0,"homeDatabase":"/home/scutech-yyh/.dsh/keystone/keystone.sqlite"},
+  "dataEvidence":"current-profile-postinstall.json",
+  "installationEvidence":"current-profile-install-receipt.json",
+  "httpLimit":"Unauthenticated no-cache HTTP GET returns401; no cookie/token exported or auth changed. Connected Client Inspect succeeded. No production screenshot/manual-refresh observation is claimed.",
+  "actualVisualAndOperations":"R04 three independent official DSH role scenes used the same17 runtime bytes; final changes only two documentation files",
+  "businessMutationOrModelExecution":false,
+  "replacementServerOrRestart":false
+}

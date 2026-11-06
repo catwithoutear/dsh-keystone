@@ -1,0 +1,1392 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/design.md",
+    "sha256": "sha256:e3ddb1c65cc65fff92688e7b632e2e6b94c415bedb0318fe70ea07e963230a36",
+    "start_line": 1,
+    "end_line": 94,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: design"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [design]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"业务总览、彩色工作台与正式成果读取的局部Client设计\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Design"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Outcome and Boundaries"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "[OW-01..07](requirements.md)为验收依据。当前2044行Client在既有ModuleLoader factory内实现工作台；Workbench默认tasks、7个专业页。新方向是默认业务总览，结果主路径和有意义的彩色层次。单一源作者写Client/locale/helper tests，Lead负责manifest/docs/发行；Host16保护文件保持基线。"
+      },
+      {
+        "number": 12,
+        "text": ""
+      },
+      {
+        "number": 13,
+        "text": "用户已选择直接改版，不再因常规布局或实现选择请求确认。若发现需要改变公开权限/领域/存储/策略合同，停止受影响片并回设计，不能借本轮重建系统。"
+      },
+      {
+        "number": 14,
+        "text": ""
+      },
+      {
+        "number": 15,
+        "text": "## Existing Source and Structure"
+      },
+      {
+        "number": 16,
+        "text": ""
+      },
+      {
+        "number": 17,
+        "text": "| 源位置 | 现有责任 | 本轮落点 |"
+      },
+      {
+        "number": 18,
+        "text": "|---|---|---|"
+      },
+      {
+        "number": 19,
+        "text": "| client.js:682–707 rpc/assertOK | commands.execute RemoteResult封装、业务请求 | 保持；文件读取是另一个正式只读API，不经过mutate |"
+      },
+      {
+        "number": 20,
+        "text": "| client.js:876 useWorkbench | list/detail/watch、caps、exact ID/version/CAS/pending/retry | 不重写，继续给UI读事实 |"
+      },
+      {
+        "number": 21,
+        "text": "| client.js:1391 ActionForm | 捕获稿、业务字段与高级操作、恰一次提交 | 主要改呈现/文案/示例，不改payload/幂等/策略默认 |"
+      },
+      {
+        "number": 22,
+        "text": "| client.js:1583 StagesView | scope与前置投影、Host最终裁定 | 普通阶段名与业务说明，复用投影，不判汇报新鲜度 |"
+      },
+      {
+        "number": 23,
+        "text": "| client.js:1628 TaskCard与TasksView | lane/attention/held、board/list展开 | 彩色列/标记；重要项首层可见，详情不挤窄列，保留全部责任与摘要 |"
+      },
+      {
+        "number": 24,
+        "text": "| client.js:1700 EvidenceView | artifacts/verifications原始记录 | 成果卡先业务说明与读取动作，原记录后置；增加局部文件预览/下载状态 |"
+      },
+      {
+        "number": 25,
+        "text": "| client.js:1727 ReportsView | 待确认与汇报事实 | 先已有摘要/结论，原ID/版本/数组后置，不自动确认 |"
+      },
+      {
+        "number": 26,
+        "text": "| client.js:1849 Workbench | 草稿/页签/范围/当前工程/卡片 | 默认overview、选择工程回overview；既有onNavigate/captured editor identity保持 |"
+      },
+      {
+        "number": 27,
+        "text": "| client.js:2021 Main/2026 Conversation | 当前UI Session身份 | 所有file read用现有当前sessionId，不用saved leader |"
+      },
+      {
+        "number": 28,
+        "text": "| CSS/WORKBENCH_CSS、MESSAGES/locale | scoped外观与双语 | 有意义palette与可读业务标签，既有messages不无故删改 |"
+      },
+      {
+        "number": 29,
+        "text": ""
+      },
+      {
+        "number": 30,
+        "text": "拟新增纯呈现投影/总览与文件适配helper，但仍同一Client模块；具体函数名由作者按现有风格落实，不能平行再建第三套状态层。"
+      },
+      {
+        "number": 31,
+        "text": ""
+      },
+      {
+        "number": 32,
+        "text": "## Information Architecture"
+      },
+      {
+        "number": 33,
+        "text": ""
+      },
+      {
+        "number": 34,
+        "text": "工程目录：可读工程名/业务目标/真实工程状态、计划交付数、已验收任务数/需关注数分开表达。没有完整阶段输入时不在每卡N+1读全工程，也不编当前阶段或总百分比；明确进入工程近况。"
+      },
+      {
+        "number": 35,
+        "text": ""
+      },
+      {
+        "number": 36,
+        "text": "工程默认总览：当前工作/阶段、下一步、需关注/待确认、最近真实成果。字段来源分别为req.status；req.stages真实active状态及scope/title；现有knownStageBlockers/taskLane的已知前置与任务状态；waiting_confirmation阶段、submitted/attention任务与已登记未解决问题；req.artifacts最近登记记录及相关工作已有摘要。最近登记不等于当前已验收/可交付，过期或旧版证据保留其适用性提示；不能把planned task.outputs作为实际内容。"
+      },
+      {
+        "number": 37,
+        "text": ""
+      },
+      {
+        "number": 38,
+        "text": "加载/缺失：工程目录仅使用overview行已有status/counts字段与查看近况入口，不做每卡N+1读取以假装拥有完整阶段；选中工程首层使用已加载req全量快照。detailBusy显示正在更新，缺失数据写尚未读取/未记录，无问题记录只写未登记问题，不写顺利/无风险。多活跃工作列表呈现，下一步只是已知事实下的建议/查看入口，不表示Host允许启动。"
+      },
+      {
+        "number": 39,
+        "text": ""
+      },
+      {
+        "number": 40,
+        "text": "使用现有Stage/Task/Attempt/Issue/Report事实与投影，区分无记录与无风险；多活跃阶段列出来，不把第一个当全工程唯一阶段；cancelled/optional/history按原范围规则。阻碍分已知前置与已登记问题，不表示Host最终ready。完成/暂停/取消有明确文字，不把任务完成自动升级为验收或工程交付。"
+      },
+      {
+        "number": 41,
+        "text": ""
+      },
+      {
+        "number": 42,
+        "text": "专业任务/计划/阶段/成果/汇报/集成/活动继续可达；关键总览行动只导航/开既有表单，不创建隐式业务。计划交付与已有成果明显分名，空态说明当前无记录以及可去查看什么。成果主视图先已有业务名/已有描述或已提交工作摘要、文件类型/验证事实，再原始元数据。没有结果说明时如实写未填写，不能从预期输出生成已完成结论。"
+      },
+      {
+        "number": 43,
+        "text": ""
+      },
+      {
+        "number": 44,
+        "text": "普通身份提示：先说明当前能浏览/不能修改及继续处理的去向，原caps.reason放技术层。可用官方ctx.get('uiWorkspace')?.openSession(requirement.leaderSessionId)导航到负责会话；这不是自动移交，身份仍由Host裁定。若公开可靠名称不可得用“负责推进的会话”，不编人名；内部ID可查。编辑存在时禁用可能卸载草稿的会话导航并说明先完成/取消，页内切换保留captured editor。"
+      },
+      {
+        "number": 45,
+        "text": ""
+      },
+      {
+        "number": 46,
+        "text": "默认阶段key的Scope/Design/Implementation/Validation/Delivery提供业务名与说明，别名仅适用于keystone-default模板v1且原title恰为默认值；自定义模板/名称保留，原key/title可追溯。不修改服务端template或数据。工程/任务入口说明用途，普通表单用同一业务例子解释范围/不做什么/完成条件/检查办法，保留必需字段与明确选择的确认/交付策略。JSON/schema/reset仍在技术层。"
+      },
+      {
+        "number": 47,
+        "text": ""
+      },
+      {
+        "number": 48,
+        "text": "## Color and Layout"
+      },
+      {
+        "number": 49,
+        "text": ""
+      },
+      {
+        "number": 50,
+        "text": "作用域仅.ks-root，复用17个已inspect公共主题token。用蓝/靛主动作、青/绿工作与成果、amber待确认/前置、rose错误/注意，结合标题/底色/文字；disabled可辨且不误导可操作。用color-mix与公共bg/label/border alias适配明暗，无全局theme覆盖/私有darkclass假设。"
+      },
+      {
+        "number": 51,
+        "text": ""
+      },
+      {
+        "number": 52,
+        "text": "总览分业务区域与重点；权限说明不是整页最强焦点。看板有明显列色与计数/状态，非空lane自适应1–3列且attention优先，空lane折叠为可查看状态而不挤占主内容，需关注在首层可定位；TaskDetails从窄卡抽出到任务页全宽区域，业务payload/caps/held条件仍原样。保持board/list入口与键盘访问。窄屏不以缩小正文/按钮达成，必要列滚动有可见入口，重要提醒不只藏右侧。焦点、按钮文字和错误提示明暗均实图核对，不声称未经测量的全无障碍符合。"
+      },
+      {
+        "number": 53,
+        "text": ""
+      },
+      {
+        "number": 54,
+        "text": "## Formal File Contract"
+      },
+      {
+        "number": 55,
+        "text": ""
+      },
+      {
+        "number": 56,
+        "text": "本轮实际Host inspect+installed文档/JS由task32核实："
+      },
+      {
+        "number": 57,
+        "text": ""
+      },
+      {
+        "number": 58,
+        "text": "- ctx.remote.workspaceFiles.stat(currentSessionId,localPath,signal)"
+      },
+      {
+        "number": 59,
+        "text": "- ctx.remote.workspaceFiles.read(currentSessionId,localPath,{offset:1,limit},signal)"
+      },
+      {
+        "number": 60,
+        "text": "- ctx.remote.workspaceFiles.readBytes(currentSessionId,localPath,{},signal)"
+      },
+      {
+        "number": 61,
+        "text": ""
+      },
+      {
+        "number": 62,
+        "text": "均返回RemoteResult：ok:true,value或ok:false,error。Client不传WorkspaceFileScope对象；Host按wire sessionId的live/cold header派生workspaceRoot。文件可绝对/工作区外，仍走原fs读权限；官方拒绝最终symlink/目录。API注入来自已声明dsh-api-remotes，不加任意文件路由/Host服务/Tool或依赖。"
+      },
+      {
+        "number": 63,
+        "text": ""
+      },
+      {
+        "number": 64,
+        "text": "WorkspaceFileBytes.value含absolutePath/version/bytes/offset/data:Uint8Array/eof。下载必须用readBytes完整options={}，不是range={}；不能拼分页read.text，其去最后换行。Host默认window2MiB/full32MiB/maxLines5000是默认值，不冒称部署当前配置，server too-large显式错误。"
+      },
+      {
+        "number": 65,
+        "text": ""
+      },
+      {
+        "number": 66,
+        "text": "只从已登记artifact的uri/已有内容提供动作。file URI/本地路径转换有明确协议与错误，拒危险scheme/无效URI，不自动外部fetch；http(s)只作为显式用户外链，使用安全rel。来源位置可见但不抢正文，不把未验证远程地址当文件已取得。"
+      },
+      {
+        "number": 67,
+        "text": ""
+      },
+      {
+        "number": 68,
+        "text": "只在用户点击时读取，不默认抓取所有文件或借leader身份。preview有界（建议最多256KiB），安全UTF-8文本/结构化已有摘要，HTML按文本不执行；部分预览明确标示。原内容JSON可以技术层查看，业务摘要不假造。"
+      },
+      {
+        "number": 69,
+        "text": ""
+      },
+      {
+        "number": 70,
+        "text": "完整下载执行stat→readBytes{}→stat；仅当已知非负安全整数bytes，data为Uint8Array，offset=0、eof=true、data.byteLength=returned.bytes=pre.bytes=post.bytes，absolutePath与opaque file version前后都一致才交付。Artifact.version不是file.version，不可互换；双stat是变化检测而非原子快照/内容hash保证。若变化/缺失/拒绝/超限/不支持显式说明并提供重试，绝不把部分文件标成功。UI内存上限最高32MiB是新读取视图的产品上限，实际部署更小上限仍以Host错误为准，不能无限拼范围绕限制。Blob使用Uint8Array视图而非data.buffer，避免混入视图外字节。"
+      },
+      {
+        "number": 71,
+        "text": ""
+      },
+      {
+        "number": 72,
+        "text": "已核官方业务错误包括workspace-file/not-found、not-regular-file（含symlink/directory）、not-text、too-large（details.limit）、gateway/bad-request、gateway/lookup-not-found、gateway/cancelled。权限/FS其它错误保留原code并友好说明，不能伪装not-found或绕路。RemoteResult业务失败与Promise装配reject均处理；取消属于局部操作终止，不表示成果失败。"
+      },
+      {
+        "number": 73,
+        "text": ""
+      },
+      {
+        "number": 74,
+        "text": "下载用native字节Blob与安全文件名，临时URL回收；预览纯文本/已知安全显示，不执行文件。每个局部操作AbortController，artifact/currentSession/project切换及卸载会取消并防迟到结果覆盖；gateway取消不弹错误轰炸。不得影响writeBusy/pending/CAS/editor requestId。"
+      },
+      {
+        "number": 75,
+        "text": ""
+      },
+      {
+        "number": 76,
+        "text": "## Validation and Rollback"
+      },
+      {
+        "number": 77,
+        "text": ""
+      },
+      {
+        "number": 78,
+        "text": "| 目标 | 文件/测试缝 | 可验收事实 |"
+      },
+      {
+        "number": 79,
+        "text": "|---|---|---|"
+      },
+      {
+        "number": 80,
+        "text": "| OW-01/02 | 新总览投影、原taskLane/knownStageBlockers/项目counts与client-data.test | 无stage虚构/百分比/无风险推断；held/attention与范围正确 |"
+      },
+      {
+        "number": 81,
+        "text": "| OW-03 | 正式reader adapter、RemoteResult/nativebytes/版本/错误/取消测试 | 完整与部分明确、无HTML执行/静默截断，真实354B文件由UI取得且SHA一致 |"
+      },
+      {
+        "number": 82,
+        "text": "| OW-04/05 | CSS、MESSAGES、ActionForm/Workbench呈现 | 1440/390明暗、颜色/焦点/看板重点、普通人可解释，无未提交稿丢失 |"
+      },
+      {
+        "number": 83,
+        "text": "| OW-06 | 三独立角色+正式Docker包 | A真实普通规划提交，B解释进度/定位待关注，C预览/下载真实结果；不互读评价/不靠术语教程 |"
+      },
+      {
+        "number": 84,
+        "text": "| OW-07 | package/docs/installed/source/当前HOME前后证据 | 正式完整包身份、原数据/输出一致、owned环境与job收束 |"
+      },
+      {
+        "number": 85,
+        "text": ""
+      },
+      {
+        "number": 86,
+        "text": "作者必要单元/静态/全回归后，非作者深度与简化复核冻结实际增量，发现必须由原作者修复并复审。正式Docker与三角色实际操作不能由单元pass代替；UI出现按钮不等于成功获取。基线0.2.1不可覆盖，新的发行按0.3.0准备，Core/存储无迁移，失败可正式装回保留基线。"
+      },
+      {
+        "number": 87,
+        "text": ""
+      },
+      {
+        "number": 88,
+        "text": "## Implementation-Design Applicability"
+      },
+      {
+        "number": 89,
+        "text": ""
+      },
+      {
+        "number": 90,
+        "text": "首选路径是单既有Keystone Client模块消费已存在官方文件读能力，无跨业务子系统新增接口、依赖顺序、领域生命周期/状态机/存储迁移变化，暂不生成七文件pack。唯一作者避免同文件竞争；读权限/Host文件生命周期由现服务拥有，本地暂态取消/Blob资源规则已在此显式给出。若task32证明须新增Host/API或权威范围，则本理由失效，需先补拓扑/权限/测试映射并复核，不能在实施时即兴扩大。"
+      },
+      {
+        "number": 91,
+        "text": ""
+      },
+      {
+        "number": 92,
+        "text": "## Detailed Design Index"
+      },
+      {
+        "number": 93,
+        "text": ""
+      },
+      {
+        "number": 94,
+        "text": "本文件承担单模块局部设计；research记录精确源/接口，tasks记录slice/责任，ordinary-design独立给就绪意见。没有空pack被当作设计就绪。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/plan.md",
+    "sha256": "sha256:809b864e8f17e2661f396c7c9abdf9d2ea9f48863b66d50152b0d46303b02097",
+    "start_line": 1,
+    "end_line": 28,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: plan"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [workflow]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"普通用户工作台的局部实现、正式验证与三角色复测次序\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Plan"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Goal"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "落实用户直接授权的改版，并让原三个普通用户角色各自完成指定真实操作，不止给出新界面或通过源码检查。"
+      },
+      {
+        "number": 12,
+        "text": ""
+      },
+      {
+        "number": 13,
+        "text": "## Approach"
+      },
+      {
+        "number": 14,
+        "text": ""
+      },
+      {
+        "number": 15,
+        "text": "1. 冻结0.2.1正式包/30开发源测试；核三角色中文实际证据、当前Theme和官方workspaceFiles合同。"
+      },
+      {
+        "number": 16,
+        "text": "2. task31/32收具体UI源落点和typedRemote文件读能力；本地design由非作者task33复核。可独立片可分别ready，最终OW03必须有精确调用与获取实证。"
+      },
+      {
+        "number": 17,
+        "text": "3. ux-scout单写client.js/两locale/Client helper测试；Lead管manifest0.3.0和正式文档。Core/Store/runtime/Config与存储固定，不并行写同文件。"
+      },
+      {
+        "number": 18,
+        "text": "4. 必要投影/file adapter测试、静态与原套全回归；冻结源码/完整包，非作者完整实际增量深度+简化复核，问题由原作者修复复审。"
+      },
+      {
+        "number": 19,
+        "text": "5. 正式DSH离线安装候选，真实文件预览/下载字节一致；用独立角色环境复测A普通规划提交、B进展重点定位、C真实成果获取，不互读结论、不伪造状态/批准、不调用模型补样例。"
+      },
+      {
+        "number": 20,
+        "text": "6. 修实际阻碍到足够可理解与可操作；记录边界。最终docs/package重打包比运行资源，正式plugin_manager更新当前profile并核HOME业务表/输出保留，清理owned环境/收集job后交付。"
+      },
+      {
+        "number": 21,
+        "text": ""
+      },
+      {
+        "number": 22,
+        "text": "## Validation"
+      },
+      {
+        "number": 23,
+        "text": ""
+      },
+      {
+        "number": 24,
+        "text": "- [x] 基线与本轮用户目标记录。"
+      },
+      {
+        "number": 25,
+        "text": "- [ ] 精确文件调用、局部设计与任务Ready。"
+      },
+      {
+        "number": 26,
+        "text": "- [ ] 实现、自验、独立代码与简化gate。"
+      },
+      {
+        "number": 27,
+        "text": "- [ ] 正式包读/下载与三角色实际操作复测。"
+      },
+      {
+        "number": 28,
+        "text": "- [ ] 最终包/安装/当前数据一致性与资源收束。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/proposal.md",
+    "sha256": "sha256:ea4dc8dddea0c32798e76ef807619c9da31d3ca1fad185e860d9a7f94f982e5e",
+    "start_line": 1,
+    "end_line": 40,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: proposal"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [proposal]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"以业务总览和彩色工作台组织信息，并用正式读能力取得真实成果\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Proposal"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Why"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "用户已明确授权按三角色审查推进。0.2.1的局部列表与可读标签改进未把工程近况、需关注事项和成果获取组织成普通用户任务；本轮的可复验目标是看懂并完成操作。"
+      },
+      {
+        "number": 12,
+        "text": ""
+      },
+      {
+        "number": 13,
+        "text": "## What Changes"
+      },
+      {
+        "number": 14,
+        "text": ""
+      },
+      {
+        "number": 15,
+        "text": "1. 工程目录与工作台首层围绕当前状态、实际阶段、下一步、需关注、最新结果；保留各专业页作为二级细节。"
+      },
+      {
+        "number": 16,
+        "text": "2. 成果成为主路径：计划交付与已产生的成果分开；先业务名称/已有说明与验证结论，再正式预览/下载，原ID/URI/作者对象/原始JSON折叠为追溯。"
+      },
+      {
+        "number": 17,
+        "text": "3. scoped友好彩色视觉：主操作蓝/靛，工作与成果青/绿，待处理amber，错误/需处理rose；用底色、标题、文字与标记共同传达，适配明暗与键盘焦点，不仅加彩色边框。"
+      },
+      {
+        "number": 18,
+        "text": "4. 默认看板的重要内容可见、空列不过度占位、详情不挤窄列；列表继续是易读路线。默认阶段与权限提示用普通业务解释，工程/任务入口和表单提问更贴近用户。"
+      },
+      {
+        "number": 19,
+        "text": ""
+      },
+      {
+        "number": 20,
+        "text": "## Decision Comparison"
+      },
+      {
+        "number": 21,
+        "text": ""
+      },
+      {
+        "number": 22,
+        "text": "| 选择 | 依据 | 决定/重访条件 |"
+      },
+      {
+        "number": 23,
+        "text": "|---|---|---|"
+      },
+      {
+        "number": 24,
+        "text": "| 仅改颜色与字号 | 不能解决跨页拼近况、术语与成果获取断点 | 不采用；可读性作为新结构内验证项。 |"
+      },
+      {
+        "number": 25,
+        "text": "| 业务总览+结果主路径，复用当前数据与正式读能力 | 用户明确优先项；官方workspaceFiles合同支持工作区外文件读取并保留文件权限 | 首选；当前Client精确调用由task32核实。 |"
+      },
+      {
+        "number": 26,
+        "text": "| 新增Keystone通用文件路由/服务 | 增加权限/路径维护面，当前没有证据证明现有能力不足 | 暂不采用；只有正式接口有具体验证阻断时回设计比较最小替代。 |"
+      },
+      {
+        "number": 27,
+        "text": "| 以验收任务比显示工程完成率 | 执行、验收、可选阶段与交付不等价 | 不采用；显示事实与当前一步，不编百分比。 |"
+      },
+      {
+        "number": 28,
+        "text": "| 把所有记录直接渲染成JSON | 接收者无法从技术对象理解成品与交接 | 不采用为主路径；原始数据保留于技术追溯。 |"
+      },
+      {
+        "number": 29,
+        "text": ""
+      },
+      {
+        "number": 30,
+        "text": "## Impact"
+      },
+      {
+        "number": 31,
+        "text": ""
+      },
+      {
+        "number": 32,
+        "text": "预期仍为单Keystone Client模块（client.js、两locale、Client helper tests），manifest版本与发行文档由Lead负责。官方读能力已有，无需更改Host/Core/Store/Config或新增依赖；精确调用若证明此假设不成立，阻断受影响部分并更新设计边界。"
+      },
+      {
+        "number": 33,
+        "text": ""
+      },
+      {
+        "number": 34,
+        "text": "## Validation"
+      },
+      {
+        "number": 35,
+        "text": ""
+      },
+      {
+        "number": 36,
+        "text": "冻结0.2.1包/源码与测试基线；必要数据/文件helper测试、原套回归和独立完整增量复核；正式DSH离线安装与三角色各自实际操作。用同一真实r6规划输入与真实r18已交付/354B输出对照，复测A另允许隔离环境内通过普通UI创建计划记录，不执行模型或自动批准。"
+      },
+      {
+        "number": 37,
+        "text": ""
+      },
+      {
+        "number": 38,
+        "text": "## Rollback"
+      },
+      {
+        "number": 39,
+        "text": ""
+      },
+      {
+        "number": 40,
+        "text": "保留正式0.2.1与现场在线备份；无schema或领域迁移，失败可通过正式plugin_manager装回已保留版本。测试只在隔离HOME/profile；最终升级记录当前数据/输出与实际安装资源一致性。不自动commit、push或公开发布。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/requirements.md",
+    "sha256": "sha256:21036601609b2e369273c2c99873a856f4618292bba23c64bacb9dd4b22d2b48",
+    "start_line": 1,
+    "end_line": 44,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: requirements"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [requirements]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"普通用户看懂工程、进展与成果并完成实际操作的验收要求\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Requirements"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Motivation"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "2026-11-04用户在三角色审查后明确要求直接推进改版，优先工程总览、进度重点与成果获取，并让UI、按钮、看板色彩更丰富；完成后由三个普通用户角色分别独立实际复测。用户不接受0.2.1黑白基调、信息堆砌与看不出重点/进展的体验。直接实施授权覆盖本轮局部方案与必要正式文件能力，不再请求重复同意。"
+      },
+      {
+        "number": 12,
+        "text": ""
+      },
+      {
+        "number": 13,
+        "text": "## Problem"
+      },
+      {
+        "number": 14,
+        "text": ""
+      },
+      {
+        "number": 15,
+        "text": "初次使用者在工程/任务入口与近似必填问题前停住；负责人跨多个页才能拼出当前阶段与待办，默认看板窄列与右侧裁切妨碍阅读；成果接收者能辨认绿色交付信号，却在长路径、编号与作者JSON前无法说清交出什么、怎样取得。英文静态首眼、中文实际操作与真实完成场景分别有证据，不混为同一覆盖。"
+      },
+      {
+        "number": 16,
+        "text": ""
+      },
+      {
+        "number": 17,
+        "text": "## Success Signals"
+      },
+      {
+        "number": 18,
+        "text": ""
+      },
+      {
+        "number": 19,
+        "text": "| ID | 普通用户可观察的成功信号 |"
+      },
+      {
+        "number": 20,
+        "text": "|---|---|"
+      },
+      {
+        "number": 21,
+        "text": "| OW-01 | 进入工程后的默认总览首层可直接回答当前状态/当前做什么/下一步/已登记阻碍/需关注事项/最近成果，无需自己拼七个页签。目录卡片只呈已知状态/counts与近况入口，不假装已有完整阶段信息。 |"
+      },
+      {
+        "number": 22,
+        "text": "| OW-02 | 进展由真实阶段、任务与已登记事实表达；任务执行、验收、工程交付保持不同含义，不制造overall百分比或无风险判断。 |"
+      },
+      {
+        "number": 23,
+        "text": "| OW-03 | 有成果时先给可读名称、已有说明、关联工作与验证信息，能经正式能力实际预览或下载所登记文件；失败有可理解原因，不仅呈现URI。计划交付与实际成果数明确区分。 |"
+      },
+      {
+        "number": 24,
+        "text": "| OW-04 | 主CTA、按钮、状态、看板列与总览使用有意义的彩色层次；重要内容、需关注与成果可辨。明暗和窄屏保持文本/焦点/操作可读。 |"
+      },
+      {
+        "number": 25,
+        "text": "| OW-05 | 普通路径以业务语言说明工程/任务、默认阶段、查看/负责身份与下一步；内部ID、作者对象、JSON/原始追溯信息放入技术层。 |"
+      },
+      {
+        "number": 26,
+        "text": "| OW-06 | 原三角色各自独立在正式新包上操作并解释内容：A完成普通规划输入与提交，B回答真实进展并定位需关注/下一步，C在真实完成样例取得已有文件并说明结果；不能以按钮可见或源码通过代替。 |"
+      },
+      {
+        "number": 27,
+        "text": "| OW-07 | 最终包与实测/安装运行资源可比对；当前HOME数据及原输出升级前后一致，本轮隔离环境与作业有确定清理事实。 |"
+      },
+      {
+        "number": 28,
+        "text": ""
+      },
+      {
+        "number": 29,
+        "text": "## Constraints"
+      },
+      {
+        "number": 30,
+        "text": ""
+      },
+      {
+        "number": 31,
+        "text": "- Core/Store/runtime领域模型、HOME schema2、权限/负责人、human-only确认、CAS/exact IDs/request identity/checkpoint与原工作区绑定合同不变；unknown/cancelling保留责任。"
+      },
+      {
+        "number": 32,
+        "text": "- 优先使用已发现官方workspaceFiles read/readBytes/stat读取已有产物，遵循当前用户会话的真实文件权限；不得伪造leader scope、添加任意文件读取/非正式文件打开路由或自动外部抓取。"
+      },
+      {
+        "number": 33,
+        "text": "- 不更改provider/model、默认确认/交付策略、依赖栈；不自动执行、批准、merge/push/发布。无commit/MR授权。"
+      },
+      {
+        "number": 34,
+        "text": "- 预览只按安全文本/已知内容显示，不执行HTML或脚本；文件读取有大小/版本/完成性/取消边界，不给静默截断的下载，释放临时URL。"
+      },
+      {
+        "number": 35,
+        "text": "- 日常浏览不丢未提交草稿。技术元数据可追溯，默认低于业务内容；缺少摘要时如实说明，不能把预期输出或检查通过编造成实际成品。"
+      },
+      {
+        "number": 36,
+        "text": "- 同一Client源文件单一作者；非作者深度/简化复核；角色复测相互独立、不先解释术语或共享评价。"
+      },
+      {
+        "number": 37,
+        "text": ""
+      },
+      {
+        "number": 38,
+        "text": "## Non-goals"
+      },
+      {
+        "number": 39,
+        "text": ""
+      },
+      {
+        "number": 40,
+        "text": "重做调度器、领域状态机、迁移、账号权限系统或公有Tool协议；添加模型生成摘要、自动审批、外部发布；一次覆盖全部状态、浏览器与无障碍矩阵。文件正文具体业务质量不由UI伪造。"
+      },
+      {
+        "number": 41,
+        "text": ""
+      },
+      {
+        "number": 42,
+        "text": "## Open Questions"
+      },
+      {
+        "number": 43,
+        "text": ""
+      },
+      {
+        "number": 44,
+        "text": "无待用户决定的方向。官方文件读取在当前Client中的精确调用/边界由task32核实，作为设计gate技术前置；未查证前不发明接口。必要时仅受影响实现回到设计，不静默扩大Host/安全策略。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/research.md",
+    "sha256": "sha256:3c26e0f02f063a9a1169319cafeeace30d80242613c1da8f6b0441c7f088096b",
+    "start_line": 1,
+    "end_line": 29,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: research"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [research]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"普通用户审查与现行正式文件能力的源证据\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Research"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Sources"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "- 正式0.2.1包：dist/dsh-keystone-0.2.1.tgz，145133B/22成员，SHA23923a77fc45f317d5f8f7496fe5b141b2e7006fd7d88ed110154a7328fa7e97；Client SHA11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93。"
+      },
+      {
+        "number": 12,
+        "text": "- 只读三角色执行清单：.cache/docker-workbench/novice-review/environment/final-manifest.json、final-cleanup.json。3规划与1真实完成输入，4服务job collected0，原GUI PID2320341；全部业务行与354B输出原样。角色模拟不是实际人类招募。"
+      },
+      {
+        "number": 13,
+        "text": "- 关键实际中文图：user-first/002.png（普通填写停顿）；user-progress/002-stages.png、005-task-detail.png、007-grouped.png；user-results/005-delivered-artifacts.png、006-delivered-verification.png、008-delivered-confirmations.png，均在.cache/docker-workbench/novice-review/。"
+      },
+      {
+        "number": 14,
+        "text": "- 当前项目无.codegraph索引，main unborn；直接源文件与不可变归档比较，不能空diff免审。源/安装运行资源在只读审查结束时逐项未变。"
+      },
+      {
+        "number": 15,
+        "text": "- 2026-11-04本轮cordis_inspect_list精确发现Host workspaceFiles、Client uiWorkspace/sessions/theme及Theme17个公共token。"
+      },
+      {
+        "number": 16,
+        "text": ""
+      },
+      {
+        "number": 17,
+        "text": "## Findings"
+      },
+      {
+        "number": 18,
+        "text": ""
+      },
+      {
+        "number": 19,
+        "text": "1. 普通用户能辨局部状态，但需跨推进阶段/交付项/成果/汇报拼当前近况。Scope等默认阶段名、有效主会话/移交和session标识不能替用户说明要做什么/找谁。"
+      },
+      {
+        "number": 20,
+        "text": "2. 当前默认看板5列，右侧需处理裁切、长详情挤窄列；切列表确实缓解，但要用户先发现。项目名/权限提醒更抢眼，结果业务说明弱于元数据。"
+      },
+      {
+        "number": 21,
+        "text": "3. 真实已交付样例存在2个产物与通过记录；绿色交付/通过帮助辨认结案，但长file URI、作者JSON、内部ID排在内容前。实际文件未取得，不能把内容定位工具失败判成产品功能缺陷。"
+      },
+      {
+        "number": 22,
+        "text": "4. 配色主观并非三者都称难看：他们描述清爽但严肃/工具式，橙提醒和绿交付有局部作用；不等于亲和和关注点已满足，用户明确要求色彩更丰富。"
+      },
+      {
+        "number": 23,
+        "text": "5. 官方Host workspaceFiles精确合同：read(scope,path,range,signal)→WorkspaceFileText，readBytes(scope,path,options,signal)→WorkspaceFileBytes，stat(scope,path,signal)→WorkspaceFileStat。path可绝对/工作区外；scope为header-derived Session/workspaceRoot，读权限由原filesystem backend执行。bytes含absolutePath/version/bytes/offset/data:Uint8Array/eof。不可在Client伪造leader scope。"
+      },
+      {
+        "number": 24,
+        "text": "6. Client uiWorkspace.openSession(SessionTarget)是正式选择会话并显示Conversation的导航；不替人执行移交。角色当前草稿存在时必须保留，导航实现不能静默重建编辑请求。"
+      },
+      {
+        "number": 25,
+        "text": "7. UI既有文件读取Tool可复用。若正式Client读取成立，不需添加另一套Keystone文件权限/API；预览安全文本、下载临时Blob、有界数据和可理解错误由Client负责。"
+      },
+      {
+        "number": 26,
+        "text": ""
+      },
+      {
+        "number": 27,
+        "text": "## Open Questions"
+      },
+      {
+        "number": 28,
+        "text": ""
+      },
+      {
+        "number": 29,
+        "text": "task31已只读闭合具体方案/保护段，task32完成精确调用与源证明：Client传currentSessionId而非scope对象，RemoteResult.value含native Uint8Array；bytes完整{}与range不同、read.text去末换行。Host api-workspace-files README44–54及lib/index399–415/447–475/563–615证明scope/caps/regular/version；api-remotes生成client22774+22818–22846证明已有assembly无需新增依赖。默认caps非部署现值，双stat不是原子快照，实际网络预览/下载留正式QA，不提前声称成功。没有待用户重复批准的方向；本地设计由task33独立给gate。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/reviews/materials/file-access-contract.json",
+    "sha256": "sha256:807b0ff2f6aaf1f1869e675cf7aa4568fd692e581d308a99c9639cca06e7e134",
+    "start_line": 1,
+    "end_line": 27,
+    "lines": [
+      {
+        "number": 1,
+        "text": "{"
+      },
+      {
+        "number": 2,
+        "text": "  \"status\": \"contract-verified-runtime-pending\","
+      },
+      {
+        "number": 3,
+        "text": "  \"provenance\": \"Lead live cordis_inspect Service.workspaceFiles and docker-scout task32 installed README/generated-JS/source reading; Client child inspect timed out, not counted as live Client success\","
+      },
+      {
+        "number": 4,
+        "text": "  \"runtime\": \"DSH 0.2.2-alpha.2\","
+      },
+      {
+        "number": 5,
+        "text": "  \"clientCalls\": ["
+      },
+      {
+        "number": 6,
+        "text": "    \"ctx.remote.workspaceFiles.stat(currentSessionId, path, signal)\","
+      },
+      {
+        "number": 7,
+        "text": "    \"ctx.remote.workspaceFiles.read(currentSessionId, path, { offset: 1, limit }, signal)\","
+      },
+      {
+        "number": 8,
+        "text": "    \"ctx.remote.workspaceFiles.readBytes(currentSessionId, path, {}, signal)\""
+      },
+      {
+        "number": 9,
+        "text": "  ],"
+      },
+      {
+        "number": 10,
+        "text": "  \"clientScopeArgument\": \"current UI SessionId string, not WorkspaceFileScope object or saved leader identity\","
+      },
+      {
+        "number": 11,
+        "text": "  \"response\": \"RemoteResult<{ absolutePath, version, bytes, offset, data: Uint8Array, eof }>; unwrap ok/value and preserve RemoteError on failure\","
+      },
+      {
+        "number": 12,
+        "text": "  \"sourceEvidence\": ["
+      },
+      {
+        "number": 13,
+        "text": "    {\"path\":\"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/README.md\",\"lines\":\"44-54\",\"meaning\":\"text pages vs raw bytes and limits\"},"
+      },
+      {
+        "number": 14,
+        "text": "    {\"path\":\"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js\",\"lines\":\"399-415\",\"meaning\":\"wire current SessionId to live/cold header workspace root\"},"
+      },
+      {
+        "number": 15,
+        "text": "    {\"path\":\"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js\",\"lines\":\"447-475;563-615\",\"meaning\":\"full/window bounds, regular/symlink and stat version\"},"
+      },
+      {
+        "number": 16,
+        "text": "    {\"path\":\"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js\",\"lines\":\"22774;22818-22846\",\"meaning\":\"workspaceFiles contribution mounted in current manifest existing API assembly\"}"
+      },
+      {
+        "number": 17,
+        "text": "  ],"
+      },
+      {
+        "number": 18,
+        "text": "  \"defaultLimitsNotLiveConfiguration\": {\"windowBytes\":2097152,\"completeBytes\":33554432,\"maxLines\":5000},"
+      },
+      {
+        "number": 19,
+        "text": "  \"completeOptions\": {},"
+      },
+      {
+        "number": 20,
+        "text": "  \"rangeEmptyIsNotComplete\": true,"
+      },
+      {
+        "number": 21,
+        "text": "  \"textReadRemovesFinalLineBreakAndMustNotBeUsedAsRawDownload\": true,"
+      },
+      {
+        "number": 22,
+        "text": "  \"knownErrors\": [\"workspace-file/not-found\",\"workspace-file/not-regular-file\",\"workspace-file/not-text\",\"workspace-file/too-large\",\"gateway/bad-request\",\"gateway/lookup-not-found\",\"gateway/cancelled\"],"
+      },
+      {
+        "number": 23,
+        "text": "  \"verificationRule\": \"stat-readBytes({})-stat; nonnegative safe known bytes; native Uint8Array view; offset0/eoftrue; all paths, byte lengths and opaque file versions match; no partial download; double stat detects changes, not atomic snapshot or digest guarantee\","
+      },
+      {
+        "number": 24,
+        "text": "  \"lifecycle\": \"current session/project/artifact/URI changes or unmount abort and invalidate old epoch; safe text preview; Blob from Uint8Array view; defer revoke beyond native default action and revoke on replacement/unmount\","
+      },
+      {
+        "number": 25,
+        "text": "  \"notYetVerified\": [\"actual new UI network read\",\"native Blob download\",\"deployed limits for new call\",\"three ordinary-user operations\"],"
+      },
+      {
+        "number": 26,
+        "text": "  \"noNewHostToolOrDependency\": true"
+      },
+      {
+        "number": 27,
+        "text": "}"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/reviews/materials/ui-plan-contract.json",
+    "sha256": "sha256:0d4ec96024010886683e290779d421dd50b8b8e9c4b89e76beee2ecebdf6d5aa",
+    "start_line": 1,
+    "end_line": 8,
+    "lines": [
+      {
+        "number": 1,
+        "text": "{"
+      },
+      {
+        "number": 2,
+        "text": "  \"provenance\": \"ux-scout task31 read-only source and six actual screenshot review; completed revision3; Lead design incorporates handoff\","
+      },
+      {
+        "number": 3,
+        "text": "  \"baseline\": {\"archiveSha256\":\"23923a77fc45f317d5f8f7496fe5b141b2e7006fd7d88ed110154a7328fa7e97\",\"clientSha256\":\"11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93\"},"
+      },
+      {
+        "number": 4,
+        "text": "  \"scope\": [\"client.js\",\"locale/en.json\",\"locale/zh.json\",\"test/client-data.test.js\"],"
+      },
+      {
+        "number": 5,
+        "text": "  \"uiPlan\": [\"default projectOverview, not Config defaultView change\",\"directory summary counts only, no N+1/fake current phase/overall percent\",\"snapshot overview four business areas with held/checkpoint/issue and record applicability\",\"business artifact cards before IDs/author objects; planned outputs never produced content\",\"scoped colorful button/header/panel/lanes using public tokens and color-mix\",\"nonempty lanes1-3 with attention first, empty lanes collapsed, full-width TaskDetails\",\"default stage aliases only keystone-default v1 and exact original title; custom preserved\",\"friendly browse explanation and optional official uiWorkspace.openSession click without automatic transfer\",\"same-file official file reader and bounded preview/complete Blob download\"],"
+      },
+      {
+        "number": 6,
+        "text": "  \"protectedBlocks\": [\"rpc/assertOK\",\"full useWorkbench: metadata/CAS/exact IDs/request/pending replay/wait\",\"initialData/formSeed\",\"ActionForm non-render context/stale/update/switchMode/rebase/submit\",\"checkpointBindingCurrent/rebaseActionDraft\",\"TextLines raw handling\",\"business ActionButton payload/capabilities\"],"
+      },
+      {
+        "number": 7,
+        "text": "  \"readiness\": \"plan research only; no production implementation at handoff; independent design gate and actual post-implementation role verification remain required\""
+      },
+      {
+        "number": 8,
+        "text": "}"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/tasks.md",
+    "sha256": "sha256:1f091a8ded7f556990129442cdc929a3e6c67c8a3971fbc6795e0ee7f16c2f85",
+    "start_line": 1,
+    "end_line": 34,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: tasks"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [implementation]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"单Client模块实施与非作者/三角色实际验证的责任清单\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Tasks"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## 1. Implementation"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "- [x] Lead冻结正式0.2.1与源测试、恢复普通用户三角色证据，发现17公共token与正式workspaceFiles合同。"
+      },
+      {
+        "number": 12,
+        "text": "- [ ] task31/ux-scout完成源符号/保护范围与具体UI方案；task32/docker-scout闭合typedRemote精确调用及边界。"
+      },
+      {
+        "number": 13,
+        "text": "- [ ] task33/storage-engineer按全scope就绪复核design/requirements/proposal与最小实现/no-pack理由。"
+      },
+      {
+        "number": 14,
+        "text": "- [ ] UI slice：ux-scout单写client.js、两locale、test/client-data.test.js；默认业务总览、事实进度/需关注/最新成果、普通名词/表单、明显友好彩色UI/按钮/看板。"
+      },
+      {
+        "number": 15,
+        "text": "- [ ] File slice（同作者同Client，不平行写）：正式currentSession官方reader、安全预览/原始完整下载、RemoteResult/大小/版本/eof/取消与友好错误，原元数据后置。"
+      },
+      {
+        "number": 16,
+        "text": "- [ ] Lead版本0.3.0、文档与发行记录；不动src/**/index/patch/Config/default/provider/model。"
+      },
+      {
+        "number": 17,
+        "text": ""
+      },
+      {
+        "number": 18,
+        "text": "## 2. Validation"
+      },
+      {
+        "number": 19,
+        "text": ""
+      },
+      {
+        "number": 20,
+        "text": "- [ ] 纯数据/文件读取必要边界测试与既有回归、13模块静态/locale一致；不得以复制CSS实现测试凑数。"
+      },
+      {
+        "number": 21,
+        "text": "- [ ] 非作者冻结实际增量深度与简化复核；身份source-check不当语义证明，作者修复后复审。"
+      },
+      {
+        "number": 22,
+        "text": "- [ ] 正式DSH完整归档、现行官方API、明暗/1440/390、稿/CAS与责任状态关键回归；不伪造业务成功。"
+      },
+      {
+        "number": 23,
+        "text": "- [ ] A/recovery-reviewer首次使用者：不读术语教程，实际完成普通规划输入/显式策略选择/提交并解释结果，未执行模型。"
+      },
+      {
+        "number": 24,
+        "text": "- [ ] B/storage-engineer普通负责人：独立从总览说明当前做什么/需关注/下一步并完成对应定位，少猜少跨页；不拿自己code gate替UI成功。"
+      },
+      {
+        "number": 25,
+        "text": "- [ ] C/delivery-engineer业务接收者：独立识别已交付、预览/取得真实354B原输出并说明已有结果/验证事实，不靠解析JSON假装懂。"
+      },
+      {
+        "number": 26,
+        "text": "- [ ] 修角色实际阻碍、记录未覆盖；最终runtime/source/package/installed一致，当前HOME前后保留，strict-layout，全部owned容器/浏览器/jobs确定收束。"
+      },
+      {
+        "number": 27,
+        "text": ""
+      },
+      {
+        "number": 28,
+        "text": "## Local Scope and Ownership"
+      },
+      {
+        "number": 29,
+        "text": ""
+      },
+      {
+        "number": 30,
+        "text": "Subsystem=Keystone UI；module=现有Client factory及locale资源，使用现有Host官方文件读接口。局部UI transient状态依原生命周期，未新增Core/Store权限/API/幂等/迁移，故不生成七文件pack；若正式调用阻断导致新增Host/API，此slice暂停回design，不能即兴扩scope。"
+      },
+      {
+        "number": 31,
+        "text": ""
+      },
+      {
+        "number": 32,
+        "text": "唯一源码作者ux-scout；Lead只调度、规划/版本/docs/发行与最终核对；docker-scout提供正式API研究/实际文件与环境验证，storage-engineer非作者设计/深度/简化review，三角色后续各自独立实际复测。write scopes由新共享任务精确登记。源码freeze前不重打包改变候选身份。"
+      },
+      {
+        "number": 33,
+        "text": ""
+      },
+      {
+        "number": 34,
+        "text": "Review packet含基线23923a77…/source snapshot、OW-01..07、已审design与原关键图、实际源码增量/邻居/原始日志、新候选archive/运行资源身份、真实操作截图与下载文件SHA。失败回到相应owner，未知/未覆盖如实保留，不把执行/审批/交付混为一事。"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+    "path": ".changes/keystone-user-workbench/terminology.md",
+    "sha256": "sha256:02b3d1511da33819f1b4e041241158834215b336fc0c0fea77d7cdd008056f3b",
+    "start_line": 1,
+    "end_line": 21,
+    "lines": [
+      {
+        "number": 1,
+        "text": "---"
+      },
+      {
+        "number": 2,
+        "text": "artifact: terminology"
+      },
+      {
+        "number": 3,
+        "text": "status: draft"
+      },
+      {
+        "number": 4,
+        "text": "tags: [terminology]"
+      },
+      {
+        "number": 5,
+        "text": "description: \"普通用户呈现与内部工程概念的边界\""
+      },
+      {
+        "number": 6,
+        "text": "---"
+      },
+      {
+        "number": 7,
+        "text": "# Terminology"
+      },
+      {
+        "number": 8,
+        "text": ""
+      },
+      {
+        "number": 9,
+        "text": "## Terms"
+      },
+      {
+        "number": 10,
+        "text": ""
+      },
+      {
+        "number": 11,
+        "text": "| Term | Meaning | Scope |"
+      },
+      {
+        "number": 12,
+        "text": "|---|---|---|"
+      },
+      {
+        "number": 13,
+        "text": "| 工程近况 | 原记录中的状态、当前工作、下一步、已登记阻碍、需关注与最近成果；缺少信息时如实说明 | 首层总览，不是生成的健康判断 |"
+      },
+      {
+        "number": 14,
+        "text": "| 进展 | 阶段与任务的已知状态；执行完成、验收、阶段推进、工程交付分别表达 | 不以任务验收比替代工程百分比 |"
+      },
+      {
+        "number": 15,
+        "text": "| 计划交付 | 尚需完成/已登记完成的Story工作边界，不天然表示已经有文件 | 普通语言区分计划和实际产物 |"
+      },
+      {
+        "number": 16,
+        "text": "| 已有成果 | 已登记Artifact及其已有名称/内容/说明；是否验收及适用版本另列 | 不把Task预期输出编成实际内容 |"
+      },
+      {
+        "number": 17,
+        "text": "| 查看/获取 | 当前UI用户在原文件权限内，正式读取既有成果并预览/保存副本 | 不执行文件、不自动外部抓取、不改业务记录 |"
+      },
+      {
+        "number": 18,
+        "text": "| 已登记交付 | 原Host状态与交付回执；用户可看懂结案信号，实际接收/可用性依据需另示 | 不由Client自行变成accepted/delivered |"
+      },
+      {
+        "number": 19,
+        "text": "| 负责推进的会话 | 原leaderSessionId对应的可导航会话；若能可靠查名称则显示名称 | 不编造人名，不自动移交 |"
+      },
+      {
+        "number": 20,
+        "text": "| 技术追溯 | 内部ID、版本、原URI、作者对象、JSON与精确请求数据 | 可展开查证，默认不抢业务内容 |"
+      },
+      {
+        "number": 21,
+        "text": "| 常规用户角色复测 | 原三个AI角色独立自然浏览并实际完成指定操作，记录说清/需猜/未知 | 不冒称真实人类招募或全状态保证 |"
+      }
+    ]
+  }
+]

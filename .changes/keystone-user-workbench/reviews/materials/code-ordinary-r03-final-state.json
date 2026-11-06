@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-11-05T01:30:11.427Z",
+  "reviewDecision": "R03 NOT_READY until Root disposition of low-frequency F1 residual",
+  "sourceDigest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+  "identityStatus": "ok",
+  "semanticsVerifiedByHelper": false,
+  "reportSha256": "3fe1bfd9918872ff8e54fb29f8119a723929b0727ccf941316b0a5ba26d112a6",
+  "localLinks": 57,
+  "missingLinks": [],
+  "tenFamiliesRecorded": true,
+  "independentTests": "49/49",
+  "f1Probe": "actual Engine and editable schema consumer; en/zh duplicates, exact payload",
+  "productionEdits": false,
+  "guiRun": false,
+  "task35": "in_progress pending F1 author fix or explicit Root residual disposition",
+  "notification": "authorized report only; no send_message retry"
+}

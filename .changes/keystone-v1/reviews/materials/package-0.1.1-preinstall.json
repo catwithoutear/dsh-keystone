@@ -1,0 +1,9 @@
+{
+  "package": "dsh-keystone",
+  "version": "0.1.1",
+  "files": 20,
+  "sha256": "cab8a987a72f849a7f192da57011abe7fff5b26c648dd62c4cb05acef267e26e",
+  "runtimeFilesMatchSource": true,
+  "manifestSemanticMatch": true,
+  "manifestFormattingNormalizedBy": "pnpm"
+}

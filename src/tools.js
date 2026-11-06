@@ -1,0 +1,139 @@
+import { PUBLIC_ACTIONS } from './contracts.js';
+
+export const QUERY_PARAMETERS = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'contract', 'templates', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界；contract 按 action 获取写入 schema。' },
+    requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
+    artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
+    action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
+    offset: { type: 'integer', minimum: 0, description: '续页偏移，从上次 nextOffset 继续。' },
+    limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+  }, required: ['view'],
+};
+
+export const MUTATE_PARAMETERS = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    action: { type: 'string', enum: [...PUBLIC_ACTIONS] },
+    requirementId: { type: 'string', description: '新建需求时不传；其他操作来自查询结果。' },
+    expectedRevision: { type: 'integer', minimum: 1, description: '新建可不传；若工具传输要求占位，填 1。其他写入使用最近读取的 revision，冲突后先重读。' },
+    requestId: { type: 'string', description: '每个新业务意图使用唯一标识；结果不明或重试保留同一标识，不盲换 key。' },
+    data: { type: 'object', additionalProperties: true, description: '动作参数；先用 keystone_query view=contract action=所选动作取得精确 schema。' },
+  }, required: ['action', 'requestId', 'data'],
+};
+
+export const STORAGE_PARAMETERS = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    action: { type: 'string', enum: ['inspect', 'import'], description: 'inspect 检查当前主会话工作区的旧库；import 复制所选快照到 HOME，保留原件。' },
+    expectedFingerprint: { type: 'string', description: 'import 必填，使用 inspect 返回的 64 位指纹；inspect 可省略或留空。源改变、活跃执行或 ID/请求冲突会拒绝导入。' },
+  }, required: ['action'],
+};
+
+export const RUN_PARAMETERS = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    action: { type: 'string', enum: ['dispatch', 'cancel', 'reconcile', 'wait'] },
+    requirementId: { type: 'string' },
+    expectedRevision: { type: 'integer', minimum: 1, description: 'dispatch/cancel/reconcile 使用当前 revision；wait 不需要。' },
+    requestId: { type: 'string', description: '写入操作必填且重试沿用；wait 不需要。' },
+    data: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        taskId: { type: 'string', description: 'dispatch 必填。' },
+        attemptId: { type: 'string', description: 'cancel 必填；reconcile 不传时核对本需求所有未确定尝试。' },
+        afterRevision: { type: 'integer', minimum: 0, description: 'wait 必填，等待此 revision 之后的新事实。' },
+        timeoutMs: { type: 'integer', minimum: 0, maximum: 30000, description: 'wait 的最长观察时间，默认 30000；超时不是完成。' },
+      },
+    },
+  }, required: ['action', 'requirementId', 'data'],
+};
+
+function toolRequest(type, args) {
+  const request = { ...args, type };
+  if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
+  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action']
+    : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId'] : type === 'run' && args.action === 'wait' ? ['requestId'] : [];
+  for (const key of optionalIds) if (request[key] === '') delete request[key];
+  if (type === 'mutate' && args.action === 'create_requirement' && request.expectedRevision === 1) delete request.expectedRevision;
+  if (type === 'run' && args.data && typeof args.data === 'object' && !Array.isArray(args.data)) {
+    request.data = { ...args.data };
+    for (const key of ['taskId', 'attemptId', 'afterRevision', 'timeoutMs']) {
+      if ((['taskId', 'attemptId'].includes(key) && request.data[key] === '')
+        || (['afterRevision', 'timeoutMs'].includes(key) && args.action !== 'wait' && request.data[key] === 0)) delete request.data[key];
+    }
+  }
+  return request;
+}
+
+function modelText(value) {
+  if (!value.ok || !value.result?.requirement) {
+    const text = JSON.stringify(value, null, 2);
+    if (!value.result?.requirements || Buffer.byteLength(text) <= 128 * 1024) return text;
+    return JSON.stringify({ ...value, storage: { mode: value.storage?.mode, pathsOmitted: true },
+      bounded: true, note: '总览保留本页全部工程 ID、状态和计数；长摘要及路径已省略，用 requirement 查询对应工程详情。',
+      result: { ...value.result, requirements: value.result.requirements.map(item => ({ id: item.id,
+        title: String(item.title ?? '').slice(0, 128), status: item.status, revision: item.revision,
+        counts: item.counts, project: { id: item.project?.id, mode: item.project?.mode, pathsOmitted: true } })) },
+      detailQuery: { view: 'requirement', requirementId: '<project id>' },
+    }, null, 2);
+  }
+  const requirement = value.result.requirement;
+  const compact = {
+    ...requirement,
+    artifacts: requirement.artifacts.map(({ content, ...artifact }) => ({ ...artifact, hasContent: Boolean(content) })),
+    attempts: requirement.attempts.map(({ inputContext, output, ...attempt }) => ({ ...attempt, hasOutput: Boolean(output) })),
+  };
+  const projected = { ...value, result: { ...value.result, requirement: compact },
+    detailQueries: { artifact: { view: 'artifact', requirementId: requirement.id, artifactId: '<artifact id>' },
+      attempt: { view: 'attempt', requirementId: requirement.id, attemptId: '<attempt id>' },
+      task: { view: 'context', requirementId: requirement.id, taskId: '<task id>' } } };
+  const text = JSON.stringify(projected, null, 2);
+  if (Buffer.byteLength(text) <= 128 * 1024) return text;
+  const label = text => String(text ?? '').slice(0, 256);
+  const entity = value.result.entity;
+  const metadata = entity ? Object.fromEntries(['id', 'taskId', 'storyId', 'stageId', 'childSessionId',
+    'status', 'version', 'revision', 'decision', 'reportId', 'reportVersion', 'stopReason']
+    .filter(key => entity[key] === null || ['string', 'number', 'boolean'].includes(typeof entity[key]))
+    .map(key => [key, typeof entity[key] === 'string' ? label(entity[key]) : entity[key]])) : null;
+  return JSON.stringify({
+    ok: true, projectRoot: value.projectRoot, project: value.project, storage: value.storage,
+    capabilities: value.capabilities, requirementId: requirement.id, revision: requirement.revision,
+    bounded: true, note: '工程较大，以下只显示对象目录前 20 项和缩略标题；使用 context + taskId/storyId 获取完整责任边界，详情用对应 id 查询。',
+    result: { title: label(requirement.title), status: requirement.status, intentAccepted: value.result.intentAccepted,
+      stories: requirement.stories.slice(0, 20).map(({ id, title, status }) => ({ id, title: label(title), status })),
+      tasks: requirement.tasks.slice(0, 20).map(({ id, title, status, storyId }) => ({ id, title: label(title), status, storyId })),
+      counts: { stories: requirement.stories.length, tasks: requirement.tasks.length,
+        artifacts: requirement.artifacts.length, attempts: requirement.attempts.length },
+      ...(metadata ? { entity: metadata, entityType: value.result.entityType } : {}),
+    }, detailQueries: projected.detailQueries,
+  }, null, 2);
+}
+
+export function registerTools(ctx, service) {
+  const definitions = [
+    { name: 'keystone_query', type: 'query', parameters: QUERY_PARAMETERS,
+      description: '查询 Keystone 工程事实、Story 责任边界、证据、历史或动作契约。未用可选标识可省略或留空。大工程使用上下文/对象详情和续页，不把执行状态当验收结论。' },
+    { name: 'keystone_mutate', type: 'mutate', parameters: MUTATE_PARAMETERS,
+      description: '规划工程、登记成果与验证、提交汇报并请求确定性推进。人工确认和负责人移交仅供真实用户命令，不可由 Agent 代办。' },
+    { name: 'keystone_storage', type: 'storage', parameters: STORAGE_PARAMETERS,
+      description: '检查当前主会话工作区的旧版 Keystone 数据，或按指纹显式复制到 HOME。保留源数据，返回工程 ID；不改负责人和验收结论。' },
+    { name: 'keystone_run', type: 'run', parameters: RUN_PARAMETERS,
+      description: '在已核对工作区派发原生专家，取消、核对或等待受管尝试。未用 data 标识可留空，未用数字填 0。派发接纳不等于任务验收；取消请求不证明停止，未知运行核对前不得重发。' },
+  ];
+  return definitions.map(definition => ctx.tools.register({
+    name: definition.name, description: definition.description, parameters: definition.parameters,
+    output: { schema: { type: 'object', additionalProperties: true },
+      render(args, value) { return [{ type: 'text', text: modelText(value) }]; } },
+    async execute(args, exec) {
+      if (!exec.agent) return { ok: false, error: { code: 'FORBIDDEN', message: 'Keystone 操作需要明确的调用会话。', details: {} } };
+      return service.handle(exec.agent, toolRequest(definition.type, args), 'agent', { signal: exec.signal });
+    },
+    isConcurrencySafe: () => definition.type === 'query',
+    presentCall(args) { return { card: 'generic', title: definition.name,
+      kind: definition.type === 'query' || (definition.type === 'storage' && args.action === 'inspect') ? 'read' : 'execute', rawInput: args }; },
+  }));
+}
+
+export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality.`;

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceDatabase": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.keystone/keystone.sqlite",
+  "logicalFingerprint": "3061e309215738170ddc31e99e471642e46a9d8ac32b54e609ec06038bbdc392",
+  "counts": {
+    "requirements": 1,
+    "history": 18,
+    "requests": 18
+  },
+  "projects": [
+    {
+      "id": "requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+      "revision": 18,
+      "version": 1,
+      "status": "delivered"
+    }
+  ],
+  "activeAttempts": []
+}

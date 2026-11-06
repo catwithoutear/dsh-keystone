@@ -1,0 +1,69 @@
+{
+  "task": "task-41",
+  "phase": "all_three_independent_entries_ready_wait_individual_root_done",
+  "rootAuthorization": "Explicit Root35Ready/start received: final independent report READY_WITH_NOTES, source-checkgaps[], all mustfix closed; R04 source frozen",
+  "candidate": "R04",
+  "packageSha256": "1fee7e833dd990d59936a22e121470eb271cd3ab15d8a9618e786bf75cd2cde5",
+  "clientSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+  "clientBytes": 250376,
+  "version": "0.3.0",
+  "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+  "protocolAndCurrentLifecycleLedger": ".cache/docker-workbench/user-workbench/environment/task41-role-entries-r04.json",
+  "startupOrder": "Each service started, initialized and handed off individually before starting the next, to avoid consuming waiting-role TTL",
+  "roles": [
+    {
+      "role": "A",
+      "scene": "planning",
+      "name": "keystone-uwb-task41-user-first-r04",
+      "containerId": "fa5121de9ee18ec8427772cf95480f3cfd21b85c21ba10416e68421463525093",
+      "job": "bash-7bfb71cc0c5c4edc",
+      "browser": "keystone-uwb-user-first-r04",
+      "caller": "session-ccd4dfe6-cbd1-4b9d-a476-c46b5695e9f6",
+      "startedAt": "2026-11-05T02:16:20.308641461Z",
+      "identityEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-A-runtime-identity.json",
+      "landingEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-A-initial-panel.txt"
+    },
+    {
+      "role": "B",
+      "scene": "planning",
+      "name": "keystone-uwb-task41-user-progress-r04",
+      "containerId": "63cc9d7286edff152a5c5135e827434a7f1af68404652a8c124bd1b006a5cad1",
+      "job": "bash-ba12bd7bce3945b8",
+      "browser": "keystone-uwb-user-progress-r04",
+      "caller": "session-67c230ec-7091-465f-8acb-58642831dc0e",
+      "startedAt": "2026-11-05T02:21:25.460818687Z",
+      "identityEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-B-runtime-identity.json",
+      "landingEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-B-initial-panel.txt"
+    },
+    {
+      "role": "C",
+      "scene": "delivered",
+      "name": "keystone-uwb-task41-user-results-r04",
+      "containerId": "ba9b646c6c015215bc841604b181d04b651ee6365a7e44a58de1dbc0c95f520b",
+      "job": "bash-df0ed41050fa43d0",
+      "browser": "keystone-uwb-user-results-r04",
+      "caller": "session-8711928e-d535-46e2-9162-ed9d905bf34e",
+      "startedAt": "2026-11-05T02:24:39.585619168Z",
+      "identityEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-C-runtime-identity.json",
+      "landingEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/task41-r04-C-initial-panel.txt"
+    }
+  ],
+  "identityObservation": "Ordinary native new-session UI created exactly one session directory in each fresh private in-container store; only directory ids were read, no credential contents or old sessionstore copied",
+  "initialLandingCheck": "All three captured only initial global panel with heading 全部工程; no project detail tabs or planning editor; actual identities distinct and installed Client exact R04",
+  "restoreEventTag": "Unchanged approved fixture restore helpers still log task36 provenance. Actual startup labels/start-identity and managed lifecycle are task41/R04; fixture bytes were not altered to relabel logs.",
+  "constraints": {
+    "network": "none",
+    "memoryPerServiceBytes": 4294967296,
+    "maximumOwnedServices": 3,
+    "actualTtlSecondsPerService": 2700,
+    "privateHomesAndEmptyWorkspacesOnly": true,
+    "operatorSelectedBusinessProject": false,
+    "operatorFilledBusinessFields": false,
+    "operatorPreviewedOrDownloadedForRoleC": false,
+    "operatorWroteRoleDirectories": false,
+    "operatorProvidedBusinessRoutesOrPeerConclusions": false,
+    "modelOrProviderConfiguredOrUsed": false,
+    "production34645OrHostProfileAuthTouched": false
+  },
+  "remainingWork": "Wait for Root's individual done confirmations. Only then read that role's final business facts, original-row/addition audit and relevant image/native-file metadata, stop only that browser/container and collect its exact job. Complete41 only after all three role endings, all job exits and no owned resources, with data/download facts recorded."
+}

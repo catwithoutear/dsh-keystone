@@ -1,0 +1,150 @@
+{
+  "purpose": "Replay the original real Engine four-Story scenario against actual R04 SchemaField plus exact R03 normal-label comparisons; not GUI",
+  "basedOn": "code-ordinary-r03-candidate-probe.json",
+  "consumerTrace": "Real TasksView client2022 opens add_task with empty seed at all scope and no locked field; ActionButton1857 defaults locked=[]; Workbench.open2371 captures the snapshot; ActionEditor1831 passes actual schema/action/locks into FormFields1661 and SchemaField1583. Story-card/stage-card locked-target forms are not being used as the editable consumer in this probe.",
+  "script": "import { readFileSync, writeFileSync } from 'node:fs';\nimport { createHash } from 'node:crypto';\nimport { runInNewContext } from 'node:vm';\nimport assert from 'node:assert/strict';\nconst root='/home/scutech-yyh/WORKSPACE/harness/dsh-keystone';\nconst evidencePath=`${root}/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r04-candidate-probe.json`;\nconst source=readFileSync(`${root}/client.js`,'utf8');\nassert.equal(createHash('sha256').update(source).digest('hex'),'7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1');\nconst {SqliteStore}=await import(`file://${root}/src/store.js`);\nconst {KeystoneEngine}=await import(`file://${root}/src/engine.js`);\nconst store=new SqliteStore(':memory:');\ntry {\n const engine=new KeystoneEngine(store),actor={kind:'agent',sessionId:'review-f1-r03'};\n const boundary=(title,goal='g')=>({title,goal,scope:'Label counterexample',nonGoals:['No outside operations'],acceptance:['Exact choice'],qualityChecks:[]});\n let serial=0;\n const created=engine.execute({action:'create_requirement',requestId:`probe-${++serial}`,data:{...boundary('Candidate fixture'),policy:{mode:'every_stage',checkpoints:[]},delivery:{kind:'documents',target:'Fixture'}}},actor);\n const requirementId=created.requirementId;\n const current=()=>engine.query({view:'requirement',requirementId}).result.requirement;\n const run=(action,data)=>engine.execute({action,requirementId,expectedRevision:current().revision,requestId:`probe-${++serial}`,data},actor);\n for(let index=0;index<4;index++)run('add_story',boundary('Same'));\n const part=(first,last)=>{const start=source.indexOf(first),end=source.indexOf(last,start);assert.ok(start>=0&&end>start);return source.slice(start,end);};\n const basic=part('    const arr =','    const pretty =');\n const eligibility=source.match(/    const activeAttempt =[^\\n]+/)[0];\n const helpers=part('    function versionsFor(','    function choicesFor(');\n const board=part('    /* KEYSTONE_BOARD_HELPERS_START */','    /* KEYSTONE_BOARD_HELPERS_END */');\n const label=part('    function referenceLabel(','    function sessionLabel(');\n const choices=source.match(/    function objectName[^\\n]+/)[0]+'\\n'+part('    function choicesFor(','    function TextLines(');\n const fields=source.match(/    function fieldLabel[^\\n]+/)[0]+'\\n'+source.match(/    function enumLabel[^\\n]+/)[0]+'\\n'+part('    function SchemaField(','    function FormFields(');\n const messages=JSON.parse(source.match(/\\/\\* KEYSTONE_MESSAGES_START \\*\\/\\s*([\\s\\S]*?)\\s*\\/\\* KEYSTONE_MESSAGES_END \\*\\//)[1]);\n const h=(type,props,...children)=>({type,props:props??{},children});\n const api=runInNewContext([basic,eligibility,helpers,board,label,choices,fields,'({shortId,SchemaField,referenceChoices,choicesFor})'].join('\\n'),{MESSAGES:messages,h,React:{useId:()=> 'candidate-field'},Button:'Button'});\n const original=current().stories;\n run('update_story',{storyId:original[2].id,goal:'g · '+api.shortId(original[0].id),reason:'Distinguish the business reference goal'});\n run('update_story',{storyId:original[3].id,goal:'g · '+original[0].id,reason:'Distinguish the business reference goal'});\n const req=current(),before=JSON.stringify(req);\n const nodes=value=>!value||typeof value!=='object'?[]:Array.isArray(value)?value.flatMap(nodes):[value,...nodes(value.children)];\n const text=value=>value==null||typeof value==='boolean'?'':typeof value!=='object'?String(value):Array.isArray(value)?value.map(text).join(''):text(value.children);\n const results=[];\n for(const language of [0,1]) {\n  const t=(key,values={})=>String(messages[key]?.[language]??key).replace(/\\{(\\w+)\\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);\n  let changed;\n  const tree=api.SchemaField({name:'storyId',schema:{type:'string'},value:req.stories[0].id,path:['storyId'],required:true,draft:{},req,templates:[],action:'add_task',locked:[],onChange:(path,value)=>{changed={path,value};},disabled:false,sessionId:actor.sessionId,t});\n  const options=nodes(tree).filter(node=>node.type==='option'&&node.props.value).map(node=>({value:node.props.value,label:text(node),title:node.props.title}));\n  const duplicated=options.filter((row,index)=>options.some((other,otherIndex)=>otherIndex!==index&&other.label===row.label));\n  assert.equal(duplicated.length,0,'Original counterexample must now be distinct');\n  assert.equal(new Set(options.map(row=>row.label)).size,options.length);\n  options.forEach((row,index)=>{assert.ok(row.label.startsWith((index+1)+'. '));assert.equal(row.title,row.value);assert.equal(row.value,req.stories[index].id);});\n  const select=nodes(tree).find(node=>node.type==='select');select.props.onChange({target:{value:options[3].value}});\n  assert.equal(changed.value,options[3].value);assert.equal(JSON.stringify(req),before);\n  results.push({language:language===0?'en':'zh',options,duplicated,submittedValue:changed.value,exactPayloadPreserved:true});\n }\n const priorSource=readFileSync(root+'/.cache/keystone-user-workbench-release/source-r03/client.js','utf8');\n const start=priorSource.indexOf('    function referenceLabel('),end=priorSource.indexOf('    function sessionLabel(',start);\n const priorApi=runInNewContext([basic,eligibility,helpers,board,priorSource.slice(start,end),choices,fields,'({referenceChoices,choicesFor})'].join('\\n'),{MESSAGES:messages,h,React:{useId:()=> 'candidate-field'},Button:'Button'});\n const normalCases=[{name:'empty',req:{stories:[]}},{name:'singleton',req:{stories:[{id:'story-unique-one',title:'Only',goal:'One goal',status:'planned'}]}},{name:'different-goals',req:{stories:[{id:'story-first-one',title:'Same',goal:'Questions',status:'planned'},{id:'story-second-one',title:'Same',goal:'Decisions',status:'planned'}]}},{name:'ordinary-same-goals',req:{stories:[{id:'story-first-record',title:'Same',goal:'g',status:'planned'},{id:'story-second-record',title:'Same',goal:'g',status:'planned'}]}}];\n const normalResults=[];\n for(const entry of normalCases)for(const language of [0,1]){\n  const t=(key,values={})=>String(messages[key]?.[language]??key).replace(/\\{(\\w+)\\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);\n  const options=api.choicesFor('storyId',{},entry.req,[],t),old=priorApi.referenceChoices(options,'story',entry.req,t),next=api.referenceChoices(options,'story',entry.req,t);\n  assert.equal(JSON.stringify(next),JSON.stringify(old));normalResults.push({name:entry.name,language:language===0?'en':'zh',labelsUnchanged:true,valuesUnchanged:true});\n }\n const evidence=JSON.parse(readFileSync(evidencePath,'utf8'));\n evidence.result={observedAt:new Date().toISOString(),originalCounterexampleReplayed:true,collisionReproduced:false,finding:'F1 residual resolved on original real Engine scenario',sourceSha256:'7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1',normalResults,fixture:current().stories.map(({id,title,goal,status})=>({id,title,goal,status})),results,explanation:'The final global collision test activates the all-option decimal-index prefix; labels are distinct, raw values/title/onChange remain exact.',executionScope:'Actual Engine in-memory commands plus actual SchemaField option construction/onChange. No React mount, native DI, browser, GUI or production database.',productionEdits:false};\n writeFileSync(evidencePath,JSON.stringify(evidence,null,2)+'\\n');\n console.log(JSON.stringify(evidence.result,null,2));\n} finally {store.close();}\n",
+  "result": {
+    "observedAt": "2026-11-05T02:04:11.564Z",
+    "originalCounterexampleReplayed": true,
+    "collisionReproduced": false,
+    "finding": "F1 residual resolved on original real Engine scenario",
+    "sourceSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+    "normalResults": [
+      {
+        "name": "empty",
+        "language": "en",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "empty",
+        "language": "zh",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "singleton",
+        "language": "en",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "singleton",
+        "language": "zh",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "different-goals",
+        "language": "en",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "different-goals",
+        "language": "zh",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "ordinary-same-goals",
+        "language": "en",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      },
+      {
+        "name": "ordinary-same-goals",
+        "language": "zh",
+        "labelsUnchanged": true,
+        "valuesUnchanged": true
+      }
+    ],
+    "fixture": [
+      {
+        "id": "story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+        "title": "Same",
+        "goal": "g",
+        "status": "planned"
+      },
+      {
+        "id": "story-7e109c91-4fda-4927-885e-618bbdd8e6fc",
+        "title": "Same",
+        "goal": "g",
+        "status": "planned"
+      },
+      {
+        "id": "story-5a79515c-f1be-4839-b586-653d6e1e59c8",
+        "title": "Same",
+        "goal": "g · story-d0b85d47…22444b",
+        "status": "planned"
+      },
+      {
+        "id": "story-7b7231ec-a105-42ff-b85a-0afc472600c3",
+        "title": "Same",
+        "goal": "g · story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+        "status": "planned"
+      }
+    ],
+    "results": [
+      {
+        "language": "en",
+        "options": [
+          {
+            "value": "story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "label": "1. Same · Not started · Related goal: g · story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "title": "story-d0b85d47-e616-43dc-ad8f-6394c222444b"
+          },
+          {
+            "value": "story-7e109c91-4fda-4927-885e-618bbdd8e6fc",
+            "label": "2. Same · Not started · Related goal: g · story-7e109c91…d8e6fc",
+            "title": "story-7e109c91-4fda-4927-885e-618bbdd8e6fc"
+          },
+          {
+            "value": "story-5a79515c-f1be-4839-b586-653d6e1e59c8",
+            "label": "3. Same · Not started · Related goal: g · story-d0b85d47…22444b · story-5a79515c-f1be-4839-b586-653d6e1e59c8",
+            "title": "story-5a79515c-f1be-4839-b586-653d6e1e59c8"
+          },
+          {
+            "value": "story-7b7231ec-a105-42ff-b85a-0afc472600c3",
+            "label": "4. Same · Not started · Related goal: g · story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "title": "story-7b7231ec-a105-42ff-b85a-0afc472600c3"
+          }
+        ],
+        "duplicated": [],
+        "submittedValue": "story-7b7231ec-a105-42ff-b85a-0afc472600c3",
+        "exactPayloadPreserved": true
+      },
+      {
+        "language": "zh",
+        "options": [
+          {
+            "value": "story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "label": "1. Same · 待开展 · 相关目标：g · story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "title": "story-d0b85d47-e616-43dc-ad8f-6394c222444b"
+          },
+          {
+            "value": "story-7e109c91-4fda-4927-885e-618bbdd8e6fc",
+            "label": "2. Same · 待开展 · 相关目标：g · story-7e109c91…d8e6fc",
+            "title": "story-7e109c91-4fda-4927-885e-618bbdd8e6fc"
+          },
+          {
+            "value": "story-5a79515c-f1be-4839-b586-653d6e1e59c8",
+            "label": "3. Same · 待开展 · 相关目标：g · story-d0b85d47…22444b · story-5a79515c-f1be-4839-b586-653d6e1e59c8",
+            "title": "story-5a79515c-f1be-4839-b586-653d6e1e59c8"
+          },
+          {
+            "value": "story-7b7231ec-a105-42ff-b85a-0afc472600c3",
+            "label": "4. Same · 待开展 · 相关目标：g · story-d0b85d47-e616-43dc-ad8f-6394c222444b",
+            "title": "story-7b7231ec-a105-42ff-b85a-0afc472600c3"
+          }
+        ],
+        "duplicated": [],
+        "submittedValue": "story-7b7231ec-a105-42ff-b85a-0afc472600c3",
+        "exactPayloadPreserved": true
+      }
+    ],
+    "explanation": "The final global collision test activates the all-option decimal-index prefix; labels are distinct, raw values/title/onChange remain exact.",
+    "executionScope": "Actual Engine in-memory commands plus actual SchemaField option construction/onChange. No React mount, native DI, browser, GUI or production database.",
+    "productionEdits": false
+  }
+}

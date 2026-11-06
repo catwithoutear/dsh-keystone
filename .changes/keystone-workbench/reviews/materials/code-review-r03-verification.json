@@ -1,0 +1,35 @@
+{
+  "snapshot_digest": "sha256:5276a3f5a46bea6d92b341d063ee55c765716d72248b6ab027bbe14a6eef3903",
+  "check": {
+    "command": [
+      "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+      "scripts/check.mjs"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "Verified 13 JavaScript entry/modules, balanced locales, original SVG safety, and bundle manifest.\nStatic checks do not establish rendered appearance or native provider execution.\n",
+    "stderr": ""
+  },
+  "tests": {
+    "command": [
+      "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "test/client-data.test.js",
+      "test/runtime.test.js",
+      "test/project-routing.test.js"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "✔ explicit rebase refreshes the target version and candidates while preserving entered evidence (2.465016ms)\n✔ rebase preserves a manually edited version by refusing an automatic conflict resolution (0.377088ms)\n✔ a missing target is explicit and does not keep an automatically derived stale version (0.351993ms)\n✔ a checkpoint can rebase only an unrelated revision and never retarget a new report (0.714795ms)\n✔ stop eligibility includes unknown and cancelling responsibility and excludes terminal attempts (0.821063ms)\n✔ held execution outranks manual submission and invalidated inputs (0.595966ms)\n✔ historical failed execution cannot hide later submitted or accepted results (0.38268ms)\n✔ only the latest attempt on current task inputs supplies a failed-work reason (0.388118ms)\n✔ cancelled records stay separate and ended failures do not claim directory ownership (0.628966ms)\n✔ overview consumes Host counts without complete aggregates and does not invent a zero (0.574023ms)\n✔ selected-project counts obey the shared acceptance and responsibility contract (0.609587ms)\n✔ HOME metadata permits another execution root without resetting selection (0.343487ms)\n✔ background HOME overview cannot replace selected project metadata with caller CWD (0.253357ms)\n✔ metadata detects another HOME owner and rejects stale legacy workspace responses (0.221762ms)\n✔ HOME defaults and stored project identity survive caller workspace changes and creation replay (38.003574ms)\n✔ selected project execution uses its saved workspace and HOME output rather than the caller cwd (86.056085ms)\n✔ two projects sharing one execution root save independent current output files (116.104803ms)\n✔ the existing transactional writer guard covers distinct projects in the unified HOME store (98.308755ms)\n✔ directory counts distinguish active, ready for review, accepted, and invalidated input (71.314564ms)\n✔ storage inspection has one Tool/command implementation and rejects bound child access (53.028281ms)\n✔ a failed audit rolls back a new project binding with its facts and receipt (8.718527ms)\n✔ dispatch carries global responsibility boundaries and only submits a successful result (115.744224ms)\n✔ replaying a dispatch never starts a second native child, including concurrent acceptance (71.688611ms)\n✔ full output is retained with digest while the inline result remains byte-bounded (79.331776ms)\n✔ uncertain publication is kept unknown and is not silently re-dispatched (63.24748ms)\n✔ cancel acknowledgement is not accepted task completion (71.799861ms)\n✔ a child finishing before the start receipt is verified through cold cwd evidence (61.347069ms)\n✔ an actual child directory mismatch stops the handle and never submits a successful task (56.22135ms)\n✔ an active managed writer prevents a second writer from taking the same directory (72.189749ms)\n✔ unload during dispatch preflight cannot reserve or publish an unowned child (47.955597ms)\n✔ known cancellation after reservation but before native invocation releases the task for a real retry (62.095797ms)\n✔ reconciliation cannot release write responsibility when a new turn starts during observation (53.999722ms)\n✔ a changed post-output snapshot is retained as unknown evidence and can later be reconciled without overwriting it (63.359929ms)\n✔ a rejected native result still disposes its exact handle and explicit stop can release unknown responsibility (61.407677ms)\n✔ existing attempts remain replayable and stoppable after the start provider is removed (70.338444ms)\n✔ two declared read-only tasks can execute concurrently without sharing acceptance state (68.254715ms)\nℹ tests 36\nℹ suites 0\nℹ pass 36\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1165.345251\n",
+    "stderr": ""
+  },
+  "package": {
+    "path": "dist/dsh-keystone-0.2.0-candidate-r03.tgz",
+    "sha256": "a703fcd48827d1682174e7fa124a77c7bac4082393990fa54365b9235b01626a",
+    "bytes": 135821,
+    "fileCount": 22,
+    "runtimeAndManifestMatched": 18,
+    "docsCurrentBytesCompared": false
+  },
+  "fidelity": "Actual project-owned checks and readonly archive comparison; no browser render, no provider/model call"
+}

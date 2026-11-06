@@ -1,0 +1,66 @@
+{
+  "owner": "recovery-reviewer",
+  "task": "task-20",
+  "container": "keystone-product-review-20261104-0549",
+  "source": "/tmp/keystone-home/.dsh/keystone/keystone.sqlite",
+  "destination": "/out/final-control.sqlite",
+  "quickCheck": [
+    {
+      "quick_check": "ok"
+    }
+  ],
+  "counts": {
+    "requirements": 1,
+    "projects": 1,
+    "history": 4,
+    "requests": 4,
+    "imports": 0
+  },
+  "aggregate": {
+    "stories": 1,
+    "tasks": 1,
+    "attempts": 0,
+    "approvedCheckpoints": 0,
+    "revisions": [
+      {
+        "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "revision": 4,
+        "stages": [
+          {
+            "stageKey": "scope",
+            "status": "active"
+          },
+          {
+            "stageKey": "design",
+            "status": "pending"
+          },
+          {
+            "stageKey": "delivery",
+            "status": "pending"
+          },
+          {
+            "stageKey": "implementation",
+            "status": "pending"
+          },
+          {
+            "stageKey": "validation",
+            "status": "pending"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "title": "[PM fixture] Draft guide headings",
+            "status": "planned",
+            "storyId": null
+          }
+        ]
+      }
+    ]
+  },
+  "bytes": 90112,
+  "sha256": "f65bf8c3f0e4ea0306e1e1d80ba57900eacf01572d7645a8761e2f88b1ff9e6a",
+  "at": "2026-11-04T06:19:19.696Z",
+  "hostPath": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-product/run01/final-control.sqlite",
+  "boundary": "Only Keystone test business database; no DSH profile/auth/session-store copied"
+}

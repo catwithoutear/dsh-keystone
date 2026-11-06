@@ -1,0 +1,11 @@
+{
+  "design": ".changes/keystone-experience/design.md",
+  "reviewedSourceSha256": "be62b080813d85eb60b97c3a79fdefe2fb2098bea2b89dfb6d009e394f58804d",
+  "currentSha256": "3d7f10bb2d16645a48db7ec1ea2a7291eaef285026e76563be2963630ba9f0c1",
+  "onlyPostReviewChange": "frontmatter status draft -> reviewed",
+  "bodyUnchanged": true,
+  "productGate": "READY_WITH_NOTES",
+  "aestheticsGate": "READY_WITH_NOTES",
+  "blockingFindings": 0,
+  "implementationTask": "task-22"
+}

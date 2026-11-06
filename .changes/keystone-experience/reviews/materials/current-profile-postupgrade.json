@@ -1,0 +1,164 @@
+{
+  "version": "0.2.1",
+  "installedPath": "/home/scutech-yyh/.dsh/profiles/desktop/node_modules/dsh-keystone",
+  "packageIdentity": "candidate-r02 ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+  "schema": 2,
+  "quickCheck": "ok",
+  "tables": {
+    "history": {
+      "count": 18,
+      "sha256": "5285a6b2ce981d3d5d9b5029bfddbcf6c4ab0cf12ae1d543cc6362a56ac32cc7",
+      "exact": true
+    },
+    "imports": {
+      "count": 1,
+      "sha256": "3b0650c709de4201d063acfd4fcd73640a8af75cd3081658a439cdef2361585c",
+      "exact": true
+    },
+    "projects": {
+      "count": 1,
+      "sha256": "d5f7b4a8c79bc5949484eeac9d1b7a9820852f78cde3ceaf3ca417a4cf425f73",
+      "exact": true
+    },
+    "requests": {
+      "count": 18,
+      "sha256": "b11de90ca485abee09cd3c4032fd4ddf89e487b4a159f8770023967af7d18745",
+      "exact": true
+    },
+    "requirements": {
+      "count": 1,
+      "sha256": "785bc5a393e01f0c0996f9646dadf20e0ba3a29fb13aef7a46a16e2c8e6a04cf",
+      "exact": true
+    },
+    "sqlite_sequence": {
+      "count": 1,
+      "sha256": "fb43a2aff1d003f1736b22dac7249a5a73b3abd9816e5d04cc316b05b1858c85",
+      "exact": true
+    }
+  },
+  "requirements": [
+    {
+      "id": "requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+      "revision": 18,
+      "version": 1,
+      "status": "delivered",
+      "leaderSessionId": "session-488d998b-d9da-408d-b765-11f747c5eb7f"
+    }
+  ],
+  "allLogicalTablesExact": true,
+  "outputs": [
+    {
+      "path": "/home/scutech-yyh/.dsh/keystone/projects/requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+      "exact": true
+    }
+  ],
+  "resources": [
+    {
+      "path": "client.js",
+      "bytes": 191707,
+      "sha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93",
+      "exact": true
+    },
+    {
+      "path": "index.js",
+      "bytes": 1334,
+      "sha256": "42097cb914e1cabbf9af88cb090cbb85521f227b8d4933115bab6996aa6ebec8",
+      "exact": true
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 71,
+      "sha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "exact": true
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 408,
+      "sha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "exact": true
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 25293,
+      "sha256": "1c28302681a4014bab11ff52400122465bf30e50773e576a987e45da9d9ac761",
+      "exact": true
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 23519,
+      "sha256": "647fc4649c086d0a6d5465b2ab1b9ffeef541ad5a31fb25eabb0e9d699a6166e",
+      "exact": true
+    },
+    {
+      "path": "src/config.js",
+      "bytes": 1719,
+      "sha256": "1ec2ed3025869060d5a497e2e21c0364c43eab0553c60d34e9b5ffc7aaf8077f",
+      "exact": true
+    },
+    {
+      "path": "src/contracts.js",
+      "bytes": 17382,
+      "sha256": "501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28",
+      "exact": true
+    },
+    {
+      "path": "src/engine.js",
+      "bytes": 68111,
+      "sha256": "18cc7e1c91439c1bfe14068425912605019977e6f2dd4f4e9326bd145abfbe80",
+      "exact": true
+    },
+    {
+      "path": "src/errors.js",
+      "bytes": 425,
+      "sha256": "00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396",
+      "exact": true
+    },
+    {
+      "path": "src/git.js",
+      "bytes": 8076,
+      "sha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "exact": true
+    },
+    {
+      "path": "src/runtime.js",
+      "bytes": 23620,
+      "sha256": "5ad6e5bada3294f48adf9febbdba7ece5ca9acf33affa2586a8294d68d82188a",
+      "exact": true
+    },
+    {
+      "path": "src/service.js",
+      "bytes": 19756,
+      "sha256": "440552183db4ea76933fafe79afd023f1bb46e4990f1b2d7d1854bdf416fe737",
+      "exact": true
+    },
+    {
+      "path": "src/storage.js",
+      "bytes": 27775,
+      "sha256": "1b34d43daf88ff50f072c0578edd9d6d5aad670fe702d84411c704a7fffd3f3b",
+      "exact": true
+    },
+    {
+      "path": "src/store.js",
+      "bytes": 21118,
+      "sha256": "c02545f63b467ebcfb10f1f7e5c5c370e44574df2f58de0889c6cb31b1d0cfb7",
+      "exact": true
+    },
+    {
+      "path": "src/templates.js",
+      "bytes": 2794,
+      "sha256": "77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6",
+      "exact": true
+    },
+    {
+      "path": "src/tools.js",
+      "bytes": 10685,
+      "sha256": "96aca126a91be84543d52f794d757369e95bff6b2302c646b9517a4b2b1df24f",
+      "exact": true
+    }
+  ],
+  "manifestSemanticExact": true,
+  "allInstalledRuntimeResourcesExact": true,
+  "documents": "Installed candidate-r02 docs; final delivery repack will update verification only."
+}

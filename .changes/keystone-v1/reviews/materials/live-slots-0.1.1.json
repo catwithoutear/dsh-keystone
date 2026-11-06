@@ -1,0 +1,27 @@
+{
+  "format": "live-slot-observations",
+  "version": 1,
+  "packageVersion": "0.1.1",
+  "guiUrl": "http://127.0.0.1:34645",
+  "method": {"platform": "client", "provider": "Slots", "method": "listSubTree"},
+  "leadRootObservations": {
+    "provenance": "Team Lead transcribed current Root Inspect replies; original event sequence not supplied",
+    "status": "verified",
+    "fidelity": "exact",
+    "roots": [
+      {"root": "sidebar.panellist", "requestedRoot": {"available": true}, "selected": {"occupants": [{"registrant": "Xx", "id": "keystone", "order": 65, "priority": 0, "active": true}]}},
+      {"root": "main", "requestedRoot": {"available": true}, "selected": {"occupants": [{"registrant": "Xx", "key": "keystone", "priority": 0, "active": true}]}},
+      {"root": "conversation.view", "requestedRoot": {"available": true}, "selected": {"occupants": [{"registrant": "Xx", "id": "keystone", "order": 55, "priority": 0, "active": true}]}},
+      {"root": "conversation.input.left", "requestedRoot": {"available": true}, "selected": {"occupants": [{"registrant": "Xx", "id": "keystone-shortcut", "order": 65, "priority": 0, "active": true}]}}
+    ]
+  },
+  "deliveryChildObservations": {
+    "provenance": "Direct cordis_inspect_query results in delivery-engineer after cordis_inspect_list discovery",
+    "status": "blocked",
+    "reason": "Client response timeout in this delegated session",
+    "roots": ["sidebar.panellist", "main", "conversation.view", "conversation.input.left"],
+    "timeoutMsEach": 10000,
+    "error": "Slots.listSubTree: Client inspect query Slots.listSubTree timed out after 10000ms. Open or reconnect the Harness page, then retry."
+  },
+  "limits": ["Active registration is not a screenshot, actual click or theme appearance check", "Earlier 0.1.0 slot evidence remains historical and is not used as the current 0.1.1 observation", "Child timeouts do not imply inactive occupants"]
+}

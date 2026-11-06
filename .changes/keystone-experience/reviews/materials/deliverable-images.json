@@ -1,0 +1,61 @@
+{
+  "images": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/before-phone-light.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/06-list-closed-comfortable-light-390.png",
+      "bytes": 63133,
+      "sha256": "f7fab9ebacaa1040fcdea3441cd95abc030563e68ea9fe00a5416bfd5a66b7d0",
+      "round": "baseline-r01"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/phone-light.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/02-phone-comfortable-light-390.png",
+      "bytes": 57324,
+      "sha256": "fb08a552b897fa47dc06082488d9ee987fc25291778b93332fb65eb78f3e553e",
+      "round": "candidate-r02"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/list-light.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/01-list-comfortable-light-1440.png",
+      "bytes": 111419,
+      "sha256": "681526a39fa70cb20867db8f10021040470adef93b9b784de4f0e706b9091aa8",
+      "round": "candidate-r02"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/expanded-neighbor.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/04-list-open-neighbor-scrolled.png",
+      "bytes": 85990,
+      "sha256": "fd021fa1c6b93903e8b218cb6e676a2959cd1db13d81e6f866a7bbdc07dae0e8",
+      "round": "candidate-r02"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/form-light.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/15-project-form-top-light-1440.png",
+      "bytes": 97477,
+      "sha256": "dda52cda0ca436a2ce335fac0a46e16771f1bc02e7d5028668ac19e273314053",
+      "round": "candidate-r01"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/form-focus-light.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/18-project-last-required-error-focus-390.png",
+      "bytes": 46617,
+      "sha256": "79d290e34a5f4736358597e3aba6234d917d43c4ab2f6894f0cac8fdc306b5b4",
+      "round": "candidate-r01"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/json-focus-dark.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/24-task-json-dark-focus-390.png",
+      "bytes": 56186,
+      "sha256": "0e4dbbc0019a173f01b2c9b975f123289b4e52dad82a0bc0fe833e72b6812d39",
+      "round": "candidate-r01"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/keystone-0.2.1-ui/cas-draft.png",
+      "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png",
+      "bytes": 102237,
+      "sha256": "c75ec0c1302c6a162df273e93972f323f0ddc5d8e99a981b277379d10a33d7a6",
+      "round": "candidate-r02"
+    }
+  ],
+  "identity": "Original screenshots copied byte-for-byte; R01 full journeys and R02 final-package spots remain separate."
+}

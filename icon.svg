@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Keystone</title>
+  <desc id="desc">An original arch held together by its central keystone.</desc>
+  <path fill="#3963B8" d="M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z"/>
+  <path fill="#D88E2A" d="M23 7h18l-4 23H27L23 7Z"/>
+</svg>

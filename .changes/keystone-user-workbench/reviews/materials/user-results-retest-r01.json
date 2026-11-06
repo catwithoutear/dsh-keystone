@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "artifact": "role-ui-retest-evidence",
+  "taskId": "task-40",
+  "role": "原成果接收者：普通用户角色模拟",
+  "createdAt": "2026-11-05T02:50:07.742Z",
+  "outcome": {
+    "status": "实际预览和原生下载完成，理解范围有保留",
+    "previewActuallyRendered": true,
+    "nativeBrowserDownloadActuallySaved": true,
+    "downloadExtracted": true,
+    "originalReadAsPlainText": true,
+    "downloadedFileParsedAsJson": false,
+    "syntheticFileCreated": false,
+    "fixtureCopied": false,
+    "previewOrDomUsedAsDownloadedFile": false,
+    "technicalProductApproval": false
+  },
+  "environment": {
+    "candidate": "R04",
+    "pluginVersion": "0.3.0",
+    "installationIdentitySource": "Root READY通知，角色未读包/源码独立鉴证",
+    "container": "keystone-uwb-task41-user-results-r04",
+    "browser": "keystone-uwb-user-results-r04",
+    "containerIdDeclaredByRoot": "ba9b646c6c015215bc841604b181d04b651ee6365a7e44a58de1dbc0c95f520b",
+    "callerDeclaredByRoot": "session-8711928e-d535-46e2-9162-ed9d905bf34e",
+    "businessTitle": "Keystone 0.1.1 现场只读验证",
+    "historicalBusinessTitleNotRuntimeVersion": true,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "zh",
+    "theme": "light"
+  },
+  "independence": {
+    "otherRoleConclusionsRead": false,
+    "authorPlanRead": false,
+    "productSourceRead": false,
+    "schemaRead": false,
+    "databaseRead": false,
+    "fixtureRead": false,
+    "businessWritesSubmitted": false,
+    "modelExecuted": false,
+    "approvalSubmitted": false,
+    "transferPerformed": false,
+    "responsibleConversationOpened": false,
+    "priorR03TechnicalResultSubstituted": false,
+    "liveGui34645Operated": false
+  },
+  "route": [
+    {
+      "step": 1,
+      "action": "首页独立首眼，点查看工程近况",
+      "quotes": [
+        "已登记交付",
+        "任务已验收 1 / 1",
+        "计划交付 1 项"
+      ],
+      "screenshots": [
+        "001"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "等待工程记录加载，读工程近况",
+      "quotes": [
+        "你正在查看这个工程",
+        "如需继续安排工作或处理确认，可前往负责推进的会话。",
+        "此范围当前未登记待处理事项。",
+        "阶段已完成"
+      ],
+      "screenshots": [
+        "002"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "自行点已有成果，读首条执行结果",
+      "quotes": [
+        "这里显示已登记的内容和文件；任务验收与工程交付状态分别说明。",
+        "原生只读烟测 · 执行结果",
+        "关联任务状态",
+        "已验收",
+        "本次执行已结束"
+      ],
+      "screenshots": [
+        "003"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "点首条预览文件内容并等待实际内容完成",
+      "ref": "@e51",
+      "pendingQuote": "正在读取已登记文件…",
+      "completedQuotes": [
+        "已保存执行输出中的文字",
+        "已完整读取原文件，共 354 字节。下载会保留原始内容。"
+      ],
+      "renderedText": [
+        "KEYSTONE_SMOKE_OK",
+        "cwd: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone"
+      ],
+      "screenshots": [
+        "004"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "同一条目fresh下载ref经native-download触发原生下载",
+      "ref": "@e52",
+      "uiRequestOnlyQuote": "已请求下载原文件（354 字节），请查看浏览器下载列表。",
+      "requestNotConfusedWithSavedEvent": true,
+      "screenshots": [
+        "005"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "在同页向下看已有检查与确认依据后停止浏览",
+      "quotes": [
+        "已有检查与确认依据",
+        "返回 KEYSTONE_SMOKE_OK",
+        "工作目录为 /home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+        "通过"
+      ],
+      "screenshots": [
+        "006"
+      ]
+    }
+  ],
+  "download": {
+    "method": "native-download C @freshRef → browser saved event → extract-download C actual source new own target",
+    "nativeEvent": {
+      "event": "native-download.saved",
+      "ref": "@e52",
+      "session": "keystone-uwb-user-results-r04",
+      "scene": "delivered",
+      "completedAt": "2026-11-05T02:34:51.939Z",
+      "source": "/tmp/user-workbench-downloads/recipient-r04-actual-001.json",
+      "actual": "/tmp/user-workbench-downloads/recipient-r04-actual-001.json",
+      "bytes": 354,
+      "mtimeNs": "1793846091922169873",
+      "ino": "919",
+      "cap": 33554432
+    },
+    "extractionEvent": {
+      "event": "file.extract",
+      "kind": "download",
+      "source": "/tmp/user-workbench-downloads/recipient-r04-actual-001.json",
+      "target": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/recipient-r04-actual-001.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+      "nativeDownloadEvidence": {
+        "event": "native-download.saved",
+        "ref": "@e52",
+        "session": "keystone-uwb-user-results-r04",
+        "scene": "delivered",
+        "completedAt": "2026-11-05T02:34:51.939Z",
+        "source": "/tmp/user-workbench-downloads/recipient-r04-actual-001.json",
+        "actual": "/tmp/user-workbench-downloads/recipient-r04-actual-001.json",
+        "bytes": 354,
+        "mtimeNs": "1793846091922169873",
+        "ino": "919",
+        "cap": 33554432
+      }
+    },
+    "localFile": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/recipient-r04-actual-001.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2"
+    },
+    "integrityOracleOnly": true,
+    "contentMeaningNotDerivedFromLengthOrSha": true,
+    "actualOriginalReadTool": "functions.read:15行普通文本；没有程序解析JSON"
+  },
+  "understanding": {
+    "directlyUnderstood": [
+      "已登记交付与任务已验收有各自状态；计划交付数量不是已下载数量",
+      "交付物至少有只读烟测的执行输出记录和一份现场原生验证证据记录",
+      "实际文件保存那次执行返回的文字；预览显示成功标志字样与工作目录",
+      "页面记录了返回文字和工作目录的检查，关联任务已验收",
+      "若需继续安排或处理确认，界面给出打开负责会话入口"
+    ],
+    "quotesSupportingLimits": [
+      "这里显示已记录的检查结论和依据；对应版本和原作者可在技术信息中核对。",
+      "不代表GUI截图或复杂并发现场验证。"
+    ],
+    "stillNeedsConfirmation": [
+      "成功标志及目录为何足以覆盖接收方约定的范围",
+      "是否还需其他业务、GUI或复杂现场验证",
+      "负责会话内的具体接收人、技术说明及本轮未点击的实际跳转"
+    ],
+    "technicalEnvelope": "原件仍有技术格式，仅认出与预览相同的文字，不解释其余字段；未把下载原件当成已独立证明全部技术质量",
+    "noLongerUncovered": [
+      "实际读取原文件预览",
+      "本轮原生下载取得",
+      "真实下载原件作为文本查看"
+    ]
+  },
+  "fiveAspects": [
+    {
+      "id": "ease",
+      "judgment": "直接看懂本次取件路径",
+      "observations": "已有成果命名与接收目的直接对应；同条目预览/下载，无需复制文件地址",
+      "screenshots": [
+        "001",
+        "003",
+        "004",
+        "005"
+      ]
+    },
+    {
+      "id": "color",
+      "judgment": "状态和行动直接看懂；亲和感另记",
+      "observations": "浅绿成果区、绿色已验收/通过、蓝色下载与当前页帮助分层；感受清爽偏正式，可读不是友好或完成质量的替身",
+      "screenshots": [
+        "002",
+        "003",
+        "004",
+        "006"
+      ],
+      "uncovered": [
+        "暗色",
+        "手机",
+        "全部状态颜色",
+        "久读疲劳/正式对比度"
+      ]
+    },
+    {
+      "id": "progress",
+      "judgment": "直接看懂记录状态",
+      "observations": "阶段、任务验收、执行结束、登记交付分别说明；未登记待处理不是保证零未知风险",
+      "screenshots": [
+        "001",
+        "002",
+        "003"
+      ]
+    },
+    {
+      "id": "focus",
+      "judgment": "直接看懂本次成果及文件行动",
+      "observations": "标题/内容/关联工作/预览下载在前；技术信息折叠，不要求先认长编号",
+      "screenshots": [
+        "002",
+        "003",
+        "004"
+      ]
+    },
+    {
+      "id": "meaning",
+      "judgment": "能说明交付物与已记检查，技术适用性仍需确认",
+      "observations": "这次得到执行输出原件，能复述页面记的回传文字和目录检查；不解析JSON来替界面补验收意义",
+      "screenshots": [
+        "004",
+        "006"
+      ],
+      "file": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/recipient-r04-actual-001.json"
+    }
+  ],
+  "operationChangesFromOwnPriorRole": [
+    {
+      "before": "上轮只有成果条目和文本位置，真实文件未取得",
+      "now": "本轮UI按钮实际触发原生下载且有文件实物",
+      "closure": "取件未取得边界已关闭"
+    },
+    {
+      "before": "原件内容未实际打开",
+      "now": "UI已呈现保存的执行输出文字，真实原件也已作为文本查看",
+      "closure": "内容不再完全未覆盖，技术字段不擅自解释"
+    },
+    {
+      "before": "几个结果入口需要先猜词义",
+      "now": "计划交付/已有成果分开，同页可查看依据和获取文件",
+      "closure": "本轮没有重复上轮术语试错路线"
+    },
+    {
+      "before": "有效主会话/显式移交提示使接收者犹豫",
+      "now": "你正在查看这个工程；进一步处理可去负责会话",
+      "closure": "无需先移交即可本轮取件；会话跳转未测"
+    }
+  ],
+  "technicalNotes": {
+    "daemonWarning": "--download-path ignored: daemon already running",
+    "daemonRestartedByRole": false,
+    "nativeDownloadActuallySucceededDespiteWarning": true,
+    "warningNotCountedAsUiFailure": true,
+    "initialNavigationSnapshotTemporarilyLoading": true,
+    "roleWaitedForRenderedStateBeforeClaimingLoaded": true
+  },
+  "stop": {
+    "browserObservationEnded": true,
+    "rootNotified": true,
+    "furtherBrowserActionsPlanned": false,
+    "containerStoppedByRole": false,
+    "cleanupOwner": "Root/task-41",
+    "independentPreservationOrCleanupNotClaimedByRole": true
+  },
+  "scopeLimits": [
+    "仅本次已登记交付工程核心接收路径",
+    "不扩展到全站、全部文件类型、多人并发、无障碍、暗色或窄屏",
+    "未重新执行已有检查或做业务接收批准",
+    "不是人类招募研究，不打分、不虚构秒数或眼动"
+  ],
+  "report": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/user-results-retest-r01.md",
+  "images": [
+    {
+      "id": "001",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-001-home.png",
+      "bytes": 67208,
+      "sha256": "8bb3e576ee0a09ebedf9b8b73d107fff3e6e7df13254a6407e2b55054fad0cab",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    },
+    {
+      "id": "002",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-002-overview.png",
+      "bytes": 153997,
+      "sha256": "e135177010265efc8fca016a110720d5a844abf89a77d18fa0b11709cceca2fd",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    },
+    {
+      "id": "003",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-003-results.png",
+      "bytes": 119334,
+      "sha256": "cf3d82024c27d3bace0d23fc515105e3a827c401db9a7e471ecf36bb3b371f84",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    },
+    {
+      "id": "004",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-004-preview.png",
+      "bytes": 130988,
+      "sha256": "e747a77e04a460d337a0378badb87c590b063c6836bc3d7118d9d0c74daff432",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    },
+    {
+      "id": "005",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-005-after-download.png",
+      "bytes": 128919,
+      "sha256": "055506cdfd1f54043ee977038ae2bf4318d5eaa1c6e387ab233b9d7cd7aafa70",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    },
+    {
+      "id": "006",
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/user-workbench/user-results/r04-006-checks.png",
+      "bytes": 132777,
+      "sha256": "a0f9bd22b6d065ab8b96f26d68cd4610e01288f28f4145647241bdf494808753",
+      "width": 1440,
+      "height": 900,
+      "capturedByRole": true,
+      "readImageByRole": true
+    }
+  ],
+  "artifactValidation": {
+    "scope": "only this role report, evidence JSON, six own PNGs and actual download",
+    "localLinksChecked": 25,
+    "fileHashesChecked": 7,
+    "fiveAspects": 5,
+    "rawDownloadNotParsedAsJson": true,
+    "reportHeaderPreserved": true,
+    "exitCode": 0,
+    "at": "2026-11-05T02:52:31.885Z"
+  }
+}

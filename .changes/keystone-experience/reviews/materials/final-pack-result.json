@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "pnpm.mjs",
+    "pack",
+    "--pack-destination",
+    "dist"
+  ],
+  "exitCode": 0,
+  "stdout": "package: dsh-keystone@0.2.1\nTarball Contents\nclient.js\ncordis.patch.yml\ndocs/requirements.md\ndocs/usage.md\ndocs/verification.md\nicon.svg\nindex.js\nlocale/en.json\nlocale/zh.json\npackage.json\nREADME.md\nsrc/config.js\nsrc/contracts.js\nsrc/engine.js\nsrc/errors.js\nsrc/git.js\nsrc/runtime.js\nsrc/service.js\nsrc/storage.js\nsrc/store.js\nsrc/templates.js\nsrc/tools.js\nTarball Details\n/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1.tgz\n",
+  "stderr": ""
+}

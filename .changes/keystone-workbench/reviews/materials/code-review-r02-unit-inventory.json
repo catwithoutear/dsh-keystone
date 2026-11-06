@@ -1,0 +1,6084 @@
+{
+  "snapshot_digest": "sha256:cdb895f1a2207db913eb460e7d3ad5ecd95f84c55deb013a92b93990692d6316",
+  "scope": [
+    {
+      "path": "client.js",
+      "sha256": "sha256:45d7033dea5cb5316b700f71edb70cfa9dd2dff427840b591dacca5f64c4c291",
+      "line_count": 1867
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sha256": "sha256:998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "line_count": 4
+    },
+    {
+      "path": "icon.svg",
+      "sha256": "sha256:ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "line_count": 6
+    },
+    {
+      "path": "index.js",
+      "sha256": "sha256:42097cb914e1cabbf9af88cb090cbb85521f227b8d4933115bab6996aa6ebec8",
+      "line_count": 35
+    },
+    {
+      "path": "locale/en.json",
+      "sha256": "sha256:1951bedcf2cbbc5ade1cdd1c07b88df9c02bef658dd50735cb44cba1e1f70590",
+      "line_count": 448
+    },
+    {
+      "path": "locale/zh.json",
+      "sha256": "sha256:2dffeff9c90f0dcb2e1a90ca79b22ccb1612d5af97623381ce2796e83d9fea0c",
+      "line_count": 448
+    },
+    {
+      "path": "package.json",
+      "sha256": "sha256:869774e84013721a6740e9f9ad04e0c7fd685c118997a69a9494272c1fa8ec4e",
+      "line_count": 53
+    },
+    {
+      "path": "scripts/check.mjs",
+      "sha256": "sha256:14c1e0c178f61f486cf5c3789aedcdb0edb24f439c5ddd5ddffdfc4ad18728da",
+      "line_count": 66
+    },
+    {
+      "path": "scripts/docker-workbench.mjs",
+      "sha256": "sha256:393aa2a252e3e90b3cc3b7c74991692c0261306312fcf6798012fb3a0592a362",
+      "line_count": 139
+    },
+    {
+      "path": "src/config.js",
+      "sha256": "sha256:1ec2ed3025869060d5a497e2e21c0364c43eab0553c60d34e9b5ffc7aaf8077f",
+      "line_count": 40
+    },
+    {
+      "path": "src/contracts.js",
+      "sha256": "sha256:501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28",
+      "line_count": 222
+    },
+    {
+      "path": "src/engine.js",
+      "sha256": "sha256:18cc7e1c91439c1bfe14068425912605019977e6f2dd4f4e9326bd145abfbe80",
+      "line_count": 1104
+    },
+    {
+      "path": "src/errors.js",
+      "sha256": "sha256:00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396",
+      "line_count": 13
+    },
+    {
+      "path": "src/git.js",
+      "sha256": "sha256:ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "line_count": 155
+    },
+    {
+      "path": "src/runtime.js",
+      "sha256": "sha256:943fb9ffd13d0be025d5a46afeebfad13fd9c4f5d34d32d3a435c3c1c0f2a85d",
+      "line_count": 410
+    },
+    {
+      "path": "src/service.js",
+      "sha256": "sha256:440552183db4ea76933fafe79afd023f1bb46e4990f1b2d7d1854bdf416fe737",
+      "line_count": 357
+    },
+    {
+      "path": "src/storage.js",
+      "sha256": "sha256:1b34d43daf88ff50f072c0578edd9d6d5aad670fe702d84411c704a7fffd3f3b",
+      "line_count": 497
+    },
+    {
+      "path": "src/store.js",
+      "sha256": "sha256:c02545f63b467ebcfb10f1f7e5c5c370e44574df2f58de0889c6cb31b1d0cfb7",
+      "line_count": 328
+    },
+    {
+      "path": "src/templates.js",
+      "sha256": "sha256:77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6",
+      "line_count": 61
+    },
+    {
+      "path": "src/tools.js",
+      "sha256": "sha256:96aca126a91be84543d52f794d757369e95bff6b2302c646b9517a4b2b1df24f",
+      "line_count": 139
+    },
+    {
+      "path": "test/client-data.test.js",
+      "sha256": "sha256:fa51194586cd43a430cc20cccce07a680420082575f400a6631f108759da6f98",
+      "line_count": 158
+    },
+    {
+      "path": "test/contracts.test.js",
+      "sha256": "sha256:0576b1891da27a03d90e8f384ee3f63c3dfc8488193115aeadb9f2a1f91e7cb1",
+      "line_count": 112
+    },
+    {
+      "path": "test/core.test.js",
+      "sha256": "sha256:5e3953f6a9189aad1d39a4351b61fd162cf5ca2df1a091b6350a7119504ed829",
+      "line_count": 827
+    },
+    {
+      "path": "test/git.test.js",
+      "sha256": "sha256:f42d9155badeaaf25a3fe4bd732c7321c425a27683a464ed91a55e5b1286d9ca",
+      "line_count": 153
+    },
+    {
+      "path": "test/host-fixtures.js",
+      "sha256": "sha256:4f5e390ce51d711c66ced8460d981207d4699a9ce3a791aba5d9417757251d3f",
+      "line_count": 164
+    },
+    {
+      "path": "test/project-routing.test.js",
+      "sha256": "sha256:5e4416252a5f6537d2f861d69d34eeb8381808f7fbca911085dec054bf0b5f31",
+      "line_count": 173
+    },
+    {
+      "path": "test/runtime.test.js",
+      "sha256": "sha256:a57f87bb7d1148af2e62fcff4a34932086ea7cc863b80dcb5db133be0e4b0873",
+      "line_count": 322
+    },
+    {
+      "path": "test/service.test.js",
+      "sha256": "sha256:eed82474b74870ff9a136b9c3ad4d9e124a079a9965199e81402a1dec33aca88",
+      "line_count": 358
+    },
+    {
+      "path": "test/storage.test.js",
+      "sha256": "sha256:2ceea19a4c7c713ebadeac93d16c65c8023d0f9881362d2cbbf2f64f60e510b7",
+      "line_count": 685
+    },
+    {
+      "path": "test/store.test.js",
+      "sha256": "sha256:bf607ec72f8bfd5de2ffa3934aa5981e37682ded3f2f1575660a81e062b6c13c",
+      "line_count": 144
+    }
+  ],
+  "scope_file_count": 30,
+  "unit_count": 592,
+  "notes": [
+    "Index anchors enumerate named classes/functions/methods/arrows/hook callbacks/scenarios/key blocks; anonymous callback behavior belongs to its containing unit.",
+    "This is not an assertion that every test assertion or SDK/cache file was manually reread; remaining limits are explicit in the report.",
+    "All ten family dispositions and operation-level keep/removal comparisons are owned by workbench-code-r01.md."
+  ],
+  "units": [
+    {
+      "id": "client.js:3:factory",
+      "path": "client.js",
+      "line": 3,
+      "symbol": "factory",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:475:Icon",
+      "path": "client.js",
+      "line": 475,
+      "symbol": "Icon",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:480:arr",
+      "path": "client.js",
+      "line": 480,
+      "symbol": "arr",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:481:isObject",
+      "path": "client.js",
+      "line": 481,
+      "symbol": "isObject",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:482:own",
+      "path": "client.js",
+      "line": 482,
+      "symbol": "own",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:483:pretty",
+      "path": "client.js",
+      "line": 483,
+      "symbol": "pretty",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:484:text",
+      "path": "client.js",
+      "line": 484,
+      "symbol": "text",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:485:terminal",
+      "path": "client.js",
+      "line": 485,
+      "symbol": "terminal",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:486:activeAttempt",
+      "path": "client.js",
+      "line": 486,
+      "symbol": "activeAttempt",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:489:taskLane",
+      "path": "client.js",
+      "line": 489,
+      "symbol": "taskLane",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:503:projectCounts",
+      "path": "client.js",
+      "line": 503,
+      "symbol": "projectCounts",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:519:taskAttentionReason",
+      "path": "client.js",
+      "line": 519,
+      "symbol": "taskAttentionReason",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:530:metadataLocation",
+      "path": "client.js",
+      "line": 530,
+      "symbol": "metadataLocation",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:542:useT",
+      "path": "client.js",
+      "line": 542,
+      "symbol": "useT",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:543:subscribe",
+      "path": "client.js",
+      "line": 543,
+      "symbol": "subscribe",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:544:snapshot",
+      "path": "client.js",
+      "line": 544,
+      "symbol": "snapshot",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:552:uuid",
+      "path": "client.js",
+      "line": 552,
+      "symbol": "uuid",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:561:uiError",
+      "path": "client.js",
+      "line": 561,
+      "symbol": "uiError",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:564:rpc",
+      "path": "client.js",
+      "line": 564,
+      "symbol": "rpc",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:591:assertOK",
+      "path": "client.js",
+      "line": 591,
+      "symbol": "assertOK",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:596:Button",
+      "path": "client.js",
+      "line": 596,
+      "symbol": "Button",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:599:Status",
+      "path": "client.js",
+      "line": 599,
+      "symbol": "Status",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:608:Empty",
+      "path": "client.js",
+      "line": 608,
+      "symbol": "Empty",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:609:Note",
+      "path": "client.js",
+      "line": 609,
+      "symbol": "Note",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:610:ErrorBox",
+      "path": "client.js",
+      "line": 610,
+      "symbol": "ErrorBox",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:618:Values",
+      "path": "client.js",
+      "line": 618,
+      "symbol": "Values",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:622:Lines",
+      "path": "client.js",
+      "line": 622,
+      "symbol": "Lines",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:626:Heading",
+      "path": "client.js",
+      "line": 626,
+      "symbol": "Heading",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:627:Boundary",
+      "path": "client.js",
+      "line": 627,
+      "symbol": "Boundary",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:634:createPreferences",
+      "path": "client.js",
+      "line": 634,
+      "symbol": "createPreferences",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:638:publish",
+      "path": "client.js",
+      "line": 638,
+      "symbol": "publish",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:651:usePreferences",
+      "path": "client.js",
+      "line": 651,
+      "symbol": "usePreferences",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:654:appearanceOf",
+      "path": "client.js",
+      "line": 654,
+      "symbol": "appearanceOf",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:657:SettingsPage",
+      "path": "client.js",
+      "line": 657,
+      "symbol": "SettingsPage",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:671:reset",
+      "path": "client.js",
+      "line": 671,
+      "symbol": "reset",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:672:save",
+      "path": "client.js",
+      "line": 672,
+      "symbol": "save",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:682:change",
+      "path": "client.js",
+      "line": 682,
+      "symbol": "change",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:706:LegacyImport",
+      "path": "client.js",
+      "line": 706,
+      "symbol": "LegacyImport",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:714:request",
+      "path": "client.js",
+      "line": 714,
+      "symbol": "request",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:747:useWorkbench",
+      "path": "client.js",
+      "line": 747,
+      "symbol": "useWorkbench",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:776:controller",
+      "path": "client.js",
+      "line": 776,
+      "symbol": "controller",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:781:release",
+      "path": "client.js",
+      "line": 781,
+      "symbol": "release",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:782:stamp",
+      "path": "client.js",
+      "line": 782,
+      "symbol": "stamp",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:783:current",
+      "path": "client.js",
+      "line": 783,
+      "symbol": "current",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:784:acceptMetadata",
+      "path": "client.js",
+      "line": 784,
+      "symbol": "acceptMetadata",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:814:acceptRequirement",
+      "path": "client.js",
+      "line": 814,
+      "symbol": "acceptRequirement",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:822:choose",
+      "path": "client.js",
+      "line": 822,
+      "symbol": "choose",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:834:loadOverview",
+      "path": "client.js",
+      "line": 834,
+      "symbol": "loadOverview",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:866:loadRequirement",
+      "path": "client.js",
+      "line": 866,
+      "symbol": "loadRequirement",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:889:refresh",
+      "path": "client.js",
+      "line": 889,
+      "symbol": "refresh",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:928:focus",
+      "path": "client.js",
+      "line": 928,
+      "symbol": "focus",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:929:visible",
+      "path": "client.js",
+      "line": 929,
+      "symbol": "visible",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:942:observe",
+      "path": "client.js",
+      "line": 942,
+      "symbol": "observe",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:967:execute",
+      "path": "client.js",
+      "line": 967,
+      "symbol": "execute",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1018:mutate",
+      "path": "client.js",
+      "line": 1018,
+      "symbol": "mutate",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1023:retry",
+      "path": "client.js",
+      "line": 1023,
+      "symbol": "retry",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1035:fieldLabel",
+      "path": "client.js",
+      "line": 1035,
+      "symbol": "fieldLabel",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1036:enumLabel",
+      "path": "client.js",
+      "line": 1036,
+      "symbol": "enumLabel",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1037:objectName",
+      "path": "client.js",
+      "line": 1037,
+      "symbol": "objectName",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1038:deepCopy",
+      "path": "client.js",
+      "line": 1038,
+      "symbol": "deepCopy",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1039:setPath",
+      "path": "client.js",
+      "line": 1039,
+      "symbol": "setPath",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1047:initialData",
+      "path": "client.js",
+      "line": 1047,
+      "symbol": "initialData",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1060:taskProgress",
+      "path": "client.js",
+      "line": 1060,
+      "symbol": "taskProgress",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1064:versionsFor",
+      "path": "client.js",
+      "line": 1064,
+      "symbol": "versionsFor",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1068:contentVersion",
+      "path": "client.js",
+      "line": 1068,
+      "symbol": "contentVersion",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1070:checkpointBindingCurrent",
+      "path": "client.js",
+      "line": 1070,
+      "symbol": "checkpointBindingCurrent",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1082:rebaseActionDraft",
+      "path": "client.js",
+      "line": 1082,
+      "symbol": "rebaseActionDraft",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1105:choicesFor",
+      "path": "client.js",
+      "line": 1105,
+      "symbol": "choicesFor",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1106:rows",
+      "path": "client.js",
+      "line": 1106,
+      "symbol": "rows",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1123:TextLines",
+      "path": "client.js",
+      "line": 1123,
+      "symbol": "TextLines",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1130:SchemaField",
+      "path": "client.js",
+      "line": 1130,
+      "symbol": "SchemaField",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1136:change",
+      "path": "client.js",
+      "line": 1136,
+      "symbol": "change",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1204:FormFields",
+      "path": "client.js",
+      "line": 1204,
+      "symbol": "FormFields",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1217:checkPresence",
+      "path": "client.js",
+      "line": 1217,
+      "symbol": "checkPresence",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1233:formSeed",
+      "path": "client.js",
+      "line": 1233,
+      "symbol": "formSeed",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1244:ActionForm",
+      "path": "client.js",
+      "line": 1244,
+      "symbol": "ActionForm",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1276:update",
+      "path": "client.js",
+      "line": 1276,
+      "symbol": "update",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1294:rebase",
+      "path": "client.js",
+      "line": 1294,
+      "symbol": "rebase",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1311:switchMode",
+      "path": "client.js",
+      "line": 1311,
+      "symbol": "switchMode",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1330:submit",
+      "path": "client.js",
+      "line": 1330,
+      "symbol": "submit",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1388:ArtifactLink",
+      "path": "client.js",
+      "line": 1388,
+      "symbol": "ArtifactLink",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1394:ActionButton",
+      "path": "client.js",
+      "line": 1394,
+      "symbol": "ActionButton",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1397:StoryName",
+      "path": "client.js",
+      "line": 1397,
+      "symbol": "StoryName",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1400:DependencyDetails",
+      "path": "client.js",
+      "line": 1400,
+      "symbol": "DependencyDetails",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1411:StoriesView",
+      "path": "client.js",
+      "line": 1411,
+      "symbol": "StoriesView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1427:StagesView",
+      "path": "client.js",
+      "line": 1427,
+      "symbol": "StagesView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1448:Attempts",
+      "path": "client.js",
+      "line": 1448,
+      "symbol": "Attempts",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1467:TaskCard",
+      "path": "client.js",
+      "line": 1467,
+      "symbol": "TaskCard",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1507:TasksView",
+      "path": "client.js",
+      "line": 1507,
+      "symbol": "TasksView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1513:card",
+      "path": "client.js",
+      "line": 1513,
+      "symbol": "card",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1531:EvidenceView",
+      "path": "client.js",
+      "line": 1531,
+      "symbol": "EvidenceView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1532:matches",
+      "path": "client.js",
+      "line": 1532,
+      "symbol": "matches",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1558:ReportsView",
+      "path": "client.js",
+      "line": 1558,
+      "symbol": "ReportsView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1565:binding",
+      "path": "client.js",
+      "line": 1565,
+      "symbol": "binding",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1566:isPending",
+      "path": "client.js",
+      "line": 1566,
+      "symbol": "isPending",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1569:checkpointCard",
+      "path": "client.js",
+      "line": 1569,
+      "symbol": "checkpointCard",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1599:IntegrationView",
+      "path": "client.js",
+      "line": 1599,
+      "symbol": "IntegrationView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1613:HistoryView",
+      "path": "client.js",
+      "line": 1613,
+      "symbol": "HistoryView",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1621:load",
+      "path": "client.js",
+      "line": 1621,
+      "symbol": "load",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1647:AdvancedChooser",
+      "path": "client.js",
+      "line": 1647,
+      "symbol": "AdvancedChooser",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1665:permitted",
+      "path": "client.js",
+      "line": 1665,
+      "symbol": "permitted",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1673:RequirementFacts",
+      "path": "client.js",
+      "line": 1673,
+      "symbol": "RequirementFacts",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1680:Workbench",
+      "path": "client.js",
+      "line": 1680,
+      "symbol": "Workbench",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1700:open",
+      "path": "client.js",
+      "line": 1700,
+      "symbol": "open",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1706:back",
+      "path": "client.js",
+      "line": 1706,
+      "symbol": "back",
+      "kind": "hook-callback",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1712:escape",
+      "path": "client.js",
+      "line": 1712,
+      "symbol": "escape",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1722:protect",
+      "path": "client.js",
+      "line": 1722,
+      "symbol": "protect",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1726:onSubmit",
+      "path": "client.js",
+      "line": 1726,
+      "symbol": "onSubmit",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1730:run",
+      "path": "client.js",
+      "line": 1730,
+      "symbol": "run",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1731:choose",
+      "path": "client.js",
+      "line": 1731,
+      "symbol": "choose",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1748:focusTasks",
+      "path": "client.js",
+      "line": 1748,
+      "symbol": "focusTasks",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1749:retainImportWarning",
+      "path": "client.js",
+      "line": 1749,
+      "symbol": "retainImportWarning",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1843:Settings",
+      "path": "client.js",
+      "line": 1843,
+      "symbol": "Settings",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1844:Main",
+      "path": "client.js",
+      "line": 1844,
+      "symbol": "Main",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1849:Conversation",
+      "path": "client.js",
+      "line": 1849,
+      "symbol": "Conversation",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1851:Sidebar",
+      "path": "client.js",
+      "line": 1851,
+      "symbol": "Sidebar",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1852:Shortcut",
+      "path": "client.js",
+      "line": 1852,
+      "symbol": "Shortcut",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "cordis.patch.yml:1:distribution-or-localization-resource",
+      "path": "cordis.patch.yml",
+      "line": 1,
+      "symbol": "distribution-or-localization-resource",
+      "kind": "resource",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "icon.svg:1:distribution-or-localization-resource",
+      "path": "icon.svg",
+      "line": 1,
+      "symbol": "distribution-or-localization-resource",
+      "kind": "resource",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "index.js:9:apply",
+      "path": "index.js",
+      "line": 9,
+      "symbol": "apply",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "locale/en.json:1:distribution-or-localization-resource",
+      "path": "locale/en.json",
+      "line": 1,
+      "symbol": "distribution-or-localization-resource",
+      "kind": "resource",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "locale/zh.json:1:distribution-or-localization-resource",
+      "path": "locale/zh.json",
+      "line": 1,
+      "symbol": "distribution-or-localization-resource",
+      "kind": "resource",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "package.json:1:distribution-or-localization-resource",
+      "path": "package.json",
+      "line": 1,
+      "symbol": "distribution-or-localization-resource",
+      "kind": "resource",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/check.mjs:8:read",
+      "path": "scripts/check.mjs",
+      "line": 8,
+      "symbol": "read",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/check.mjs:42:leaves",
+      "path": "scripts/check.mjs",
+      "line": 42,
+      "symbol": "leaves",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:22:scrub",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 22,
+      "symbol": "scrub",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:23:run",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 23,
+      "symbol": "run",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:28:show",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 28,
+      "symbol": "show",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:33:assertOwned",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 33,
+      "symbol": "assertOwned",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:39:execInside",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 39,
+      "symbol": "execInside",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:90:stop",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 90,
+      "symbol": "stop",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/config.js:7:defaultStorageRoot",
+      "path": "src/config.js",
+      "line": 7,
+      "symbol": "defaultStorageRoot",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/config.js:11:configValue",
+      "path": "src/config.js",
+      "line": 11,
+      "symbol": "configValue",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/config.js:16:hostSchema",
+      "path": "src/config.js",
+      "line": 16,
+      "symbol": "hostSchema",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/config.js:29:createKeystoneConfig",
+      "path": "src/config.js",
+      "line": 29,
+      "symbol": "createKeystoneConfig",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:10:array",
+      "path": "src/contracts.js",
+      "line": 10,
+      "symbol": "array",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:13:enumeration",
+      "path": "src/contracts.js",
+      "line": 13,
+      "symbol": "enumeration",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:14:object",
+      "path": "src/contracts.js",
+      "line": 14,
+      "symbol": "object",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:29:define",
+      "path": "src/contracts.js",
+      "line": 29,
+      "symbol": "define",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:121:getContract",
+      "path": "src/contracts.js",
+      "line": 121,
+      "symbol": "getContract",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:127:validate",
+      "path": "src/contracts.js",
+      "line": 127,
+      "symbol": "validate",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:163:checkJson",
+      "path": "src/contracts.js",
+      "line": 163,
+      "symbol": "checkJson",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:165:visit",
+      "path": "src/contracts.js",
+      "line": 165,
+      "symbol": "visit",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:180:validateExecute",
+      "path": "src/contracts.js",
+      "line": 180,
+      "symbol": "validateExecute",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:196:validateActor",
+      "path": "src/contracts.js",
+      "line": 196,
+      "symbol": "validateActor",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:201:validateRunRequest",
+      "path": "src/contracts.js",
+      "line": 201,
+      "symbol": "validateRunRequest",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/contracts.js:215:validateQuery",
+      "path": "src/contracts.js",
+      "line": 215,
+      "symbol": "validateQuery",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:7:id",
+      "path": "src/engine.js",
+      "line": 7,
+      "symbol": "id",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:8:now",
+      "path": "src/engine.js",
+      "line": 8,
+      "symbol": "now",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:9:activeAttempt",
+      "path": "src/engine.js",
+      "line": 9,
+      "symbol": "activeAttempt",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:10:terminalStage",
+      "path": "src/engine.js",
+      "line": 10,
+      "symbol": "terminalStage",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:19:entity",
+      "path": "src/engine.js",
+      "line": 19,
+      "symbol": "entity",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:24:stageOf",
+      "path": "src/engine.js",
+      "line": 24,
+      "symbol": "stageOf",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:25:storyOf",
+      "path": "src/engine.js",
+      "line": 25,
+      "symbol": "storyOf",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:26:outcome",
+      "path": "src/engine.js",
+      "line": 26,
+      "symbol": "outcome",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:27:assignFields",
+      "path": "src/engine.js",
+      "line": 27,
+      "symbol": "assignFields",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:28:requireActive",
+      "path": "src/engine.js",
+      "line": 28,
+      "symbol": "requireActive",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:29:editableStage",
+      "path": "src/engine.js",
+      "line": 29,
+      "symbol": "editableStage",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:34:touchContent",
+      "path": "src/engine.js",
+      "line": 34,
+      "symbol": "touchContent",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:35:taskAttempts",
+      "path": "src/engine.js",
+      "line": 35,
+      "symbol": "taskAttempts",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:36:noActiveAttempt",
+      "path": "src/engine.js",
+      "line": 36,
+      "symbol": "noActiveAttempt",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:40:dependencyVersions",
+      "path": "src/engine.js",
+      "line": 40,
+      "symbol": "dependencyVersions",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:47:storyDependencyVersions",
+      "path": "src/engine.js",
+      "line": 47,
+      "symbol": "storyDependencyVersions",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:55:inputVersion",
+      "path": "src/engine.js",
+      "line": 55,
+      "symbol": "inputVersion",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:59:validationPass",
+      "path": "src/engine.js",
+      "line": 59,
+      "symbol": "validationPass",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:60:currentTaskInput",
+      "path": "src/engine.js",
+      "line": 60,
+      "symbol": "currentTaskInput",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:76:stableVersion",
+      "path": "src/engine.js",
+      "line": 76,
+      "symbol": "stableVersion",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:77:currentArtifact",
+      "path": "src/engine.js",
+      "line": 77,
+      "symbol": "currentArtifact",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:87:submittedArtifact",
+      "path": "src/engine.js",
+      "line": 87,
+      "symbol": "submittedArtifact",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:90:stageReport",
+      "path": "src/engine.js",
+      "line": 90,
+      "symbol": "stageReport",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:91:freshReport",
+      "path": "src/engine.js",
+      "line": 91,
+      "symbol": "freshReport",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:95:stageSatisfied",
+      "path": "src/engine.js",
+      "line": 95,
+      "symbol": "stageSatisfied",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:97:stagesForScope",
+      "path": "src/engine.js",
+      "line": 97,
+      "symbol": "stagesForScope",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:98:templateDependsOn",
+      "path": "src/engine.js",
+      "line": 98,
+      "symbol": "templateDependsOn",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:111:finalStages",
+      "path": "src/engine.js",
+      "line": 111,
+      "symbol": "finalStages",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:115:evidenceStages",
+      "path": "src/engine.js",
+      "line": 115,
+      "symbol": "evidenceStages",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:121:touchEvidence",
+      "path": "src/engine.js",
+      "line": 121,
+      "symbol": "touchEvidence",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:122:latestVerifications",
+      "path": "src/engine.js",
+      "line": 122,
+      "symbol": "latestVerifications",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:129:verificationsFor",
+      "path": "src/engine.js",
+      "line": 129,
+      "symbol": "verificationsFor",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:132:verificationsForStage",
+      "path": "src/engine.js",
+      "line": 132,
+      "symbol": "verificationsForStage",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:138:passing",
+      "path": "src/engine.js",
+      "line": 138,
+      "symbol": "passing",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:139:assertCriteria",
+      "path": "src/engine.js",
+      "line": 139,
+      "symbol": "assertCriteria",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:149:issueApplies",
+      "path": "src/engine.js",
+      "line": 149,
+      "symbol": "issueApplies",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:157:assertIssues",
+      "path": "src/engine.js",
+      "line": 157,
+      "symbol": "assertIssues",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:161:assertTaskAccepted",
+      "path": "src/engine.js",
+      "line": 161,
+      "symbol": "assertTaskAccepted",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:169:assertStoryLocalResults",
+      "path": "src/engine.js",
+      "line": 169,
+      "symbol": "assertStoryLocalResults",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:178:validStoryCompletion",
+      "path": "src/engine.js",
+      "line": 178,
+      "symbol": "validStoryCompletion",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:196:assertStoryDependencies",
+      "path": "src/engine.js",
+      "line": 196,
+      "symbol": "assertStoryDependencies",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:205:prerequisiteStages",
+      "path": "src/engine.js",
+      "line": 205,
+      "symbol": "prerequisiteStages",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:207:instances",
+      "path": "src/engine.js",
+      "line": 207,
+      "symbol": "instances",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:220:assertStagePrerequisites",
+      "path": "src/engine.js",
+      "line": 220,
+      "symbol": "assertStagePrerequisites",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:228:assertTaskReady",
+      "path": "src/engine.js",
+      "line": 228,
+      "symbol": "assertTaskReady",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:238:assertAcyclic",
+      "path": "src/engine.js",
+      "line": 238,
+      "symbol": "assertAcyclic",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:241:visit",
+      "path": "src/engine.js",
+      "line": 241,
+      "symbol": "visit",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:252:assertTaskGraph",
+      "path": "src/engine.js",
+      "line": 252,
+      "symbol": "assertTaskGraph",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:255:prerequisites",
+      "path": "src/engine.js",
+      "line": 255,
+      "symbol": "prerequisites",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:268:invalidateTaskDependents",
+      "path": "src/engine.js",
+      "line": 268,
+      "symbol": "invalidateTaskDependents",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:285:affectedStories",
+      "path": "src/engine.js",
+      "line": 285,
+      "symbol": "affectedStories",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:295:invalidateStages",
+      "path": "src/engine.js",
+      "line": 295,
+      "symbol": "invalidateStages",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:309:invalidateStories",
+      "path": "src/engine.js",
+      "line": 309,
+      "symbol": "invalidateStories",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:316:createStages",
+      "path": "src/engine.js",
+      "line": 316,
+      "symbol": "createStages",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:322:needsHuman",
+      "path": "src/engine.js",
+      "line": 322,
+      "symbol": "needsHuman",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:323:pathsOverlap",
+      "path": "src/engine.js",
+      "line": 323,
+      "symbol": "pathsOverlap",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:324:inside",
+      "path": "src/engine.js",
+      "line": 324,
+      "symbol": "inside",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:327:appendVerification",
+      "path": "src/engine.js",
+      "line": 327,
+      "symbol": "appendVerification",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:338:KeystoneEngine",
+      "path": "src/engine.js",
+      "line": 338,
+      "symbol": "KeystoneEngine",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:339:constructor",
+      "path": "src/engine.js",
+      "line": 339,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:341:query",
+      "path": "src/engine.js",
+      "line": 341,
+      "symbol": "query",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:357:context",
+      "path": "src/engine.js",
+      "line": 357,
+      "symbol": "context",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:381:authorize",
+      "path": "src/engine.js",
+      "line": 381,
+      "symbol": "authorize",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:412:acceptRun",
+      "path": "src/engine.js",
+      "line": 412,
+      "symbol": "acceptRun",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:437:replay",
+      "path": "src/engine.js",
+      "line": 437,
+      "symbol": "replay",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:443:execute",
+      "path": "src/engine.js",
+      "line": 443,
+      "symbol": "execute",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:473:create_requirement",
+      "path": "src/engine.js",
+      "line": 473,
+      "symbol": "create_requirement",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:486:update_requirement",
+      "path": "src/engine.js",
+      "line": 486,
+      "symbol": "update_requirement",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:500:add_story",
+      "path": "src/engine.js",
+      "line": 500,
+      "symbol": "add_story",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:509:update_story",
+      "path": "src/engine.js",
+      "line": 509,
+      "symbol": "update_story",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:520:add_dependency",
+      "path": "src/engine.js",
+      "line": 520,
+      "symbol": "add_dependency",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:548:add_task",
+      "path": "src/engine.js",
+      "line": 548,
+      "symbol": "add_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:562:resetTask",
+      "path": "src/engine.js",
+      "line": 562,
+      "symbol": "resetTask",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:571:update_task",
+      "path": "src/engine.js",
+      "line": 571,
+      "symbol": "update_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:587:acknowledge_task",
+      "path": "src/engine.js",
+      "line": 587,
+      "symbol": "acknowledge_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:599:start_stage",
+      "path": "src/engine.js",
+      "line": 599,
+      "symbol": "start_stage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:609:reopen_stage",
+      "path": "src/engine.js",
+      "line": 609,
+      "symbol": "reopen_stage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:640:skip_stage",
+      "path": "src/engine.js",
+      "line": 640,
+      "symbol": "skip_stage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:660:register_artifact",
+      "path": "src/engine.js",
+      "line": 660,
+      "symbol": "register_artifact",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:684:record_verification",
+      "path": "src/engine.js",
+      "line": 684,
+      "symbol": "record_verification",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:699:submit_task",
+      "path": "src/engine.js",
+      "line": 699,
+      "symbol": "submit_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:723:review_task",
+      "path": "src/engine.js",
+      "line": 723,
+      "symbol": "review_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:748:saveReport",
+      "path": "src/engine.js",
+      "line": 748,
+      "symbol": "saveReport",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:757:report_stage",
+      "path": "src/engine.js",
+      "line": 757,
+      "symbol": "report_stage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:773:assertStageExit",
+      "path": "src/engine.js",
+      "line": 773,
+      "symbol": "assertStageExit",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:799:advance_stage",
+      "path": "src/engine.js",
+      "line": 799,
+      "symbol": "advance_stage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:821:checkpoint_decide",
+      "path": "src/engine.js",
+      "line": 821,
+      "symbol": "checkpoint_decide",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:847:record_issue",
+      "path": "src/engine.js",
+      "line": 847,
+      "symbol": "record_issue",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:862:resolve_issue",
+      "path": "src/engine.js",
+      "line": 862,
+      "symbol": "resolve_issue",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:880:record_decision",
+      "path": "src/engine.js",
+      "line": 880,
+      "symbol": "record_decision",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:888:_bind_workspace",
+      "path": "src/engine.js",
+      "line": 888,
+      "symbol": "_bind_workspace",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:908:_reserve_attempt",
+      "path": "src/engine.js",
+      "line": 908,
+      "symbol": "_reserve_attempt",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:942:_attempt_status",
+      "path": "src/engine.js",
+      "line": 942,
+      "symbol": "_attempt_status",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:956:_settle_attempt",
+      "path": "src/engine.js",
+      "line": 956,
+      "symbol": "_settle_attempt",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1004:_queue_integration",
+      "path": "src/engine.js",
+      "line": 1004,
+      "symbol": "_queue_integration",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1019:_record_integration",
+      "path": "src/engine.js",
+      "line": 1019,
+      "symbol": "_record_integration",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1035:_stale_integration",
+      "path": "src/engine.js",
+      "line": 1035,
+      "symbol": "_stale_integration",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1046:complete_story",
+      "path": "src/engine.js",
+      "line": 1046,
+      "symbol": "complete_story",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1061:deliver_requirement",
+      "path": "src/engine.js",
+      "line": 1061,
+      "symbol": "deliver_requirement",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1083:set_paused",
+      "path": "src/engine.js",
+      "line": 1083,
+      "symbol": "set_paused",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1089:cancel_task",
+      "path": "src/engine.js",
+      "line": 1089,
+      "symbol": "cancel_task",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/engine.js:1099:transfer_leader",
+      "path": "src/engine.js",
+      "line": 1099,
+      "symbol": "transfer_leader",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/errors.js:2:KeystoneError",
+      "path": "src/errors.js",
+      "line": 2,
+      "symbol": "KeystoneError",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/errors.js:3:constructor",
+      "path": "src/errors.js",
+      "line": 3,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/errors.js:11:ensure",
+      "path": "src/errors.js",
+      "line": 11,
+      "symbol": "ensure",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:10:canonicalDirectory",
+      "path": "src/git.js",
+      "line": 10,
+      "symbol": "canonicalDirectory",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:25:git",
+      "path": "src/git.js",
+      "line": 25,
+      "symbol": "git",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:42:inspectWorkspace",
+      "path": "src/git.js",
+      "line": 42,
+      "symbol": "inspectWorkspace",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:58:bindWorkspace",
+      "path": "src/git.js",
+      "line": 58,
+      "symbol": "bindWorkspace",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:74:validateWorkspace",
+      "path": "src/git.js",
+      "line": 74,
+      "symbol": "validateWorkspace",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:86:inspectTarget",
+      "path": "src/git.js",
+      "line": 86,
+      "symbol": "inspectTarget",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:97:queueIntegration",
+      "path": "src/git.js",
+      "line": 97,
+      "symbol": "queueIntegration",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:112:verifyIntegration",
+      "path": "src/git.js",
+      "line": 112,
+      "symbol": "verifyIntegration",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/git.js:133:assertDeliveryBaseline",
+      "path": "src/git.js",
+      "line": 133,
+      "symbol": "assertDeliveryBaseline",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:12:requirementOf",
+      "path": "src/runtime.js",
+      "line": 12,
+      "symbol": "requirementOf",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:16:inlineOutput",
+      "path": "src/runtime.js",
+      "line": 16,
+      "symbol": "inlineOutput",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:24:outputRecord",
+      "path": "src/runtime.js",
+      "line": 24,
+      "symbol": "outputRecord",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:56:KeystoneRuntime",
+      "path": "src/runtime.js",
+      "line": 56,
+      "symbol": "KeystoneRuntime",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:57:constructor",
+      "path": "src/runtime.js",
+      "line": 57,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:67:available",
+      "path": "src/runtime.js",
+      "line": 67,
+      "symbol": "available",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:69:internal",
+      "path": "src/runtime.js",
+      "line": 69,
+      "symbol": "internal",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:78:repeated",
+      "path": "src/runtime.js",
+      "line": 78,
+      "symbol": "repeated",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:87:executionLocation",
+      "path": "src/runtime.js",
+      "line": 87,
+      "symbol": "executionLocation",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:99:dispatch",
+      "path": "src/runtime.js",
+      "line": 99,
+      "symbol": "dispatch",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:102:abort",
+      "path": "src/runtime.js",
+      "line": 102,
+      "symbol": "abort",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:115:dispatchAdmitted",
+      "path": "src/runtime.js",
+      "line": 115,
+      "symbol": "dispatchAdmitted",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:159:launch",
+      "path": "src/runtime.js",
+      "line": 159,
+      "symbol": "launch",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:213:verifyChild",
+      "path": "src/runtime.js",
+      "line": 213,
+      "symbol": "verifyChild",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:236:settle",
+      "path": "src/runtime.js",
+      "line": 236,
+      "symbol": "settle",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:267:cancel",
+      "path": "src/runtime.js",
+      "line": 267,
+      "symbol": "cancel",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:305:reconcile",
+      "path": "src/runtime.js",
+      "line": 305,
+      "symbol": "reconcile",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:318:coldSnapshot",
+      "path": "src/runtime.js",
+      "line": 318,
+      "symbol": "coldSnapshot",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:359:reconcileOne",
+      "path": "src/runtime.js",
+      "line": 359,
+      "symbol": "reconcileOne",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/runtime.js:392:close",
+      "path": "src/runtime.js",
+      "line": 392,
+      "symbol": "close",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:14:plainObject",
+      "path": "src/service.js",
+      "line": 14,
+      "symbol": "plainObject",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:19:publicError",
+      "path": "src/service.js",
+      "line": 19,
+      "symbol": "publicError",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:26:KeystoneService",
+      "path": "src/service.js",
+      "line": 26,
+      "symbol": "KeystoneService",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:27:constructor",
+      "path": "src/service.js",
+      "line": 27,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:45:entry",
+      "path": "src/service.js",
+      "line": 45,
+      "symbol": "entry",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:52:restoreBindings",
+      "path": "src/service.js",
+      "line": 52,
+      "symbol": "restoreBindings",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:66:initialize",
+      "path": "src/service.js",
+      "line": 66,
+      "symbol": "initialize",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:68:opening",
+      "path": "src/service.js",
+      "line": 68,
+      "symbol": "opening",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:93:open",
+      "path": "src/service.js",
+      "line": 93,
+      "symbol": "open",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:99:assertRoot",
+      "path": "src/service.js",
+      "line": 99,
+      "symbol": "assertRoot",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:104:entryFor",
+      "path": "src/service.js",
+      "line": 104,
+      "symbol": "entryFor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:118:response",
+      "path": "src/service.js",
+      "line": 118,
+      "symbol": "response",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:129:capabilities",
+      "path": "src/service.js",
+      "line": 129,
+      "symbol": "capabilities",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:141:assertChildWrite",
+      "path": "src/service.js",
+      "line": 141,
+      "symbol": "assertChildWrite",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:160:notify",
+      "path": "src/service.js",
+      "line": 160,
+      "symbol": "notify",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:164:wait",
+      "path": "src/service.js",
+      "line": 164,
+      "symbol": "wait",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:174:cleanup",
+      "path": "src/service.js",
+      "line": 174,
+      "symbol": "cleanup",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:175:finish",
+      "path": "src/service.js",
+      "line": 175,
+      "symbol": "finish",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:176:changed",
+      "path": "src/service.js",
+      "line": 176,
+      "symbol": "changed",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:177:aborted",
+      "path": "src/service.js",
+      "line": 177,
+      "symbol": "aborted",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:189:mutate",
+      "path": "src/service.js",
+      "line": 189,
+      "symbol": "mutate",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:244:handle",
+      "path": "src/service.js",
+      "line": 244,
+      "symbol": "handle",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:251:handleAdmitted",
+      "path": "src/service.js",
+      "line": 251,
+      "symbol": "handleAdmitted",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:335:command",
+      "path": "src/service.js",
+      "line": 335,
+      "symbol": "command",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/service.js:346:close",
+      "path": "src/service.js",
+      "line": 346,
+      "symbol": "close",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:27:storageError",
+      "path": "src/storage.js",
+      "line": 27,
+      "symbol": "storageError",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:33:optionalStat",
+      "path": "src/storage.js",
+      "line": 33,
+      "symbol": "optionalStat",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:40:optionalStatSync",
+      "path": "src/storage.js",
+      "line": 40,
+      "symbol": "optionalStatSync",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:47:ordinary",
+      "path": "src/storage.js",
+      "line": 47,
+      "symbol": "ordinary",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:52:checkedDirectory",
+      "path": "src/storage.js",
+      "line": 52,
+      "symbol": "checkedDirectory",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:64:checkedDirectorySync",
+      "path": "src/storage.js",
+      "line": 64,
+      "symbol": "checkedDirectorySync",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:71:sameFile",
+      "path": "src/storage.js",
+      "line": 71,
+      "symbol": "sameFile",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:72:validJson",
+      "path": "src/storage.js",
+      "line": 72,
+      "symbol": "validJson",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:78:sourceLocation",
+      "path": "src/storage.js",
+      "line": 78,
+      "symbol": "sourceLocation",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:97:checkSidecars",
+      "path": "src/storage.js",
+      "line": 97,
+      "symbol": "checkSidecars",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:105:checkSchema",
+      "path": "src/storage.js",
+      "line": 105,
+      "symbol": "checkSchema",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:131:readSnapshot",
+      "path": "src/storage.js",
+      "line": 131,
+      "symbol": "readSnapshot",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:194:readOutput",
+      "path": "src/storage.js",
+      "line": 194,
+      "symbol": "readOutput",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:230:ProjectStorage",
+      "path": "src/storage.js",
+      "line": 230,
+      "symbol": "ProjectStorage",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:234:constructor",
+      "path": "src/storage.js",
+      "line": 234,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:242:prepare",
+      "path": "src/storage.js",
+      "line": 242,
+      "symbol": "prepare",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:268:info",
+      "path": "src/storage.js",
+      "line": 268,
+      "symbol": "info",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:273:project",
+      "path": "src/storage.js",
+      "line": 273,
+      "symbol": "project",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:283:prepareProject",
+      "path": "src/storage.js",
+      "line": 283,
+      "symbol": "prepareProject",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:293:inspectLegacy",
+      "path": "src/storage.js",
+      "line": 293,
+      "symbol": "inspectLegacy",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:307:importLegacy",
+      "path": "src/storage.js",
+      "line": 307,
+      "symbol": "importLegacy",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:352:#checkHome",
+      "path": "src/storage.js",
+      "line": 352,
+      "symbol": "#checkHome",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:357:#absentProject",
+      "path": "src/storage.js",
+      "line": 357,
+      "symbol": "#absentProject",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:362:#createStage",
+      "path": "src/storage.js",
+      "line": 362,
+      "symbol": "#createStage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:382:#checkStage",
+      "path": "src/storage.js",
+      "line": 382,
+      "symbol": "#checkStage",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:391:#cleanup",
+      "path": "src/storage.js",
+      "line": 391,
+      "symbol": "#cleanup",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:397:#stageProjects",
+      "path": "src/storage.js",
+      "line": 397,
+      "symbol": "#stageProjects",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:455:#publish",
+      "path": "src/storage.js",
+      "line": 455,
+      "symbol": "#publish",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:466:undo",
+      "path": "src/storage.js",
+      "line": 466,
+      "symbol": "undo",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:18:canonical",
+      "path": "src/store.js",
+      "line": 18,
+      "symbol": "canonical",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:24:parse",
+      "path": "src/store.js",
+      "line": 24,
+      "symbol": "parse",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:30:checkRequirement",
+      "path": "src/store.js",
+      "line": 30,
+      "symbol": "checkRequirement",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:52:findEntity",
+      "path": "src/store.js",
+      "line": 52,
+      "symbol": "findEntity",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:57:SqliteStore",
+      "path": "src/store.js",
+      "line": 57,
+      "symbol": "SqliteStore",
+      "kind": "class",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:58:constructor",
+      "path": "src/store.js",
+      "line": 58,
+      "symbol": "constructor",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:112:assertOpen",
+      "path": "src/store.js",
+      "line": 112,
+      "symbol": "assertOpen",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:113:close",
+      "path": "src/store.js",
+      "line": 113,
+      "symbol": "close",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:115:get",
+      "path": "src/store.js",
+      "line": 115,
+      "symbol": "get",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:120:project",
+      "path": "src/store.js",
+      "line": 120,
+      "symbol": "project",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:130:*projectBindings",
+      "path": "src/store.js",
+      "line": 130,
+      "symbol": "*projectBindings",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:135:bindProject",
+      "path": "src/store.js",
+      "line": 135,
+      "symbol": "bindProject",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:144:directory",
+      "path": "src/store.js",
+      "line": 144,
+      "symbol": "directory",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:180:importReceipt",
+      "path": "src/store.js",
+      "line": 180,
+      "symbol": "importReceipt",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:186:importConflicts",
+      "path": "src/store.js",
+      "line": 186,
+      "symbol": "importConflicts",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:198:importSnapshot",
+      "path": "src/store.js",
+      "line": 198,
+      "symbol": "importSnapshot",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:214:relocate",
+      "path": "src/store.js",
+      "line": 214,
+      "symbol": "relocate",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:255:list",
+      "path": "src/store.js",
+      "line": 255,
+      "symbol": "list",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:264:history",
+      "path": "src/store.js",
+      "line": 264,
+      "symbol": "history",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:274:transact",
+      "path": "src/store.js",
+      "line": 274,
+      "symbol": "transact",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/templates.js:3:stage",
+      "path": "src/templates.js",
+      "line": 3,
+      "symbol": "stage",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/templates.js:19:freeze",
+      "path": "src/templates.js",
+      "line": 19,
+      "symbol": "freeze",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/templates.js:28:getTemplates",
+      "path": "src/templates.js",
+      "line": 28,
+      "symbol": "getTemplates",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/templates.js:31:normalizeTemplate",
+      "path": "src/templates.js",
+      "line": 31,
+      "symbol": "normalizeTemplate",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/templates.js:41:visit",
+      "path": "src/templates.js",
+      "line": 41,
+      "symbol": "visit",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/tools.js:53:toolRequest",
+      "path": "src/tools.js",
+      "line": 53,
+      "symbol": "toolRequest",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/tools.js:70:modelText",
+      "path": "src/tools.js",
+      "line": 70,
+      "symbol": "modelText",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/tools.js:94:label",
+      "path": "src/tools.js",
+      "line": 94,
+      "symbol": "label",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/tools.js:114:registerTools",
+      "path": "src/tools.js",
+      "line": 114,
+      "symbol": "registerTools",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "test/client-data.test.js:13:snapshot",
+      "path": "test/client-data.test.js",
+      "line": 13,
+      "symbol": "snapshot",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:15:explicit rebase refreshes the target version and candidates while preserving entered evidence",
+      "path": "test/client-data.test.js",
+      "line": 15,
+      "symbol": "explicit rebase refreshes the target version and candidates while preserving entered evidence",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:31:rebase preserves a manually edited version by refusing an automatic conflict resolution",
+      "path": "test/client-data.test.js",
+      "line": 31,
+      "symbol": "rebase preserves a manually edited version by refusing an automatic conflict resolution",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:40:a missing target is explicit and does not keep an automatically derived stale version",
+      "path": "test/client-data.test.js",
+      "line": 40,
+      "symbol": "a missing target is explicit and does not keep an automatically derived stale version",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:48:a checkpoint can rebase only an unrelated revision and never retarget a new report",
+      "path": "test/client-data.test.js",
+      "line": 48,
+      "symbol": "a checkpoint can rebase only an unrelated revision and never retarget a new report",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:65:stop eligibility includes unknown and cancelling responsibility and excludes terminal attempts",
+      "path": "test/client-data.test.js",
+      "line": 65,
+      "symbol": "stop eligibility includes unknown and cancelling responsibility and excludes terminal attempts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:76:boardTask",
+      "path": "test/client-data.test.js",
+      "line": 76,
+      "symbol": "boardTask",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:77:boardAttempt",
+      "path": "test/client-data.test.js",
+      "line": 77,
+      "symbol": "boardAttempt",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:79:held execution outranks manual submission and invalidated inputs",
+      "path": "test/client-data.test.js",
+      "line": 79,
+      "symbol": "held execution outranks manual submission and invalidated inputs",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:87:historical failed execution cannot hide later submitted or accepted results",
+      "path": "test/client-data.test.js",
+      "line": 87,
+      "symbol": "historical failed execution cannot hide later submitted or accepted results",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:96:only the latest attempt on current task inputs supplies a failed-work reason",
+      "path": "test/client-data.test.js",
+      "line": 96,
+      "symbol": "only the latest attempt on current task inputs supplies a failed-work reason",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:105:cancelled records stay separate and ended failures do not claim directory ownership",
+      "path": "test/client-data.test.js",
+      "line": 105,
+      "symbol": "cancelled records stay separate and ended failures do not claim directory ownership",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:114:overview consumes Host counts without complete aggregates and does not invent a zero",
+      "path": "test/client-data.test.js",
+      "line": 114,
+      "symbol": "overview consumes Host counts without complete aggregates and does not invent a zero",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:120:selected-project counts obey the shared acceptance and responsibility contract",
+      "path": "test/client-data.test.js",
+      "line": 120,
+      "symbol": "selected-project counts obey the shared acceptance and responsibility contract",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:135:HOME metadata permits another execution root without resetting selection",
+      "path": "test/client-data.test.js",
+      "line": 135,
+      "symbol": "HOME metadata permits another execution root without resetting selection",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:144:background HOME overview cannot replace selected project metadata with caller CWD",
+      "path": "test/client-data.test.js",
+      "line": 144,
+      "symbol": "background HOME overview cannot replace selected project metadata with caller CWD",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/client-data.test.js:155:metadata detects another HOME owner and rejects stale legacy workspace responses",
+      "path": "test/client-data.test.js",
+      "line": 155,
+      "symbol": "metadata detects another HOME owner and rejects stale legacy workspace responses",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:7:base",
+      "path": "test/contracts.test.js",
+      "line": 7,
+      "symbol": "base",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:10:code",
+      "path": "test/contracts.test.js",
+      "line": 10,
+      "symbol": "code",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:12:action catalogs are frozen, disjoint and expose isolated exact data schemas",
+      "path": "test/contracts.test.js",
+      "line": 12,
+      "symbol": "action catalogs are frozen, disjoint and expose isolated exact data schemas",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:31:unknown envelope/data fields and spoofed authority are rejected",
+      "path": "test/contracts.test.js",
+      "line": 31,
+      "symbol": "unknown envelope/data fields and spoofed authority are rejected",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:42:required fields, types, empty criteria and semantic verification N/A are validated",
+      "path": "test/contracts.test.js",
+      "line": 42,
+      "symbol": "required fields, types, empty criteria and semantic verification N/A are validated",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:54:byte limits reject multibyte fields and large JSON without truncating input",
+      "path": "test/contracts.test.js",
+      "line": 54,
+      "symbol": "byte limits reject multibyte fields and large JSON without truncating input",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:63:deep/cyclic objects and sparse arrays fail as deterministic invalid input",
+      "path": "test/contracts.test.js",
+      "line": 63,
+      "symbol": "deep/cyclic objects and sparse arrays fail as deterministic invalid input",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:74:precise schema shapes support skills, output metadata and native message identity",
+      "path": "test/contracts.test.js",
+      "line": 74,
+      "symbol": "precise schema shapes support skills, output metadata and native message identity",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:85:actors and paginated/detail queries reject ambiguous or unbounded inputs",
+      "path": "test/contracts.test.js",
+      "line": 85,
+      "symbol": "actors and paginated/detail queries reject ambiguous or unbounded inputs",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:94:the default five activities are immutable data, with only design optional",
+      "path": "test/contracts.test.js",
+      "line": 94,
+      "symbol": "the default five activities are immutable data, with only design optional",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/contracts.test.js:104:custom templates reject duplicates, dangling prerequisites and cycles",
+      "path": "test/contracts.test.js",
+      "line": 104,
+      "symbol": "custom templates reject duplicates, dangling prerequisites and cycles",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:16:code",
+      "path": "test/core.test.js",
+      "line": 16,
+      "symbol": "code",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:17:boundary",
+      "path": "test/core.test.js",
+      "line": 17,
+      "symbol": "boundary",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:20:setup",
+      "path": "test/core.test.js",
+      "line": 20,
+      "symbol": "setup",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:29:r",
+      "path": "test/core.test.js",
+      "line": 29,
+      "symbol": "r",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:30:request",
+      "path": "test/core.test.js",
+      "line": 30,
+      "symbol": "request",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:31:run",
+      "path": "test/core.test.js",
+      "line": 31,
+      "symbol": "run",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:32:stage",
+      "path": "test/core.test.js",
+      "line": 32,
+      "symbol": "stage",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:33:story",
+      "path": "test/core.test.js",
+      "line": 33,
+      "symbol": "story",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:34:artifact",
+      "path": "test/core.test.js",
+      "line": 34,
+      "symbol": "artifact",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:35:verify",
+      "path": "test/core.test.js",
+      "line": 35,
+      "symbol": "verify",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:42:approve",
+      "path": "test/core.test.js",
+      "line": 42,
+      "symbol": "approve",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:48:report",
+      "path": "test/core.test.js",
+      "line": 48,
+      "symbol": "report",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:57:finish",
+      "path": "test/core.test.js",
+      "line": 57,
+      "symbol": "finish",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:66:shared",
+      "path": "test/core.test.js",
+      "line": 66,
+      "symbol": "shared",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:67:task",
+      "path": "test/core.test.js",
+      "line": 67,
+      "symbol": "task",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:68:accept",
+      "path": "test/core.test.js",
+      "line": 68,
+      "symbol": "accept",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:75:reserve",
+      "path": "test/core.test.js",
+      "line": 75,
+      "symbol": "reserve",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:84:full document delivery honors ${policy.mode}, with execution/acceptance kept separate",
+      "path": "test/core.test.js",
+      "line": 84,
+      "symbol": "full document delivery honors ${policy.mode}, with execution/acceptance kept separate",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:115:selected checkpoints do not insert an implicit final approval",
+      "path": "test/core.test.js",
+      "line": 115,
+      "symbol": "selected checkpoints do not insert an implicit final approval",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:129:one Story waiting for approval does not stop an independent Story or stale its confirmation",
+      "path": "test/core.test.js",
+      "line": 129,
+      "symbol": "one Story waiting for approval does not stop an independent Story or stale its confirmation",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:141:optional skip requires reason, satisfied prerequisites and no required tasks; mandatory stages cannot be skipped",
+      "path": "test/core.test.js",
+      "line": 141,
+      "symbol": "optional skip requires reason, satisfied prerequisites and no required tasks; mandatory stages cannot be skipped",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:150:verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence",
+      "path": "test/core.test.js",
+      "line": 150,
+      "symbol": "verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:168:checkpoint decisions are user-only; forged source fields and old report versions fail",
+      "path": "test/core.test.js",
+      "line": 168,
+      "symbol": "checkpoint decisions are user-only; forged source fields and old report versions fail",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:183:Story milestone dependencies wait for the named stage, not entire Story, and cycles are atomic refusals",
+      "path": "test/core.test.js",
+      "line": 183,
+      "symbol": "Story milestone dependencies wait for the named stage, not entire Story, and cycles are atomic refusals",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:197:task dependency requires acceptance, and task graph cycles are rejected",
+      "path": "test/core.test.js",
+      "line": 197,
+      "symbol": "task dependency requires acceptance, and task graph cycles are rejected",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:209:task reviews require complete checks and artifacts, preserve changes requested, and forbid N/A acceptance",
+      "path": "test/core.test.js",
+      "line": 209,
+      "symbol": "task reviews require complete checks and artifacts, preserve changes requested, and forbid N/A acceptance",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:225:scoped baseline changes affect only declared Stories and their actual dependents",
+      "path": "test/core.test.js",
+      "line": 225,
+      "symbol": "scoped baseline changes affect only declared Stories and their actual dependents",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:245:dispatch context carries full own and adjacent boundaries, global catalog, skills and frozen inputs",
+      "path": "test/core.test.js",
+      "line": 245,
+      "symbol": "dispatch context carries full own and adjacent boundaries, global catalog, skills and frozen inputs",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:266:unknown and cancelling attempts keep write responsibility; read-only work may run and retry needs confirmed end",
+      "path": "test/core.test.js",
+      "line": 266,
+      "symbol": "unknown and cancelling attempts keep write responsibility; read-only work may run and retry needs confirmed end",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:286:attempt semantic event keys stay distinct; late old output cannot overwrite a newer running attempt",
+      "path": "test/core.test.js",
+      "line": 286,
+      "symbol": "attempt semantic event keys stay distinct; late old output cannot overwrite a newer running attempt",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:308:leader transfer rejects old planning and receipt replays but preserves old-parent terminal facts",
+      "path": "test/core.test.js",
+      "line": 308,
+      "symbol": "leader transfer rejects old planning and receipt replays but preserves old-parent terminal facts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:322:child tools may write only the latest bound task and cannot plan or approve",
+      "path": "test/core.test.js",
+      "line": 322,
+      "symbol": "child tools may write only the latest bound task and cannot plan or approve",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:336:running input changes cannot be silently overwritten; obsolete success is retained but not accepted",
+      "path": "test/core.test.js",
+      "line": 336,
+      "symbol": "running input changes cannot be silently overwritten; obsolete success is retained but not accepted",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:350:blocking issues and coordinated resolution are retained and stale old reports",
+      "path": "test/core.test.js",
+      "line": 350,
+      "symbol": "blocking issues and coordinated resolution are retained and stale old reports",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:360:completed-stage content requires explicit reopen; reports and checkpoint history remain immutable",
+      "path": "test/core.test.js",
+      "line": 360,
+      "symbol": "completed-stage content requires explicit reopen; reports and checkpoint history remain immutable",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:369:host facts are outside the public intent hash and authorized receipt replay precedes fresh Git observations",
+      "path": "test/core.test.js",
+      "line": 369,
+      "symbol": "host facts are outside the public intent hash and authorized receipt replay precedes fresh Git observations",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:381:workspace/baseline checks and parent/child write-directory overlap are enforced before reservation",
+      "path": "test/core.test.js",
+      "line": 381,
+      "symbol": "workspace/baseline checks and parent/child write-directory overlap are enforced before reservation",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:394:integration and overall delivery distinguish local verification, frozen target and stale baselines",
+      "path": "test/core.test.js",
+      "line": 394,
+      "symbol": "integration and overall delivery distinguish local verification, frozen target and stale baselines",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:419:query receipts, bounded pagination and precise detail views expose persisted facts without state changes",
+      "path": "test/core.test.js",
+      "line": 419,
+      "symbol": "query receipts, bounded pagination and precise detail views expose persisted facts without state changes",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:432:native terminal ${stopReason} releases responsibility as failed, not unknown",
+      "path": "test/core.test.js",
+      "line": 432,
+      "symbol": "native terminal ${stopReason} releases responsibility as failed, not unknown",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:440:a new failed check invalidates full-Story prerequisites but not unrelated or already-attained milestone dependencies",
+      "path": "test/core.test.js",
+      "line": 440,
+      "symbol": "a new failed check invalidates full-Story prerequisites but not unrelated or already-attained milestone dependencies",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:459:a failed task check after Story completion blocks dependent Story dispatch",
+      "path": "test/core.test.js",
+      "line": 459,
+      "symbol": "a failed task check after Story completion blocks dependent Story dispatch",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:472:HEAD rebind invalidates only related Story proofs; first planning bind does not bump baseline versions",
+      "path": "test/core.test.js",
+      "line": 472,
+      "symbol": "HEAD rebind invalidates only related Story proofs; first planning bind does not bump baseline versions",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:488:host-facts public actions cannot mutate a delivered requirement before explicit reopen",
+      "path": "test/core.test.js",
+      "line": 488,
+      "symbol": "host-facts public actions cannot mutate a delivered requirement before explicit reopen",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:497:trusted user recovery can decide and take over from a different real session, but cannot plan before takeover",
+      "path": "test/core.test.js",
+      "line": 497,
+      "symbol": "trusted user recovery can decide and take over from a different real session, but cannot plan before takeover",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:510:task dependency outputs are frozen in Attempt input and stale late results cannot be reused",
+      "path": "test/core.test.js",
+      "line": 510,
+      "symbol": "task dependency outputs are frozen in Attempt input and stale late results cannot be reused",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:524:task prerequisites cannot point into an activity that must wait for the blocked task activity",
+      "path": "test/core.test.js",
+      "line": 524,
+      "symbol": "task prerequisites cannot point into an activity that must wait for the blocked task activity",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:532:same-store requirements share write ownership and a native child id cannot be reserved twice",
+      "path": "test/core.test.js",
+      "line": 532,
+      "symbol": "same-store requirements share write ownership and a native child id cannot be reserved twice",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:547:an N/A request cannot acquire tasks without explicit reopen and retains the old user report",
+      "path": "test/core.test.js",
+      "line": 547,
+      "symbol": "an N/A request cannot acquire tasks without explicit reopen and retains the old user report",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:558:dispatch refuses an oversized complete boundary catalog rather than silently losing other Story scopes",
+      "path": "test/core.test.js",
+      "line": 558,
+      "symbol": "dispatch refuses an oversized complete boundary catalog rather than silently losing other Story scopes",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:568:full Story prerequisites recursively recheck an already-completed Task-free intermediate Story",
+      "path": "test/core.test.js",
+      "line": 568,
+      "symbol": "full Story prerequisites recursively recheck an already-completed Task-free intermediate Story",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:582:new upstream output cannot be hidden by repeating completion of an old accepted dependent result",
+      "path": "test/core.test.js",
+      "line": 582,
+      "symbol": "new upstream output cannot be hidden by repeating completion of an old accepted dependent result",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:593:a real SQLite reopen preserves linked core entities, paused ownership and the exact frozen execution context",
+      "path": "test/core.test.js",
+      "line": 593,
+      "symbol": "a real SQLite reopen preserves linked core entities, paused ownership and the exact frozen execution context",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:627:C1: old Task versions and non-submitted artifacts cannot cover a current result or human checkpoint",
+      "path": "test/core.test.js",
+      "line": 627,
+      "symbol": "C1: old Task versions and non-submitted artifacts cannot cover a current result or human checkpoint",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:636:report",
+      "path": "test/core.test.js",
+      "line": 636,
+      "symbol": "report",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:646:C1: ${stopReason} Attempt output cannot leak into a same-version retry submission",
+      "path": "test/core.test.js",
+      "line": 646,
+      "symbol": "C1: ${stopReason} Attempt output cannot leak into a same-version retry submission",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:668:C1: explicit reuse registers a new current reference and does not erase old Attempt history",
+      "path": "test/core.test.js",
+      "line": 668,
+      "symbol": "C1: explicit reuse registers a new current reference and does not erase old Attempt history",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:681:C2: current shared Task must reassess changed ${field}, while historic shared results and unrelated Story continue",
+      "path": "test/core.test.js",
+      "line": 681,
+      "symbol": "C2: current shared Task must reassess changed ${field}, while historic shared results and unrelated Story continue",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:701:C2: a task-free shared checkpoint is invalidated by a new overall baseline",
+      "path": "test/core.test.js",
+      "line": 701,
+      "symbol": "C2: a task-free shared checkpoint is invalidated by a new overall baseline",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:713:C3: a shared intermediate review after Story implementation must not wait for whole Story completion",
+      "path": "test/core.test.js",
+      "line": 713,
+      "symbol": "C3: a shared intermediate review after Story implementation must not wait for whole Story completion",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:731:C3: only explicit terminal policy waits for completed Stories, while overall delivery always requires them",
+      "path": "test/core.test.js",
+      "line": 731,
+      "symbol": "C3: only explicit terminal policy waits for completed Stories, while overall delivery always requires them",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:746:C4: a 59-node double-diamond workflow completes add_story within a bounded child process",
+      "path": "test/core.test.js",
+      "line": 746,
+      "symbol": "C4: a 59-node double-diamond workflow completes add_story within a bounded child process",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:764:C4: a 40-task accepted double-diamond graph stays bounded and rechecks changed evidence",
+      "path": "test/core.test.js",
+      "line": 764,
+      "symbol": "C4: a 40-task accepted double-diamond graph stays bounded and rechecks changed evidence",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:772:run",
+      "path": "test/core.test.js",
+      "line": 772,
+      "symbol": "run",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:791:C5: late-stage rework invalidates actual milestone/full-Story consumers, not an attained earlier milestone",
+      "path": "test/core.test.js",
+      "line": 791,
+      "symbol": "C5: late-stage rework invalidates actual milestone/full-Story consumers, not an attained earlier milestone",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/core.test.js:811:custom data templates work without upstream paths, fixed skill names or hardcoded stage keys",
+      "path": "test/core.test.js",
+      "line": 811,
+      "symbol": "custom data templates work without upstream paths, fixed skill names or hardcoded stage keys",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:12:git",
+      "path": "test/git.test.js",
+      "line": 12,
+      "symbol": "git",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:17:repository",
+      "path": "test/git.test.js",
+      "line": 17,
+      "symbol": "repository",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:29:commit",
+      "path": "test/git.test.js",
+      "line": 29,
+      "symbol": "commit",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:35:native dispatch actually receives the bound Git worktree and child tools still use the original database",
+      "path": "test/git.test.js",
+      "line": 35,
+      "symbol": "native dispatch actually receives the bound Git worktree and child tools still use the original database",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:55:Host Git facts do not change the identity of a retried binding intent",
+      "path": "test/git.test.js",
+      "line": 55,
+      "symbol": "Host Git facts do not change the identity of a retried binding intent",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:71:dispatch refuses a changed actual worktree baseline before starting any child",
+      "path": "test/git.test.js",
+      "line": 71,
+      "symbol": "dispatch refuses a changed actual worktree baseline before starting any child",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:84:real Git ancestry and frozen target versions distinguish local success, integration, and later drift",
+      "path": "test/git.test.js",
+      "line": 84,
+      "symbol": "real Git ancestry and frozen target versions distinguish local success, integration, and later drift",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:107:invalid refs, a different repository, and a mismatched expected branch cannot become verified facts",
+      "path": "test/git.test.js",
+      "line": 107,
+      "symbol": "invalid refs, a different repository, and a mismatched expected branch cannot become verified facts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:118:R2: delivered branch receipt replays after later Git drift, while a new intent still revalidates facts",
+      "path": "test/git.test.js",
+      "line": 118,
+      "symbol": "R2: delivered branch receipt replays after later Git drift, while a new intent still revalidates facts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:123:stage",
+      "path": "test/git.test.js",
+      "line": 123,
+      "symbol": "stage",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/git.test.js:124:finish",
+      "path": "test/git.test.js",
+      "line": 124,
+      "symbol": "finish",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/host-fixtures.js:8:scopeData",
+      "path": "test/host-fixtures.js",
+      "line": 8,
+      "symbol": "scopeData",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/host-fixtures.js:11:fixture",
+      "path": "test/host-fixtures.js",
+      "line": 11,
+      "symbol": "fixture",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:11:creation",
+      "path": "test/project-routing.test.js",
+      "line": 11,
+      "symbol": "creation",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:13:overview",
+      "path": "test/project-routing.test.js",
+      "line": 13,
+      "symbol": "overview",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:19:HOME defaults and stored project identity survive caller workspace changes and creation replay",
+      "path": "test/project-routing.test.js",
+      "line": 19,
+      "symbol": "HOME defaults and stored project identity survive caller workspace changes and creation replay",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:57:selected project execution uses its saved workspace and HOME output rather than the caller cwd",
+      "path": "test/project-routing.test.js",
+      "line": 57,
+      "symbol": "selected project execution uses its saved workspace and HOME output rather than the caller cwd",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:77:two projects sharing one execution root save independent current output files",
+      "path": "test/project-routing.test.js",
+      "line": 77,
+      "symbol": "two projects sharing one execution root save independent current output files",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:101:the existing transactional writer guard covers distinct projects in the unified HOME store",
+      "path": "test/project-routing.test.js",
+      "line": 101,
+      "symbol": "the existing transactional writer guard covers distinct projects in the unified HOME store",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:117:directory counts distinguish active, ready for review, accepted, and invalidated input",
+      "path": "test/project-routing.test.js",
+      "line": 117,
+      "symbol": "directory counts distinguish active, ready for review, accepted, and invalidated input",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:142:storage inspection has one Tool/command implementation and rejects bound child access",
+      "path": "test/project-routing.test.js",
+      "line": 142,
+      "symbol": "storage inspection has one Tool/command implementation and rejects bound child access",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:145:registerTools",
+      "path": "test/project-routing.test.js",
+      "line": 145,
+      "symbol": "registerTools",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/project-routing.test.js:162:a failed audit rolls back a new project binding with its facts and receipt",
+      "path": "test/project-routing.test.js",
+      "line": 162,
+      "symbol": "a failed audit rolls back a new project binding with its facts and receipt",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:9:dispatch carries global responsibility boundaries and only submits a successful result",
+      "path": "test/runtime.test.js",
+      "line": 9,
+      "symbol": "dispatch carries global responsibility boundaries and only submits a successful result",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:38:replaying a dispatch never starts a second native child, including concurrent acceptance",
+      "path": "test/runtime.test.js",
+      "line": 38,
+      "symbol": "replaying a dispatch never starts a second native child, including concurrent acceptance",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:55:full output is retained with digest while the inline result remains byte-bounded",
+      "path": "test/runtime.test.js",
+      "line": 55,
+      "symbol": "full output is retained with digest while the inline result remains byte-bounded",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:75:uncertain publication is kept unknown and is not silently re-dispatched",
+      "path": "test/runtime.test.js",
+      "line": 75,
+      "symbol": "uncertain publication is kept unknown and is not silently re-dispatched",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:94:cancel acknowledgement is not accepted task completion",
+      "path": "test/runtime.test.js",
+      "line": 94,
+      "symbol": "cancel acknowledgement is not accepted task completion",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:108:a child finishing before the start receipt is verified through cold cwd evidence",
+      "path": "test/runtime.test.js",
+      "line": 108,
+      "symbol": "a child finishing before the start receipt is verified through cold cwd evidence",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:123:an actual child directory mismatch stops the handle and never submits a successful task",
+      "path": "test/runtime.test.js",
+      "line": 123,
+      "symbol": "an actual child directory mismatch stops the handle and never submits a successful task",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:135:an active managed writer prevents a second writer from taking the same directory",
+      "path": "test/runtime.test.js",
+      "line": 135,
+      "symbol": "an active managed writer prevents a second writer from taking the same directory",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:148:unload during dispatch preflight cannot reserve or publish an unowned child",
+      "path": "test/runtime.test.js",
+      "line": 148,
+      "symbol": "unload during dispatch preflight cannot reserve or publish an unowned child",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:180:known cancellation after reservation but before native invocation releases the task for a real retry",
+      "path": "test/runtime.test.js",
+      "line": 180,
+      "symbol": "known cancellation after reservation but before native invocation releases the task for a real retry",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:200:coldAttempt",
+      "path": "test/runtime.test.js",
+      "line": 200,
+      "symbol": "coldAttempt",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:218:reconciliation cannot release write responsibility when a new turn starts during observation",
+      "path": "test/runtime.test.js",
+      "line": 218,
+      "symbol": "reconciliation cannot release write responsibility when a new turn starts during observation",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:237:a changed post-output snapshot is retained as unknown evidence and can later be reconciled without overwriting it",
+      "path": "test/runtime.test.js",
+      "line": 237,
+      "symbol": "a changed post-output snapshot is retained as unknown evidence and can later be reconciled without overwriting it",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:271:a rejected native result still disposes its exact handle and explicit stop can release unknown responsibility",
+      "path": "test/runtime.test.js",
+      "line": 271,
+      "symbol": "a rejected native result still disposes its exact handle and explicit stop can release unknown responsibility",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:291:existing attempts remain replayable and stoppable after the start provider is removed",
+      "path": "test/runtime.test.js",
+      "line": 291,
+      "symbol": "existing attempts remain replayable and stoppable after the start provider is removed",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/runtime.test.js:311:two declared read-only tasks can execute concurrently without sharing acceptance state",
+      "path": "test/runtime.test.js",
+      "line": 311,
+      "symbol": "two declared read-only tasks can execute concurrently without sharing acceptance state",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:10:requestFor",
+      "path": "test/service.test.js",
+      "line": 10,
+      "symbol": "requestFor",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:13:only the authenticated command path can decide a versioned checkpoint",
+      "path": "test/service.test.js",
+      "line": 13,
+      "symbol": "only the authenticated command path can decide a versioned checkpoint",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:40:a real user can recover leadership from a new same-project session without reviving the old leader",
+      "path": "test/service.test.js",
+      "line": 40,
+      "symbol": "a real user can recover leadership from a new same-project session without reviving the old leader",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:60:bound expert queries use the original project and cannot modify adjacent Story plans",
+      "path": "test/service.test.js",
+      "line": 60,
+      "symbol": "bound expert queries use the original project and cannot modify adjacent Story plans",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:86:unbound children fail closed and persisted bindings are restored only by reopening the original project",
+      "path": "test/service.test.js",
+      "line": 86,
+      "symbol": "unbound children fail closed and persisted bindings are restored only by reopening the original project",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:107:restart reconciliation records real cold terminal evidence and never starts another child",
+      "path": "test/service.test.js",
+      "line": 107,
+      "symbol": "restart reconciliation records real cold terminal evidence and never starts another child",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:140:revision waits time out honestly, abort without stopping attempts, and drain on unload",
+      "path": "test/service.test.js",
+      "line": 140,
+      "symbol": "revision waits time out honestly, abort without stopping attempts, and drain on unload",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:160:tools share Service semantics and never expose user authority or trusted Host actions",
+      "path": "test/service.test.js",
+      "line": 160,
+      "symbol": "tools share Service semantics and never expose user authority or trusted Host actions",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:164:registerTools",
+      "path": "test/service.test.js",
+      "line": 164,
+      "symbol": "registerTools",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:185:bounded tool output never reintroduces an Attempt input snapshot through entity",
+      "path": "test/service.test.js",
+      "line": 185,
+      "symbol": "bounded tool output never reintroduces an Attempt input snapshot through entity",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:188:registerTools",
+      "path": "test/service.test.js",
+      "line": 188,
+      "symbol": "registerTools",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:205:Service unload drains an already-admitted asynchronous mutation before closing SQLite",
+      "path": "test/service.test.js",
+      "line": 205,
+      "symbol": "Service unload drains an already-admitted asynchronous mutation before closing SQLite",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:230:ordinary root forks are not confused with managed children by durable parentSession lineage",
+      "path": "test/service.test.js",
+      "line": 230,
+      "symbol": "ordinary root forks are not confused with managed children by durable parentSession lineage",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:246:R2: successful leader transfer replays before rechecking a target that later closed",
+      "path": "test/service.test.js",
+      "line": 246,
+      "symbol": "R2: successful leader transfer replays before rechecking a target that later closed",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:262:R2: transfer rejects a target ${change} during the canonical-directory await",
+      "path": "test/service.test.js",
+      "line": 262,
+      "symbol": "R2: transfer rejects a target ${change} during the canonical-directory await",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:284:R1: ${action} replays its original acceptance without repeating effects or stale-CAS failure",
+      "path": "test/service.test.js",
+      "line": 284,
+      "symbol": "R1: ${action} replays its original acceptance without repeating effects or stale-CAS failure",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:306:R1: a persisted stop intent alone does not prove delivery; replay preserves it and a new key retries the effect",
+      "path": "test/service.test.js",
+      "line": 306,
+      "symbol": "R1: a persisted stop intent alone does not prove delivery; replay preserves it and a new key retries the effect",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:325:model tools normalize empty optional placeholders without discarding meaningful invalid fields",
+      "path": "test/service.test.js",
+      "line": 325,
+      "symbol": "model tools normalize empty optional placeholders without discarding meaningful invalid fields",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/service.test.js:327:registerTools",
+      "path": "test/service.test.js",
+      "line": 327,
+      "symbol": "registerTools",
+      "kind": "method",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:15:code",
+      "path": "test/storage.test.js",
+      "line": 15,
+      "symbol": "code",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:17:hash",
+      "path": "test/storage.test.js",
+      "line": 17,
+      "symbol": "hash",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:19:blank",
+      "path": "test/storage.test.js",
+      "line": 19,
+      "symbol": "blank",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:26:fixture",
+      "path": "test/storage.test.js",
+      "line": 26,
+      "symbol": "fixture",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:30:own",
+      "path": "test/storage.test.js",
+      "line": 30,
+      "symbol": "own",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:45:put",
+      "path": "test/storage.test.js",
+      "line": 45,
+      "symbol": "put",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:51:target",
+      "path": "test/storage.test.js",
+      "line": 51,
+      "symbol": "target",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:59:rows",
+      "path": "test/storage.test.js",
+      "line": 59,
+      "symbol": "rows",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:70:legacy",
+      "path": "test/storage.test.js",
+      "line": 70,
+      "symbol": "legacy",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:100:output",
+      "path": "test/storage.test.js",
+      "line": 100,
+      "symbol": "output",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:110:attempt",
+      "path": "test/storage.test.js",
+      "line": 110,
+      "symbol": "attempt",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:115:stageNames",
+      "path": "test/storage.test.js",
+      "line": 115,
+      "symbol": "stageNames",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:120:inspected",
+      "path": "test/storage.test.js",
+      "line": 120,
+      "symbol": "inspected",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:127:assertEmptyImport",
+      "path": "test/storage.test.js",
+      "line": 127,
+      "symbol": "assertEmptyImport",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:134:HOME preparation is canonical, private, and creates no Store schema or workspace database",
+      "path": "test/storage.test.js",
+      "line": 134,
+      "symbol": "HOME preparation is canonical, private, and creates no Store schema or workspace database",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:155:HOME rejects final root/projects/database/sidecar symlinks without following them",
+      "path": "test/storage.test.js",
+      "line": 155,
+      "symbol": "HOME rejects final root/projects/database/sidecar symlinks without following them",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:171:project metadata requires the saved exact per-ID binding and prepares only that directory",
+      "path": "test/storage.test.js",
+      "line": 171,
+      "symbol": "project metadata requires the saved exact per-ID binding and prepares only that directory",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:189:prepareProject refuses a symlink in the project location",
+      "path": "test/storage.test.js",
+      "line": 189,
+      "symbol": "prepareProject refuses a symlink in the project location",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:198:inspect of an absent current-workspace legacy source is read-only and returns the pure legacy shape",
+      "path": "test/storage.test.js",
+      "line": 198,
+      "symbol": "inspect of an absent current-workspace legacy source is read-only and returns the pure legacy shape",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:210:schema1 import preserves IDs/version/revision/raw history/raw receipts and reassigns global history seq",
+      "path": "test/storage.test.js",
+      "line": 210,
+      "symbol": "schema1 import preserves IDs/version/revision/raw history/raw receipts and reassigns global history seq",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:242:two nonconflicting schema1 sources share one global history sequence without changing event JSON",
+      "path": "test/storage.test.js",
+      "line": 242,
+      "symbol": "two nonconflicting schema1 sources share one global history sequence without changing event JSON",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:255:same source+fingerprint replays its committed result without comparing evolved target facts or old files",
+      "path": "test/storage.test.js",
+      "line": 255,
+      "symbol": "same source+fingerprint replays its committed result without comparing evolved target facts or old files",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:277:concurrent same-snapshot imports publish once and replay the committed transaction on the other call",
+      "path": "test/storage.test.js",
+      "line": 277,
+      "symbol": "concurrent same-snapshot imports publish once and replay the committed transaction on the other call",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:293:fingerprint covers raw response strings and changed snapshots fail before writing any import facts",
+      "path": "test/storage.test.js",
+      "line": 293,
+      "symbol": "fingerprint covers raw response strings and changed snapshots fail before writing any import facts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:308:inspect counts every held state beyond its short sample and import refuses all active/uncertain execution",
+      "path": "test/storage.test.js",
+      "line": 308,
+      "symbol": "inspect counts every held state beyond its short sample and import refuses all active/uncertain execution",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:320:Attempt.projectRoot mismatch is never silently rebound to the currently selected source",
+      "path": "test/storage.test.js",
+      "line": 320,
+      "symbol": "Attempt.projectRoot mismatch is never silently rebound to the currently selected source",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:327:project ID collision rejects the entire batch and retains all original source rows",
+      "path": "test/storage.test.js",
+      "line": 327,
+      "symbol": "project ID collision rejects the entire batch and retains all original source rows",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:339:the global session/request primary key conflicts even when its hash and response match",
+      "path": "test/storage.test.js",
+      "line": 339,
+      "symbol": "the global session/request primary key conflicts even when its hash and response match",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:353:an empty schema1 source returns zero projects without creating an import receipt or stage",
+      "path": "test/storage.test.js",
+      "line": 353,
+      "symbol": "an empty schema1 source returns zero projects without creating an import receipt or stage",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:362:legacy schemas, table columns, foreign keys, JSON and aggregate identity are checked fail-closed",
+      "path": "test/storage.test.js",
+      "line": 362,
+      "symbol": "legacy schemas, table columns, foreign keys, JSON and aggregate identity are checked fail-closed",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:383:non-SQLite source bytes are a typed failure and are not reinitialized",
+      "path": "test/storage.test.js",
+      "line": 383,
+      "symbol": "non-SQLite source bytes are a typed failure and are not reinitialized",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:392:legacy directory/database/WAL/SHM symlinks are refused before SQLite follows them",
+      "path": "test/storage.test.js",
+      "line": 392,
+      "symbol": "legacy directory/database/WAL/SHM symlinks are refused before SQLite follows them",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:413:newReadOnly",
+      "path": "test/storage.test.js",
+      "line": 413,
+      "symbol": "newReadOnly",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:417:verified current and late native outputs copy per project and relocate only current known URIs",
+      "path": "test/storage.test.js",
+      "line": 417,
+      "symbol": "verified current and late native outputs copy per project and relocate only current known URIs",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:454:unsafe or corrupted native output references abort all SQL/filesystem import changes",
+      "path": "test/storage.test.js",
+      "line": 454,
+      "symbol": "unsafe or corrupted native output references abort all SQL/filesystem import changes",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:480:rewriteOutput",
+      "path": "test/storage.test.js",
+      "line": 480,
+      "symbol": "rewriteOutput",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:488:an oversized snapshot fails with a declared row limit without truncating or importing facts",
+      "path": "test/storage.test.js",
+      "line": 488,
+      "symbol": "an oversized snapshot fails with a declared row limit without truncating or importing facts",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:503:an oversized output is explicitly refused rather than silently truncated",
+      "path": "test/storage.test.js",
+      "line": 503,
+      "symbol": "an oversized output is explicitly refused rather than silently truncated",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:515:identity lstat failure immediately after stage mkdir reports and retains the unverified directory across retry",
+      "path": "test/storage.test.js",
+      "line": 515,
+      "symbol": "identity lstat failure immediately after stage mkdir reports and retains the unverified directory across retry",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:589:a preexisting target directory is retained byte-for-byte without publishing anything",
+      "path": "test/storage.test.js",
+      "line": 589,
+      "symbol": "a preexisting target directory is retained byte-for-byte without publishing anything",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:600:publication rechecks an independently created target inside the Store transaction",
+      "path": "test/storage.test.js",
+      "line": 600,
+      "symbol": "publication rechecks an independently created target inside the Store transaction",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:616:a mid-publication rename failure undoes all earlier whole-directory moves",
+      "path": "test/storage.test.js",
+      "line": 616,
+      "symbol": "a mid-publication rename failure undoes all earlier whole-directory moves",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:639:real SQLite deferred-FK COMMIT failure synchronously undoes published directories and rolls back every row",
+      "path": "test/storage.test.js",
+      "line": 639,
+      "symbol": "real SQLite deferred-FK COMMIT failure synchronously undoes published directories and rolls back every row",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/storage.test.js:663:a committed import remains successful when cleanup detects that its owned stage was replaced",
+      "path": "test/storage.test.js",
+      "line": 663,
+      "symbol": "a committed import remains successful when cleanup detects that its owned stage was replaced",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:11:code",
+      "path": "test/store.test.js",
+      "line": 11,
+      "symbol": "code",
+      "kind": "arrow",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:12:blank",
+      "path": "test/store.test.js",
+      "line": 12,
+      "symbol": "blank",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:16:create",
+      "path": "test/store.test.js",
+      "line": 16,
+      "symbol": "create",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:19:request",
+      "path": "test/store.test.js",
+      "line": 19,
+      "symbol": "request",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:20:fixture",
+      "path": "test/store.test.js",
+      "line": 20,
+      "symbol": "fixture",
+      "kind": "function",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:30:SQLite schema 2 facts, original receipts and append-only history survive close/reopen",
+      "path": "test/store.test.js",
+      "line": 30,
+      "symbol": "SQLite schema 2 facts, original receipts and append-only history survive close/reopen",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:48:CAS rejects a second connection without silent overwrite or a failure receipt",
+      "path": "test/store.test.js",
+      "line": 48,
+      "symbol": "CAS rejects a second connection without silent overwrite or a failure receipt",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:60:canonical intent ignores key order, refreshed revision and command id but not business data or actor kind",
+      "path": "test/store.test.js",
+      "line": 60,
+      "symbol": "canonical intent ignores key order, refreshed revision and command id but not business data or actor kind",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:70:authorization is checked against current facts before reading a successful receipt",
+      "path": "test/store.test.js",
+      "line": 70,
+      "symbol": "authorization is checked against current facts before reading a successful receipt",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:78:exceptions and asynchronous callbacks roll back facts, audit and receipts atomically",
+      "path": "test/store.test.js",
+      "line": 78,
+      "symbol": "exceptions and asynchronous callbacks roll back facts, audit and receipts atomically",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:89:aggregate size bound rejects a whole transaction without a partially saved fact",
+      "path": "test/store.test.js",
+      "line": 89,
+      "symbol": "aggregate size bound rejects a whole transaction without a partially saved fact",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:96:overview and history pagination declare total, continuation and end of data",
+      "path": "test/store.test.js",
+      "line": 96,
+      "symbol": "overview and history pagination declare total, continuation and end of data",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:106:newer schemas, unversioned nonempty databases and malformed stored facts are never reset",
+      "path": "test/store.test.js",
+      "line": 106,
+      "symbol": "newer schemas, unversioned nonempty databases and malformed stored facts are never reset",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:117:unknown persisted acceptance policies fail closed without rewriting history",
+      "path": "test/store.test.js",
+      "line": 117,
+      "symbol": "unknown persisted acceptance policies fail closed without rewriting history",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:127:non-SQLite input is a typed storage failure and closed handles reject reuse",
+      "path": "test/store.test.js",
+      "line": 127,
+      "symbol": "non-SQLite input is a typed storage failure and closed handles reject reuse",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "test/store.test.js:134:automatic SQLite rollback preserves the original audit error and leaves no partial fact or receipt",
+      "path": "test/store.test.js",
+      "line": 134,
+      "symbol": "automatic SQLite rollback preserves the original audit error and leaves no partial fact or receipt",
+      "kind": "test-scenario",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "场景目录+真实执行；高风险断言已抽查，未逐断言人工重读"
+    },
+    {
+      "id": "src/store.js:70:schema-1 initialization transaction",
+      "path": "src/store.js",
+      "line": 70,
+      "symbol": "schema-1 initialization transaction",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:92:schema-2 metadata transaction",
+      "path": "src/store.js",
+      "line": 92,
+      "symbol": "schema-2 metadata transaction",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/store.js:144:directory SQL summary and counts",
+      "path": "src/store.js",
+      "line": 144,
+      "symbol": "directory SQL summary and counts",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:362:stage first-side-effect ownership F1",
+      "path": "src/storage.js",
+      "line": 362,
+      "symbol": "stage first-side-effect ownership F1",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "src/storage.js:446:publication rollback and identity checks",
+      "path": "src/storage.js",
+      "line": 446,
+      "symbol": "publication rollback and identity checks",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "client.js:630:preferences subscribe/getSnapshot/getForm/connect and disposer",
+      "path": "client.js",
+      "line": 630,
+      "symbol": "preferences subscribe/getSnapshot/getForm/connect and disposer",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1692:Workbench importWarnings owner F2",
+      "path": "client.js",
+      "line": 1692,
+      "symbol": "Workbench importWarnings owner F2",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1749:warning dedup by code and stagePath",
+      "path": "client.js",
+      "line": 1749,
+      "symbol": "warning dedup by code and stagePath",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:1758:successful import warning alert and metadata",
+      "path": "client.js",
+      "line": 1758,
+      "symbol": "successful import warning alert and metadata",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "client.js:464:legacy unused layout CSS selectors",
+      "path": "client.js",
+      "line": 464,
+      "symbol": "legacy unused layout CSS selectors",
+      "kind": "key-block",
+      "necessity": "redundant",
+      "disposition": "remove opportunity; not applied",
+      "basis": "ks-layout/ks-directory/ks-directory-item/ks-directory-items occur only in CSS, no current renderer consumer; retain shared form/record selectors"
+    },
+    {
+      "id": "client.js:1830:slot registrations and provider-owned ConfigForms",
+      "path": "client.js",
+      "line": 1830,
+      "symbol": "slot registrations and provider-owned ConfigForms",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "视图/数据/生命周期源码观察；语言与静态资源另经一致性检查"
+    },
+    {
+      "id": "src/contracts.js:33:public/internal/user-only action schemas",
+      "path": "src/contracts.js",
+      "line": 33,
+      "symbol": "public/internal/user-only action schemas",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:44:owned container start",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 44,
+      "symbol": "owned container start",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:70:owned container stop",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 70,
+      "symbol": "owned container stop",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:75:isolated install/serve/TTL",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 75,
+      "symbol": "isolated install/serve/TTL",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    },
+    {
+      "id": "scripts/docker-workbench.mjs:114:loopback native app browser authentication",
+      "path": "scripts/docker-workbench.mjs",
+      "line": 114,
+      "symbol": "loopback native app browser authentication",
+      "kind": "key-block",
+      "necessity": "essential",
+      "disposition": "keep",
+      "basis": "本轮当前源码及调用/失败出口复核"
+    }
+  ]
+}

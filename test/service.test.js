@@ -1,0 +1,377 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { KeystoneService } from '../src/service.js';
+import { registerTools } from '../src/tools.js';
+import { fixture, scopeData } from './host-fixtures.js';
+
+const requestFor = (requirement, action, data, extra = {}) => ({ type: 'mutate', action,
+  requirementId: requirement.id, expectedRevision: requirement.revision, requestId: randomUUID(), data, ...extra });
+
+test('only the authenticated command path can decide a versioned checkpoint', async t => {
+  const f = await fixture(t);
+  await f.create({ policy: { mode: 'every_stage', checkpoints: [] } });
+  const scope = (await f.read()).stages.find(stage => stage.stageKey === 'scope');
+  await f.mutate('start_stage', { stageId: scope.id });
+  const advance = await f.report(scope.id);
+  const checkpoint = advance.result.entity;
+  const requirement = await f.read();
+  const payload = requestFor(requirement, 'checkpoint_decide', {
+    checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion,
+    decision: 'approved', reason: '已检查当前版本并允许继续',
+  });
+  const forged = await f.raw({ ...payload, actor: { kind: 'user' }, source: 'user' });
+  assert.equal(forged.ok, false);
+  assert.equal(forged.error.code, 'USER_ONLY');
+  assert.equal((await f.read()).stages.find(stage => stage.id === scope.id).status, 'waiting_confirmation');
+  const command = await f.service.command({ agent: f.leader, rawInput: `  ${JSON.stringify(payload)} `,
+    commandId: 'actual-command-id', attachments: [], signal: new AbortController().signal });
+  assert.equal(command.kind, 'success');
+  const actual = JSON.parse(command.text);
+  assert.equal(actual.ok, true, command.text);
+  const approved = actual.result.requirement.checkpoints.find(item => item.id === checkpoint.id);
+  assert.deepEqual(approved.source, { sessionId: f.leader.id, commandId: 'actual-command-id' });
+  assert.equal(actual.result.requirement.stages.find(stage => stage.id === scope.id).completionBasis.kind, 'user');
+  assert.equal(actual.result.requirement.stages.find(stage => stage.id === scope.id).status, 'completed');
+});
+
+test('a real user can recover leadership from a new same-project session without reviving the old leader', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const old = await f.read();
+  const replacement = { id: 'new-leader', status: 'idle', session: { header: { id: 'new-leader', cwd: f.root }, cwd: f.root } };
+  f.agents.set(replacement.id, replacement);
+  f.agents.delete(f.leader.id);
+  const payload = requestFor(old, 'transfer_leader', { newSessionId: replacement.id, reason: '旧会话已结束，由当前主会话接管' });
+  const agentAttempt = await f.raw(payload, 'agent', replacement);
+  assert.equal(agentAttempt.ok, false);
+  assert.equal(agentAttempt.error.code, 'USER_ONLY');
+  const user = await f.raw(payload, 'user', replacement);
+  assert.equal(user.ok, true, JSON.stringify(user));
+  assert.equal(user.result.requirement.leaderSessionId, replacement.id);
+  f.agents.set(f.leader.id, f.leader);
+  const denied = await f.raw(requestFor(user.result.requirement, 'add_story', scopeData('旧主会话越权')));
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error.code, 'NOT_LEADER');
+});
+
+test('bound expert queries use the original project and cannot modify adjacent Story plans', async t => {
+  const f = await fixture(t);
+  const { task, stories } = await f.readyTask();
+  const dispatch = await f.run('dispatch', { taskId: task.id });
+  assert.equal(dispatch.ok, true, JSON.stringify(dispatch));
+  const child = f.controls[0].child;
+  const changedDirectory = path.join(f.root, 'another-directory');
+  await mkdir(changedDirectory);
+  child.session.cwd = changedDirectory;
+  const context = await f.raw({ type: 'query', view: 'context', requirementId: f.requirementId, taskId: task.id }, 'agent', child);
+  assert.equal(context.ok, true, JSON.stringify(context));
+  assert.equal(context.projectRoot, f.root);
+  assert.equal(context.result.context.requirement.id, f.requirementId);
+  assert.match(context.result.context.storyDirectory.find(item => item.id === stories[1].id).scope, /专家运行/);
+  const denied = await f.raw(requestFor(await f.read(), 'update_story', {
+    storyId: stories[1].id, scope: '偷偷承担调度器', reason: '越界', impactStoryIds: [],
+  }), 'agent', child);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error.code, 'FORBIDDEN');
+  const ownArtifact = await f.raw(requestFor(await f.read(), 'register_artifact', {
+    stageId: task.stageId, taskId: task.id, kind: 'analysis', title: '自身任务结果', uri: 'inline:child-result', content: '没有改写其他责任',
+  }), 'agent', child);
+  assert.equal(ownArtifact.ok, true, JSON.stringify(ownArtifact));
+  await assert.rejects(stat(path.join(changedDirectory, '.keystone')), error => error.code === 'ENOENT');
+});
+
+test('unbound children fail closed and persisted bindings are restored only by reopening the original project', async t => {
+  const f = await fixture(t);
+  const { task } = await f.readyTask();
+  const dispatch = await f.run('dispatch', { taskId: task.id });
+  assert.equal(dispatch.ok, true, JSON.stringify(dispatch));
+  const child = f.controls[0].child;
+  await f.service.close();
+  f.agents.set(child.id, child);
+  const resumed = new KeystoneService(f.ctx, f.config);
+  try {
+    const unopened = await resumed.handle(child, { type: 'query', view: 'context', requirementId: f.requirementId, taskId: task.id }, 'agent');
+    assert.equal(unopened.ok, false);
+    assert.equal(unopened.error.code, 'PROJECT_NOT_OPEN');
+    const reopened = await resumed.handle(f.leader, { type: 'query', view: 'overview' }, 'agent');
+    assert.equal(reopened.ok, true, JSON.stringify(reopened));
+    const restored = await resumed.handle(child, { type: 'query', view: 'context', requirementId: f.requirementId, taskId: task.id }, 'agent');
+    assert.equal(restored.ok, true, JSON.stringify(restored));
+    assert.equal(restored.projectRoot, f.root);
+  } finally { await resumed.close(); }
+});
+
+test('restart reconciliation records real cold terminal evidence and never starts another child', async t => {
+  const f = await fixture(t);
+  const { task } = await f.readyTask();
+  const entry = (await f.service.entryFor(f.leader)).entry;
+  const before = await f.read();
+  const childId = randomUUID();
+  const reserved = entry.engine.execute({ action: '_reserve_attempt', requirementId: before.id,
+    expectedRevision: before.revision, requestId: randomUUID(), data: { taskId: task.id,
+      childSessionId: childId, parentSessionId: f.leader.id, projectRoot: f.root, provider: 'spawn',
+      runtimeEpoch: 'previous-host-process:1', cwd: f.root, baseline: {} } },
+  { kind: 'runtime', sessionId: f.leader.id });
+  await f.service.close();
+  f.observations.set(childId, { source: 'prepared', header: { id: childId, parentSession: f.leader.id, cwd: f.root },
+    inheritedEventCount: 0, projections: { values: { workingDirectory: f.root } }, events: [
+      { seq: 0, type: 'turn/start', data: { turn: 1 } },
+      { seq: 1, type: 'assistant/message', data: { turn: 1, step: 1, message: { content: [{ type: 'text', text: '宿主已保存的真实结果' }] } } },
+      { seq: 2, type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } },
+    ] });
+  const resumed = new KeystoneService(f.ctx, f.config);
+  try {
+    const overview = await resumed.handle(f.leader, { type: 'query', view: 'requirement', requirementId: f.requirementId }, 'agent');
+    assert.equal(overview.ok, true, JSON.stringify(overview));
+    const observed = await resumed.handle(f.leader, { type: 'run', action: 'reconcile', requirementId: f.requirementId,
+      expectedRevision: overview.revision, requestId: randomUUID(), data: { attemptId: reserved.result.entity.id } }, 'agent');
+    assert.equal(observed.ok, true, JSON.stringify(observed));
+    assert.equal(observed.result.intentAccepted, true);
+    const recovered = await resumed.handle(f.leader, { type: 'query', view: 'requirement', requirementId: f.requirementId }, 'agent');
+    assert.equal(recovered.result.requirement.attempts[0].status, 'completed');
+    assert.equal(recovered.result.requirement.tasks[0].status, 'submitted');
+    assert.equal(f.controls.length, 0);
+  } finally { await resumed.close(); }
+});
+
+test('revision waits time out honestly, abort without stopping attempts, and drain on unload', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const current = await f.read();
+  const immediate = await f.run('wait', { afterRevision: current.revision, timeoutMs: 0 });
+  assert.equal(immediate.result.changed, false);
+  const short = await f.run('wait', { afterRevision: current.revision, timeoutMs: 1 });
+  assert.equal(short.ok, true);
+  assert.equal(short.result.changed, false);
+  const abort = new AbortController();
+  const waiting = f.raw({ type: 'run', action: 'wait', requirementId: current.id,
+    data: { afterRevision: current.revision, timeoutMs: 30000 } }, 'agent', f.leader, { signal: abort.signal });
+  abort.abort();
+  assert.equal((await waiting).error.code, 'CANCELLED');
+  const entry = (await f.service.entryFor(f.leader)).entry;
+  const closingWait = f.service.wait(entry, current.id, current.revision, 30000);
+  await f.service.close();
+  await assert.rejects(closingWait, error => error.code === 'RUNTIME_CLOSED');
+});
+
+test('tools share Service semantics and never expose user authority or trusted Host actions', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const definitions = [];
+  registerTools({ tools: { register(definition) { definitions.push(definition); return () => {}; } } }, f.service);
+  assert.deepEqual(definitions.map(item => item.name), ['keystone_query', 'keystone_mutate', 'keystone_storage', 'keystone_run']);
+  const mutate = definitions.find(item => item.name === 'keystone_mutate');
+  assert.equal(mutate.parameters.properties.action.enum.includes('checkpoint_decide'), false);
+  assert.equal(mutate.parameters.properties.action.enum.includes('transfer_leader'), false);
+  assert.equal(mutate.parameters.properties.action.enum.some(action => action.startsWith('_')), false);
+  const fromTool = await mutate.execute({ action: 'add_story', requestId: randomUUID(), requirementId: f.requirementId,
+    expectedRevision: (await f.read()).revision, data: scopeData('经工具规划') },
+  { agent: f.leader, signal: new AbortController().signal });
+  assert.equal(fromTool.ok, true, JSON.stringify(fromTool));
+  const fromCommand = await f.service.command({ agent: f.leader, commandId: randomUUID(), attachments: [],
+    signal: new AbortController().signal,
+    rawInput: JSON.stringify(requestFor(await f.read(), 'add_story', scopeData('经用户规划'))) });
+  const parsed = JSON.parse(fromCommand.text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.result.requirement.stories.length, 2);
+  const spoof = await mutate.execute({ action: '_settle_attempt', requestId: randomUUID(), data: {} }, { agent: f.leader });
+  assert.equal(spoof.ok, false);
+  assert.equal(spoof.error.code, 'UNKNOWN_ACTION');
+});
+
+test('bounded tool output never reintroduces an Attempt input snapshot through entity', async t => {
+  const f = await fixture(t);
+  const definitions = [];
+  registerTools({ tools: { register(value) { definitions.push(value); return () => {}; } } }, f.service);
+  const stories = Array.from({ length: 40 }, (_, index) => ({ id: `story-${index}`, title: `Story ${index}${'\u0000'.repeat(1024)}`,
+    goal: 'g', scope: '详细且合法的职责边界'.repeat(400), nonGoals: [], acceptance: ['结果可验证'], qualityChecks: [], status: 'active' }));
+  const requirement = { id: 'requirement-fixture', revision: 1, title: '大工程', status: 'active', stories,
+    tasks: [], artifacts: [], attempts: [] };
+  const entity = { id: 'attempt-fixture', status: 'running', taskId: 'task-fixture',
+    inputContext: { storyDirectory: stories } };
+  const value = { ok: true, projectRoot: f.root, revision: 1, result: { requirement, entity, entityType: 'attempt' } };
+  const text = definitions.find(item => item.name === 'keystone_query').output.render({ view: 'requirement' }, value)[0].text;
+  const rendered = JSON.parse(text);
+  assert.equal(rendered.bounded, true);
+  assert.ok(Buffer.byteLength(text) <= 128 * 1024);
+  assert.equal(rendered.result.entity.inputContext, undefined);
+  assert.equal(rendered.detailQueries.attempt.view, 'attempt');
+  assert.equal(value.result.entity.inputContext.storyDirectory.length, 40, 'projection does not mutate stored facts');
+});
+
+test('Service unload drains an already-admitted asynchronous mutation before closing SQLite', async t => {
+  const f = await fixture(t);
+  await f.create();
+  let entered;
+  let release;
+  const reached = new Promise(resolve => { entered = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const original = f.service.mutate.bind(f.service);
+  f.service.mutate = async (...args) => { entered(); await gate; return original(...args); };
+  const writing = f.raw(requestFor(await f.read(), 'add_story', scopeData('已接纳的范围变更')));
+  await reached;
+  let closed = false;
+  const closing = f.service.close().then(() => { closed = true; });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(closed, false);
+    release();
+    const result = await writing;
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.result.entity.title, '已接纳的范围变更');
+    await closing;
+    assert.equal(closed, true);
+  } finally { release(); await writing; await closing; }
+});
+
+test('ordinary root forks are not confused with managed children by durable parentSession lineage', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const fork = { id: 'ordinary-fork', status: 'idle', session: {
+    header: { id: 'ordinary-fork', parentSession: 'historical-source', cwd: f.root }, cwd: f.root,
+  } };
+  f.agents.set(fork.id, fork);
+  const overview = await f.raw({ type: 'query', view: 'overview' }, 'agent', fork);
+  assert.equal(overview.ok, true, JSON.stringify(overview));
+  const transfer = await f.raw(requestFor(await f.read(), 'transfer_leader', {
+    newSessionId: fork.id, reason: '这是实际主会话根，parentSession只记录历史来源',
+  }), 'user', fork);
+  assert.equal(transfer.ok, true, JSON.stringify(transfer));
+  assert.equal(transfer.result.requirement.leaderSessionId, fork.id);
+});
+
+test('R2: successful leader transfer replays before rechecking a target that later closed', async t => {
+  const f = await fixture(t); await f.create();
+  const target = { id: 'handoff-target', status: 'idle', session: { header: { id: 'handoff-target', cwd: f.root }, cwd: f.root } };
+  f.agents.set(target.id, target);
+  const payload = requestFor(await f.read(), 'transfer_leader', { newSessionId: target.id, reason: 'Explicit handoff' });
+  const first = await f.raw(payload, 'user');
+  assert.equal(first.ok, true, JSON.stringify(first));
+  f.agents.delete(target.id);
+  const second = await f.raw(payload, 'user');
+  assert.equal(second.ok, true, JSON.stringify(second));
+  assert.deepEqual(second.result, first.result);
+  assert.equal((await f.read()).revision, first.revision);
+  const changed = await f.raw({ ...payload, data: { ...payload.data, newSessionId: 'other-target' } }, 'user');
+  assert.equal(changed.error.code, 'IDEMPOTENCY_CONFLICT');
+});
+
+for (const change of ['closed', 'replaced']) test(`R2: transfer rejects a target ${change} during the canonical-directory await`, async t => {
+  const f = await fixture(t); await f.create();
+  const target = { id: 'racing-target', status: 'idle', session: { header: { id: 'racing-target', cwd: f.root }, cwd: f.root } };
+  f.agents.set(target.id, target);
+  const original = f.ctx.workingDirectory.get;
+  f.ctx.workingDirectory.get = session => {
+    if (session === target.session) queueMicrotask(() => {
+      if (change === 'closed') f.agents.delete(target.id);
+      else f.agents.set(target.id, { ...target, runtimeParentId: f.leader.id,
+        session: { ...target.session, header: { ...target.session.header, origin: 'subagent' } } });
+    });
+    return original(session);
+  };
+  const before = await f.read();
+  const result = await f.raw(requestFor(before, 'transfer_leader', { newSessionId: target.id, reason: 'Must still be the exact live root' }), 'user');
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, 'NOT_FOUND');
+  const after = await f.read();
+  assert.equal(after.revision, before.revision);
+  assert.equal(after.leaderSessionId, f.leader.id);
+});
+
+for (const action of ['cancel', 'reconcile']) test(`R1: ${action} replays its original acceptance without repeating effects or stale-CAS failure`, async t => {
+  const f = await fixture(t, action === 'reconcile' ? { startError: new Error('Publication uncertain') } : {});
+  const { task } = await f.readyTask();
+  await f.run('dispatch', { taskId: task.id });
+  const current = await f.read(), attemptId = current.attempts[0].id;
+  const payload = { type: 'run', action, requestId: randomUUID(), requirementId: current.id,
+    expectedRevision: current.revision, data: { attemptId } };
+  const first = await f.raw(payload);
+  assert.equal(first.ok, true, JSON.stringify(first));
+  assert.equal(first.result.intentAccepted, true);
+  await f.service.runtime.records.get(attemptId)?.settled;
+  const before = await f.read(), disposed = f.controls[0]?.disposed ?? 0;
+  const second = await f.raw(payload);
+  assert.equal(second.ok, true, JSON.stringify(second));
+  assert.deepEqual(second.result, first.result);
+  assert.equal(second.revision, first.revision);
+  assert.equal((await f.read()).revision, before.revision);
+  assert.equal(f.controls[0]?.disposed ?? 0, disposed);
+  const conflict = await f.raw({ ...payload, data: { attemptId: 'different-attempt' } });
+  assert.equal(conflict.error.code, 'IDEMPOTENCY_CONFLICT');
+});
+
+test('R1: a persisted stop intent alone does not prove delivery; replay preserves it and a new key retries the effect', async t => {
+  const f = await fixture(t); const { task } = await f.readyTask(); await f.run('dispatch', { taskId: task.id });
+  const current = await f.read(), attemptId = current.attempts[0].id;
+  const request = { action: 'cancel', requestId: randomUUID(), requirementId: current.id,
+    expectedRevision: current.revision, data: { attemptId } };
+  const entry = (await f.service.entryFor(f.leader)).entry;
+  const acceptance = entry.engine.acceptRun(request, { kind: 'agent', sessionId: f.leader.id }, { managedCancel: true });
+  assert.equal(acceptance.accepted, true);
+  assert.equal(f.controls[0].disposed, 0, 'the pure transaction has not delivered a stop');
+  const replay = await f.raw({ type: 'run', ...request });
+  assert.equal(replay.ok, true, JSON.stringify(replay));
+  assert.equal(replay.result.entity.status, 'cancelling');
+  assert.equal(f.controls[0].disposed, 0, 'same key returns the persisted intent only');
+  assert.equal((await f.read()).tasks[0].status, 'running');
+  const retryEffect = await f.run('cancel', { attemptId });
+  assert.equal(retryEffect.ok, true, JSON.stringify(retryEffect));
+  assert.ok(f.controls[0].disposed >= 1);
+});
+
+test('model tools normalize empty optional placeholders without discarding meaningful invalid fields', async t => {
+  const f = await fixture(t), definitions = [];
+  registerTools({ tools: { register(value) { definitions.push(value); return () => {}; } } }, f.service);
+  const exec = { agent: f.leader, signal: new AbortController().signal };
+  const query = definitions.find(item => item.name === 'keystone_query');
+  const mutate = definitions.find(item => item.name === 'keystone_mutate');
+  const run = definitions.find(item => item.name === 'keystone_run');
+  const emptyQuery = { view: 'overview', action: '', requirementId: '', storyId: '', taskId: '', artifactId: '', attemptId: '', reportId: '', offset: 0, limit: 50 };
+  const overview = await query.execute(emptyQuery, exec);
+  assert.equal(overview.ok, true, JSON.stringify(overview));
+  assert.equal(overview.result.total, 0);
+  const created = await mutate.execute({ action: 'create_requirement', requirementId: '', expectedRevision: 1, requestId: randomUUID(),
+    data: scopeData('Tool envelope', { policy: { mode: 'autonomous', checkpoints: [] }, delivery: { kind: 'documents', target: 'Result' } }) }, exec);
+  assert.equal(created.ok, true, JSON.stringify(created));
+  const detail = await query.execute({ ...emptyQuery, view: 'requirement', requirementId: created.requirementId }, exec);
+  assert.equal(detail.ok, true, JSON.stringify(detail));
+  const invalidCreation = await mutate.execute({ action: 'create_requirement', requirementId: '', expectedRevision: 2, requestId: randomUUID(),
+    data: scopeData('Invalid revision', { policy: { mode: 'autonomous', checkpoints: [] }, delivery: { kind: 'documents', target: 'Result' } }) }, exec);
+  assert.equal(invalidCreation.error.code, 'INVALID_INPUT');
+  const invalidWait = await run.execute({ action: 'wait', requirementId: created.requirementId, expectedRevision: 1, requestId: '',
+    data: { taskId: '', attemptId: '', afterRevision: 1, timeoutMs: '' } }, exec);
+  assert.equal(invalidWait.error.code, 'INVALID_INPUT');
+  const strictCommand = await f.raw({ type: 'query', view: 'overview', action: '' });
+  assert.equal(strictCommand.error.code, 'INVALID_INPUT');
+  const { task } = await f.readyTask();
+  const base = { action: 'dispatch', requirementId: f.requirementId, expectedRevision: (await f.read()).revision,
+    data: { taskId: task.id, attemptId: '', afterRevision: 0, timeoutMs: 0 } };
+  const invalid = await run.execute({ ...base, requestId: randomUUID(), data: { ...base.data, timeoutMs: 7 } }, exec);
+  assert.equal(invalid.error.code, 'INVALID_INPUT');
+  assert.equal(f.controls.length, 0);
+  const dispatched = await run.execute({ ...base, requestId: randomUUID() }, exec);
+  assert.equal(dispatched.ok, true, JSON.stringify(dispatched));
+  assert.equal(f.controls.length, 1);
+});
+
+test('desktop AgentRegistry without roots() still authorizes the top-level session and rejects subagents', async t => {
+  const f = await fixture(t);
+  delete f.ctx.agents.roots;
+  await f.create();
+  const overview = await f.raw({ type: 'query', view: 'overview' });
+  assert.equal(overview.ok, true, JSON.stringify(overview));
+  const subagent = { id: 'desktop-subagent', status: 'idle',
+    session: { header: { id: 'desktop-subagent', origin: 'subagent', cwd: f.root }, cwd: f.root } };
+  f.agents.set(subagent.id, subagent);
+  const denied = await f.raw({ type: 'query', view: 'overview' }, 'agent', subagent);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error.code, 'PROJECT_NOT_OPEN');
+  const transfer = await f.raw({ type: 'mutate', action: 'transfer_leader', requestId: randomUUID(),
+    requirementId: f.requirementId, expectedRevision: (await f.read()).revision,
+    data: { newSessionId: subagent.id, reason: '子会话不能接管' } }, 'user');
+  assert.equal(transfer.ok, false);
+  assert.equal(transfer.error.code, 'FORBIDDEN');
+});

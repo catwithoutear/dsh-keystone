@@ -1,0 +1,40 @@
+{
+  "owner": "docker-scout",
+  "task": "task-23",
+  "at": "2026-11-04T07:33:45.455935+00:00",
+  "status": "verified",
+  "fidelity": "exact",
+  "sameTasks": true,
+  "sameStories": true,
+  "sameStages": true,
+  "samePolicy": true,
+  "revisionBefore": 6,
+  "revisionAfter": 7,
+  "versionBefore": 1,
+  "versionAfter": 1,
+  "leaderBefore": "session-c61e22b2-5bb2-4737-8621-e80f2b959107",
+  "leaderAfter": "session-fafb2278-c5d4-455c-9413-48c0a65be2d0",
+  "historyPreserved": true,
+  "requestsPreserved": true,
+  "originalPackageSha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+  "originalPmSha256": "f65bf8c3f0e4ea0306e1e1d80ba57900eacf01572d7645a8761e2f88b1ff9e6a",
+  "productionDriverSha256": "393aa2a252e3e90b3cc3b7c74991692c0261306312fcf6798012fb3a0592a362",
+  "ownedContainers": [],
+  "hostGui34645": [
+    "LISTEN 0      511                      127.0.0.1:34645      0.0.0.0:*    users:((\"deepseek-harnes\",pid=2320341,fd=58))                                            "
+  ],
+  "jobs": [
+    {
+      "id": "bash-29a4a7f7837e44be",
+      "purpose": "derive",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-e3ff4a1b8cd745ed",
+      "purpose": "baseline-replay",
+      "exitCode": 0,
+      "collected": true
+    }
+  ]
+}

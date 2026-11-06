@@ -1,0 +1,14 @@
+{
+  "before": {
+    "tools": 3,
+    "toolDefinitionCharacters": 2873,
+    "promptCharacters": 457
+  },
+  "after": {
+    "tools": 4,
+    "toolDefinitionCharacters": 3348,
+    "promptCharacters": 632
+  },
+  "fidelity": "Exact serialized character counts of model-facing definitions and fixed prompt; not tokenizer counts or a full Agent first-turn token measurement.",
+  "boundedOutputEvidence": "test/project-routing.test.js verifies overview excludes complete attempts/tasks/artifacts; test/service.test.js verifies bounded tool rendering."
+}

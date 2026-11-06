@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-04T06:27:09.336Z",
+  "container": "keystone-product-review-20261104-0549",
+  "owner": "recovery-reviewer",
+  "task": "task-20",
+  "browserSession": "keystone-product-review",
+  "baselineSha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+  "browserCloseExit": 0,
+  "containerStopExit": 0,
+  "webExit": 0,
+  "containerAbsent": true,
+  "startJob": {
+    "id": "bash-0c940ff5d3324fb9",
+    "collected": true,
+    "exit": 0
+  },
+  "otherJobs": [
+    {
+      "id": "bash-ea6b637b93d54ec8",
+      "collected": true,
+      "exit": 0
+    },
+    {
+      "id": "bash-734de34eb49d4875",
+      "collected": true,
+      "exit": 0
+    },
+    {
+      "id": "bash-aca4994769cd44b3",
+      "collected": true,
+      "exit": 1,
+      "reason": "Malformed batch wait expression; automation issue, not product defect"
+    }
+  ],
+  "reportLinksChecked": 28,
+  "retainedOwner": "Lead: screenshots/browser evidence/driver and final-control.sqlite for optimization comparison",
+  "noHostProfileOrModelChange": true
+}

@@ -1,0 +1,9 @@
+{
+  "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.0-candidate-r03.tgz",
+  "version": "0.2.0",
+  "sha256": "a703fcd48827d1682174e7fa124a77c7bac4082393990fa54365b9235b01626a",
+  "bytes": 135821,
+  "files": 22,
+  "runtimeAndResourcesMatchSource": true,
+  "manifestComparison": "semantic"
+}

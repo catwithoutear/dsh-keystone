@@ -1,0 +1,13 @@
+{
+  "before": {
+    "toolCount": 3,
+    "definitionUtf8Bytes": 3707,
+    "promptUtf8Bytes": 457
+  },
+  "after": {
+    "toolCount": 4,
+    "definitionUtf8Bytes": 4426,
+    "promptUtf8Bytes": 632
+  },
+  "measurement": "UTF-8 bytes of in-memory tool metadata and prompt; not compiled first-turn tokens; no provider/model call or profile registration"
+}

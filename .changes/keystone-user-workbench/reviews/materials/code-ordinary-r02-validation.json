@@ -1,0 +1,47 @@
+{
+  "observedAt": "2026-11-04T18:30:51.944Z",
+  "invocation": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/skills/review/review-packet-gate/scripts/review-target-digest.mjs",
+    "source-check",
+    "--code-root",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "--snapshot",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-source-r02.json",
+    "--evidence",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+    "--json"
+  ],
+  "exitCode": 0,
+  "sourceCheck": {
+    "status": "ok",
+    "snapshot_digest": "sha256:46c8a01cbc4f4d8f357c4d82e2031736236b8e19cfb33f7c5c839f8ee7e76439",
+    "source_identity_verified": true,
+    "semantics_verified": false,
+    "gaps": []
+  },
+  "sourceReadReceipts": 40,
+  "filesWithReceipts": [
+    "README.md",
+    "client.js",
+    "docs/usage.md",
+    "docs/verification.md",
+    "locale/en.json",
+    "locale/zh.json",
+    "package.json",
+    "scripts/check.mjs",
+    "src/engine.js",
+    "test/client-data.test.js",
+    "test/core.test.js"
+  ],
+  "unitInventoryRows": 33,
+  "capabilityComparisons": 14,
+  "productionEdits": [],
+  "reviewDecision": "NOT_READY",
+  "interpretation": "source identity only; semantic findings and gaps remain in ordinary-code-r01.md",
+  "errorsResolved": [
+    "Initial probe missing objectName dependency corrected before successful counterexamples; no production error claimed",
+    "Fixed helper has no --help action; exact source-check CLI options read from its source"
+  ],
+  "stderr": ""
+}

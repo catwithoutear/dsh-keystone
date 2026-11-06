@@ -1,0 +1,1051 @@
+{
+  "task": "task-18",
+  "owner": "docker-scout",
+  "recordedAt": "2026-11-04T04:47:58.478311+00:00",
+  "normalGuiVerified": true,
+  "finalTestedPackage": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.0-candidate-r03.tgz",
+    "sha256": "a703fcd48827d1682174e7fa124a77c7bac4082393990fa54365b9235b01626a",
+    "bytes": 135821,
+    "files": 22,
+    "clientSha256": "3ae09532a3a4956ee468b58fb25f618a3c89f0e966271cd1865ae1eabbab1e45"
+  },
+  "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+  "dshVersion": "0.2.2-alpha.2",
+  "isolation": {
+    "network": "none",
+    "hostPorts": [],
+    "readOnlyRoot": true,
+    "uid": 1000,
+    "freshHomes": true,
+    "copiedProfileOrAuth": false,
+    "modelDispatched": false,
+    "guiMocksOrStyleOverrides": false
+  },
+  "settings": {
+    "namespace": "keystone",
+    "servedWritable": true,
+    "withoutMainSessionVerifiedInR01": true,
+    "atomicUiMutationR01AndR02": {
+      "http": 200,
+      "ok": true,
+      "revisionBefore": 0,
+      "revisionAfter": 1,
+      "appearance": {
+        "defaultView": "list",
+        "density": "compact"
+      }
+    },
+    "r03SaveNoticeObserved": true,
+    "r03FullReloadReadback": {
+      "revision": 1,
+      "defaultView": "list",
+      "density": "compact"
+    },
+    "r03UiControlsReadBack": true,
+    "pageErrorsObserved": []
+  },
+  "legacy": {
+    "sourceRoot": "/tmp/keystone-workspace",
+    "sourceDatabase": "/tmp/keystone-workspace/.keystone/keystone.sqlite",
+    "backupMethod": "node:sqlite backup(readOnly source)",
+    "schemaVersion": 1,
+    "quickCheck": "ok",
+    "sourceEqualsBackup": true,
+    "databaseSha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc",
+    "logicalFingerprint": "bf759edff35833f56ba845fb1d006fac61eeb39fefc92bde5aafba291d11da6f",
+    "tables": {
+      "requirements": {
+        "count": 1,
+        "columns": [
+          "id",
+          "revision",
+          "data",
+          "updated_at"
+        ],
+        "sha256": "1c6254e7f682d5d2426e075d65c9c9752d3132ed37d396efaf5806b075d0455c"
+      },
+      "history": {
+        "count": 3,
+        "columns": [
+          "seq",
+          "requirement_id",
+          "revision",
+          "data"
+        ],
+        "sha256": "9ff2e3b74b5d9cd565def8bb7962c38b640859318e3f4d8fe587a514ff7dcf13"
+      },
+      "requests": {
+        "count": 3,
+        "columns": [
+          "session_id",
+          "request_id",
+          "hash",
+          "response",
+          "requirement_id",
+          "created_at"
+        ],
+        "sha256": "a6944a3dea915475d063166ac5342b387f870f953305832df276928b794b05d3"
+      }
+    },
+    "facts": [
+      {
+        "id": "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+        "revision": 3,
+        "leaderSessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+        "status": "active",
+        "stories": [
+          {
+            "id": "story-ef76c290-5b59-4f1d-bc51-a76615cae885",
+            "status": "planned",
+            "version": 1
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task-e55a7dc0-0c47-42fd-a224-679a9fad3bd0",
+            "status": "planned",
+            "version": 1,
+            "assignee": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c"
+          }
+        ],
+        "historySequences": [
+          1,
+          2,
+          3
+        ],
+        "requests": [
+          {
+            "sessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+            "requestId": "2c27f2da-ffcc-496a-81a7-56a7e9a4feb5",
+            "hash": "0e3db9597b99ea189f5079fbf152ad6a994f7c7e936ed8ed90dc0aa7027462ab",
+            "responseSha256": "8ce8c33a562a8ee4297d766afa564a4b8b8dad0a8cf0c6a120095b273c4e2898"
+          },
+          {
+            "sessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+            "requestId": "50f76731-0482-4a9c-804e-4dfe362eb874",
+            "hash": "8b44befca8724ba73c0b602b365023ea7751355395e2df4f99abf04617665d1e",
+            "responseSha256": "29be7b7ae7724a1f2f6d82ce85b2a7f05203cbf73fa0295ed41470dca3e980b9"
+          },
+          {
+            "sessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+            "requestId": "d79f6b2e-f1a0-4b6d-9293-831b99b739e1",
+            "hash": "ea8eed35fe2d1e7e3ccd108321fb2922a918204b14f1aab925dabdd82c2c2bd2",
+            "responseSha256": "526ef03a068765cb62d8517e16657cb749e30293823fab0ca96712c1b6e80f4e"
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "outputs": {
+      "exists": false,
+      "files": []
+    }
+  },
+  "r01ExactImport": {
+    "sourcePath": "/tmp/keystone-workspace/.keystone/keystone.sqlite",
+    "destinationPath": "/tmp/keystone-home/.dsh/keystone/keystone.sqlite",
+    "sourceSchema": 1,
+    "targetSchema": 2,
+    "tables": {
+      "requirements": {
+        "sourceCount": 1,
+        "targetCount": 1,
+        "sourceHash": "1c6254e7f682d5d2426e075d65c9c9752d3132ed37d396efaf5806b075d0455c",
+        "targetHash": "1c6254e7f682d5d2426e075d65c9c9752d3132ed37d396efaf5806b075d0455c",
+        "exact": true
+      },
+      "history": {
+        "sourceCount": 3,
+        "targetCount": 3,
+        "sourceHash": "9ff2e3b74b5d9cd565def8bb7962c38b640859318e3f4d8fe587a514ff7dcf13",
+        "targetHash": "9ff2e3b74b5d9cd565def8bb7962c38b640859318e3f4d8fe587a514ff7dcf13",
+        "exact": true
+      },
+      "requests": {
+        "sourceCount": 3,
+        "targetCount": 3,
+        "sourceHash": "a6944a3dea915475d063166ac5342b387f870f953305832df276928b794b05d3",
+        "targetHash": "a6944a3dea915475d063166ac5342b387f870f953305832df276928b794b05d3",
+        "exact": true
+      }
+    },
+    "facts": [
+      {
+        "id": "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+        "revision": 3,
+        "version": 1,
+        "leaderSessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+        "stories": [
+          {
+            "id": "story-ef76c290-5b59-4f1d-bc51-a76615cae885",
+            "version": 1
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task-e55a7dc0-0c47-42fd-a224-679a9fad3bd0",
+            "version": 1,
+            "status": "planned",
+            "assignee": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c"
+          }
+        ]
+      }
+    ],
+    "sourceDatabaseSha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc",
+    "projects": [
+      "requirement-b238b01b-4ce5-4833-802f-c7554a488599"
+    ],
+    "allLegacyTablesExact": true,
+    "sourceDatabaseUnchanged": true
+  },
+  "r02ExactImport": {
+    "sourcePath": "/tmp/keystone-workspace/.keystone/keystone.sqlite",
+    "destinationPath": "/tmp/keystone-home/.dsh/keystone/keystone.sqlite",
+    "sourceSchema": 1,
+    "targetSchema": 2,
+    "tables": {
+      "requirements": {
+        "sourceCount": 1,
+        "targetCount": 1,
+        "sourceHash": "1c6254e7f682d5d2426e075d65c9c9752d3132ed37d396efaf5806b075d0455c",
+        "targetHash": "1c6254e7f682d5d2426e075d65c9c9752d3132ed37d396efaf5806b075d0455c",
+        "exact": true
+      },
+      "history": {
+        "sourceCount": 3,
+        "targetCount": 3,
+        "sourceHash": "9ff2e3b74b5d9cd565def8bb7962c38b640859318e3f4d8fe587a514ff7dcf13",
+        "targetHash": "9ff2e3b74b5d9cd565def8bb7962c38b640859318e3f4d8fe587a514ff7dcf13",
+        "exact": true
+      },
+      "requests": {
+        "sourceCount": 3,
+        "targetCount": 3,
+        "sourceHash": "a6944a3dea915475d063166ac5342b387f870f953305832df276928b794b05d3",
+        "targetHash": "a6944a3dea915475d063166ac5342b387f870f953305832df276928b794b05d3",
+        "exact": true
+      }
+    },
+    "facts": [
+      {
+        "id": "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+        "revision": 3,
+        "version": 1,
+        "leaderSessionId": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c",
+        "stories": [
+          {
+            "id": "story-ef76c290-5b59-4f1d-bc51-a76615cae885",
+            "version": 1
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task-e55a7dc0-0c47-42fd-a224-679a9fad3bd0",
+            "version": 1,
+            "status": "planned",
+            "assignee": "session-a38046a4-f47d-4b7e-9930-a7d83e79a28c"
+          }
+        ]
+      }
+    ],
+    "sourceDatabaseSha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc",
+    "projects": [
+      "requirement-b238b01b-4ce5-4833-802f-c7554a488599"
+    ],
+    "allLegacyTablesExact": true,
+    "sourceDatabaseUnchanged": true
+  },
+  "r03Restore": {
+    "event": "owned-control.restore",
+    "scope": "Keystone database and empty project directories only; no profile/auth/session store",
+    "restored": [
+      {
+        "destination": "/tmp/keystone-workspace/.keystone/keystone.sqlite",
+        "bytes": 65536,
+        "sha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc"
+      },
+      {
+        "destination": "/tmp/keystone-home/.dsh/keystone/keystone.sqlite",
+        "bytes": 106496,
+        "sha256": "b344b042b7fe1a730d1bc43fff4bae26cf92fafe1c6a2636193466e7897f5bab"
+      }
+    ],
+    "schemaVersion": 2,
+    "quickCheck": "ok",
+    "counts": {
+      "history": 4,
+      "imports": 1,
+      "projects": 1,
+      "requests": 4,
+      "requirements": 1
+    },
+    "facts": [
+      {
+        "id": "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+        "revision": 4
+      }
+    ],
+    "directories": [
+      "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+      "requirement-b238b01b-4ce5-4833-802f-c7554a488599/outputs"
+    ]
+  },
+  "r03FinalIntegrity": {
+    "schemaVersion": 2,
+    "quickCheck": "ok",
+    "requirementId": "requirement-b238b01b-4ce5-4833-802f-c7554a488599",
+    "revision": 5,
+    "version": 1,
+    "leaderSessionId": "session-f02a8fac-8ebd-4ef5-8cce-634eb14ede67",
+    "storiesExactToLegacy": true,
+    "tasksExactToLegacy": true,
+    "history": {
+      "legacyCount": 3,
+      "restoredCount": 4,
+      "currentCount": 5,
+      "legacyRowsExact": true,
+      "restoredRowsExact": true
+    },
+    "requests": {
+      "legacyCount": 3,
+      "restoredCount": 4,
+      "currentCount": 5,
+      "legacyReceiptsExact": true,
+      "restoredReceiptsExact": true
+    },
+    "projectBindingsExact": true,
+    "importReceiptsExact": true,
+    "projects": [
+      "requirement-b238b01b-4ce5-4833-802f-c7554a488599"
+    ],
+    "sourceDatabaseSha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc",
+    "sourceUnchanged": true,
+    "allChecked": true
+  },
+  "finalControlSnapshot": {
+    "method": "node:sqlite backup(readOnly source)",
+    "file": "final-control-r03.sqlite",
+    "bytes": 131072,
+    "sha256": "ea0858328ff3af21c81185ba48c65e4c2efef7f8458930468d91a328bdbc6512",
+    "scope": "Keystone control data only; no profile/auth/session store"
+  },
+  "visual": {
+    "light": {
+      "label": "light",
+      "actions": [
+        {
+          "bottom": 455.53125,
+          "disabled": false,
+          "height": 35.4375,
+          "left": 1336.984375,
+          "name": "新建任务",
+          "top": 420.09375,
+          "width": 76.015625
+        },
+        {
+          "bottom": 778.125,
+          "disabled": true,
+          "height": 33.796875,
+          "left": 327,
+          "name": "开始执行",
+          "top": 744.328125,
+          "width": 68.015625
+        }
+      ],
+      "badges": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-badge idle",
+          "color": "rgb(15, 17, 21)",
+          "contrast": 18.9,
+          "opacity": "1",
+          "text": "推进中"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "className": "ks-badge idle",
+          "color": "rgb(15, 17, 21)",
+          "contrast": 18.9,
+          "opacity": "1",
+          "text": "待执行"
+        }
+      ],
+      "documentWidth": 1440,
+      "filters": [
+        {
+          "border": "rgba(0, 0, 0, 0.1)",
+          "bottom": 359.65625,
+          "height": 34,
+          "label": null,
+          "left": 423.234375,
+          "tag": "SELECT",
+          "top": 325.65625,
+          "width": 140
+        },
+        {
+          "border": "rgba(0, 0, 0, 0.1)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "搜索任务标题或摘要…",
+          "left": 302,
+          "tag": "INPUT",
+          "top": 420.8125,
+          "width": 734.953125
+        },
+        {
+          "border": "rgba(0, 0, 0, 0.1)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "按状态筛选",
+          "left": 1046.953125,
+          "tag": "SELECT",
+          "top": 420.8125,
+          "width": 140
+        }
+      ],
+      "focus": {
+        "label": "账号菜单",
+        "outline": "rgb(15, 17, 21) none 3px",
+        "tag": "BUTTON",
+        "visible": true
+      },
+      "laneBoxes": [
+        {
+          "bottom": 856.921875,
+          "height": 387.390625,
+          "left": 304,
+          "name": "待执行",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 566,
+          "name": "执行中",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 828,
+          "name": "待验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1090,
+          "name": "已验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1352,
+          "name": "需处理",
+          "top": 469.53125,
+          "width": 250
+        }
+      ],
+      "layout": {
+        "className": "ks-lanes",
+        "direction": "row",
+        "display": "grid",
+        "scrollWidth": 1302,
+        "width": 1111
+      },
+      "rootBackground": "rgb(255, 255, 255)",
+      "rootScrollWidth": 1155,
+      "rootWidth": 1160,
+      "scrollTop": 0,
+      "viewport": {
+        "height": 960,
+        "width": 1440
+      }
+    },
+    "dark": {
+      "label": "dark",
+      "actions": [
+        {
+          "bottom": 455.53125,
+          "disabled": false,
+          "height": 35.4375,
+          "left": 1336.984375,
+          "name": "新建任务",
+          "top": 420.09375,
+          "width": 76.015625
+        },
+        {
+          "bottom": 778.125,
+          "disabled": true,
+          "height": 33.796875,
+          "left": 327,
+          "name": "开始执行",
+          "top": 744.328125,
+          "width": 68.015625
+        }
+      ],
+      "badges": [
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "推进中"
+        },
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "待执行"
+        }
+      ],
+      "documentWidth": 1440,
+      "filters": [
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 359.65625,
+          "height": 34,
+          "label": null,
+          "left": 423.234375,
+          "tag": "SELECT",
+          "top": 325.65625,
+          "width": 140
+        },
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "搜索任务标题或摘要…",
+          "left": 302,
+          "tag": "INPUT",
+          "top": 420.8125,
+          "width": 734.953125
+        },
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "按状态筛选",
+          "left": 1046.953125,
+          "tag": "SELECT",
+          "top": 420.8125,
+          "width": 140
+        }
+      ],
+      "focus": {
+        "label": "账号菜单",
+        "outline": "rgb(249, 250, 251) none 3px",
+        "tag": "BUTTON",
+        "visible": true
+      },
+      "laneBoxes": [
+        {
+          "bottom": 856.921875,
+          "height": 387.390625,
+          "left": 304,
+          "name": "待执行",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 566,
+          "name": "执行中",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 828,
+          "name": "待验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1090,
+          "name": "已验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1352,
+          "name": "需处理",
+          "top": 469.53125,
+          "width": 250
+        }
+      ],
+      "layout": {
+        "className": "ks-lanes",
+        "direction": "row",
+        "display": "grid",
+        "scrollWidth": 1302,
+        "width": 1111
+      },
+      "rootBackground": "rgb(21, 21, 23)",
+      "rootScrollWidth": 1155,
+      "rootWidth": 1160,
+      "scrollTop": 0,
+      "viewport": {
+        "height": 960,
+        "width": 1440
+      }
+    },
+    "focus-dark": {
+      "label": "focus-dark",
+      "actions": [
+        {
+          "bottom": 455.53125,
+          "disabled": false,
+          "height": 35.4375,
+          "left": 1336.984375,
+          "name": "新建任务",
+          "top": 420.09375,
+          "width": 76.015625
+        },
+        {
+          "bottom": 778.125,
+          "disabled": true,
+          "height": 33.796875,
+          "left": 327,
+          "name": "开始执行",
+          "top": 744.328125,
+          "width": 68.015625
+        }
+      ],
+      "badges": [
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "推进中"
+        },
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "待执行"
+        }
+      ],
+      "documentWidth": 1440,
+      "filters": [
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 359.65625,
+          "height": 34,
+          "label": null,
+          "left": 423.234375,
+          "tag": "SELECT",
+          "top": 325.65625,
+          "width": 140
+        },
+        {
+          "border": "rgb(249, 250, 251)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "搜索任务标题或摘要…",
+          "left": 302,
+          "tag": "INPUT",
+          "top": 420.8125,
+          "width": 734.953125
+        },
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 454.8125,
+          "height": 34,
+          "label": "按状态筛选",
+          "left": 1046.953125,
+          "tag": "SELECT",
+          "top": 420.8125,
+          "width": 140
+        }
+      ],
+      "focus": {
+        "label": "搜索任务标题或摘要…",
+        "outline": "rgb(249, 250, 251) solid 2px",
+        "tag": "INPUT",
+        "visible": true
+      },
+      "laneBoxes": [
+        {
+          "bottom": 856.921875,
+          "height": 387.390625,
+          "left": 304,
+          "name": "待执行",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 566,
+          "name": "执行中",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 828,
+          "name": "待验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1090,
+          "name": "已验收",
+          "top": 469.53125,
+          "width": 250
+        },
+        {
+          "bottom": 600.765625,
+          "height": 131.234375,
+          "left": 1352,
+          "name": "需处理",
+          "top": 469.53125,
+          "width": 250
+        }
+      ],
+      "layout": {
+        "className": "ks-lanes",
+        "direction": "row",
+        "display": "grid",
+        "scrollWidth": 1302,
+        "width": 1111
+      },
+      "rootBackground": "rgb(21, 21, 23)",
+      "rootScrollWidth": 1155,
+      "rootWidth": 1160,
+      "scrollTop": 0,
+      "viewport": {
+        "height": 960,
+        "width": 1440
+      }
+    },
+    "narrow-dark": {
+      "label": "narrow-dark",
+      "actions": [
+        {
+          "bottom": 661.484375,
+          "disabled": false,
+          "height": 35.4375,
+          "left": 70,
+          "name": "新建任务",
+          "top": 626.046875,
+          "width": 76.015625
+        },
+        {
+          "bottom": 976.28125,
+          "disabled": true,
+          "height": 33.796875,
+          "left": 95,
+          "name": "开始执行",
+          "top": 942.484375,
+          "width": 68.015625
+        }
+      ],
+      "badges": [
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "推进中"
+        },
+        {
+          "background": "rgb(35, 35, 36)",
+          "className": "ks-badge idle",
+          "color": "rgb(249, 250, 251)",
+          "contrast": 15.03,
+          "opacity": "1",
+          "text": "待执行"
+        }
+      ],
+      "documentWidth": 390,
+      "filters": [
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 424.890625,
+          "height": 34,
+          "label": null,
+          "left": 191.234375,
+          "tag": "SELECT",
+          "top": 390.890625,
+          "width": 140
+        },
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 570.609375,
+          "height": 34,
+          "label": "搜索任务标题或摘要…",
+          "left": 70,
+          "tag": "INPUT",
+          "top": 536.609375,
+          "width": 301
+        },
+        {
+          "border": "rgba(255, 255, 255, 0.12)",
+          "bottom": 615.328125,
+          "height": 34,
+          "label": "按状态筛选",
+          "left": 70,
+          "tag": "SELECT",
+          "top": 581.328125,
+          "width": 140
+        }
+      ],
+      "focus": {
+        "label": null,
+        "outline": "rgb(249, 250, 251) solid 2px",
+        "tag": "BUTTON",
+        "visible": true
+      },
+      "laneBoxes": [
+        {
+          "bottom": 1857.109375,
+          "height": 1181.625,
+          "left": 72,
+          "name": "待执行",
+          "top": 675.484375,
+          "width": 297
+        },
+        {
+          "bottom": 2000.34375,
+          "height": 131.234375,
+          "left": 72,
+          "name": "执行中",
+          "top": 1869.109375,
+          "width": 297
+        },
+        {
+          "bottom": 2143.578125,
+          "height": 131.234375,
+          "left": 72,
+          "name": "待验收",
+          "top": 2012.34375,
+          "width": 297
+        },
+        {
+          "bottom": 2286.8125,
+          "height": 131.234375,
+          "left": 72,
+          "name": "已验收",
+          "top": 2155.578125,
+          "width": 297
+        },
+        {
+          "bottom": 2430.046875,
+          "height": 131.234375,
+          "left": 72,
+          "name": "需处理",
+          "top": 2298.8125,
+          "width": 297
+        }
+      ],
+      "layout": {
+        "className": "ks-lanes",
+        "direction": "column",
+        "display": "flex",
+        "scrollWidth": 301,
+        "width": 301
+      },
+      "rootBackground": "rgb(21, 21, 23)",
+      "rootScrollWidth": 329,
+      "rootWidth": 334,
+      "scrollTop": 0,
+      "viewport": {
+        "height": 844,
+        "width": 390
+      }
+    }
+  },
+  "functionChecks": {
+    "projectCardEntersWorkbench": true,
+    "taskTitleExpandsDetails": true,
+    "acceptanceShortcutSelectsFilter": true,
+    "stageConfirmationShortcutSelectsReportsTab": true,
+    "attentionShortcutSelectsFilter": true,
+    "shortcutFixtureCounts": 0
+  },
+  "limits": [
+    "Only actual idle-state badges in this planned-task fixture were numerically sampled.",
+    "Narrow first viewport includes New task; Start execution requires normal vertical scrolling.",
+    "Desktop five lanes use an internal horizontal scrollbar; document does not overflow."
+  ],
+  "optionalCleanupWarning": {
+    "guiVerified": false,
+    "actualChmodApplied": false,
+    "reason": "CDP attach was blocked by an open JavaScript confirmation; the prearmed observation then timed out before confirmation was submitted. No success+warning was captured.",
+    "observer": {
+      "attempt": 1,
+      "method": "projects rename observation, committed-row read, then owned staging chmod",
+      "postCommitVisible": false,
+      "chmodApplied": false,
+      "permissionsRestored": false,
+      "response": null,
+      "reason": "bounded-observation-timeout",
+      "warningObserved": false
+    },
+    "finalState": {
+      "requirements": 0,
+      "projects": [],
+      "staging": [],
+      "sourceSha256": "9aa307c064447469a8b2e2775fe9cee294a92b508d00d1e9c135d4f9be875ffc",
+      "faultChmodApplied": false
+    }
+  },
+  "screenshots": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/01-r03-owner-board-zh-light.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "a98f00f755dd7b0a9979473cc507f2754392d0acde098717a505ba6378aa2833"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/02-r03-owner-board-zh-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "6f0ccc587421f37d39eaa0aa5ec4edbf051826d381412e260a8ebeb2ea1638a4"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/03-r03-filter-keyboard-focus-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "35f2e4f2c209a21435a6b5cfaccd22b86a034fcf7c70b27be2f6dd32c07c37cf"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/04-r03-task-details-zh-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "e836d6d389c90eb1ab1b1622a902c2f826ec855c0a1e54f5f1461fe0208467da"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/05-r03-narrow-top-zh-dark.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "291bef414077c5b0467f0c16ee4c8395ed3dffda149909db11b9af62524602a7"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/06-r03-narrow-task-details-zh-dark.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2e2f883b49076f8249118f6b15385bfbe5ccd0fac91e808ed75251ae79d1bd45"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/07-r03-project-home-zh-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "b16eed25cd9bfa30ec8afc57e999ba93f0fc4f55ce1370d92b0b27178afade23"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/08-r03-settings-saved-zh-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "1c86a1b454566e583a54fd365c54f9e17d36bb9e07d8e6217b30f30ed3426621"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/candidate-r03/normal/09-r03-settings-refreshed-zh-dark.png",
+      "width": 1440,
+      "height": 960,
+      "sha256": "0aebff10c714b7c064031c4c261a2b5b5f76536661c756f9865ae37e2ab011a2"
+    }
+  ],
+  "scripts": {
+    "scripts/docker-workbench.mjs": "393aa2a252e3e90b3cc3b7c74991692c0261306312fcf6798012fb3a0592a362",
+    ".cache/docker-workbench/candidate-r03/driver.mjs": "cf20aa2759a9c57c6ca4b71b44ca6a674a1a90502013524898380dc6c977f968",
+    ".cache/docker-workbench/candidate-r03/normal/control-input/preseed-control.mjs": "ed16f1a238892569a9fe8cfc7a7ddded2a9bdb17f58957ad19910da6d879d278",
+    ".cache/docker-workbench/candidate-r03/normal/ui-actions.mjs": "51b5691ae898671e278f03ce6f07e857714b0ed9ddf7956a0275565bf77ec818",
+    ".cache/docker-workbench/candidate-r03/fault/fault-watch.mjs": "9d15cc5a4a8f1ddc9bafc20bef177dc4faffbee238dced56b65268d496284270"
+  },
+  "jobs": [
+    {
+      "id": "bash-04f2824c673a432d",
+      "purpose": "r01-settings-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-55425d2565744182",
+      "purpose": "r01-settings-response",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-1489ac198f4048cf",
+      "purpose": "real-v1-source-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-814b729d3d9c4464",
+      "purpose": "r01-import-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-570a9c5afc464b1a",
+      "purpose": "r02-normal-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-5f340f21a3f54757",
+      "purpose": "r02-settings-response",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-6a7e47c0d3a44b68",
+      "purpose": "r03-normal-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-7cf063c24889476f",
+      "purpose": "r03-optional-fault-service",
+      "exitCode": 0,
+      "collected": true
+    },
+    {
+      "id": "bash-fe998953b40d4c8f",
+      "purpose": "CDP-attach-while-confirm-open",
+      "exitCode": 1,
+      "collected": true
+    },
+    {
+      "id": "bash-6d6b23c8f6bd4780",
+      "purpose": "bounded-observer-no-injection",
+      "exitCode": 0,
+      "collected": true
+    }
+  ],
+  "cleanup": {
+    "ownedContainers": [],
+    "runningJobs": [],
+    "allServiceExits": 0,
+    "allBrowsersActivelyClosed": true,
+    "hostGui34645OriginalPid": 2320341,
+    "originalProductionDriverUnchanged": true
+  }
+}

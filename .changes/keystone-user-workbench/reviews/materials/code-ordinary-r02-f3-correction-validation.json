@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-11-05T00:41:17.499Z",
+  "disposition": "F3 withdrawn; R02 still NOT_READY for F1/F2 and Root actual G1",
+  "reportSha256": "9b850dbbff7c49664977a1cc62867e43a6a51e1ba44eb167eec0c94a4bd11e34",
+  "coverageSha256": "12efcd6b9cd10bb866f70acd289e083332a76b39d09eb18d1562cc5a2304d04b",
+  "originalProbeBytesUnchanged": true,
+  "originalEmbeddedSourceUnchanged": true,
+  "counterproof": "code-ordinary-r02-f3-counterproof.json",
+  "affectedFamiliesAndConsumerUnitsCorrected": true,
+  "necessityComparisonsReviewed": 14,
+  "unitInventoryRows": 33,
+  "productionSourceRead": false,
+  "guiRun": false,
+  "oldSourceCheckRerun": false,
+  "notification": "No send_message attempt; final reply is the handoff"
+}

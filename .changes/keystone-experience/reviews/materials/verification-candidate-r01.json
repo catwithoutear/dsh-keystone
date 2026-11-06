@@ -1,0 +1,79 @@
+{
+  "owner": "ux-scout",
+  "task": "task-22",
+  "node": "v24.21.0",
+  "startedAt": "2026-11-04T07:39:10.700Z",
+  "finishedAt": "2026-11-04T07:39:20.157Z",
+  "provenance": "Fresh unchanged-source run to preserve complete raw output; earlier passing job bash-623364ea903c4212 is retained in session history.",
+  "files": [
+    {
+      "path": "client.js",
+      "bytes": 191199,
+      "sha256": "4c31ddb3b95c63f60ad14f2363a9c7f87e7a14b6cc2f8802795c4c88f359d34c"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 25293,
+      "sha256": "1c28302681a4014bab11ff52400122465bf30e50773e576a987e45da9d9ac761"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 23519,
+      "sha256": "647fc4649c086d0a6d5465b2ab1b9ffeef541ad5a31fb25eabb0e9d699a6166e"
+    },
+    {
+      "path": "test/client-data.test.js",
+      "bytes": 16836,
+      "sha256": "909f1cb090c0ee338625dbaf49a29cb021db57ccf643d81783ff3d1d348c45d2"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1289,
+      "sha256": "f5145f3c58d7a7796ddda138646dda9c0317972a13f07742d270496b2cfaf103"
+    }
+  ],
+  "runs": [
+    {
+      "label": "static",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "scripts/check.mjs"
+      ],
+      "status": 0,
+      "signal": null,
+      "stdout": {
+        "path": "static.stdout.log",
+        "bytes": 179,
+        "sha256": "6ea52ba08b98d1b63c02c880c1145f3b2b38655d88877f76dc9f70eeaaa78a72"
+      },
+      "stderr": {
+        "path": "static.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "tests",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "--test"
+      ],
+      "status": 0,
+      "signal": null,
+      "stdout": {
+        "path": "tests.stdout.log",
+        "bytes": 19446,
+        "sha256": "ceb33f926248b9a9dba4c86bdb2cdddd8ea1207c4a2905fc065f6a2256cd34f1"
+      },
+      "stderr": {
+        "path": "tests.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "guiNotTestedHere": true,
+  "rawEvidenceRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-experience-ui/freeze-r01",
+  "manifestSource": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-experience-ui/freeze-r01/verification.json",
+  "leadVerifiedSourceAndLogDigests": true
+}

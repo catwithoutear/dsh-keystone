@@ -1,0 +1,16 @@
+{
+  "sourceSha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0",
+  "reproduced": true,
+  "fidelity": "actual production overview and focus callback; setter trace with a source-derived scoped fixture, not GUI evidence",
+  "before": {
+    "scope": "story-a",
+    "attentionCount": 1
+  },
+  "after": {
+    "scope": "*",
+    "tab": "tasks",
+    "focus": "attention",
+    "attentionCount": 2
+  },
+  "cause": "ProjectOverview calls onTasks(lane), which is the all-project header shortcut focusTasks; it resets the selected scope to *"
+}

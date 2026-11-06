@@ -1,0 +1,222 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "client.js",
+    "sha256": "sha256:7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+    "start_line": 1029,
+    "end_line": 1055,
+    "lines": [
+      {
+        "number": 1029,
+        "text": "    function referenceChoices(options, type, req, t) {"
+      },
+      {
+        "number": 1030,
+        "text": "      if (!options || !type) return options;"
+      },
+      {
+        "number": 1031,
+        "text": "      const refs = options.map(item => entityReference(req, type, item.value));"
+      },
+      {
+        "number": 1032,
+        "text": "      const rows = options.map((item, index) => refs[index] ? { ...item, label: referenceLabel(refs[index], req, t) } : { ...item });"
+      },
+      {
+        "number": 1033,
+        "text": "      const counts = values => { const result = new Map(); for (const value of values) result.set(value, (result.get(value) || 0) + 1); return result; };"
+      },
+      {
+        "number": 1034,
+        "text": "      const baseCounts = counts(rows.map(item => item.label));"
+      },
+      {
+        "number": 1035,
+        "text": "      const contextual = rows.map((item, index) => {"
+      },
+      {
+        "number": 1036,
+        "text": "        const ref = refs[index];"
+      },
+      {
+        "number": 1037,
+        "text": "        if (!ref || baseCounts.get(item.label) < 2) return item;"
+      },
+      {
+        "number": 1038,
+        "text": "        const entity = versionsFor(req, type).find(row => row.id === item.value);"
+      },
+      {
+        "number": 1039,
+        "text": "        const stage = type === 'task' ? arr(req?.stages).find(row => row.id === entity?.stageId) : null;"
+      },
+      {
+        "number": 1040,
+        "text": "        const owner = type === 'stage' ? entity?.storyId ? arr(req?.stories).find(row => row.id === entity.storyId) : req : entity;"
+      },
+      {
+        "number": 1041,
+        "text": "        const goal = typeof owner?.goal === 'string' ? Array.from(owner.goal.replace(/\\s+/g, ' ').trim()).slice(0, 80).join('') : '';"
+      },
+      {
+        "number": 1042,
+        "text": "        const context = [stage && displayStageTitle(req, stage, t), type === 'stage' && entity?.stageKey && t('candidate.stageKey', { key: entity.stageKey }), goal && t('candidate.goal', { goal })].filter(Boolean);"
+      },
+      {
+        "number": 1043,
+        "text": "        return context.length ? { ...item, label: [item.label, ...context].join(' · ') } : item;"
+      },
+      {
+        "number": 1044,
+        "text": "      });"
+      },
+      {
+        "number": 1045,
+        "text": "      const contextCounts = counts(contextual.map(item => item.label));"
+      },
+      {
+        "number": 1046,
+        "text": "      const shortened = contextual.map(item => contextCounts.get(item.label) > 1 ? { ...item, label: item.label + ' · ' + shortId(item.value) } : item);"
+      },
+      {
+        "number": 1047,
+        "text": "      const shortCounts = counts(shortened.map(item => item.label));"
+      },
+      {
+        "number": 1048,
+        "text": "      const result = shortened.map((item, index) => shortCounts.get(item.label) > 1 ? { ...item, label: contextual[index].label + ' · ' + item.value } : item);"
+      },
+      {
+        "number": 1049,
+        "text": "      return new Set(result.map(item => item.label)).size === result.length ? result"
+      },
+      {
+        "number": 1050,
+        "text": "        : result.map((item, index) => ({ ...item, label: (index + 1) + '. ' + item.label }));"
+      },
+      {
+        "number": 1051,
+        "text": "    }"
+      },
+      {
+        "number": 1052,
+        "text": "    function sessionLabel(id, sessionId, t) {"
+      },
+      {
+        "number": 1053,
+        "text": "      return id && id === sessionId ? t('currentResponsible') + ' · ' + shortId(id) : shortId(id) || t('notRecorded');"
+      },
+      {
+        "number": 1054,
+        "text": "    }"
+      },
+      {
+        "number": 1055,
+        "text": "    function ErrorBox({ error, t, onClear, req, onNavigate }) {"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "path": "test/client-data.test.js",
+    "sha256": "sha256:41e38fff481fbf0d530429242b123ce033cc8ce1905c9a485b62e2a64d04bebd",
+    "start_line": 613,
+    "end_line": 635,
+    "lines": [
+      {
+        "number": 613,
+        "text": "  const req = { id: 'project', stories: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], stages: [], attempts: [], checkpoints: [], reports: [], issues: [], artifacts: [], tasks: [] };"
+      },
+      {
+        "number": 614,
+        "text": "  for (const storyId of [null, 'a', 'b']) req.tasks.push(boardTask({ id: 'attention-' + storyId, title: 'Attention', storyId, needsReassessment: true }), boardTask({ id: 'review-' + storyId, title: 'Review', storyId, status: 'submitted' }));"
+      },
+      {
+        "number": 615,
+        "text": "  for (const scope of ['a', '', '*']) for (const [label, lane] of [['overview.checkAttention', 'attention'], ['overview.reviewTasks', 'submitted'], ['overview.viewTasks', '*']]) {"
+      },
+      {
+        "number": 616,
+        "text": "    const navigation = { scope, tab: 'projectOverview', focus: '*' }, scopeWrites = [];"
+      },
+      {
+        "number": 617,
+        "text": "    const api = renderClient({ req, scope, setScope: value => { scopeWrites.push(value); navigation.scope = value; }, setTab: value => { navigation.tab = value; }, setFocus: value => { navigation.focus = value; } });"
+      },
+      {
+        "number": 618,
+        "text": "    const mountedArguments = api.panels.projectOverview();"
+      },
+      {
+        "number": 619,
+        "text": "    const tree = api.ProjectOverview(mountedArguments.props);"
+      },
+      {
+        "number": 620,
+        "text": "    nodes(tree).find(node => node.type === 'Button' && node.children.includes(translate(label))).props.onClick();"
+      },
+      {
+        "number": 621,
+        "text": "    assert.deepEqual(navigation, { scope, tab: 'tasks', focus: lane }); assert.equal(scopeWrites.length, 0);"
+      },
+      {
+        "number": 622,
+        "text": "    api.focusTasks('attention'); assert.equal(navigation.scope, '*'); assert.deepEqual(scopeWrites, ['*']);"
+      },
+      {
+        "number": 623,
+        "text": "  }"
+      },
+      {
+        "number": 624,
+        "text": "});"
+      },
+      {
+        "number": 625,
+        "text": ""
+      },
+      {
+        "number": 626,
+        "text": "test('unanchored relative artifact paths are rejected before any current-viewer file call', async () => {"
+      },
+      {
+        "number": 627,
+        "text": "  const calls = [], remote = { stat: async (...args) => { calls.push(['stat', ...args]); return { ok: true, value: fileMeta() }; }, readBytes: async (...args) => { calls.push(['readBytes', ...args]); return { ok: true, value: byteResult() }; } };"
+      },
+      {
+        "number": 628,
+        "text": "  for (const path of ['reports/result.txt', './result.txt', '../result.txt', 'C:result.txt', 'file:reports/result.txt']) {"
+      },
+      {
+        "number": 629,
+        "text": "    assert.throws(() => files.artifactLocation(path), { code: 'artifact-file/relative-path' });"
+      },
+      {
+        "number": 630,
+        "text": "    for (const actor of ['viewer-in-workspace-a', 'viewer-in-workspace-b']) await assert.rejects(files.readArtifactFile(remote, actor, path, false, new AbortController().signal), { code: 'artifact-file/relative-path' });"
+      },
+      {
+        "number": 631,
+        "text": "  }"
+      },
+      {
+        "number": 632,
+        "text": "  assert.equal(calls.length, 0);"
+      },
+      {
+        "number": 633,
+        "text": "  assert.equal(files.fileErrorMessage({ code: 'artifact-file/relative-path' }, translate), translate('file.error.relative'));"
+      },
+      {
+        "number": 634,
+        "text": "  assert.equal(files.artifactLocation('file:///outside/result.txt').path, '/outside/result.txt');"
+      },
+      {
+        "number": 635,
+        "text": "});"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "provenance": "ux-scout task31 read-only source and six actual screenshot review; completed revision3; Lead design incorporates handoff",
+  "baseline": {"archiveSha256":"23923a77fc45f317d5f8f7496fe5b141b2e7006fd7d88ed110154a7328fa7e97","clientSha256":"11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93"},
+  "scope": ["client.js","locale/en.json","locale/zh.json","test/client-data.test.js"],
+  "uiPlan": ["default projectOverview, not Config defaultView change","directory summary counts only, no N+1/fake current phase/overall percent","snapshot overview four business areas with held/checkpoint/issue and record applicability","business artifact cards before IDs/author objects; planned outputs never produced content","scoped colorful button/header/panel/lanes using public tokens and color-mix","nonempty lanes1-3 with attention first, empty lanes collapsed, full-width TaskDetails","default stage aliases only keystone-default v1 and exact original title; custom preserved","friendly browse explanation and optional official uiWorkspace.openSession click without automatic transfer","same-file official file reader and bounded preview/complete Blob download"],
+  "protectedBlocks": ["rpc/assertOK","full useWorkbench: metadata/CAS/exact IDs/request/pending replay/wait","initialData/formSeed","ActionForm non-render context/stale/update/switchMode/rebase/submit","checkpointBindingCurrent/rebaseActionDraft","TextLines raw handling","business ActionButton payload/capabilities"],
+  "readiness": "plan research only; no production implementation at handoff; independent design gate and actual post-implementation role verification remain required"
+}

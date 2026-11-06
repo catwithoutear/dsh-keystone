@@ -1,0 +1,27 @@
+{
+  "status": "contract-verified-runtime-pending",
+  "provenance": "Lead live cordis_inspect Service.workspaceFiles and docker-scout task32 installed README/generated-JS/source reading; Client child inspect timed out, not counted as live Client success",
+  "runtime": "DSH 0.2.2-alpha.2",
+  "clientCalls": [
+    "ctx.remote.workspaceFiles.stat(currentSessionId, path, signal)",
+    "ctx.remote.workspaceFiles.read(currentSessionId, path, { offset: 1, limit }, signal)",
+    "ctx.remote.workspaceFiles.readBytes(currentSessionId, path, {}, signal)"
+  ],
+  "clientScopeArgument": "current UI SessionId string, not WorkspaceFileScope object or saved leader identity",
+  "response": "RemoteResult<{ absolutePath, version, bytes, offset, data: Uint8Array, eof }>; unwrap ok/value and preserve RemoteError on failure",
+  "sourceEvidence": [
+    {"path":"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/README.md","lines":"44-54","meaning":"text pages vs raw bytes and limits"},
+    {"path":"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js","lines":"399-415","meaning":"wire current SessionId to live/cold header workspace root"},
+    {"path":"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-workspace-files/lib/index.js","lines":"447-475;563-615","meaning":"full/window bounds, regular/symlink and stat version"},
+    {"path":"/opt/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-api-remotes/lib/client.js","lines":"22774;22818-22846","meaning":"workspaceFiles contribution mounted in current manifest existing API assembly"}
+  ],
+  "defaultLimitsNotLiveConfiguration": {"windowBytes":2097152,"completeBytes":33554432,"maxLines":5000},
+  "completeOptions": {},
+  "rangeEmptyIsNotComplete": true,
+  "textReadRemovesFinalLineBreakAndMustNotBeUsedAsRawDownload": true,
+  "knownErrors": ["workspace-file/not-found","workspace-file/not-regular-file","workspace-file/not-text","workspace-file/too-large","gateway/bad-request","gateway/lookup-not-found","gateway/cancelled"],
+  "verificationRule": "stat-readBytes({})-stat; nonnegative safe known bytes; native Uint8Array view; offset0/eoftrue; all paths, byte lengths and opaque file versions match; no partial download; double stat detects changes, not atomic snapshot or digest guarantee",
+  "lifecycle": "current session/project/artifact/URI changes or unmount abort and invalidate old epoch; safe text preview; Blob from Uint8Array view; defer revoke beyond native default action and revoke on replacement/unmount",
+  "notYetVerified": ["actual new UI network read","native Blob download","deployed limits for new call","three ordinary-user operations"],
+  "noNewHostToolOrDependency": true
+}

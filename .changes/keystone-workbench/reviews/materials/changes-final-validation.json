@@ -1,0 +1,12 @@
+{
+  "check": {
+    "exitCode": 0,
+    "stdout": "Verified 13 JavaScript entry/modules, balanced locales, original SVG safety, and bundle manifest.\nStatic checks do not establish rendered appearance or native provider execution.\n",
+    "stderr": ""
+  },
+  "changes": {
+    "exitCode": 0,
+    "stdout": "INFO: keystone-workbench: mode=structured_proposal errors=0 warnings=0\nNEXT_ACTION: keystone-workbench: ready\nINFO: validated_changes=1 errors=0 warnings=0\nNEXT_ACTION: summary: ready\n",
+    "stderr": ""
+  }
+}

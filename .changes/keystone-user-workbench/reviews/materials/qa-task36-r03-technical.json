@@ -1,0 +1,148 @@
+{
+  "artifact": "qa-runtime-technical-gate-material",
+  "task": "task-36",
+  "candidate": "R03",
+  "status": "technical_gate_passed_roles_not_started",
+  "fidelity": "exact for actual frozen-package browser preview/native download and recorded navigation/draft checks; not a full negative-condition or visual-matrix certification",
+  "notAUserReview": true,
+  "frozenSpec": ".cache/docker-workbench/user-workbench/environment/frozen-candidate-r03.json",
+  "sourceFreeze": ".changes/keystone-user-workbench/reviews/materials/source-freeze-r03.json",
+  "package": {
+    "version": "0.3.0",
+    "sha256": "52f5d2449fc567b48f96485b592353159cacfbb06331550f9d82765ca5e2f3f5",
+    "bytes": 164657,
+    "members": 22,
+    "clientSha256": "2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "clientBytes": 250189,
+    "driverVerifyFreeze": "passed",
+    "installedIdentity": ".cache/docker-workbench/user-workbench/shared-evidence/r03-installed-identity.json",
+    "installedClientExact": true
+  },
+  "environment": {
+    "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+    "name": "keystone-uwb-task36-tech-r03-delivered",
+    "containerId": "96cbb5ffc7131e36baa569bca123a352ee58706fa9c28449099b98374bc0f7db",
+    "managedJob": "bash-4be1a373752c4303",
+    "browserSession": "keystone-uwb-technical",
+    "startedAt": "2026-11-05T00:47:53.753957978Z",
+    "network": "none",
+    "memoryBytes": 4294967296,
+    "privateOriginalHomeTmpfs": true,
+    "ownedEmptyOriginalWorkspace": true,
+    "freshActualUiSessionCreatedWithoutModelMessage": true,
+    "profileOrAuthCopiedFromHost": false
+  },
+  "actor": {
+    "actualCallerFromRealUi": "session-f276d8bc-9718-4be6-bd51-24931313234b",
+    "unchangedSavedLeaderNotUsedAsCaller": "session-488d998b-d9da-408d-b765-11f747c5eb7f",
+    "browseBanner": "你正在查看这个工程",
+    "registerArtifactAndVerificationDisabled": true,
+    "uiIdentityEvidence": ".cache/docker-workbench/user-workbench/shared-evidence/r03-current-caller.snapshot.txt"
+  },
+  "readerMainPath": {
+    "status": "verified",
+    "fidelity": "exact",
+    "targetArtifact": "artifact-9e4b7f54-ee35-493f-a1c3-87649ec06911",
+    "actualUiPreview": "已完整读取原文件，共 354 字节。下载会保留原始内容。",
+    "actualPreviewText": "KEYSTONE_SMOKE_OK\ncwd: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "previewContentDrawnFromActualFileReadNotOnlyInlineSummary": true,
+    "previewSnapshot": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-preview-complete.snapshot.txt",
+    "previewPng": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-preview-complete.png",
+    "nativeTrigger": "driver native-download with the actual current UI ref @e52",
+    "nativeDownloadReceipt": {
+      "event": "native-download.saved",
+      "ref": "@e52",
+      "session": "keystone-uwb-technical",
+      "scene": "delivered",
+      "completedAt": "2026-11-05T00:52:26.409Z",
+      "source": "/tmp/user-workbench-downloads/r03-native-result-001.json",
+      "actual": "/tmp/user-workbench-downloads/r03-native-result-001.json",
+      "bytes": 354,
+      "mtimeNs": "1793839946389279470",
+      "ino": "935",
+      "cap": 33554432
+    },
+    "transfer": "live namespace docker exec raw bounded bytes; regular file, receipt and before/after metadata matched; exclusive new Host target after independent oracle passed",
+    "actualDownloadedHostFile": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-result-001.json",
+    "expectedBytesFromOriginalApprovedArtifact": 354,
+    "actualDownloadedBytes": 354,
+    "expectedAndActualSha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+    "downloadUiSnapshot": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-preview-download.snapshot.txt",
+    "downloadUiPng": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-preview-download.png",
+    "downloadFileInfo": ".cache/docker-workbench/user-workbench/shared-evidence/r03-native-download-file-info.json",
+    "fixtureOrDomUsedAsDownloadReplacement": false,
+    "privateFileRouteOrBase64ReconstructionUsed": false,
+    "g1RuntimeRegression": "the actual R02 without-inject failure no longer occurs on this R03 main path"
+  },
+  "affectedConsumers": {
+    "freshDefaultOverview": {
+      "status": "verified",
+      "selectedTab": "工程近况",
+      "snapshot": ".cache/docker-workbench/user-workbench/shared-evidence/r03-delivered-overview.snapshot.txt",
+      "png": ".cache/docker-workbench/user-workbench/shared-evidence/r03-delivered-overview-1440-light.png",
+      "note": "newly captured from R03; same pixels as R02 are expected because CSS is unchanged; no old image relabeled"
+    },
+    "storyScopeNavigation": { "status": "verified", "realHeaderScopeAfterOverviewQuickAction": "真实原生只读专家", "selectedTarget": "任务", "evidence": ".cache/docker-workbench/user-workbench/shared-evidence/r03-scope-story-navigation.txt" },
+    "sharedScopeNavigation": { "status": "verified", "realHeaderScopeAfterOverviewQuickAction": "工程公共工作", "selectedTarget": "任务", "evidence": ".cache/docker-workbench/user-workbench/shared-evidence/r03-scope-shared-navigation.txt" },
+    "allScopeNavigation": { "status": "verified", "realHeaderScopeAfterOverviewQuickAction": "全部工作", "selectedTarget": "已有成果", "evidence": ".cache/docker-workbench/user-workbench/shared-evidence/r03-scope-all-navigation.txt" },
+    "ordinaryUnsubmittedDraftRefresh": {
+      "status": "verified",
+      "titleAndGoalRetainedAfterRealRefresh": true,
+      "settingsAndProjectChangeControlsDisabledWhileDraftOpen": true,
+      "draftCancelledWithoutSubmission": true,
+      "evidence": ".cache/docker-workbench/user-workbench/shared-evidence/r03-unsubmitted-draft-refresh.txt",
+      "scope": "read-refresh draft retention only; no actual CAS conflict/rebase or business creation induced"
+    },
+    "noFourthPersonaVerdict": true
+  },
+  "coverageLimits": [
+    "Approved immutable r18 contains no ambiguous duplicate-reference candidates, stale/reassessed report/checkpoint or relative artifact URI. F1/F2/Q1 negative GUI scenarios were not manufactured; author tests and task35 independent review remain separate evidence.",
+    "The local original file is immutable and354B. Version races, read refusal/oversize and in-flight cancellation were not induced in GUI. Actual full-file bytes and SHA were independently verified; no claim of an atomic filesystem snapshot.",
+    "CSS was unchanged. Only fresh R03 overview and file-operation consumer images were captured; R02 dark/narrow/board images remain explicitly R02 evidence, not new R03 matrix passes.",
+    "RoleA actual planning submission and rolesB/C independent novice actions remain tasks38-40 after Root dispatch; this technical check did not submit planning records or conduct a fourth user review."
+  ],
+  "preservation": {
+    "integrityAndFacts": ".cache/docker-workbench/user-workbench/shared-evidence/r03-integrity-and-preservation.json",
+    "baselineTables": ".cache/docker-workbench/user-workbench/shared-evidence/r03-delivered-fixture-baseline-tables.json",
+    "actualPreStopTables": ".cache/docker-workbench/user-workbench/shared-evidence/r03-data-before-stop.json",
+    "allFiveBusinessTableRowFingerprintsEqualAtMeasuredPreStopBoundary": true,
+    "schema": 2,
+    "quickCheck": "ok",
+    "revision": 18,
+    "state": "delivered",
+    "artifactRecords": 2,
+    "distinctPhysicalOriginalOutputs": 1,
+    "originalOutputBytes": 354,
+    "originalOutputSha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+    "currentR03PngCrcIendVerified": 3
+  },
+  "resourceAndRoleHandoff": {
+    "cleanup": ".cache/docker-workbench/user-workbench/environment/runs/technical-delivered-r03-001/cleanup.json",
+    "browserCloseExit": 0,
+    "containerStopExit": 0,
+    "webExitCode": 0,
+    "managedJobCollectedExit": 0,
+    "remainingTask36Containers": [],
+    "runningManagedJobs": [],
+    "task41LiveJobHandoff": [],
+    "preparedIndependentRoleEntries": ".cache/docker-workbench/user-workbench/environment/task36-role-entries-r03.json",
+    "roleServicesStarted": false,
+    "roleDirectoriesWrittenByOperator": false,
+    "rootStillOwns35Plus36RoleStartDecision": true,
+    "task41OwnsFutureRoleJobTtlDataCleanup": true
+  },
+  "operatorIssuesNotProductFailures": [
+    "A read-only DOM query assumed the scope select used aria-label; it returned null. Actual select options were then inspected without any mutation and real native select controls were used.",
+    "One Host output redirect had a duplicated user-workbench directory and failed before the all-scope command executed. Only the intended all-scope action was then executed with the corrected owned destination. The completed shared action was not repeated."
+  ],
+  "protectedBoundaries": {
+    "productSourcePatchedByOperator": false,
+    "domCssBootOrBusinessApiReplaced": false,
+    "sqlBusinessStateGenerated": false,
+    "savedLeaderBorrowedOrTransferred": false,
+    "modelMessageOrExecution": false,
+    "approvalIntegrationOrDeliveryPerformed": false,
+    "production34645OrCurrentProfileTouched": false,
+    "oldPackagesOrOldChangesWritten": false
+  }
+}

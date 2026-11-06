@@ -1,0 +1,335 @@
+{
+  "reviewer": "recovery-reviewer",
+  "role": "original PM; actual artifact reader, not GUI operator for this acceptance",
+  "at": "2026-11-04T08:40:33.598Z",
+  "collector": {
+    "summary": {
+      "path": ".changes/keystone-experience/reviews/materials/acceptance-summary-r02.json",
+      "sha256": "db8d5ebc002b71f464dabe19593deda887b63245b484fbde6b2ae5623d513e78",
+      "bytes": 3493
+    },
+    "candidateR01": {
+      "path": ".changes/keystone-experience/reviews/materials/acceptance-candidate-r01.json",
+      "sha256": "544b881988c13dc4c0822c6cf62e620ca7f5d8e89ba24160102e1780c65bf23e",
+      "bytes": 47502
+    },
+    "candidateR02": {
+      "path": ".changes/keystone-experience/reviews/materials/acceptance-candidate-r02.json",
+      "sha256": "7bb6022f46ad9a0457f06780adb0e8f6fae5628774eaca4e3fdb0ddc57f20f7a",
+      "bytes": 20894
+    },
+    "cleanup": {
+      "path": ".changes/keystone-experience/reviews/materials/acceptance-cleanup-r02.json",
+      "sha256": "d0492d40f535226fd531cec9fab3add21806e624a3689f52570d8d48f4757b47",
+      "bytes": 1818
+    },
+    "referencedFileHashesVerified": 87,
+    "commonInput": {
+      "database": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.sqlite",
+      "manifest": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.json",
+      "sha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+      "revision": 6
+    },
+    "finalTarget": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r02.tgz",
+      "bytes": 144033,
+      "sha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+      "memberCount": 22,
+      "clientBytes": 191707,
+      "clientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93"
+    }
+  },
+  "collectorPending": false,
+  "verdict": "READY_WITH_NOTES (bounded PM acceptance)",
+  "dispositions": {
+    "PM-01": "Targeted observed fixed: readable predecessor/state and blocked Start, direct stage navigation and new-project Scope entry",
+    "PM-02": "Targeted observed fixed: business groups/help, visible submit, explicit required policy, JSON/friendly persisted Goal",
+    "PM-03": "Targeted observed fixed: readable locked Stage/current-session label; Title, Stage and assignee retained across navigation",
+    "PM-04": "Targeted observed fixed: Story routes/scope plus real Story task creation; two shared tasks remain separate"
+  },
+  "imagesActuallyRead": [
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/10-view-design-prerequisite.png",
+      "sha256": "76b5e64ad0748cbb7d877a5a0f1db9610a275d834f2ba9c1ae0277a5bced5f8a",
+      "bytes": 89271
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/11-locked-scope-current-session-form.png",
+      "sha256": "8643aa6526d728c2798aad1861b78e37f54e7668cc0263f2997b98f5dbf428a2",
+      "bytes": 87912
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/13-story-task-real-submit.png",
+      "sha256": "de9134c8ba53a37367aa24c03cfd55cbe1921a4fc3153ba5006e38aff670d712",
+      "bytes": 112474
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/14-friendly-task-update-submit.png",
+      "sha256": "b8fad36d41f3e78f1e04ef8a1b582aded0125d8209f62c46995c5b380ec4a010",
+      "bytes": 124598
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/15-project-form-top-light-1440.png",
+      "sha256": "dda52cda0ca436a2ce335fac0a46e16771f1bc02e7d5028668ac19e273314053",
+      "bytes": 97477
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/17-project-required-policy-error-390.png",
+      "sha256": "577bbdf33ad0c1a6adb36696df9f1b3a240c60e6f47dcf8d7a3f7167f414fcac",
+      "bytes": 46641
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/18-project-last-required-error-focus-390.png",
+      "sha256": "79d290e34a5f4736358597e3aba6234d917d43c4ab2f6894f0cac8fdc306b5b4",
+      "bytes": 46617
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/20-project-json-focus-advanced-closed-390.png",
+      "sha256": "09dae714759c45269ed26d82fa940b00e9767931da66fd8582ab1600626d809a",
+      "bytes": 56717
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/23-new-project-scope-readonly-navigation.png",
+      "sha256": "a8e87d2ee5e257ed8f4189ffefb15bbd3ff5b34d76172ec6880ae7ed3f552f96",
+      "bytes": 59206
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/25-task-dark-last-required-focus-390.png",
+      "sha256": "fec1599d0a9e383d78273dd51328ba096b099581d349fb216bdaf3c0c6a2ea29",
+      "bytes": 51521
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/05-stage-design-readonly-navigation.png",
+      "sha256": "76b5e64ad0748cbb7d877a5a0f1db9610a275d834f2ba9c1ae0277a5bced5f8a",
+      "bytes": 89271
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png",
+      "sha256": "c75ec0c1302c6a162df273e93972f323f0ddc5d8e99a981b277379d10a33d7a6",
+      "bytes": 102237
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/07-r02-advanced-stale-draft-retained.png",
+      "sha256": "9f52f8f412190c69c736745aa785adf89de9879991f743518b8f3d1b65ff4a62",
+      "bytes": 124494
+    }
+  ],
+  "rawEvidence": [
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-stages-known-blockers.json",
+      "sha256": "385b9e73ed995526168a30f6c3102cedb1a2f8edfc9057dd56a78275a85c427d",
+      "bytes": 19541
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-locked-context-before-navigation.json",
+      "sha256": "832ca6010fa3210467eec0fcb0e9805d39c46c835d34fccf3a661827830685bc",
+      "bytes": 31030
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-locked-draft-after-navigation.json",
+      "sha256": "5d37ec2e9160cfe681be1e8c46986191c74567705e5de2ea889341aad3d3d043",
+      "bytes": 28998
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-story-view-stages.json",
+      "sha256": "1e0523be880c10474d05b690474a4968b051dfb460263ef8edd7119c1d63f4fc",
+      "bytes": 14752
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-story-view-tasks.json",
+      "sha256": "8222345ef1db09cfd27921a9c9fca30812dcedad1d891341ed33c6d14138ea90",
+      "bytes": 15745
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-story-task-submitted.json",
+      "sha256": "b962045c627436ef44becf96d2035466c2c1d8e23d8e3206f17ecc7de04027ef",
+      "bytes": 18616
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-edit-task-friendly-after-json.json",
+      "sha256": "e971d3e8cd99e9cefb7483d3835265938ffb83a7129d579abddd31488bf250ee",
+      "bytes": 37543
+    },
+    {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/inspection-new-project-scope-entry.json",
+      "sha256": "a96b4ea40e374475b64ad344b43868b9dcc9b78a350e618b91a2ca85c5a33f00",
+      "bytes": 15063
+    }
+  ],
+  "draftRetained": {
+    "Title *": {
+      "value": "[Acceptance draft] Preserve this task while viewing another stage",
+      "idStable": true,
+      "readOnly": false
+    },
+    "Stage *": {
+      "value": "Shared project work · Scope · In progress · stage-ac231dfe…a83ca3",
+      "idStable": true,
+      "readOnly": true
+    },
+    "Responsible session *": {
+      "value": "session-bbc0fc7a-f66d-43a8-9617-967373c7efc1",
+      "idStable": true,
+      "readOnly": false
+    }
+  },
+  "blockedStartButtons": 4,
+  "db": {
+    "path": ".cache/docker-workbench/experience-acceptance/candidate-r01/functional-control.sqlite",
+    "sha256": "b5a177fc6d71f4812727851cc8db5b571106c4421aff285a8e40e86d0a9343db",
+    "bytes": 200704,
+    "quickCheck": [
+      {
+        "quick_check": "ok"
+      }
+    ],
+    "projects": [
+      {
+        "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "revision": 9,
+        "policy": {
+          "mode": "every_stage",
+          "checkpoints": []
+        },
+        "delivery": {
+          "kind": "documents",
+          "target": "PM review fixture - local checklist"
+        },
+        "tasks": [
+          {
+            "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+            "storyId": null,
+            "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+            "status": "planned",
+            "goal": "Name three sections for a small guide.",
+            "readOnly": true
+          },
+          {
+            "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+            "storyId": null,
+            "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+            "status": "planned",
+            "goal": "Plan a read-only review of checklist wording and task-list readability.",
+            "readOnly": true
+          },
+          {
+            "id": "task-fb7c7307-4dbf-45c3-8a2e-1a7e2b300ac7",
+            "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+            "stageId": "stage-a9b5a306-ab0f-4d5b-8cdc-c6b8f3578fa1",
+            "status": "planned",
+            "goal": "[JSON roundtrip] Describe planned guide headings without execution.",
+            "readOnly": true
+          }
+        ],
+        "attempts": 0,
+        "approvedCheckpoints": 0
+      },
+      {
+        "id": "requirement-d3bb6879-cb3e-41a0-9e0c-93e496246605",
+        "revision": 1,
+        "policy": {
+          "mode": "every_stage",
+          "checkpoints": []
+        },
+        "delivery": {
+          "kind": "documents",
+          "target": "/tmp/keystone-workspace/planned-outline.md"
+        },
+        "tasks": [],
+        "attempts": 0,
+        "approvedCheckpoints": 0
+      }
+    ],
+    "persistedStoryGoalMatchesFriendlyControl": true
+  },
+  "fidelityNotes": [
+    "R01 actual GUI controls/actions/images plus read-only final DB, not code-ready substituted for GUI",
+    "Image 13 still shows pre/in-flight submit; success rests on post-action inspection and r9 DB, not image filename",
+    "r02 F1/F2 source/unit evidence is separate; no actual held/cancelled GUI case claimed",
+    "Pure navigation is not a read-only non-owner actor test",
+    "R01 functional revision9 and R02 CAS revision8 are separate legal branches from the common scene, not the same serial run"
+  ],
+  "untested": [
+    "all lifecycle/unknown/held/cancelled GUI combinations",
+    "complete real model execution/acceptance/delivery",
+    "all policies/custom template and exhaustive accessibility",
+    "concurrency windows beyond the actually observed two-tab stale notice/submit fence"
+  ],
+  "r02ActualCas": {
+    "scenario": "Two actual GUI tabs: tab1 captured revision7 task draft; tab2 real Project Goal edit -> revision8; tab1 warning and friendly/JSON values retained; submit disabled; user explicitly cancelled unsent draft",
+    "observedMessage": "Saved facts changed while editing (draft revision 7, current 8). Your unsent fields have been preserved.",
+    "formEvidence": {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-unreviewed-submit-disabled.json",
+      "sha256": "b46df099ddc9ae7812564d5173c94eaadb3a5eb223aea0859cf8c1158b0eaa91",
+      "bytes": 33254
+    },
+    "advancedEvidence": {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/inspection-r02-advanced-stale-draft-retained.json",
+      "sha256": "686094b9ac78e700eb592d11b0f0844bcd9dd19075a1c96ca7b29fce5561521e",
+      "bytes": 23788
+    },
+    "finalDatabase": {
+      "path": ".cache/docker-workbench/experience-acceptance/candidate-r02/final-control.sqlite",
+      "sha256": "5f814c0d6f33d485e94cf61b9de8b776c2f19f9be306c288820c46731dcbb50b",
+      "bytes": 188416,
+      "quickCheck": [
+        {
+          "quick_check": "ok"
+        }
+      ],
+      "revision": 8,
+      "taskCount": 2,
+      "attempts": 0,
+      "approved": 0
+    },
+    "boundary": "Only this stale notice/submit-fence scenario passed. No forced stale RPC, explicit rebase/retry, or all concurrency windows claimed."
+  },
+  "fidelity": "Actual isolated DSH execution from task23; independent image/inspection/readonlyDB artifact review, not independent GUI re-execution",
+  "dispositionStatus": {
+    "PM-01": "resolved within the explicitly observed targeted journeys",
+    "PM-02": "resolved within the explicitly observed targeted journeys",
+    "PM-03": "resolved within the explicitly observed targeted journeys",
+    "PM-04": "resolved within the explicitly observed targeted journeys"
+  },
+  "cleanup": {
+    "evidence": ".changes/keystone-experience/reviews/materials/acceptance-cleanup-r02.json",
+    "ownedContainers": [],
+    "jobsCollected": [
+      {
+        "id": "bash-29a4a7f7837e44be",
+        "phase": "derive",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-e3ff4a1b8cd745ed",
+        "phase": "baseline",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-825ce68b62cf432d",
+        "phase": "candidate-r01",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-85fe2e6bca3b4e9d",
+        "phase": "candidate-r02",
+        "collected": true,
+        "exitCode": 0
+      }
+    ],
+    "stopTimeoutWasReconciled": {
+      "browserClose": 0,
+      "wrapper": "ETIMEDOUT waiting for docker stop --timeout12; outcome was uncertain until reconciled",
+      "retried": false,
+      "reconciledDockerEmpty": true,
+      "reconciledWebExit": 0
+    },
+    "hostGui34645": [
+      "LISTEN 0      511                      127.0.0.1:34645      0.0.0.0:*    users:((\"deepseek-harnes\",pid=2320341,fd=58))                                            "
+    ]
+  },
+  "userProfileAction": "None by this reviewer; Lead separately owns actual applied profile update and HOME comparison"
+}

@@ -1,0 +1,556 @@
+{
+  "observedAt": "2026-11-05T03:45:55.677Z",
+  "releaseSha256": "068964c6ed1c831b3ffbd9a380a09a1499f0352fc8f4294884f3bb1726b02b87",
+  "allFinalSourceBytesStillExact": true,
+  "baseline021StillExact": true,
+  "sourceLocalLinks": {
+    "files": 21,
+    "links": 177,
+    "missing": []
+  },
+  "validation": {
+    "args": [
+      "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+      "--state-root",
+      "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+      "--change",
+      "keystone-user-workbench",
+      "--strict-layout",
+      "--status",
+      "--json"
+    ],
+    "exit": 0,
+    "result": {
+      "repo_root": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+      "summary": {
+        "validated_changes": 1,
+        "errors": 0,
+        "warnings": 0
+      },
+      "changes": [
+        {
+          "change_id": "keystone-user-workbench",
+          "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench",
+          "mode": "structured_proposal",
+          "artifacts": [
+            {
+              "path": "proposal.md",
+              "required": true,
+              "status": "present"
+            },
+            {
+              "path": "tasks/",
+              "required": true,
+              "status": "present"
+            },
+            {
+              "path": "README.md",
+              "required": true,
+              "status": "present"
+            },
+            {
+              "path": "specs/README.md",
+              "required": true,
+              "status": "present"
+            },
+            {
+              "path": "tasks.md",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "design.md",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "requirements.md",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "decisions/",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "reviews/",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "timeline/",
+              "required": false,
+              "status": "present"
+            },
+            {
+              "path": "specs/",
+              "required": false,
+              "status": "present"
+            }
+          ],
+          "missing_required": [],
+          "errors": [],
+          "warnings": [],
+          "next_action": "ready",
+          "expected_files": [
+            {
+              "path": "README.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "decisions/README.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "design.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "plan.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "proposal.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "requirements.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "research.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "reviews/README.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "reviews/materials/baseline-0.2.1.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/baseline-source.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-f3-counterproof-r02.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-final-docs.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-coverage.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-f3-correction-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-f3-counterproof.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-final-state.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-focus-probe.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-layout-validation-final.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-layout-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-owned-cleanup-result.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-owned-cleanup.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-package-check.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-probe-sources.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-probes.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-reads.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r02-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-candidate-probe.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-coverage.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-execution.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-final-state.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-inventory.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-package-check.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-reads-a.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-reads-b.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-reads-c.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-reads-d.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-reads.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r03-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-candidate-probe.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-coverage.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-equivalence-package.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-execution.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-inventory.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-reads-a.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-reads-b.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-reads.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-report-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-ordinary-r04-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-packet-r04.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-r04-runtime-equivalence.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/code-source-r04.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/current-profile-before-upgrade.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/current-profile-install-receipt.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/current-profile-live-runtime.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/current-profile-postinstall.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/current-profile-preinstall.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/design-review-r01-decision.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/design-review-r01-reads.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/design-review-r01-source.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/design-review-r01-validation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/file-access-contract.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/file-access-r03-clarification.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/material-history-relocation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/package-candidate-r04.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-prep-driver.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-task36-r02-reader-failure.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-task36-r03-technical.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-task41-r04-final.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-task41-r04-preparation.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/qa-task41-r04-startup.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/release-final.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/source-freeze-r04.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/ui-plan-contract.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/user-first-retest-evidence-r01.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/user-progress-retest-r01.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/user-progress-retest-validation-r01.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/materials/user-results-retest-r01.json",
+              "status": "expected",
+              "reason": "allowed Review Packet JSON material"
+            },
+            {
+              "path": "reviews/ordinary-code-r01.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "reviews/ordinary-design-r01.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "reviews/user-first-retest-r01.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "reviews/user-progress-retest-r01.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "reviews/user-results-retest-r01.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "specs/README.md",
+              "status": "expected",
+              "reason": "allowed file under allowed directory"
+            },
+            {
+              "path": "tasks.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "tasks/README.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            },
+            {
+              "path": "terminology.md",
+              "status": "expected",
+              "reason": "allowed file for mode"
+            },
+            {
+              "path": "timeline/README.md",
+              "status": "expected",
+              "reason": "allowed v2 managed directory file"
+            }
+          ],
+          "unexpected_files": [],
+          "execution_map": {
+            "exists": false,
+            "assignment_count": 0,
+            "active_assignment_count": 0,
+            "worktrees_checked": false
+          }
+        }
+      ]
+    }
+  },
+  "reviewFilesIncludingThisReceipt": 76,
+  "materialRelocation": {
+    "receipt": "material-history-relocation.json",
+    "files": 24,
+    "allByteStreamsExact": true,
+    "reviewMarkdownOnlyLinkTargetsChangedReversibly": true
+  },
+  "installedVersion": "0.3.0",
+  "allBusinessTablesAndOriginalOutputsExact": true,
+  "allRoleJobsCollectedAndOwnedResourcesEmpty": true,
+  "metadataNormalization": "Lead normalized completed design/code review frontmatter to reviewed and synchronized indexes/tasks; no opinions rewritten",
+  "notClaimed": "Production manual-refresh screenshot; unauthenticated401 retained as auth boundary"
+}

@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "installedRuntimeAndResourcesExact": true,
+  "requirement": {
+    "id": "requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+    "status": "delivered",
+    "revision": 18,
+    "version": 1
+  },
+  "aggregateExactExceptVerifiedOutputUriRelocation": true,
+  "tables": {
+    "history": {
+      "count": 18,
+      "exact": true
+    },
+    "requests": {
+      "count": 18,
+      "exact": true
+    }
+  },
+  "outputs": [
+    {
+      "attemptId": "attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f",
+      "sourceUri": "file:///home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.keystone/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+      "homeUri": "file:///home/scutech-yyh/.dsh/keystone/projects/requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2"
+    }
+  ],
+  "sourceSchema": 1,
+  "homeSchema": 2,
+  "sourcePreserved": true
+}

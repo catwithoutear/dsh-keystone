@@ -1,0 +1,44 @@
+{
+  "sourceSha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0",
+  "fidelity": "actual production helpers plus real in-memory SQLite/Engine; pure element-argument builder, no GUI or React lifecycle success claim",
+  "duplicateCandidates": {
+    "reproduced": true,
+    "validDistinctStoryIds": [
+      "story-0d4a9c42-56e6-4580-8a8d-298c5ccc2f46",
+      "story-6b8ade40-2b9f-418f-9aa7-4c9ff7627f24"
+    ],
+    "currentLabels": [
+      {
+        "value": "story-0d4a9c42-56e6-4580-8a8d-298c5ccc2f46",
+        "label": "同名交付 · 待开展"
+      },
+      {
+        "value": "story-6b8ade40-2b9f-418f-9aa7-4c9ff7627f24",
+        "label": "同名交付 · 待开展"
+      }
+    ],
+    "previousLabels": [
+      "同名交付 · 待开展 · story-0d4a9c42…cc2f46",
+      "同名交付 · 待开展 · story-6b8ade40…627f24"
+    ],
+    "cause": "referenceLabel removes the only stable distinguishing suffix and SchemaField replaces unique choices with these labels"
+  },
+  "staleWaitingStage": {
+    "reproduced": true,
+    "stageStatus": "waiting_confirmation",
+    "currentCheckpointCount": 0,
+    "attentionCount": 0,
+    "displayedAbsence": "此范围当前未登记待处理事项。",
+    "exactOldDecisionRefusal": "STALE_REPORT",
+    "cause": "record_verification increases evidence version without leaving waiting_confirmation; the overview counts only current checkpoints"
+  },
+  "relativePathQuestion": {
+    "classification": "needs owner contract clarification",
+    "artifactLocation": {
+      "kind": "file",
+      "path": "reports/result.txt"
+    },
+    "observedCall": "raw relative path is passed with the current viewer SessionId; official Host resolves it under that viewer header cwd, not the selected project binding",
+    "notExecuted": "No actual filesystem or browser read for the cross-workspace relative-path case"
+  }
+}

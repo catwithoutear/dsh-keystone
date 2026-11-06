@@ -1,0 +1,59 @@
+{
+  "database": "/home/scutech-yyh/.dsh/keystone/keystone.sqlite",
+  "backup": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-experience-delivery/before-upgrade.sqlite",
+  "backupSha256": "bda5e0b70c72b39ea7168b00bb2ad4e3e4ecdf83988a025493dbc270a59ffbc9",
+  "schema": 2,
+  "quickCheck": "ok",
+  "tables": {
+    "history": {
+      "count": 18,
+      "sha256": "5285a6b2ce981d3d5d9b5029bfddbcf6c4ab0cf12ae1d543cc6362a56ac32cc7"
+    },
+    "imports": {
+      "count": 1,
+      "sha256": "3b0650c709de4201d063acfd4fcd73640a8af75cd3081658a439cdef2361585c"
+    },
+    "projects": {
+      "count": 1,
+      "sha256": "d5f7b4a8c79bc5949484eeac9d1b7a9820852f78cde3ceaf3ca417a4cf425f73"
+    },
+    "requests": {
+      "count": 18,
+      "sha256": "b11de90ca485abee09cd3c4032fd4ddf89e487b4a159f8770023967af7d18745"
+    },
+    "requirements": {
+      "count": 1,
+      "sha256": "785bc5a393e01f0c0996f9646dadf20e0ba3a29fb13aef7a46a16e2c8e6a04cf"
+    },
+    "sqlite_sequence": {
+      "count": 1,
+      "sha256": "fb43a2aff1d003f1736b22dac7249a5a73b3abd9816e5d04cc316b05b1858c85"
+    }
+  },
+  "requirements": [
+    {
+      "id": "requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+      "revision": 18,
+      "version": 1,
+      "status": "delivered",
+      "leaderSessionId": "session-488d998b-d9da-408d-b765-11f747c5eb7f"
+    }
+  ],
+  "projects": [
+    {
+      "id": "requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+      "workspace_root": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+      "data_path": "/home/scutech-yyh/.dsh/keystone/projects/requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7",
+      "mode": "home"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/home/scutech-yyh/.dsh/keystone/projects/requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2"
+    }
+  ],
+  "phase": "before 0.2.1 profile update",
+  "source": "SQLite online backup; no profile/auth/sessionstore copied"
+}

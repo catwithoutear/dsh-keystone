@@ -1,0 +1,142 @@
+{
+  "archiveSha256": "50165feb6d2124183510cf3911759dfb15d7e140a41309c67be9eeefa769f032",
+  "members": 22,
+  "rawEqualMembers": 21,
+  "manifestSemanticEqual": true,
+  "results": [
+    {
+      "path": "client.js",
+      "rawEqual": true,
+      "packedBytes": 245599,
+      "localBytes": 245599
+    },
+    {
+      "path": "src/config.js",
+      "rawEqual": true,
+      "packedBytes": 1719,
+      "localBytes": 1719
+    },
+    {
+      "path": "src/contracts.js",
+      "rawEqual": true,
+      "packedBytes": 17382,
+      "localBytes": 17382
+    },
+    {
+      "path": "src/engine.js",
+      "rawEqual": true,
+      "packedBytes": 68111,
+      "localBytes": 68111
+    },
+    {
+      "path": "src/errors.js",
+      "rawEqual": true,
+      "packedBytes": 425,
+      "localBytes": 425
+    },
+    {
+      "path": "src/git.js",
+      "rawEqual": true,
+      "packedBytes": 8076,
+      "localBytes": 8076
+    },
+    {
+      "path": "index.js",
+      "rawEqual": true,
+      "packedBytes": 1334,
+      "localBytes": 1334
+    },
+    {
+      "path": "src/runtime.js",
+      "rawEqual": true,
+      "packedBytes": 23620,
+      "localBytes": 23620
+    },
+    {
+      "path": "src/service.js",
+      "rawEqual": true,
+      "packedBytes": 19756,
+      "localBytes": 19756
+    },
+    {
+      "path": "src/storage.js",
+      "rawEqual": true,
+      "packedBytes": 27775,
+      "localBytes": 27775
+    },
+    {
+      "path": "src/store.js",
+      "rawEqual": true,
+      "packedBytes": 21118,
+      "localBytes": 21118
+    },
+    {
+      "path": "src/templates.js",
+      "rawEqual": true,
+      "packedBytes": 2794,
+      "localBytes": 2794
+    },
+    {
+      "path": "src/tools.js",
+      "rawEqual": true,
+      "packedBytes": 10685,
+      "localBytes": 10685
+    },
+    {
+      "path": "locale/en.json",
+      "rawEqual": true,
+      "packedBytes": 34213,
+      "localBytes": 34213
+    },
+    {
+      "path": "package.json",
+      "rawEqual": false,
+      "semanticEqual": true,
+      "packedBytes": 1308,
+      "localBytes": 1289
+    },
+    {
+      "path": "locale/zh.json",
+      "rawEqual": true,
+      "packedBytes": 31854,
+      "localBytes": 31854
+    },
+    {
+      "path": "README.md",
+      "rawEqual": true,
+      "packedBytes": 7342,
+      "localBytes": 7342
+    },
+    {
+      "path": "docs/requirements.md",
+      "rawEqual": true,
+      "packedBytes": 47032,
+      "localBytes": 47032
+    },
+    {
+      "path": "docs/usage.md",
+      "rawEqual": true,
+      "packedBytes": 11434,
+      "localBytes": 11434
+    },
+    {
+      "path": "docs/verification.md",
+      "rawEqual": true,
+      "packedBytes": 4804,
+      "localBytes": 4804
+    },
+    {
+      "path": "icon.svg",
+      "rawEqual": true,
+      "packedBytes": 408,
+      "localBytes": 408
+    },
+    {
+      "path": "cordis.patch.yml",
+      "rawEqual": true,
+      "packedBytes": 71,
+      "localBytes": 71
+    }
+  ],
+  "interpretation": "Identity/consumer packaging check only; does not prove runtime or user success"
+}

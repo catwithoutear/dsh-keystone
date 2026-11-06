@@ -1,0 +1,111 @@
+{
+  "task": "task-38",
+  "reviewer": "recovery-reviewer",
+  "role": "原首次普通用户角色：独立实际规划保存复测",
+  "method": "角色模拟；仅当前中文UI、正常控件、本人截图和保存回显；不是人类招募研究、源码审查或后端独立验证",
+  "businessIntent": "为下周团队周会安排简明议程和待确认问题清单，并实际保存为普通规划",
+  "environment": {
+    "candidateLabelFromRoot": "R04",
+    "containerUsed": "keystone-uwb-task41-user-first-r04",
+    "browserSessionFromRoot": "keystone-uwb-user-first-r04",
+    "driver": ".cache/docker-workbench/user-workbench/driver.mjs",
+    "callerShownByUi": "session-ccd4dfe6-cbd1-4b9d-a476-c46b5695e9f6",
+    "language": "中文",
+    "viewportObserved": "1440x900 desktop light",
+    "installationOrSourceVerifiedByThisRole": false,
+    "serviceOwner": "task41; reviewer did not stop, restart or extend TTL"
+  },
+  "result": {
+    "actualPlanningSubmissionConfirmedInUi": true,
+    "businessSubmitClicks": 1,
+    "projectId": "requirement-c55c72d7-3653-4999-8d2b-d2ad13908031",
+    "idSource": "保存后页面的技术信息：工程ID",
+    "title": "下周团队周会：简明议程和待确认问题",
+    "uiTransactionVersion": 1,
+    "createdTimeShownByUi": "2026-11-05T02:29:20.097Z",
+    "updatedTimeShownByUi": "2026-11-05T02:29:20.098Z",
+    "uiOverallStatus": "推进中",
+    "stageStatesShownByUi": [
+      {"title":"明确需求","status":"未开始"},
+      {"title":"制定方案","status":"未开始"},
+      {"title":"交付成果","status":"未开始"}
+    ],
+    "acceptedTaskCountShown": "0 / 0",
+    "plannedDeliveryCountShown": 0,
+    "existingResultMessage": "此范围尚未登记成果记录。计划要交的内容可在计划交付中查看。",
+    "optionalTaskCreated": false,
+    "browserStoppedByReviewer": true,
+    "noUnsentDraftAtEnd": true,
+    "backendDataReadByReviewer": false,
+    "rootNotifiedForPreservationAndCleanup": true
+  },
+  "savedContentCheckedInUi": {
+    "goal": "准备一页简明议程和一份待确认问题清单，让参会人会前清楚讨论顺序和需要确认的事项。",
+    "scope": "收集待讨论议题；按团队进展、阻碍和下周安排整理议程；列出会议时间、参会人员、需拍板事项等尚待确认的问题。",
+    "nonGoals": ["不发送会议邀请、不替团队作决定、不开展会后执行工作。"],
+    "acceptance": ["有一份可阅读的一页议程和待确认问题清单；清单明确区分建议与待确认事项，不把未确认内容当成结论。"],
+    "qualityChecks": ["会前逐条核对议题是否遗漏、顺序是否清楚；检查每个待确认问题是否说明要确认什么。"],
+    "policyLabel": "每个阶段由用户决定",
+    "deliveryTypeChosen": "文档或文件",
+    "deliveryTargetText": "下周团队周会-议程和待确认问题.md（拟交付文档）",
+    "deliveryTargetWasUnderstoodWithoutGuess": false,
+    "whatWasSavedInUserWords": "关于周会准备要做什么、边界、怎样确认和打算交成什么的规划工程；不是已经完成的议程或已生成文档",
+    "nextVisibleActions": ["查看推进安排", "查看工作任务"],
+    "whatWasNotAssumed": ["真实参会名单已确定", "团队决定已作出", "会议邀请已发送", "议程文档已生成或可下载"]
+  },
+  "observedRoute": [
+    {"step":1,"action":"先截取和实读首页，再取snapshot","observation":"蓝色新建工程为自然入口；卡片写计划交付，未当成已有成果数量","image":"own-r04-01-home.png"},
+    {"step":2,"action":"打开新建工程，等待表单加载，再读UI解释和问题","observation":"用工程把期望结果、工作安排和确认依据放在一起；普通问题与周会准备可以对应","image":"own-r04-03-plan-fields.png"},
+    {"step":3,"action":"按普通问题填写六项内容；第一次click第一种确认方式，并选择文档或文件","observation":"内容保留，交付方式选中，但radio快照checked=false，截图也未选中","image":"own-r04-04-policy-delivery.png"},
+    {"step":4,"action":"正常check第一种确认方式","observation":"checked=true且截图实心圆点；原因未知，不抹掉前一次未生效","image":"own-r04-05-policy-checked.png"},
+    {"step":5,"action":"阅读交付区域和空目标字段","observation":"没有让我理解目标或引用应该填什么的可见例子；只按拟交付名称理解","image":"own-r04-06-delivery-prompt.png"},
+    {"step":6,"action":"填拟交付文档名并再次核对策略/表单","observation":"字段为计划名称，确认方式已选中；没有假称文件已存在","image":"own-r04-07-ready-to-save.png"},
+    {"step":7,"action":"点击一次表单内新建工程","observation":"先看到正在提交及禁用控件；随后表单关闭并进入新工程近况；未重复新建"},
+    {"step":8,"action":"读新工程近况与保存后的标题/状态","observation":"操作已记录；自己的标题与目标；阶段全未开始、无已登记成果","image":"own-r04-08-saved-plan.png"},
+    {"step":9,"action":"展开目标与验收条件核对内容；展开技术信息仅取ID/事务版本","observation":"内容/生效策略/拟交付名称回显，工程ID与事务版本可见；未靠JSON学习完成业务","image":"own-r04-09-saved-details.png"},
+    {"step":10,"action":"点一次查看工作任务后取即时snapshot","observation":"工具Done，但即时快照仍工程近况；未等待确认后续导航结果或新增可选任务，原因未知"},
+    {"step":11,"action":"明确停止浏览并向Root交回ID与最后UI状态","observation":"交技术员保全/清理，不自行停止服务或延长TTL"}
+  ],
+  "fiveDimensions": [
+    {"dimension":"直观易操作","judgment":"主体直接看懂；局部需猜","basis":"普通问题和表单解释支持实际保存；目标或引用仍靠猜拟交付名称；radio需再次明确勾选"},
+    {"dimension":"颜色亲和与状态指引","judgment":"分区/行动强调直接看懂；状态需读字","basis":"蓝色主行动、浅蓝解释、青绿/蓝/浅绿近况卡温和且便于分区；空成果卡仍绿，不能由绿色推定成功"},
+    {"dimension":"当前工程进度","judgment":"当前新规划状态直接看懂；总括词有歧义","basis":"三个阶段未开始、任务0/0、尚无成果；阶段/验收/工程交付分别记录；推进中不等于已执行，不算百分比"},
+    {"dimension":"核心重点与第一步","judgment":"主要入口/近况结构直接看懂；可选下一步反馈未知","basis":"新建工程蓝色入口与问题式近况清楚；查看工作任务这一次即时导航未确认"},
+    {"dimension":"保存和取得结果","judgment":"规划保存直接看懂；真实成果获取未覆盖","basis":"新标题/输入内容/策略/新ID回显；页面明确无成果，未以文件名和获取入口可见冒充议程已生成或下载"}
+  ],
+  "remainingObservations": [
+    {"id":"UF-R1","classification":"需猜","text":"目标或引用没有清楚的普通文档填写例子，我猜为拟交付名称；保存成功不消除前置猜测"},
+    {"id":"UF-R2","classification":"未知","text":"radio第一次click返回Done但未选中，后正常check成功；未诊断工具或产品根因"},
+    {"id":"UF-R3","classification":"需猜","text":"已填文档目标，但近况计划交付0项；保存详情有该名称，没有丢失证据，未访问计划交付页解释统计关系"},
+    {"id":"UF-R4","classification":"未知/未覆盖","text":"查看工作任务点击后即时snapshot未切换；没有等延迟结果或新增任务，不宣称其全链成功或某段必坏"}
+  ],
+  "boundaries": {
+    "sourceSchemaFixtureOrOtherRoleUsedForAnswers": false,
+    "advancedJsonEditingOpened": false,
+    "jsonLearnedOrParsedToChooseBusinessAnswers": false,
+    "technicalInfoUsedOnlyForTraceId": true,
+    "stageStartOrModelExecutionClicked": false,
+    "approvalOrLeaderTransferClicked": false,
+    "profileModified": false,
+    "realResultGeneratedOrDownloaded": false,
+    "darkMobileConcurrencyOrAllPoliciesTested": false,
+    "recruitedHumanOrTimingScoreClaimed": false,
+    "backendNoExecutionGuaranteeClaimed": false
+  },
+  "toolNotes": [
+    "Browser命令均通过Root指定的wrapper与独立container，PNG通过extract-png取回本角色目录。",
+    "反复出现download-path ignored because daemon already running的提示；没有关闭/重启daemon，截图提取成功。",
+    "文档launcher harness-change-doc 在当前PATH不可用（exit127）；检索技能目录及常用launcher路径未找到，未更改安装，只手工补已helper创建的授权模板及JSON。"
+  ],
+  "imageDirectory": ".cache/docker-workbench/user-workbench/user-first",
+  "imagesActuallyRead": [
+    {"file":"own-r04-01-home.png","bytes":64059,"sha256":"927b61464fa485fba5ab288922cef1062f949bd69d9402fac6cc49b9835b6010"},
+    {"file":"own-r04-03-plan-fields.png","bytes":109088,"sha256":"6f4412c2d2610dced9ff2708373971c1ec89088f14b278db7cb6cffc384fb47a"},
+    {"file":"own-r04-04-policy-delivery.png","bytes":117597,"sha256":"0d1970148563ce730e3253fa7c99b67be16ec0740bb07a943ab76eb3d2292a72"},
+    {"file":"own-r04-05-policy-checked.png","bytes":117722,"sha256":"7b830e2fb8a2ff13d5786f6a71886a828ceeabe6f98d80a6305e9756aae859f3"},
+    {"file":"own-r04-06-delivery-prompt.png","bytes":94576,"sha256":"4db2e69080a2d447619a3ef6b7079794cdd9ae19fa0f9df4746f411502a02775"},
+    {"file":"own-r04-07-ready-to-save.png","bytes":100697,"sha256":"a00e6fabd445bf6c35e0f9f1900cedf88a666ed5d8eb0aa7a7cb148a8a08c4d4"},
+    {"file":"own-r04-08-saved-plan.png","bytes":115667,"sha256":"a40cd97f312f5f8530291a5b49080e8f20fa2bb3d7ce69134e359d5d60eaa88d"},
+    {"file":"own-r04-09-saved-details.png","bytes":146617,"sha256":"f5061be1114cd0154d83656f27fdc80ff27f720b7472ec3d884254c7eb672a4f"}
+  ]
+}

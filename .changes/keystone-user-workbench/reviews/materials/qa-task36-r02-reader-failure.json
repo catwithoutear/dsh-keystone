@@ -1,0 +1,80 @@
+{
+  "artifact": "qa-runtime-failure-material",
+  "task": "task-36",
+  "candidate": "R02",
+  "status": "product_failure_reader_main_path_not_passed",
+  "package": {
+    "sha256": "50165feb6d2124183510cf3911759dfb15d7e140a41309c67be9eeefa769f032",
+    "bytes": 162597,
+    "members": 22,
+    "clientSha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0",
+    "clientBytes": 245599,
+    "installedIdentity": ".cache/docker-workbench/user-workbench/shared-evidence/r02-installed-identity.json"
+  },
+  "environment": {
+    "name": "keystone-uwb-task36-tech-r02-delivered",
+    "containerId": "ddeda498dfdfc71b25318b484bbfe9a6cc45096a56fc35ceede4aee98265822b",
+    "managedJob": "bash-cb87b69a5def467d",
+    "browserSession": "keystone-uwb-technical",
+    "startedAt": "2026-11-04T17:30:43.085310858Z",
+    "network": "none",
+    "privateOriginalHomeTmpfs": true,
+    "ownedEmptyOriginalWorkspace": true,
+    "production34645Touched": false
+  },
+  "actualUi": {
+    "language": "zh",
+    "viewport": "1440x900",
+    "theme": "light",
+    "callerFromRealUiTechnicalInformation": "session-087d47ab-cfa1-497a-94c9-0118cc47fda6",
+    "savedProjectLeaderNotUsedAsCaller": "session-488d998b-d9da-408d-b765-11f747c5eb7f",
+    "modeBanner": "你正在查看这个工程",
+    "mutationButtonsDisabled": true,
+    "selectedDefaultView": "工程近况",
+    "resultBusinessContentBeforeTechnicalMetadata": true,
+    "target": "原生只读烟测 · 执行结果 / 预览文件内容",
+    "action": "one actual native button click",
+    "observedUserMessage": "未能读取或准备该文件。请核对当前会话的文件读取权限或重试；原始原因见技术信息。",
+    "observedTechnicalMessage": "cannot get property \"remote.workspaceFiles\" without inject",
+    "classification": "product Cordis Client namespace injection failure before filesystem read; not a missing file, permission denial or operator byte transfer failure",
+    "preview": "failed",
+    "nativeDownload": "not run; dependent reader path failed"
+  },
+  "evidence": {
+    "failureSnapshot": ".cache/docker-workbench/user-workbench/shared-evidence/r02-preview-failure.snapshot.txt",
+    "failurePng": ".cache/docker-workbench/user-workbench/shared-evidence/r02-preview-failure.png",
+    "failurePngSha256": "67a7a93a8e6e543fb84435c2fbd0079c89066050aa8a3ff8363d989d571cf2ce",
+    "callerAndFailure": ".cache/docker-workbench/user-workbench/shared-evidence/r02-current-caller-and-failure.snapshot.txt",
+    "overviewPng": ".cache/docker-workbench/user-workbench/shared-evidence/r02-delivered-overview-1440-light.png",
+    "overviewSnapshot": ".cache/docker-workbench/user-workbench/shared-evidence/r02-delivered-overview-1440-light.snapshot.txt"
+  },
+  "preservation": {
+    "baseline": ".cache/docker-workbench/user-workbench/shared-evidence/r02-delivered-fixture-baseline-tables.json",
+    "liveAfterFailure": ".cache/docker-workbench/user-workbench/shared-evidence/r02-data-after-reader-failure.json",
+    "allBusinessTableRowFingerprintsEqual": true,
+    "schema": 2,
+    "quickCheck": "ok",
+    "revision": 18,
+    "distinctOriginalOutputFiles": 1,
+    "outputBytes": 354,
+    "outputSha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+    "artifactRecords": 2
+  },
+  "operatorIssuesSeparateFromProduct": [
+    "CLI wait --state hidden was interpreted as loading a state file and failed; actual tab state was inspected, then the same private launch page was reopened. Read-only wait --fn was used afterwards. No business action was repeated.",
+    "Two real buttons share the 拱心石 label after current-session creation; strict setup helper refused ambiguity before clicking. An observed global-panel ref was then used; no duplicate session creation.",
+    "Repeated global --download-path on an already running browser prints an ignored-option warning; no claim that this warning caused the product injection failure."
+  ],
+  "boundaries": {
+    "clientOrHostPatched": false,
+    "domCssBootOrApiResponseReplaced": false,
+    "fixtureUsedAsDownloadedResult": false,
+    "sqlStateGenerated": false,
+    "leaderTransferredOrImpersonated": false,
+    "modelExecution": false,
+    "roleTtlStarted": false,
+    "roleDirectoriesWritten": false,
+    "readerDependentWorkPausedForOriginalAuthor": true,
+    "independentLayoutSamplingMayContinue": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r01.tgz",
+  "version": "0.2.1",
+  "sha256": "173ff2b2041195d431eb4e15f9e4193848da7ec836c3d720ef1eddca77194360",
+  "bytes": 142939,
+  "files": 22,
+  "runtimeResourcesAndDocumentsMatchFrozenSource": true,
+  "manifestComparison": "semantic",
+  "documentation": "Candidate retains previous release usage/verification; final evidence update and documentation-only repack will receive a new SHA."
+}

@@ -1,0 +1,171 @@
+{
+  "observedAt": "2026-11-05T02:05:59.199Z",
+  "r03ClientSha256": "2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+  "r04ClientSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+  "allClientBytesExceptReferenceChoicesEqual": true,
+  "allReaderDIBootstrapLifecycleCSSUnchanged": true,
+  "otherRawPackageMembersEqualR03": 20,
+  "manifestSemanticEqualR03": true,
+  "archive": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.3.0-candidate-r04.tgz",
+    "sha256": "1fee7e833dd990d59936a22e121470eb271cd3ab15d8a9618e786bf75cd2cde5",
+    "bytes": 164700,
+    "members": 22,
+    "currentRawEqual": 21
+  },
+  "targets": [
+    {
+      "file": "client.js",
+      "r03Exact": true,
+      "changed": true
+    },
+    {
+      "file": "locale/en.json",
+      "r03Exact": true,
+      "changed": false
+    },
+    {
+      "file": "locale/zh.json",
+      "r03Exact": true,
+      "changed": false
+    },
+    {
+      "file": "test/client-data.test.js",
+      "r03Exact": true,
+      "changed": true
+    },
+    {
+      "file": "package.json",
+      "r03Exact": true,
+      "changed": false
+    },
+    {
+      "file": "README.md",
+      "r03Exact": true,
+      "changed": false
+    },
+    {
+      "file": "docs/usage.md",
+      "r03Exact": true,
+      "changed": false
+    },
+    {
+      "file": "docs/verification.md",
+      "r03Exact": true,
+      "changed": false
+    }
+  ],
+  "members": [
+    {
+      "file": "client.js",
+      "bytes": 250376,
+      "sha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1"
+    },
+    {
+      "file": "src/config.js",
+      "bytes": 1719,
+      "sha256": "1ec2ed3025869060d5a497e2e21c0364c43eab0553c60d34e9b5ffc7aaf8077f"
+    },
+    {
+      "file": "src/contracts.js",
+      "bytes": 17382,
+      "sha256": "501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28"
+    },
+    {
+      "file": "src/engine.js",
+      "bytes": 68111,
+      "sha256": "18cc7e1c91439c1bfe14068425912605019977e6f2dd4f4e9326bd145abfbe80"
+    },
+    {
+      "file": "src/errors.js",
+      "bytes": 425,
+      "sha256": "00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396"
+    },
+    {
+      "file": "src/git.js",
+      "bytes": 8076,
+      "sha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141"
+    },
+    {
+      "file": "index.js",
+      "bytes": 1334,
+      "sha256": "42097cb914e1cabbf9af88cb090cbb85521f227b8d4933115bab6996aa6ebec8"
+    },
+    {
+      "file": "src/runtime.js",
+      "bytes": 23620,
+      "sha256": "5ad6e5bada3294f48adf9febbdba7ece5ca9acf33affa2586a8294d68d82188a"
+    },
+    {
+      "file": "src/service.js",
+      "bytes": 19756,
+      "sha256": "440552183db4ea76933fafe79afd023f1bb46e4990f1b2d7d1854bdf416fe737"
+    },
+    {
+      "file": "src/storage.js",
+      "bytes": 27775,
+      "sha256": "1b34d43daf88ff50f072c0578edd9d6d5aad670fe702d84411c704a7fffd3f3b"
+    },
+    {
+      "file": "src/store.js",
+      "bytes": 21118,
+      "sha256": "c02545f63b467ebcfb10f1f7e5c5c370e44574df2f58de0889c6cb31b1d0cfb7"
+    },
+    {
+      "file": "src/templates.js",
+      "bytes": 2794,
+      "sha256": "77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6"
+    },
+    {
+      "file": "src/tools.js",
+      "bytes": 10685,
+      "sha256": "96aca126a91be84543d52f794d757369e95bff6b2302c646b9517a4b2b1df24f"
+    },
+    {
+      "file": "locale/en.json",
+      "bytes": 34793,
+      "sha256": "2f64b175b91d141a0d934534beed6213d4c30706aec0cc9dc3467bdc916c1d43"
+    },
+    {
+      "file": "package.json",
+      "bytes": 1308,
+      "sha256": "b0afaa52ad1ef4be61156b42227a380e23fad01e60e9b20037617493b671734a"
+    },
+    {
+      "file": "locale/zh.json",
+      "bytes": 32438,
+      "sha256": "0d88f9d9842c62e7d878c5ffddb14644d053e138cf5e29730e68b8e0b9c3fc57"
+    },
+    {
+      "file": "README.md",
+      "bytes": 7342,
+      "sha256": "9b6b8b858ec4b6133c96b289305204a891fcb2a38ad39e3e67e2df28393fa11d"
+    },
+    {
+      "file": "docs/requirements.md",
+      "bytes": 47032,
+      "sha256": "961a682f1e1a4a1376db92c98aacff4a54406bd01da544ddb65404b6ba443801"
+    },
+    {
+      "file": "docs/usage.md",
+      "bytes": 11619,
+      "sha256": "58e122334b664414273d96d0b58ce6c24da4679d80beec78d41421c2e50f8e0d"
+    },
+    {
+      "file": "docs/verification.md",
+      "bytes": 5934,
+      "sha256": "587770c901562ca0a727f3dbcba0faccfbd368c1c8df48c738b97919e91eb10f"
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 408,
+      "sha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4"
+    },
+    {
+      "file": "cordis.patch.yml",
+      "bytes": 71,
+      "sha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac"
+    }
+  ],
+  "notAR04BrowserRun": true
+}

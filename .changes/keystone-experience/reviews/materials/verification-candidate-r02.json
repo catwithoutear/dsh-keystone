@@ -1,0 +1,91 @@
+{
+  "owner": "ux-scout",
+  "task": "task-22",
+  "revision": "r02-final",
+  "node": "v24.21.0",
+  "startedAt": "2026-11-04T08:09:48.959Z",
+  "finishedAt": "2026-11-04T08:09:50.526Z",
+  "changedFiles": [
+    "client.js",
+    "test/client-data.test.js"
+  ],
+  "files": [
+    {
+      "path": "client.js",
+      "bytes": 191707,
+      "sha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 25293,
+      "sha256": "1c28302681a4014bab11ff52400122465bf30e50773e576a987e45da9d9ac761"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 23519,
+      "sha256": "647fc4649c086d0a6d5465b2ab1b9ffeef541ad5a31fb25eabb0e9d699a6166e"
+    },
+    {
+      "path": "test/client-data.test.js",
+      "bytes": 19592,
+      "sha256": "71c8382576826668f5513dfa762d93edf9ff500ebd323f7cabc319f2be212dbb"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1289,
+      "sha256": "f5145f3c58d7a7796ddda138646dda9c0317972a13f07742d270496b2cfaf103"
+    }
+  ],
+  "runs": [
+    {
+      "label": "static",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "scripts/check.mjs"
+      ],
+      "status": 0,
+      "signal": null,
+      "stdout": {
+        "path": "static.stdout.log",
+        "bytes": 179,
+        "sha256": "6ea52ba08b98d1b63c02c880c1145f3b2b38655d88877f76dc9f70eeaaa78a72"
+      },
+      "stderr": {
+        "path": "static.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "helpers",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "test/client-data.test.js"
+      ],
+      "status": 0,
+      "signal": null,
+      "stdout": {
+        "path": "helpers.stdout.log",
+        "bytes": 2773,
+        "sha256": "495c15902c9768dea5594b919913241fc1dcf4ed60a547074b403f942662df9d"
+      },
+      "stderr": {
+        "path": "helpers.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "validationScope": "Static checks and 26 actual Client helper regressions: prior 25 retained plus one selected cancelled Story scope case with real bilingual strings. Prior full 198-test evidence retained; no unnecessary full-suite rerun for these Client projections.",
+  "priorFullValidation": "../freeze-r01/verification.json",
+  "guiNotTestedHere": true,
+  "rawEvidenceRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-experience-ui/freeze-r02-final",
+  "sourceFreeze": {
+    "client.js": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93",
+    "locale/en.json": "1c28302681a4014bab11ff52400122465bf30e50773e576a987e45da9d9ac761",
+    "locale/zh.json": "647fc4649c086d0a6d5465b2ab1b9ffeef541ad5a31fb25eabb0e9d699a6166e",
+    "test/client-data.test.js": "71c8382576826668f5513dfa762d93edf9ff500ebd323f7cabc319f2be212dbb",
+    "package.json": "f5145f3c58d7a7796ddda138646dda9c0317972a13f07742d270496b2cfaf103"
+  }
+}

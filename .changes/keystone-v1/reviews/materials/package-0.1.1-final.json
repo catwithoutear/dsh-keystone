@@ -1,0 +1,246 @@
+{
+  "format": "release-package-verification",
+  "version": 1,
+  "node": "v24.21.0",
+  "command": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/pnpm/bin/pnpm.mjs",
+    "pack",
+    "--pack-destination",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist"
+  ],
+  "pack": {
+    "exitCode": 0,
+    "stdout": "package: dsh-keystone@0.1.1\nTarball Contents\nclient.js\ncordis.patch.yml\ndocs/requirements.md\ndocs/usage.md\ndocs/verification.md\nicon.svg\nindex.js\nlocale/en.json\nlocale/zh.json\npackage.json\nREADME.md\nsrc/contracts.js\nsrc/engine.js\nsrc/errors.js\nsrc/git.js\nsrc/runtime.js\nsrc/service.js\nsrc/store.js\nsrc/templates.js\nsrc/tools.js\nTarball Details\n/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.1.1.tgz\n",
+    "stderr": ""
+  },
+  "archive": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.1.1.tgz",
+    "bytes": 110884,
+    "sha256": "c730bc249c8466e36219ebbc170a833e2d39ee84e30c7eeac5e5856d51a260c7",
+    "fileCount": 20
+  },
+  "retainedCandidate": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.1.1-pre-docs-r06.tgz",
+    "bytes": 108094,
+    "sha256": "01f1848f7366aae2ec2d8304c1b1ef62c489650f8f80e38b522b44f27be38c82"
+  },
+  "frozenSource": {
+    "path": ".changes/keystone-v1/reviews/materials/release-code-source-r06.json",
+    "digest": "sha256:6d8cf87801dc955cbd899396bd7d6cc81fcf2a231a9bfb6471f8206fd80ee21e",
+    "fileCount": 25,
+    "allShaAndBytesMatch": true
+  },
+  "installed": {
+    "path": "/home/scutech-yyh/.dsh/profiles/desktop/node_modules/dsh-keystone",
+    "version": "0.1.1",
+    "runtimeFilesChecked": 15,
+    "runtimeByteIdentical": true
+  },
+  "manifest": {
+    "semanticMatch": true,
+    "formattingNormalizedBy": "pnpm",
+    "canonicalSemanticSha256": "556a639df906d2668b363a52ca795512eb5028b3576a61535067f3f564d78d9c",
+    "packedCanonicalSemanticSha256": "556a639df906d2668b363a52ca795512eb5028b3576a61535067f3f564d78d9c",
+    "installedCanonicalSemanticSha256": "556a639df906d2668b363a52ca795512eb5028b3576a61535067f3f564d78d9c",
+    "sourceByteSha256": "09760102856883743319d3478a7bdeece7f13e00b3f0d3a80cfed9bc4d6cafc6",
+    "packedByteSha256": "6c46eca2fde5cb866d02d069d3393c83d597e7b45936d1540434e85ae93939ea"
+  },
+  "changedPackedFiles": [
+    "README.md",
+    "docs/usage.md",
+    "docs/verification.md"
+  ],
+  "files": [
+    {
+      "path": "client.js",
+      "category": "runtime",
+      "bytes": 129929,
+      "sha256": "563d371b4a94a7583702988e84ca9702d004bf831ff95cfe74ca185e9ff80d4c",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/contracts.js",
+      "category": "runtime",
+      "bytes": 17382,
+      "sha256": "501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/engine.js",
+      "category": "runtime",
+      "bytes": 68064,
+      "sha256": "f3d058e6b7f4bda6826347399635cb0b2dac5c688a24098b5966693b17104eeb",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/errors.js",
+      "category": "runtime",
+      "bytes": 425,
+      "sha256": "00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/git.js",
+      "category": "runtime",
+      "bytes": 8076,
+      "sha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "index.js",
+      "category": "runtime",
+      "bytes": 1093,
+      "sha256": "a35ebec52291ce84f78bb8de3855e59b34439421a9032310551a4d316109c908",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/runtime.js",
+      "category": "runtime",
+      "bytes": 23503,
+      "sha256": "e78161aa7472b6e7cd1428e85819ccd9918134678c548ccd9550629b93b1bb45",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/service.js",
+      "category": "runtime",
+      "bytes": 16957,
+      "sha256": "77988c54457c3ab690820bee0202225372a647cd0a9a1f747c71666c4d471ca2",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/store.js",
+      "category": "runtime",
+      "bytes": 11698,
+      "sha256": "b3d2370be664db1bbc5545e2e0955086f7f4015ac0537fb301641cf0fb74971a",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/templates.js",
+      "category": "runtime",
+      "bytes": 2794,
+      "sha256": "77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "src/tools.js",
+      "category": "runtime",
+      "bytes": 8628,
+      "sha256": "c76dc39da211f09ae6a4a0fb20898bb74a8c2507e55429d6fac478048a0865a6",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "locale/en.json",
+      "category": "runtime",
+      "bytes": 16388,
+      "sha256": "36e98ff6181957c5fc073a24967c6ed6e013b8c4872184f0a465e23c38a64f41",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "package.json",
+      "category": "manifest",
+      "bytes": 1086,
+      "sha256": "6c46eca2fde5cb866d02d069d3393c83d597e7b45936d1540434e85ae93939ea",
+      "sourceByteMatch": false,
+      "installedByteMatch": null
+    },
+    {
+      "path": "locale/zh.json",
+      "category": "runtime",
+      "bytes": 15285,
+      "sha256": "922dc08f70272ce7ff78709e3cf374c5f4c249f4617d89dd2b4952aa033d366a",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "README.md",
+      "category": "documentation",
+      "bytes": 4752,
+      "sha256": "c7d02a17f3c4651e615164802c7d9f8a1a89d8e1b1a0d518dc562bdc4a2655f5",
+      "sourceByteMatch": true,
+      "installedByteMatch": null
+    },
+    {
+      "path": "docs/requirements.md",
+      "category": "documentation",
+      "bytes": 47032,
+      "sha256": "961a682f1e1a4a1376db92c98aacff4a54406bd01da544ddb65404b6ba443801",
+      "sourceByteMatch": true,
+      "installedByteMatch": null
+    },
+    {
+      "path": "docs/usage.md",
+      "category": "documentation",
+      "bytes": 6194,
+      "sha256": "7394f6583fe5aca98eb7053fcc81787e2ced76f468cddd010775282fdce1f1ad",
+      "sourceByteMatch": true,
+      "installedByteMatch": null
+    },
+    {
+      "path": "docs/verification.md",
+      "category": "documentation",
+      "bytes": 8873,
+      "sha256": "4787a6c755e583cf60afb4a783cd124f6819d0f3c73705324bcd7f9091314487",
+      "sourceByteMatch": true,
+      "installedByteMatch": null
+    },
+    {
+      "path": "icon.svg",
+      "category": "runtime",
+      "bytes": 408,
+      "sha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    },
+    {
+      "path": "cordis.patch.yml",
+      "category": "runtime",
+      "bytes": 71,
+      "sha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "sourceByteMatch": true,
+      "installedByteMatch": true
+    }
+  ],
+  "status": "verified",
+  "fidelity": "exact",
+  "exitCode": 0,
+  "limits": [
+    "Documentation-only repack was not reinstalled",
+    "Full 116-test suite reused from existing verification material",
+    "No profile, permission, provider, model or configuration changes",
+    "No publish, commit, move or delete"
+  ],
+  "documentationRevision": 2,
+  "previousCandidate": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.1.1-before-ac-clarification.tgz",
+    "bytes": 110645,
+    "sha256": "5d08bde3dcb120348e29d59b35b911c6fe6e7684dc3916750208e141e587fc97",
+    "packageReport": ".changes/keystone-v1/reviews/materials/package-0.1.1-before-ac-clarification.json",
+    "validationReport": ".changes/keystone-v1/reviews/materials/release-validation-before-ac-clarification.json"
+  },
+  "changedSincePreviousCandidate": [
+    "README.md",
+    "docs/verification.md"
+  ],
+  "documentationClarification": {
+    "sourceOnlyInstructions": true,
+    "sourceOnlyEvidenceLinks": true,
+    "ac01": "partial: exact registration only; actual GUI clicks not run",
+    "ac12and15": "kernel verified exact; UI partial from production pure-data helper; rendering not run",
+    "ac18": "exact business guards only; positive real-user GUI/command end-to-end not run",
+    "testsRerun": false,
+    "installRerun": false
+  }
+}

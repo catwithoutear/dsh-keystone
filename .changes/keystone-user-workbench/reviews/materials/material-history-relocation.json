@@ -1,0 +1,280 @@
+{
+  "status": "completed",
+  "owner": "lead",
+  "reason": "Final strict-layout found98 review files against80 limit; preserve all evidence while reducing managed directory file count",
+  "originalFailure": {
+    "exit": 1,
+    "error": "reviews: too many files:98>80"
+  },
+  "archiveOwner": ".cache/keystone-user-workbench-release/historical-materials/owner.json",
+  "files": [
+    {
+      "name": "code-source-r01.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-source-r01.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-source-r01.json",
+      "bytes": 20823,
+      "sha256": "a37bad5f9d77ccd5402e7bb582df4a9b5268e54a3bc964b86b42f29d8b5ebaf8",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-source-r01.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-source-r01.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-source-r02.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-source-r02.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-source-r02.json",
+      "bytes": 21282,
+      "sha256": "b0cb847590773bb994993288f9f53bae83f607182e4049c21e45d28afc046015",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-source-r02.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-source-r02.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-source-r03.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-source-r03.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-source-r03.json",
+      "bytes": 26874,
+      "sha256": "e783509ea01b411ee80ffd6378b9ccf4df4b51ad5d1a474f4e2c8f5c54298e79",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-source-r03.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-source-r03.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-delta-r01.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-delta-r01.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-delta-r01.json",
+      "bytes": 3248,
+      "sha256": "e90db2a449b907f1b387bfb0013d666a33239dbdecd6194832144b52963aa389",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-delta-r01.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-delta-r01.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-delta-r02.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-delta-r02.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-delta-r02.json",
+      "bytes": 3218,
+      "sha256": "9757aecb859eff871d5f2017f92eb6b81aad918b90d097f33b1c2f22df6971fe",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-delta-r02.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-delta-r02.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-delta-r03.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-delta-r03.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-delta-r03.json",
+      "bytes": 5333,
+      "sha256": "8db2d8a10a6500873c58f52e09d8dd51bfd9b57b89bfd191b91f6acbf6ac960b",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-delta-r03.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-delta-r03.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-packet-r02.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-packet-r02.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-packet-r02.json",
+      "bytes": 4333,
+      "sha256": "79831365ec01582a47eae0e9bdd23bbb10083ccdb8c35ea9bcaf7234044aa5e4",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-packet-r02.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-packet-r02.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-packet-r03.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-packet-r03.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-packet-r03.json",
+      "bytes": 5207,
+      "sha256": "bdf45207e2e1981d4b3d5eb0c4b9bc25e2db1230fc35f2c9ace033736ed36b5b",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-packet-r03.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-packet-r03.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "source-freeze-r01.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/source-freeze-r01.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/source-freeze-r01.json",
+      "bytes": 6715,
+      "sha256": "5a9e42b944f91836a56bfa68b3e28e7996ab260fb141802ceea0284222f0ecb2",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/source-freeze-r01.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/source-freeze-r01.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "source-freeze-r02.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/source-freeze-r02.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/source-freeze-r02.json",
+      "bytes": 6974,
+      "sha256": "611322e975f88867eb6e06b96fddded479004ac1bddcbbcac450e3e5cb59f3cf",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/source-freeze-r02.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/source-freeze-r02.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "source-freeze-r03.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/source-freeze-r03.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/source-freeze-r03.json",
+      "bytes": 8889,
+      "sha256": "ac1a9d8d5014094a21c7e294adf6bfff955b328605ed81f9ea72ff22f63473a5",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/source-freeze-r03.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/source-freeze-r03.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "package-candidate-r01.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r01.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/package-candidate-r01.json",
+      "bytes": 5352,
+      "sha256": "56e4eea1c6593acdc79758ad0c87840b4e884572b5e2783863a0e7c71032027a",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/package-candidate-r01.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/package-candidate-r01.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "package-candidate-r01-manifest.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r01-manifest.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/package-candidate-r01-manifest.json",
+      "bytes": 186,
+      "sha256": "035a57ef17498fa26d0251e6f74dc4235ff19ced7261484b4b47d218a917a599",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/package-candidate-r01-manifest.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/package-candidate-r01-manifest.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "package-candidate-r02.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r02.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/package-candidate-r02.json",
+      "bytes": 3949,
+      "sha256": "24275aa6a613e0dbc51fd364937292d9a8a439f748527fbd5dcf101066de022f",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/package-candidate-r02.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/package-candidate-r02.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "package-candidate-r03.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r03.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/package-candidate-r03.json",
+      "bytes": 3974,
+      "sha256": "0aa547cd9a402367017f99eff989b0455cf1e8b841b1580ee7fc59c2aedf59e1",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/package-candidate-r03.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/package-candidate-r03.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-r02-source-restoration.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-r02-source-restoration.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-r02-source-restoration.json",
+      "bytes": 2768,
+      "sha256": "a145eac72462f0e2353c10461f156cfffb4c7e244e7e991bc09e1916af76d026",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-r02-source-restoration.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-r02-source-restoration.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-r03-source-restoration.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-r03-source-restoration.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-r03-source-restoration.json",
+      "bytes": 2357,
+      "sha256": "43cdf099e9e88d84c793ec9cfdcecbc1d4b8a6f1fbd308f1668d1cb50e2267ce",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-r03-source-restoration.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-r03-source-restoration.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "documentation-r03-prep-validation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/documentation-r03-prep-validation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/documentation-r03-prep-validation.json",
+      "bytes": 209,
+      "sha256": "1003e03acbd90446d81cf099b294abff1fc061d23c57a290808328fa2101a34b",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/documentation-r03-prep-validation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/documentation-r03-prep-validation.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "documentation-stage-validation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/documentation-stage-validation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/documentation-stage-validation.json",
+      "bytes": 394,
+      "sha256": "bf96e2f92d8e6428b1b99b9e9517e2af414dedf7e1bcc80c70ba1863e11f667a",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/documentation-stage-validation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/documentation-stage-validation.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-root-layout-after-relocation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-root-layout-after-relocation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-root-layout-after-relocation.json",
+      "bytes": 12443,
+      "sha256": "ba82108fba1766947ca17d61b7d68f7ce07d140e39b9ec8102af81e8219d7dc4",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-root-layout-after-relocation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-root-layout-after-relocation.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "current-profile-http-observation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/current-profile-http-observation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/current-profile-http-observation.json",
+      "bytes": 831,
+      "sha256": "e488da54c8b0cc141be8357a653c7e2b55f1bdd90af99cba8ff723a2afff40fa",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/current-profile-http-observation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/current-profile-http-observation.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "code-root-material-relocation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-root-material-relocation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/code-root-material-relocation.json",
+      "bytes": 3130,
+      "sha256": "a3e6447c6ce213de9bac3737a2fe1d8f6b4fa223b5089912771b13a0d3f6aa96",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/code-root-material-relocation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/code-root-material-relocation.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "package-baseline-0.2.1.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-baseline-0.2.1.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/package-baseline-0.2.1.json",
+      "bytes": 3742,
+      "sha256": "61ae1b5b00c52bfb57345ec3c9a61141b608cc18f5f0a7cf91b76b0970b4a8e0",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/package-baseline-0.2.1.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/package-baseline-0.2.1.json",
+      "exactBytesAndSha256Preserved": true
+    },
+    {
+      "name": "documentation-final-validation.json",
+      "from": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/documentation-final-validation.json",
+      "to": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/historical-materials/documentation-final-validation.json",
+      "bytes": 1578,
+      "sha256": "e2de3ff03f277d2c7f23d39f53830962ca7d230d12f0443e15ca119d948f81a3",
+      "oldPath": ".changes/keystone-user-workbench/reviews/materials/documentation-final-validation.json",
+      "newPath": ".cache/keystone-user-workbench-release/historical-materials/documentation-final-validation.json",
+      "exactBytesAndSha256Preserved": true
+    }
+  ],
+  "markdownLinkChanges": [
+    {
+      "file": ".changes/keystone-user-workbench/reviews/ordinary-code-r01.md",
+      "beforeSha256": "12ac1a280b1d9cfe30d15bbfd8815df719761eebd5e6f00601556916805648ff",
+      "afterSha256": "4936514443c4a213d0afec35c5503e6e62cfa3abdb421e00b4fe26de128452cb",
+      "replacements": [
+        {
+          "from": "materials/code-packet-r02.json",
+          "to": "../../../.cache/keystone-user-workbench-release/historical-materials/code-packet-r02.json"
+        },
+        {
+          "from": "materials/code-source-r02.json",
+          "to": "../../../.cache/keystone-user-workbench-release/historical-materials/code-source-r02.json"
+        },
+        {
+          "from": "materials/code-packet-r03.json",
+          "to": "../../../.cache/keystone-user-workbench-release/historical-materials/code-packet-r03.json"
+        },
+        {
+          "from": "materials/code-source-r03.json",
+          "to": "../../../.cache/keystone-user-workbench-release/historical-materials/code-source-r03.json"
+        }
+      ]
+    }
+  ],
+  "preservation": "All24 JSON byte streams and historical pointer strings remain exact. For any original JSON reference to oldPath, resolve via this mapping to newPath; immutable snapshots were not rewritten. Markdown labels/opinions retained; only local link targets changed.",
+  "productionPackageDataOrRuntimeChanged": false,
+  "reviewFilesAfterMovesBeforeReceipt": 74
+}

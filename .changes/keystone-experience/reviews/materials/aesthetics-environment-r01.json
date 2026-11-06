@@ -1,0 +1,83 @@
+{
+  "format": "aesthetics-review-environment",
+  "version": 1,
+  "package": {
+    "path": "dist/dsh-keystone-0.2.0.tgz",
+    "sha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+    "bytes": 137289,
+    "members": [
+      "package/client.js",
+      "package/src/config.js",
+      "package/src/contracts.js",
+      "package/src/engine.js",
+      "package/src/errors.js",
+      "package/src/git.js",
+      "package/index.js",
+      "package/src/runtime.js",
+      "package/src/service.js",
+      "package/src/storage.js",
+      "package/src/store.js",
+      "package/src/templates.js",
+      "package/src/tools.js",
+      "package/locale/en.json",
+      "package/package.json",
+      "package/locale/zh.json",
+      "package/README.md",
+      "package/docs/requirements.md",
+      "package/docs/usage.md",
+      "package/docs/verification.md",
+      "package/icon.svg",
+      "package/cordis.patch.yml"
+    ]
+  },
+  "container": {
+    "name": "keystone-aesthetics-review-20261104-1347",
+    "id": "f115e8a6237391cbdc31f0e99bbeb37718144fa693cd8718b52ecd681e42838d",
+    "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+    "labels": {
+      "dsh.keystone.owner": "delivery-engineer",
+      "dsh.keystone.task": "task-21"
+    },
+    "user": "1000:1000",
+    "networkMode": "none",
+    "portBindings": {},
+    "readonlyRootfs": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "tmpfs": {
+      "/tmp": "rw,nosuid,exec,size=1024m"
+    },
+    "mounts": [
+      {
+        "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.0.tgz",
+        "destination": "/bundle/keystone.tgz",
+        "rw": false
+      },
+      {
+        "source": "/home/scutech-yyh/.nvm/versions/node/v22.22.3/lib/node_modules/agent-browser/bin/agent-browser-linux-x64",
+        "destination": "/usr/local/bin/agent-browser",
+        "rw": false
+      },
+      {
+        "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/driver.mjs",
+        "destination": "/control/docker-workbench.mjs",
+        "rw": false
+      },
+      {
+        "source": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-aesthetics/run-01",
+        "destination": "/out",
+        "rw": true
+      }
+    ]
+  },
+  "browserSession": "keystone-aesthetics-review",
+  "driver": ".cache/docker-workbench/experience-aesthetics/driver.mjs",
+  "jobId": "bash-96ab91e84b814214",
+  "role": "Independent aesthetics review; no client source or other review conclusions read before visual observation",
+  "setupCorrection": "First environment evidence write failed ENOENT because materials directory did not exist; created the permitted parent directory before this write",
+  "exitCode": 0
+}

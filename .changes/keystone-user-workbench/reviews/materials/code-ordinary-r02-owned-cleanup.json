@@ -1,0 +1,266 @@
+{
+  "verifiedAt": "2026-11-04T18:38:25.153Z",
+  "owner": "storage-engineer",
+  "reason": "Owned redundant per-read files are fully preserved in the already source-checked aggregate; executed script text and SHA are embedded in managed JSON. No Root-authored materials or production targets included.",
+  "aggregateSha256": "5fb8cd1c8d7885aa18bd2dba2f98543c82581ac4c87f95547f3fa9f1c1f3594f",
+  "targets": [
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-source-read.mjs",
+      "sha256": "44d927ce78df0327cdf65d4e9446e722e0f5afdb1a01d97a2540ef50d6e7c256",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-probe-sources.json",
+      "sourceName": "code-ordinary-source-read.mjs"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-probes.mjs",
+      "sha256": "97067304405d166bc10ef761b752db791916e0c05b6d3a6223d3dbc15e3fc400",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-probe-sources.json",
+      "sourceName": "code-ordinary-r02-probes.mjs"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-focus-probe.mjs",
+      "sha256": "fda9e113f686b23d239e28e56fa61569f3ee052dcd026c9b2371891bc0d85397",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-probe-sources.json",
+      "sourceName": "code-ordinary-r02-focus-probe.mjs"
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-README.md-1-100.json",
+      "sha256": "cf321ec09ec978101b45630a85b0f82925718b278b7069a9af7eee9a41e07f8e",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 0
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1051-1114.json",
+      "sha256": "17846cc2d2a0a4d2065add714ca31f5b628182e14f882f980efd588eb70d202e",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 1
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1115-1260.json",
+      "sha256": "32d74b057d91e38697960d4ddbad79752cd5e2950d148019b9d96fc58c2857d8",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 2
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1261-1405.json",
+      "sha256": "78f559e9fb1dab27b0be8a26e69fb29544a606c0016748e4a785269f0a960461",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 3
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1406-1474.json",
+      "sha256": "b557736d879f16b755cacc6a6413a41815c080d0170aaf3738dd6a3d1815e84a",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 4
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1475-1595.json",
+      "sha256": "ae5715a9fef05f27c1e8a5f70180f87f082a825b2d93ed814103aa026c85b27d",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 5
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1596-1795.json",
+      "sha256": "c3c41dda2c44419ec18c00de0cc83959d6daa144e9ab96942accc02e224db0ea",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 6
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1796-1849.json",
+      "sha256": "e011cae1342eea96203a69b3fabde06d74cf44724aeb854b7d557717cc7f70ba",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 7
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1850-2008.json",
+      "sha256": "e584069f842cf3aa7bee836924e9bf53edc5ebb7ca8b4ec132bfec88f7d3865f",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 8
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1884-1935.json",
+      "sha256": "ed8300aa15e3cf01d4752ef489a8e545835c5af18339aeed8cd2008a1d6673ae",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 9
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-1936-2001.json",
+      "sha256": "375721d835ac6b81e233300fa784fb55446dbb72ea1393f7d5768ae3b9daaf85",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 10
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2009-2160.json",
+      "sha256": "fa0c5d5bf17eb162df81ae55ad7840d1d2b972eefe8cb1a9c231d56c9eb45c61",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 11
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2060-2122.json",
+      "sha256": "626f40c9aeafb1591a90b22f3cda5d9ba31c1518a2c4f96c786c2572443640fe",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 12
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2161-2246.json",
+      "sha256": "0dfa40d11c2d9d7bdbee5a736848210c1f9c1d8aaf58132ebb63da18fa7f7f04",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 13
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2247-2380.json",
+      "sha256": "a55dca1f5ac762dc7e0fa26135df94f181582046fefe70dc39ab60a56851246d",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 14
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2381-2502.json",
+      "sha256": "673b20de273f3de9054953b717da33a6ad3009588130d21d401edbd72f4a3466",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 15
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2405-2465.json",
+      "sha256": "b73ed353b9ecffd962c07134e471c68cc6409fbc3ee779f4a114b5ccca73ab0f",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 16
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-2466-2502.json",
+      "sha256": "828507214a66cf1550f3aaa067cca7d6612815282045fc4930b6e2cbdd27eb55",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 17
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-610-785.json",
+      "sha256": "da3dd0fd6be22b694c6510d959b466c1a380cf73901b831731c22b7bb5370368",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 18
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-632-647.json",
+      "sha256": "2379e29463383a26f3c649e582b9a12b5647dc6c792a86324e18746bd38cab37",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 19
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-786-940.json",
+      "sha256": "8f50c6ca237c66814eb1b723d1373660b8a93208140a2feb254ece6f7a75f427",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 20
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-833-895.json",
+      "sha256": "58b814f75d5976365a6eda52885c6bc3fa8814f8395e115ca2f80189c50cfa17",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 21
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-896-930.json",
+      "sha256": "9f5baa75d68179586bdadbd390b1ee2832079efb4267b8edb436997165792327",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 22
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-client.js-941-1050.json",
+      "sha256": "451e98efc428bdc3d78231e819aa152ba2e01a835154434f57342014590d3010",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 23
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-docs_usage.md-1-160.json",
+      "sha256": "462f0e6f3b5aa708ad922d678e387310a1c391f7345184cb02f0cb77eb438392",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 24
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-docs_verification.md-1-90.json",
+      "sha256": "95bb47171e26dd9fc567ab5605909a474af4e015b074dd66944d8a2fced19d17",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 25
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-locale_en.json-470-588.json",
+      "sha256": "903ff7db2610e58ae7d759072dc78f94b6ad827d9d9d6bcb441ee1f4a4a50806",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 26
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-locale_en.json-589-592.json",
+      "sha256": "863fafcd9d9f3b23c0d9e47c66e30819bb188d3f6732928561d5a6874aeb3ccb",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 27
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-locale_zh.json-470-588.json",
+      "sha256": "541751a79cfa9438db8a651cf21c36ed75599d7a9761d1a149d225a1450b4acf",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 28
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-locale_zh.json-589-592.json",
+      "sha256": "67f58bc2d82cc4b9deaf8b8f2e586e366524cde336b8bdb6b410cf5f61bf81c5",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 29
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-package.json-1-53.json",
+      "sha256": "97ef798c4b4d0c72bf4d871698736e8a53e6d17315dd4918ee69fb33f4a70119",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 30
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-scripts_check.mjs-1-66.json",
+      "sha256": "741820209ee9101abd05ebf50dd2eab15afc4bdfc47cc62fe774c02304ec7693",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 31
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-src_engine.js-1-140.json",
+      "sha256": "bd1a78ab1cb3b8be97be833e28b04b59568a424866dce1dfcfe32e605aef276e",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 32
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-src_engine.js-620-699.json",
+      "sha256": "a478debdd40e2df3023ad0d0abb337abc0b8e34678c3fd332129416f894de1de",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 33
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-src_engine.js-700-880.json",
+      "sha256": "e56f8b3101a857e85b339ff3c1a2843d1d36a67b946cd5a1ad9beeb78b08d270",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 34
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-src_engine.js-940-1005.json",
+      "sha256": "f262ac97b586c373974b76f7f8130f73d09b0d5a0d6a0405b691b2523567f260",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 35
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-test_client-data.test.js-1-160.json",
+      "sha256": "2e42d581ea7e49536312a669a766240f6f9a1d0d440bcd9c81082492f09e8556",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 36
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-test_client-data.test.js-161-279.json",
+      "sha256": "1a948945a2d6bb8ca1c824dc1856fc3e23a7627adfd40a5b348af0a12e90ad7f",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 37
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-test_client-data.test.js-280-463.json",
+      "sha256": "ff016b13bbb0ba5d33f8ab0c20b1ebfabe67e528a5076f256aeb9baff3e99635",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 38
+    },
+    {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-read-test_core.test.js-1-96.json",
+      "sha256": "32f46e9893e60b28ab95b06adee5a2d0f84f572d852995fe468282d4115155fb",
+      "preservedAt": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-reads.json",
+      "receiptIndex": 39
+    }
+  ]
+}

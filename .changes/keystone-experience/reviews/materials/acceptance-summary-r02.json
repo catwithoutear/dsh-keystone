@@ -1,0 +1,50 @@
+{
+  "owner": "docker-scout",
+  "task": "task-23",
+  "at": "2026-11-04T08:41:28.507159+00:00",
+  "status": "verified",
+  "fidelity": "exact",
+  "scope": "Execution evidence in a real isolated DSH browser; product/aesthetics/code conclusions remain with the independent roles",
+  "commonInput": {
+    "database": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.sqlite",
+    "manifest": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.json",
+    "sha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "revision": 6
+  },
+  "driver": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/driver.mjs",
+    "bytes": 8450,
+    "sha256": "6126b9eb29f270ea4671409b18901f2df0728b1b52bdb0f47d877190616f3be7"
+  },
+  "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+  "dshVersion": "0.2.2-alpha.2",
+  "finalTarget": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r02.tgz",
+    "bytes": 144033,
+    "sha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+    "memberCount": 22,
+    "clientBytes": 191707,
+    "clientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93"
+  },
+  "collectors": [
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-baseline-r01.json",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-candidate-r01.json",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-candidate-r02.json"
+  ],
+  "coverage": {
+    "R01": "Full agreed fixed comparison and ordinary/JSON/Story/stage/focus journeys",
+    "R02": "Exact final-package normal-case delta + phone/list/navigation/advanced spots + actual concurrent draft preservation",
+    "heldCancelled": "Not GUI fabricated; controlled helper/independent source gate under Lead"
+  },
+  "primaryImages": [
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/02-list-closed-comfortable-light-390.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/18-project-last-required-error-focus-390.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/20-project-json-focus-advanced-closed-390.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r01/24-task-json-dark-focus-390.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/02-phone-comfortable-light-390.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/04-list-open-neighbor-scrolled.png",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png"
+  ],
+  "noProductOrAestheticVerdictClaimed": true,
+  "cleanupCollector": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-cleanup-r02.json"
+}

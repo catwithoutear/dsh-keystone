@@ -1,0 +1,11 @@
+{
+  "provenance": "Direct read-only cordis_inspect_query by delivery-engineer after provider discovery",
+  "query": {"platform": "host", "provider": "Config", "method": "listConfigs", "input": {"name": "dsh-keystone", "limit": 25, "offset": 0}},
+  "result": {
+    "platform": "host",
+    "provider": "Config",
+    "method": "listConfigs",
+    "data": {"entries": [{"id": "include:keystone", "patchId": "keystone", "name": "dsh-keystone", "status": "absent"}], "total": 1, "nextOffset": null}
+  },
+  "limit": "The directory locates the live plugin entry but reports schema status absent; this is not a verified Config schema or a statement that the plugin is inactive."
+}

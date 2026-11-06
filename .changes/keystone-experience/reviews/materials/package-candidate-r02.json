@@ -1,0 +1,18 @@
+{
+  "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r02.tgz",
+  "version": "0.2.1",
+  "sha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+  "bytes": 144033,
+  "files": 22,
+  "runtimeDeltaFromCandidateR01": [
+    "client.js"
+  ],
+  "otherDelta": [
+    "README.md",
+    "docs/usage.md"
+  ],
+  "clientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93",
+  "allMembersMatchCurrentSource": true,
+  "manifestComparison": "semantic",
+  "documentation": "Verification evidence will be updated after gates, with documentation-only final repack."
+}

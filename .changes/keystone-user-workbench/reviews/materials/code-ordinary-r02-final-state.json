@@ -1,0 +1,56 @@
+{
+  "observedAt": "2026-11-04T18:46:56.223Z",
+  "reportSha256": "67f7fd12f22d879026232475ba9866bf5ecde105fd6e86c82fdce1d1e1c0a11a",
+  "reportLocalLinksChecked": 26,
+  "missingLinks": [],
+  "coverageJsonValid": true,
+  "families": 10,
+  "units": 33,
+  "capabilityComparisons": 14,
+  "currentTargets": [
+    {
+      "path": "client.js",
+      "matchesR02": true,
+      "currentSha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0"
+    },
+    {
+      "path": "locale/en.json",
+      "matchesR02": true,
+      "currentSha256": "8dd9943a104320e22290428b13ad1884656b3007b32c328836b6ac21a0bb3c09"
+    },
+    {
+      "path": "locale/zh.json",
+      "matchesR02": true,
+      "currentSha256": "2a3be12c9ebeb783153b8eee9b2dba0a58b9ff535088d27b24e55b19505dfe7b"
+    },
+    {
+      "path": "test/client-data.test.js",
+      "matchesR02": true,
+      "currentSha256": "804c77ce8c5e65753c3f8a434b55732e4bf856a81fea2d52be5bbb1dfcb0e40a"
+    },
+    {
+      "path": "package.json",
+      "matchesR02": true,
+      "currentSha256": "5f13c5f83ca1ad07ed07c0d301b2617a1ed9f30a92d1ee61e8cdcbd13df728cb"
+    },
+    {
+      "path": "README.md",
+      "matchesR02": true,
+      "currentSha256": "9b6b8b858ec4b6133c96b289305204a891fcb2a38ad39e3e67e2df28393fa11d"
+    },
+    {
+      "path": "docs/usage.md",
+      "matchesR02": true,
+      "currentSha256": "186497901ef5ab24f89e0550c7ab760666bfa6bb997012ea256a07837530eb12"
+    },
+    {
+      "path": "docs/verification.md",
+      "matchesR02": true,
+      "currentSha256": "7444d5a96c76f47e88f6fbdf2457332382dc6bc4aa9c30bf13718161ccf48e9f"
+    }
+  ],
+  "allTargetsStillR02": true,
+  "governance": "NOT_READY:6 Root-owned existing extension errors,0warnings; own evidence consolidation complete",
+  "task": "task35 in_progress pending owner remediation/new freeze and re-review",
+  "semanticsCertified": false
+}

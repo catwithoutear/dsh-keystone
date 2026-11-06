@@ -1,0 +1,126 @@
+{
+  "freezeReference": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/source-freeze-r04.json",
+  "tarball": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.3.0-candidate-r04.tgz",
+  "sha256": "1fee7e833dd990d59936a22e121470eb271cd3ab15d8a9618e786bf75cd2cde5",
+  "bytes": 164700,
+  "memberCount": 22,
+  "clientSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+  "clientBytes": 250376,
+  "version": "0.3.0",
+  "rawExactMembers": 21,
+  "manifestSemanticEqual": true,
+  "allNonClientPackageMembersEqualR03": true,
+  "sourceSnapshotDigest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+  "content": [
+    {
+      "file": "client.js",
+      "sha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+      "bytes": 250376
+    },
+    {
+      "file": "src/config.js",
+      "sha256": "1ec2ed3025869060d5a497e2e21c0364c43eab0553c60d34e9b5ffc7aaf8077f",
+      "bytes": 1719
+    },
+    {
+      "file": "src/contracts.js",
+      "sha256": "501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28",
+      "bytes": 17382
+    },
+    {
+      "file": "src/engine.js",
+      "sha256": "18cc7e1c91439c1bfe14068425912605019977e6f2dd4f4e9326bd145abfbe80",
+      "bytes": 68111
+    },
+    {
+      "file": "src/errors.js",
+      "sha256": "00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396",
+      "bytes": 425
+    },
+    {
+      "file": "src/git.js",
+      "sha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "bytes": 8076
+    },
+    {
+      "file": "index.js",
+      "sha256": "42097cb914e1cabbf9af88cb090cbb85521f227b8d4933115bab6996aa6ebec8",
+      "bytes": 1334
+    },
+    {
+      "file": "src/runtime.js",
+      "sha256": "5ad6e5bada3294f48adf9febbdba7ece5ca9acf33affa2586a8294d68d82188a",
+      "bytes": 23620
+    },
+    {
+      "file": "src/service.js",
+      "sha256": "440552183db4ea76933fafe79afd023f1bb46e4990f1b2d7d1854bdf416fe737",
+      "bytes": 19756
+    },
+    {
+      "file": "src/storage.js",
+      "sha256": "1b34d43daf88ff50f072c0578edd9d6d5aad670fe702d84411c704a7fffd3f3b",
+      "bytes": 27775
+    },
+    {
+      "file": "src/store.js",
+      "sha256": "c02545f63b467ebcfb10f1f7e5c5c370e44574df2f58de0889c6cb31b1d0cfb7",
+      "bytes": 21118
+    },
+    {
+      "file": "src/templates.js",
+      "sha256": "77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6",
+      "bytes": 2794
+    },
+    {
+      "file": "src/tools.js",
+      "sha256": "96aca126a91be84543d52f794d757369e95bff6b2302c646b9517a4b2b1df24f",
+      "bytes": 10685
+    },
+    {
+      "file": "locale/en.json",
+      "sha256": "2f64b175b91d141a0d934534beed6213d4c30706aec0cc9dc3467bdc916c1d43",
+      "bytes": 34793
+    },
+    {
+      "file": "package.json",
+      "sha256": "b0afaa52ad1ef4be61156b42227a380e23fad01e60e9b20037617493b671734a",
+      "bytes": 1308
+    },
+    {
+      "file": "locale/zh.json",
+      "sha256": "0d88f9d9842c62e7d878c5ffddb14644d053e138cf5e29730e68b8e0b9c3fc57",
+      "bytes": 32438
+    },
+    {
+      "file": "README.md",
+      "sha256": "9b6b8b858ec4b6133c96b289305204a891fcb2a38ad39e3e67e2df28393fa11d",
+      "bytes": 7342
+    },
+    {
+      "file": "docs/requirements.md",
+      "sha256": "961a682f1e1a4a1376db92c98aacff4a54406bd01da544ddb65404b6ba443801",
+      "bytes": 47032
+    },
+    {
+      "file": "docs/usage.md",
+      "sha256": "58e122334b664414273d96d0b58ce6c24da4679d80beec78d41421c2e50f8e0d",
+      "bytes": 11619
+    },
+    {
+      "file": "docs/verification.md",
+      "sha256": "587770c901562ca0a727f3dbcba0faccfbd368c1c8df48c738b97919e91eb10f",
+      "bytes": 5934
+    },
+    {
+      "file": "icon.svg",
+      "sha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "bytes": 408
+    },
+    {
+      "file": "cordis.patch.yml",
+      "sha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "bytes": 71
+    }
+  ]
+}

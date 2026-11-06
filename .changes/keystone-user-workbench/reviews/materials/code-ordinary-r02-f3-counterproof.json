@@ -1,0 +1,382 @@
+{
+  "observedAt": "2026-11-05T00:32:53.420Z",
+  "finding": "F3",
+  "disposition": "withdrawn: original probe replaced the real scoped callback with the all-project header callback",
+  "immutableSource": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/source-r02/client.js",
+    "sha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0",
+    "bytes": 245599
+  },
+  "actualWiring": {
+    "overviewLine": 2363,
+    "overviewSource": "        projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t }),",
+    "globalShortcutLine": 2376,
+    "globalShortcutSource": "const focusTasks = lane => { setScope('*'); setFocus(lane); setTab('tasks'); };",
+    "headerLines": {
+      "submitted": "                  counts?.submittedTasks > 0 && h('button', { type: 'button', onClick: () => focusTasks('submitted') }, t('lane.submitted'), h('strong', null, counts?.submittedTasks || 0)),",
+      "attention": "                  arr(req.tasks).some(task => taskLane(req, task) === 'attention') && h('button', { type: 'button', onClick: () => focusTasks('attention') }, t('needsAttention'), h('strong', null, arr(req.tasks).filter(task => taskLane(req, task) === 'attention').length)))),"
+    },
+    "panelsDeclaration": "      const panels = {\n        projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t }),\n        tasks: () => h(TasksView, { req, scope, open, run, disabled, nativeAvailable: cap?.nativeExecution === true, view, onView: setView, focus, onFocus: setFocus, sessionId, onNavigate, t }),\n        evidence: () => h(EvidenceView, { ctx, sessionId, req, scope, open, disabled, t }),\n        stages: () => h(StagesView, { req, scope, open, disabled, onReports: () => setTab('reports'), onNavigate, t }),\n        stories: () => h(StoriesView, { req, scope, open, disabled, onNavigate, t }),\n        reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, t }),\n        integration: () => h(IntegrationView, { req, scope, open, disabled, t }),\n        history: () => h(HistoryView, { ctx, sessionId, req, t }),\n      };\n",
+    "headerExpressions": {
+      "submitted": "h('button', { type: 'button', onClick: () => focusTasks('submitted') }, t('lane.submitted'), h('strong', null, counts?.submittedTasks || 0))",
+      "attention": "h('button', { type: 'button', onClick: () => focusTasks('attention') }, t('needsAttention'), h('strong', null, arr(req.tasks).filter(task => taskLane(req, task) === 'attention').length))"
+    }
+  },
+  "oldProbe": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-focus-probe.json",
+    "sha256": "6806b1c9ca60aa32283f8797bcd2f353b4d52aa9998be38d72239c020ae7705f",
+    "preservedUnchanged": true,
+    "embeddedSourceSha256": "fda9e113f686b23d239e28e56fa61569f3ee052dcd026c9b2371891bc0d85397",
+    "invalidAssumption": "onTasks: api.focusTasks; production does not use this composition",
+    "rawReproducedFlagMeaning": "true only for the artificially rewired model, not for production"
+  },
+  "execution": {
+    "mode": "Node.vm pure element-argument/setter trace using the exact frozen panels property and exact ProjectOverview/button source in one lexical context; not React/browser/GUI or live domain execution",
+    "results": [
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "story-a",
+        "lane": "*",
+        "after": {
+          "scope": "story-a",
+          "focus": "*",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "*"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "story-a",
+        "lane": "attention",
+        "after": {
+          "scope": "story-a",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "story-a",
+        "lane": "submitted",
+        "after": {
+          "scope": "story-a",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "",
+        "lane": "*",
+        "after": {
+          "scope": "",
+          "focus": "*",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "*"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "",
+        "lane": "attention",
+        "after": {
+          "scope": "",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "",
+        "lane": "submitted",
+        "after": {
+          "scope": "",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "*",
+        "lane": "*",
+        "after": {
+          "scope": "*",
+          "focus": "*",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "*"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "*",
+        "lane": "attention",
+        "after": {
+          "scope": "*",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual panels.projectOverview -> ProjectOverview -> button",
+        "initialScope": "*",
+        "lane": "submitted",
+        "after": {
+          "scope": "*",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "story-a",
+        "lane": "submitted",
+        "after": {
+          "scope": "*",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "story-a",
+        "lane": "attention",
+        "after": {
+          "scope": "*",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "",
+        "lane": "submitted",
+        "after": {
+          "scope": "*",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "",
+        "lane": "attention",
+        "after": {
+          "scope": "*",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "*",
+        "lane": "submitted",
+        "after": {
+          "scope": "*",
+          "focus": "submitted",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "submitted"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      },
+      {
+        "consumer": "actual header button expression -> focusTasks",
+        "initialScope": "*",
+        "lane": "attention",
+        "after": {
+          "scope": "*",
+          "focus": "attention",
+          "tab": "tasks",
+          "calls": [
+            [
+              "setScope",
+              "*"
+            ],
+            [
+              "setFocus",
+              "attention"
+            ],
+            [
+              "setTab",
+              "tasks"
+            ]
+          ]
+        }
+      }
+    ],
+    "scopedOverviewCases": 9,
+    "globalHeaderCases": 6,
+    "allAssertionsPassed": true,
+    "runnerCorrection": "Initial countercheck header expression used a second VM without lexical arr/taskLane; corrected to execute in the same source context, not a production failure"
+  },
+  "comparisonImpact": {
+    "affected": [
+      "overview navigation regression claim",
+      "Workbench/ProjectOverview unit conclusions",
+      "behavior/compatibility/tests family descriptions",
+      "independentCounterexamples evidence list"
+    ],
+    "unchanged": [
+      "F1/F2 Engine/helper counterexamples",
+      "MC01..MC14 necessity alternatives: none relies on rewiring overview to header",
+      "S1/S2/S3 opportunities"
+    ],
+    "requiredFollowup": "retain correct separate callbacks and add actual caller-chain regressions in task42; no production fix for F3"
+  },
+  "productionSourceRead": false,
+  "oldSourceCheckRerun": false
+}

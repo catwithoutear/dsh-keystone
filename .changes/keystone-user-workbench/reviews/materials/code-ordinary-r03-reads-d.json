@@ -1,0 +1,760 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 1575,
+    "end_line": 1675,
+    "lines": [
+      {
+        "number": 1575,
+        "text": "    function SchemaField({ name, schema, value, path, required, draft, req, templates, action, locked, onChange, disabled, sessionId, t }) {"
+      },
+      {
+        "number": 1576,
+        "text": "      const identity = React.useId();"
+      },
+      {
+        "number": 1577,
+        "text": "      const label = path.length === 1 && ['create_requirement', 'add_task', 'add_story'].includes(action) && own(MESSAGES, 'question.' + name) ? t('question.' + name) : fieldLabel(name, t);"
+      },
+      {
+        "number": 1578,
+        "text": "      const labelNode = h('label', { className: 'ks-label', htmlFor: identity }, label, required && h('span', { className: 'ks-required', 'aria-hidden': true }, ' *'));"
+      },
+      {
+        "number": 1579,
+        "text": "      const readonly = path.length === 1 && locked.includes(name) || action === 'checkpoint_decide' && ['checkpointId', 'reportId', 'reportVersion'].includes(name)"
+      },
+      {
+        "number": 1580,
+        "text": "        || action === 'record_verification' && name === 'targetVersion';"
+      },
+      {
+        "number": 1581,
+        "text": "      const change = next => onChange(path, next);"
+      },
+      {
+        "number": 1582,
+        "text": "      const type = referenceType(name, draft);"
+      },
+      {
+        "number": 1583,
+        "text": "      const options = referenceChoices(choicesFor(name, draft, req, templates, t), type, req, t);"
+      },
+      {
+        "number": 1584,
+        "text": "      if (readonly && schema.type === 'string' && type) {"
+      },
+      {
+        "number": 1585,
+        "text": "        const ref = entityReference(req, type, value);"
+      },
+      {
+        "number": 1586,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1587,
+        "text": "          h('input', { id: identity, readOnly: true, value: ref ? referenceLabel(ref, req, t) : name === 'storyId' && !value ? t('sharedStages') : value ?? '' }),"
+      },
+      {
+        "number": 1588,
+        "text": "          value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));"
+      },
+      {
+        "number": 1589,
+        "text": "      }"
+      },
+      {
+        "number": 1590,
+        "text": "      if (schema.type === 'object') {"
+      },
+      {
+        "number": 1591,
+        "text": "        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),"
+      },
+      {
+        "number": 1592,
+        "text": "          h(FormFields, { schema, value: value || {}, base: path, draft, req, templates, action, locked, onChange, disabled, sessionId, t }));"
+      },
+      {
+        "number": 1593,
+        "text": "      }"
+      },
+      {
+        "number": 1594,
+        "text": "      if (schema.type === 'boolean') {"
+      },
+      {
+        "number": 1595,
+        "text": "        return h('div', { className: 'ks-field' }, h('label', { className: 'ks-choice', htmlFor: identity },"
+      },
+      {
+        "number": 1596,
+        "text": "          h('input', { type: 'checkbox', id: identity, checked: value === true, disabled: disabled || readonly,"
+      },
+      {
+        "number": 1597,
+        "text": "            onChange: event => change(event.target.checked) }), h('span', null, label)));"
+      },
+      {
+        "number": 1598,
+        "text": "      }"
+      },
+      {
+        "number": 1599,
+        "text": "      if (schema.type === 'array' && schema.items?.type === 'object') {"
+      },
+      {
+        "number": 1600,
+        "text": "        const items = arr(value);"
+      },
+      {
+        "number": 1601,
+        "text": "        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),"
+      },
+      {
+        "number": 1602,
+        "text": "          items.map((item, index) => h('div', { className: 'ks-inline-editor', key: index },"
+      },
+      {
+        "number": 1603,
+        "text": "            h(FormFields, { schema: schema.items, value: item, base: [...path, index], draft, req, templates, action, locked, onChange, disabled, sessionId, t }),"
+      },
+      {
+        "number": 1604,
+        "text": "            h(Button, { onClick: () => change(items.filter((_, row) => row !== index)), disabled }, t('removeRow')))),"
+      },
+      {
+        "number": 1605,
+        "text": "          h(Button, { onClick: () => change([...items, initialData(schema.items)]), disabled }, t('addRow')));"
+      },
+      {
+        "number": 1606,
+        "text": "      }"
+      },
+      {
+        "number": 1607,
+        "text": "      if (schema.type === 'array' && (ID_LISTS.has(name) || schema.items?.enum)) {"
+      },
+      {
+        "number": 1608,
+        "text": "        const chosen = arr(value);"
+      },
+      {
+        "number": 1609,
+        "text": "        const candidates = options || arr(schema.items.enum).map(item => ({ value: item, label: enumLabel(item, t) }));"
+      },
+      {
+        "number": 1610,
+        "text": "        const known = new Set(candidates.map(item => item.value));"
+      },
+      {
+        "number": 1611,
+        "text": "        const all = [...candidates, ...chosen.filter(item => !known.has(item)).map(item => ({ value: item, label: item }))];"
+      },
+      {
+        "number": 1612,
+        "text": "        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label, required ? ' *' : ''),"
+      },
+      {
+        "number": 1613,
+        "text": "          name === 'checkpoints' && h('div', { className: 'ks-help' }, t('checkpointsHint')),"
+      },
+      {
+        "number": 1614,
+        "text": "          h('div', { className: 'ks-choices' }, all.length ? all.map(item => h('label', { className: 'ks-choice', key: item.value },"
+      },
+      {
+        "number": 1615,
+        "text": "            h('input', { type: 'checkbox', checked: chosen.includes(item.value), disabled,"
+      },
+      {
+        "number": 1616,
+        "text": "              onChange: event => change(event.target.checked ? [...chosen, item.value] : chosen.filter(row => row !== item.value)) }), h('span', null, item.label))) : h('span', { className: 'ks-help' }, t('noRows'))));"
+      },
+      {
+        "number": 1617,
+        "text": "      }"
+      },
+      {
+        "number": 1618,
+        "text": "      if (schema.type === 'array' && schema.items?.type === 'string') {"
+      },
+      {
+        "number": 1619,
+        "text": "        return h('div', { className: 'ks-field' + (['acceptance', 'qualityChecks'].includes(name) ? '' : ' wide') }, labelNode,"
+      },
+      {
+        "number": 1620,
+        "text": "          own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),"
+      },
+      {
+        "number": 1621,
+        "text": "          h(TextLines, { value, onChange: change, id: identity, required, disabled, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined, t }));"
+      },
+      {
+        "number": 1622,
+        "text": "      }"
+      },
+      {
+        "number": 1623,
+        "text": "      if (schema.type === 'string' && schema.enum) {"
+      },
+      {
+        "number": 1624,
+        "text": "        if (name === 'mode' || action === 'checkpoint_decide' && name === 'decision') {"
+      },
+      {
+        "number": 1625,
+        "text": "          return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label, required ? ' *' : ''),"
+      },
+      {
+        "number": 1626,
+        "text": "            schema.enum.map(item => h('label', { className: 'ks-choice', key: item },"
+      },
+      {
+        "number": 1627,
+        "text": "              h('input', { type: 'radio', name: identity, value: item, required, checked: value === item, disabled,"
+      },
+      {
+        "number": 1628,
+        "text": "                onChange: () => change(item) }), h('span', { className: 'ks-choice-copy' }, enumLabel(item, t),"
+      },
+      {
+        "number": 1629,
+        "text": "                name === 'mode' && h('small', null, t({ every_stage: 'everyStageHint', selected_stages: 'selectedStagesHint', autonomous: 'autonomousHint' }[item]))))));"
+      },
+      {
+        "number": 1630,
+        "text": "        }"
+      },
+      {
+        "number": 1631,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1632,
+        "text": "          h('select', { id: identity, required, value: value ?? '', disabled: disabled || readonly, onChange: event => change(event.target.value || undefined) },"
+      },
+      {
+        "number": 1633,
+        "text": "            h('option', { value: '' }, t('choose')), schema.enum.map(item => h('option', { value: item, key: item }, enumLabel(item, t)))));"
+      },
+      {
+        "number": 1634,
+        "text": "      }"
+      },
+      {
+        "number": 1635,
+        "text": "      if (schema.type === 'string' && options) {"
+      },
+      {
+        "number": 1636,
+        "text": "        const candidates = [...options];"
+      },
+      {
+        "number": 1637,
+        "text": "        if (value && !candidates.some(option => option.value === value)) candidates.unshift({ value, label: value });"
+      },
+      {
+        "number": 1638,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1639,
+        "text": "          readonly ? h('input', { id: identity, value: value ?? '', readOnly: true })"
+      },
+      {
+        "number": 1640,
+        "text": "            : h('select', { id: identity, required, value: value ?? '', disabled, onChange: event => change(event.target.value || undefined) },"
+      },
+      {
+        "number": 1641,
+        "text": "              h('option', { value: '' }, t('choose')), candidates.map(item => h('option', { value: item.value, key: item.value, title: item.value }, item.label))),"
+      },
+      {
+        "number": 1642,
+        "text": "          type && value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));"
+      },
+      {
+        "number": 1643,
+        "text": "      }"
+      },
+      {
+        "number": 1644,
+        "text": "      if (schema.type === 'integer' || schema.type === 'number') {"
+      },
+      {
+        "number": 1645,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1646,
+        "text": "          h('input', { id: identity, type: 'number', required, min: schema.minimum, max: schema.maximum, step: schema.type === 'integer' ? 1 : 'any',"
+      },
+      {
+        "number": 1647,
+        "text": "            value: value ?? '', disabled, readOnly: readonly, onChange: event => change(event.target.value === '' ? undefined : Number(event.target.value)) }));"
+      },
+      {
+        "number": 1648,
+        "text": "      }"
+      },
+      {
+        "number": 1649,
+        "text": "      if (schema.type === 'string') {"
+      },
+      {
+        "number": 1650,
+        "text": "        const multiline = LONG_FIELDS.has(name) && !readonly;"
+      },
+      {
+        "number": 1651,
+        "text": "        const props = { id: identity, required: required && (schema.minLength || 0) > 0, minLength: schema.minLength, maxLength: schema.maxLength, value: value ?? '', disabled, readOnly: readonly,"
+      },
+      {
+        "number": 1652,
+        "text": "          onChange: event => change(event.target.value) };"
+      },
+      {
+        "number": 1653,
+        "text": "        return h('div', { className: 'ks-field' + (multiline && !['goal', 'scope', 'inputs', 'outputs'].includes(name) ? ' wide' : '') }, labelNode,"
+      },
+      {
+        "number": 1654,
+        "text": "          own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),"
+      },
+      {
+        "number": 1655,
+        "text": "          multiline ? h('textarea', { ...props, rows: 3, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined }) : h('input', { ...props, type: 'text' }),"
+      },
+      {
+        "number": 1656,
+        "text": "          name === 'assignee' && h('small', { className: 'ks-field-hint' }, sessionLabel(value, sessionId, t)),"
+      },
+      {
+        "number": 1657,
+        "text": "          required && !(schema.minLength > 0) && h('span', { className: 'ks-help' }, t('allowEmpty')));"
+      },
+      {
+        "number": 1658,
+        "text": "      }"
+      },
+      {
+        "number": 1659,
+        "text": "      return h('div', { className: 'ks-field wide' }, labelNode, h('div', { className: 'ks-help' }, t('unknownContract')));"
+      },
+      {
+        "number": 1660,
+        "text": "    }"
+      },
+      {
+        "number": 1661,
+        "text": "    function FormFields({ schema, value, base = [], draft, req, templates, action, locked, onChange, disabled, sessionId, t, skip = [] }) {"
+      },
+      {
+        "number": 1662,
+        "text": "      const entries = Object.entries(schema.properties || {}).filter(([key]) => !skip.includes(key));"
+      },
+      {
+        "number": 1663,
+        "text": "      entries.sort(([a], [b]) => {"
+      },
+      {
+        "number": 1664,
+        "text": "        const ai = FIELD_ORDER.indexOf(a), bi = FIELD_ORDER.indexOf(b);"
+      },
+      {
+        "number": 1665,
+        "text": "        return (ai < 0 ? 100 : ai) - (bi < 0 ? 100 : bi);"
+      },
+      {
+        "number": 1666,
+        "text": "      });"
+      },
+      {
+        "number": 1667,
+        "text": "      const field = ([name, property]) => {"
+      },
+      {
+        "number": 1668,
+        "text": "        if (name === 'checkpoints' && draft.policy?.mode !== 'selected_stages') return null;"
+      },
+      {
+        "number": 1669,
+        "text": "        const required = arr(schema.required).includes(name) || name === 'reason' && value.result === 'not_applicable';"
+      },
+      {
+        "number": 1670,
+        "text": "        return h(SchemaField, { key: name, name, schema: property, value: value[name], path: [...base, name], required,"
+      },
+      {
+        "number": 1671,
+        "text": "          draft, req, templates, action, locked, onChange, disabled, sessionId, t });"
+      },
+      {
+        "number": 1672,
+        "text": "      };"
+      },
+      {
+        "number": 1673,
+        "text": "      if (base.length) return h('div', { className: 'ks-form-grid' }, entries.map(field));"
+      },
+      {
+        "number": 1674,
+        "text": "      return h('div', { className: 'ks-form-groups' }, groupFields(entries).map(group => h('section', { className: 'ks-form-group', key: group.key },"
+      },
+      {
+        "number": 1675,
+        "text": "        h('h3', null, t('group.' + group.key)), h('div', { className: 'ks-form-grid' }, group.entries.map(field)))));"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 1817,
+    "end_line": 1836,
+    "lines": [
+      {
+        "number": 1817,
+        "text": "        formSnapshot?.title && h('p', { className: 'ks-editor-context' }, formSnapshot.title),"
+      },
+      {
+        "number": 1818,
+        "text": "        own(MESSAGES, 'formIntro.' + spec.action) && h('p', { className: 'ks-form-intro' }, t('formIntro.' + spec.action)),"
+      },
+      {
+        "number": 1819,
+        "text": "        stale && h(Note, { tone: 'warning' }, h('p', null, t('staleDraft', { draft: baseRevision, current: requirement.revision })),"
+      },
+      {
+        "number": 1820,
+        "text": "          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, onClick: rebase }, t('rebase'))),"
+      },
+      {
+        "number": 1821,
+        "text": "        rebaseInfo && h(Note, { tone: rebaseInfo.targetMissing ? 'warning' : '' },"
+      },
+      {
+        "number": 1822,
+        "text": "          h('p', null, t(spec.action === 'checkpoint_decide' ? 'rebaseCheckpointUnchanged' : 'rebaseRefreshed', { revision: rebaseInfo.revision })),"
+      },
+      {
+        "number": 1823,
+        "text": "          rebaseInfo.targetVersionChange && h('p', null, t('rebaseTargetVersionChanged', { before: rebaseInfo.targetVersionChange.before ?? t('notRecorded'), after: rebaseInfo.targetVersionChange.after })),"
+      },
+      {
+        "number": 1824,
+        "text": "          rebaseInfo.targetMissing && h('p', null, t('rebaseTargetMissing'))),"
+      },
+      {
+        "number": 1825,
+        "text": "        h(ErrorBox, { error: formError, t, onClear: () => setFormError(null), req: formSnapshot, onNavigate }),"
+      },
+      {
+        "number": 1826,
+        "text": "        !contract || !draft ? h('p', { className: 'ks-muted', role: 'status' }, t(formError ? 'contractUnavailable' : 'contractLoading'))"
+      },
+      {
+        "number": 1827,
+        "text": "          : h('form', { onSubmit: submit },"
+      },
+      {
+        "number": 1828,
+        "text": "            jsonMode ? h('div', { className: 'ks-field wide' }, h('p', { className: 'ks-help' }, t('advancedHint')),"
+      },
+      {
+        "number": 1829,
+        "text": "              h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),"
+      },
+      {
+        "number": 1830,
+        "text": "              h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => setJsonText(event.target.value) }))"
+      },
+      {
+        "number": 1831,
+        "text": "              : h(FormFields, { key: resetKey, schema: contract.schema, value: draft, draft, req: formSnapshot, templates: spec.templates,"
+      },
+      {
+        "number": 1832,
+        "text": "                action: spec.action, locked: spec.locked || [], onChange: update, disabled: writeBusy, sessionId, t, skip: spec.action === 'create_requirement' ? ['template'] : [] }),"
+      },
+      {
+        "number": 1833,
+        "text": "            spec.action === 'create_requirement' && h('p', { className: 'ks-help' }, t('policyFrozen') + ' ' + t('deliveryHint')),"
+      },
+      {
+        "number": 1834,
+        "text": "            h('details', { className: 'ks-form-advanced', open: jsonMode || spec.advanced }, h('summary', null, t('advancedTools')),"
+      },
+      {
+        "number": 1835,
+        "text": "              h('div', { className: 'ks-toolbar' }, h(Button, { disabled: writeBusy, onClick: switchMode }, t(jsonMode ? 'friendlyMode' : 'jsonMode')),"
+      },
+      {
+        "number": 1836,
+        "text": "                h(Button, { disabled: writeBusy, onClick: () => { setDraft(deepCopy(initial)); setJsonText(pretty(initial)); setFormSnapshot(spec.snapshot); setBaseRevision(spec.revision); setRebaseInfo(null); setFlowMode('builtin'); setResetKey(value => value + 1); setFormError(null); } }, t('resetDraft'))),"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 1857,
+    "end_line": 1859,
+    "lines": [
+      {
+        "number": 1857,
+        "text": "    function ActionButton({ action, seed = {}, locked = [], open, disabled, advanced = false, primary = false, t }) {"
+      },
+      {
+        "number": 1858,
+        "text": "      return h(Button, { disabled, primary, onClick: () => open(action, seed, { locked, advanced }) }, t('action.' + action));"
+      },
+      {
+        "number": 1859,
+        "text": "    }"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 2019,
+    "end_line": 2026,
+    "lines": [
+      {
+        "number": 2019,
+        "text": "      return h('section', { className: 'ks-section ks-task-section', 'aria-label': t('tasks') },"
+      },
+      {
+        "number": 2020,
+        "text": "        h('div', { className: 'ks-searchbar' },"
+      },
+      {
+        "number": 2021,
+        "text": "          h('input', { id: id + '-query', type: 'search', value: query, placeholder: t('searchTasks'), 'aria-label': t('searchTasks'), onChange: event => setQuery(event.target.value) }),"
+      },
+      {
+        "number": 2022,
+        "text": "          h(ActionButton, { primary: true, action: 'add_task', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t }),"
+      },
+      {
+        "number": 2023,
+        "text": "          h('select', { value: focus, 'aria-label': t('filterStatus'), onChange: event => onFocus(event.target.value) }, h('option', { value: '*' }, t('allTasks')), TASK_LANES.map(lane => h('option', { key: lane, value: lane }, t('lane.' + lane)))),"
+      },
+      {
+        "number": 2024,
+        "text": "          h('div', { className: 'ks-view-toggle', 'aria-label': t('settings.defaultView') }, ['board', 'list'].map(name => h(Button, { key: name, 'aria-pressed': view === name, onClick: () => onView(name) }, t('view.' + name))))),"
+      },
+      {
+        "number": 2025,
+        "text": "        !nativeAvailable && h(Note, { tone: 'warning' }, t('executionUnavailable')),"
+      },
+      {
+        "number": 2026,
+        "text": "        h('section', { id: detailId, ref: detailRef, tabIndex: -1, hidden: !selectedTask, 'aria-label': t('details') },"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 2371,
+    "end_line": 2376,
+    "lines": [
+      {
+        "number": 2371,
+        "text": "      const open = React.useCallback((action, seed = {}, options = {}) => {"
+      },
+      {
+        "number": 2372,
+        "text": "        if (data.writeBusy || data.pending || editor) return;"
+      },
+      {
+        "number": 2373,
+        "text": "        setEditor({ id: uuid(), action, seed: deepCopy(seed), locked: options.locked || [], advanced: options.advanced === true,"
+      },
+      {
+        "number": 2374,
+        "text": "          snapshot: deepCopy(req), revision: req?.revision, requirementId: req?.id,"
+      },
+      {
+        "number": 2375,
+        "text": "          sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });"
+      },
+      {
+        "number": 2376,
+        "text": "      }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates]);"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 1550,
+    "end_line": 1566,
+    "lines": [
+      {
+        "number": 1550,
+        "text": "    function choicesFor(key, draft, req, templates, t) {"
+      },
+      {
+        "number": 1551,
+        "text": "      const rows = name => arr(req?.[name]).map(row => ({ value: row.id, label: objectName(row) }));"
+      },
+      {
+        "number": 1552,
+        "text": "      if (['storyId', 'storyIds', 'impactStoryIds'].includes(key)) return rows('stories');"
+      },
+      {
+        "number": 1553,
+        "text": "      if (key === 'stageId') return arr(req?.stages).filter(row => !draft.storyId || row.storyId === draft.storyId).map(row => ({ value: row.id, label: (arr(req?.stories).find(story => story.id === row.storyId)?.title || '—') + ' / ' + row.title + ' · ' + row.id }));"
+      },
+      {
+        "number": 1554,
+        "text": "      if (['taskId', 'taskIds', 'dependencies'].includes(key)) return arr(req?.tasks).filter(row => key !== 'taskId' || !draft.stageId || row.stageId === draft.stageId).map(row => ({ value: row.id, label: objectName(row) }));"
+      },
+      {
+        "number": 1555,
+        "text": "      if (['artifactIds', 'supersedes'].includes(key)) return arr(req?.artifacts).filter(row => !draft.stageId || row.stageId === draft.stageId).filter(row => !draft.taskId || !row.taskId || row.taskId === draft.taskId).map(row => ({ value: row.id, label: objectName(row) }));"
+      },
+      {
+        "number": 1556,
+        "text": "      if (key === 'verificationIds') return rows('verifications');"
+      },
+      {
+        "number": 1557,
+        "text": "      if (key === 'attemptId') return arr(req?.attempts).filter(row => !draft.taskId || row.taskId === draft.taskId).map(row => ({ value: row.id, label: row.id + ' · ' + row.status }));"
+      },
+      {
+        "number": 1558,
+        "text": "      if (key === 'integrationId') return rows('integrations');"
+      },
+      {
+        "number": 1559,
+        "text": "      if (key === 'issueId') return rows('issues');"
+      },
+      {
+        "number": 1560,
+        "text": "      if (key === 'targetId') return versionsFor(req, draft.targetType).map(row => ({ value: row.id, label: objectName(row) }));"
+      },
+      {
+        "number": 1561,
+        "text": "      if (key === 'fromId' || key === 'toId') return draft.kind === 'task' ? rows('tasks') : draft.kind === 'story' ? rows('stories') : [];"
+      },
+      {
+        "number": 1562,
+        "text": "      if (key === 'stageKey' || key === 'checkpoints') {"
+      },
+      {
+        "number": 1563,
+        "text": "        const source = isObject(draft.template) ? [draft.template] : req?.template ? [req.template] : templates;"
+      },
+      {
+        "number": 1564,
+        "text": "        return [...new Map(source.flatMap(template => arr(template.stages).map(stage => [stage.stageKey, { value: stage.stageKey, label: displayStageTitle({ template }, stage, t) }]))).values()];"
+      },
+      {
+        "number": 1565,
+        "text": "      }"
+      },
+      {
+        "number": 1566,
+        "text": "      return null;"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "src/contracts.js",
+    "sha256": "sha256:501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28",
+    "start_line": 29,
+    "end_line": 45,
+    "lines": [
+      {
+        "number": 29,
+        "text": "function define(action, description, properties, required = []) {"
+      },
+      {
+        "number": 30,
+        "text": "  definitions[action] = { action, description, schema: object(properties, required) };"
+      },
+      {
+        "number": 31,
+        "text": "}"
+      },
+      {
+        "number": 32,
+        "text": ""
+      },
+      {
+        "number": 33,
+        "text": "define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy.', {"
+      },
+      {
+        "number": 34,
+        "text": "  ...scope, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },"
+      },
+      {
+        "number": 35,
+        "text": "}, [...Object.keys(scope), 'policy', 'delivery']);"
+      },
+      {
+        "number": 36,
+        "text": "define('update_requirement', 'Version the requirement baseline and explicitly identify affected Stories.', {"
+      },
+      {
+        "number": 37,
+        "text": "  ...scope, shared: optionalText, reason: text, impactStoryIds: ids,"
+      },
+      {
+        "number": 38,
+        "text": "}, ['reason', 'impactStoryIds']);"
+      },
+      {
+        "number": 39,
+        "text": "define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scope, required: boolean }, Object.keys(scope));"
+      },
+      {
+        "number": 40,
+        "text": "define('update_story', 'Change a Story baseline with a reason; actual dependents are reassessed.', {"
+      },
+      {
+        "number": 41,
+        "text": "  ...scope, storyId: id, required: boolean, reason: text, impactStoryIds: ids,"
+      },
+      {
+        "number": 42,
+        "text": "}, ['storyId', 'reason']);"
+      },
+      {
+        "number": 43,
+        "text": "define('add_dependency', 'Add an acyclic Story milestone or accepted-task prerequisite.', {"
+      },
+      {
+        "number": 44,
+        "text": "  kind: enumeration('story', 'task'), fromId: id, toId: id, stageKey: id,"
+      },
+      {
+        "number": 45,
+        "text": "}, ['kind', 'fromId', 'toId']);"
+      }
+    ]
+  }
+]

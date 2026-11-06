@@ -1,0 +1,174 @@
+{
+  "observedAt": "2026-11-05T01:15:20.413Z",
+  "archive": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.3.0-candidate-r03.tgz",
+    "sha256": "52f5d2449fc567b48f96485b592353159cacfbb06331550f9d82765ca5e2f3f5",
+    "bytes": 164657,
+    "members": 22,
+    "rawEqualMembers": 21,
+    "manifestSemanticEqual": true
+  },
+  "scope": [
+    {
+      "file": "client.js",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    },
+    {
+      "file": "locale/en.json",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    },
+    {
+      "file": "locale/zh.json",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    },
+    {
+      "file": "test/client-data.test.js",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    },
+    {
+      "file": "package.json",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": false
+    },
+    {
+      "file": "README.md",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": false
+    },
+    {
+      "file": "docs/usage.md",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    },
+    {
+      "file": "docs/verification.md",
+      "r02Exact": true,
+      "currentFrozen": true,
+      "changedFromR02": true
+    }
+  ],
+  "members": [
+    {
+      "path": "client.js",
+      "bytes": 250189,
+      "sha256": "2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda"
+    },
+    {
+      "path": "src/config.js",
+      "bytes": 1719,
+      "sha256": "1ec2ed3025869060d5a497e2e21c0364c43eab0553c60d34e9b5ffc7aaf8077f"
+    },
+    {
+      "path": "src/contracts.js",
+      "bytes": 17382,
+      "sha256": "501ea9ef60ae4825d7dd3ed50a5622e43875fd9cbdff1e855d58a92942870e28"
+    },
+    {
+      "path": "src/engine.js",
+      "bytes": 68111,
+      "sha256": "18cc7e1c91439c1bfe14068425912605019977e6f2dd4f4e9326bd145abfbe80"
+    },
+    {
+      "path": "src/errors.js",
+      "bytes": 425,
+      "sha256": "00e185803127754dfae5c5f5fedcf72a7f5d0d6901b7c125827762058a489396"
+    },
+    {
+      "path": "src/git.js",
+      "bytes": 8076,
+      "sha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141"
+    },
+    {
+      "path": "index.js",
+      "bytes": 1334,
+      "sha256": "42097cb914e1cabbf9af88cb090cbb85521f227b8d4933115bab6996aa6ebec8"
+    },
+    {
+      "path": "src/runtime.js",
+      "bytes": 23620,
+      "sha256": "5ad6e5bada3294f48adf9febbdba7ece5ca9acf33affa2586a8294d68d82188a"
+    },
+    {
+      "path": "src/service.js",
+      "bytes": 19756,
+      "sha256": "440552183db4ea76933fafe79afd023f1bb46e4990f1b2d7d1854bdf416fe737"
+    },
+    {
+      "path": "src/storage.js",
+      "bytes": 27775,
+      "sha256": "1b34d43daf88ff50f072c0578edd9d6d5aad670fe702d84411c704a7fffd3f3b"
+    },
+    {
+      "path": "src/store.js",
+      "bytes": 21118,
+      "sha256": "c02545f63b467ebcfb10f1f7e5c5c370e44574df2f58de0889c6cb31b1d0cfb7"
+    },
+    {
+      "path": "src/templates.js",
+      "bytes": 2794,
+      "sha256": "77665f5a3ded77598c5b9c2176c825c93d3276e42465fce9e851e8005e05a8c6"
+    },
+    {
+      "path": "src/tools.js",
+      "bytes": 10685,
+      "sha256": "96aca126a91be84543d52f794d757369e95bff6b2302c646b9517a4b2b1df24f"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 34793,
+      "sha256": "2f64b175b91d141a0d934534beed6213d4c30706aec0cc9dc3467bdc916c1d43"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1308,
+      "sha256": "b0afaa52ad1ef4be61156b42227a380e23fad01e60e9b20037617493b671734a"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 32438,
+      "sha256": "0d88f9d9842c62e7d878c5ffddb14644d053e138cf5e29730e68b8e0b9c3fc57"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7342,
+      "sha256": "9b6b8b858ec4b6133c96b289305204a891fcb2a38ad39e3e67e2df28393fa11d"
+    },
+    {
+      "path": "docs/requirements.md",
+      "bytes": 47032,
+      "sha256": "961a682f1e1a4a1376db92c98aacff4a54406bd01da544ddb65404b6ba443801"
+    },
+    {
+      "path": "docs/usage.md",
+      "bytes": 11619,
+      "sha256": "58e122334b664414273d96d0b58ce6c24da4679d80beec78d41421c2e50f8e0d"
+    },
+    {
+      "path": "docs/verification.md",
+      "bytes": 5934,
+      "sha256": "587770c901562ca0a727f3dbcba0faccfbd368c1c8df48c738b97919e91eb10f"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 408,
+      "sha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 71,
+      "sha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac"
+    }
+  ],
+  "codeExecutionOrGuiClaim": false
+}

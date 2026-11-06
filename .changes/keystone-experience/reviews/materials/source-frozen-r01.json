@@ -1,0 +1,29 @@
+{
+  "version": "0.2.1",
+  "files": {
+    "client.js": "4c31ddb3b95c63f60ad14f2363a9c7f87e7a14b6cc2f8802795c4c88f359d34c",
+    "locale/en.json": "1c28302681a4014bab11ff52400122465bf30e50773e576a987e45da9d9ac761",
+    "locale/zh.json": "647fc4649c086d0a6d5465b2ab1b9ffeef541ad5a31fb25eabb0e9d699a6166e",
+    "test/client-data.test.js": "909f1cb090c0ee338625dbaf49a29cb021db57ccf643d81783ff3d1d348c45d2",
+    "package.json": "f5145f3c58d7a7796ddda138646dda9c0317972a13f07742d270496b2cfaf103"
+  },
+  "protectedSourceFilesUnchanged": [
+    "cordis.patch.yml",
+    "icon.svg",
+    "index.js",
+    "scripts/check.mjs",
+    "scripts/docker-workbench.mjs",
+    "src/config.js",
+    "src/contracts.js",
+    "src/engine.js",
+    "src/errors.js",
+    "src/git.js",
+    "src/runtime.js",
+    "src/service.js",
+    "src/storage.js",
+    "src/store.js",
+    "src/templates.js",
+    "src/tools.js"
+  ],
+  "sourceSnapshot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/source-review-r01.json"
+}

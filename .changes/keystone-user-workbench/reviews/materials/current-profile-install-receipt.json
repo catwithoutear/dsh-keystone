@@ -1,0 +1,18 @@
+{
+  "operation": "official plugin_manager install_bundle",
+  "target": "file:/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.3.0.tgz",
+  "archiveSha256": "068964c6ed1c831b3ffbd9a380a09a1499f0352fc8f4294884f3bb1726b02b87",
+  "stage": "enable",
+  "bundle": "dsh-keystone",
+  "enabled": true,
+  "changed": true,
+  "application": "applied",
+  "version": "0.3.0",
+  "packageExitCode": 0,
+  "packageTransition": { "before": "0.2.1", "after": "0.3.0", "pnpm": "11.28.5", "durationFromPackageOutput": "4s" },
+  "logPath": "/home/scutech-yyh/.dsh/profiles/desktop/.plugin-manager/logs/operation-n65oLG/pnpm.log",
+  "managerWarnings": [],
+  "packageOutputWarnings": ["deprecated domexception@4.0.0 subdependency reported; origin not separately audited", "peer-dependency advisory; installer exited0"],
+  "scope": "Existing desktop profile bundle upgrade, not remote publishing or server restart; post-install identity/data checks recorded separately",
+  "noVersionExemptionOrBuildScriptPermissionGranted": true
+}

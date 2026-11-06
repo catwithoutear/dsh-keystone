@@ -1,0 +1,222 @@
+import { ensure, KeystoneError } from './errors.js';
+
+export const LIMITS = Object.freeze({ requestBytes: 1024 * 1024, textBytes: 64 * 1024,
+  aggregateBytes: 16 * 1024 * 1024, contextBytes: 1024 * 1024, outputBytes: 32 * 1024 });
+const text = { type: 'string', minLength: 1, maxLength: 65536 };
+const optionalText = { type: 'string', maxLength: 65536 };
+const id = { type: 'string', minLength: 1, maxLength: 256 };
+const integer = { type: 'integer', minimum: 1 };
+const boolean = { type: 'boolean' };
+const array = (items, minItems = 0) => ({ type: 'array', items, minItems });
+const texts = array(text);
+const ids = { ...array(id), uniqueItems: true };
+const enumeration = (...values) => ({ type: 'string', enum: values });
+const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
+const scope = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
+const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
+const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch'), target: text }, ['kind', 'target']);
+const template = object({ id, version: { oneOf: [id, integer] }, title: text,
+  stages: array(object({ stageKey: id, scope: enumeration('requirement', 'story'), title: text,
+    optional: boolean, requiresStoriesCompleted: boolean, dependsOn: ids, requiredArtifacts: texts, checks: texts }, ['stageKey', 'scope', 'title']), 1) }, ['id', 'version', 'stages']);
+const skill = object({ name: id, version: id }, ['name', 'version']);
+const taskFields = { ...scope, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
+  dependencies: ids, skills: array(skill) };
+const gitFacts = { path: text, commonDir: text, repository: text, branch: text, head: text, verifiedAt: text };
+const workspace = object(gitFacts, Object.keys(gitFacts));
+const checks = array(object({ criterion: text, result, evidence: optionalText, reason: text }, ['criterion', 'result', 'evidence']));
+const definitions = {};
+function define(action, description, properties, required = []) {
+  definitions[action] = { action, description, schema: object(properties, required) };
+}
+
+define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy.', {
+  ...scope, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },
+}, [...Object.keys(scope), 'policy', 'delivery']);
+define('update_requirement', 'Version the requirement baseline and explicitly identify affected Stories.', {
+  ...scope, shared: optionalText, reason: text, impactStoryIds: ids,
+}, ['reason', 'impactStoryIds']);
+define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scope, required: boolean }, Object.keys(scope));
+define('update_story', 'Change a Story baseline with a reason; actual dependents are reassessed.', {
+  ...scope, storyId: id, required: boolean, reason: text, impactStoryIds: ids,
+}, ['storyId', 'reason']);
+define('add_dependency', 'Add an acyclic Story milestone or accepted-task prerequisite.', {
+  kind: enumeration('story', 'task'), fromId: id, toId: id, stageKey: id,
+}, ['kind', 'fromId', 'toId']);
+define('add_task', 'Plan a single-owner task with explicit inputs, outputs and boundaries.', {
+  ...taskFields, stageId: id, storyId: id,
+}, [...Object.keys(scope), 'stageId', 'inputs', 'outputs', 'assignee']);
+define('update_task', 'Change non-running task inputs without overwriting previous attempts.', {
+  ...taskFields, taskId: id, reason: text,
+}, ['taskId', 'reason']);
+define('acknowledge_task', 'Reassess stale task inputs against the current baseline, not its old result.', { taskId: id, reason: text }, ['taskId', 'reason']);
+define('start_stage', 'Start an activity only after its real prerequisites are satisfied.', { stageId: id }, ['stageId']);
+define('skip_stage', 'Request N/A for an optional activity; selected human checkpoints still apply.', { stageId: id, reason: text }, ['stageId', 'reason']);
+define('reopen_stage', 'Reopen an activity while retaining old reports, decisions and evidence.', { stageId: id, reason: text }, ['stageId', 'reason']);
+define('register_artifact', 'Register an immutable artifact version in an open activity.', {
+  stageId: id, taskId: id, kind: id, title: text, uri: text, content: optionalText, supersedes: id,
+}, ['stageId', 'kind', 'title', 'uri']);
+define('record_verification', 'Record a check against a stable content version; N/A needs a reason.', {
+  targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
+  targetVersion: integer, check: text, result, evidence: optionalText, reason: text,
+}, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'evidence']);
+define('submit_task', 'Submit current task results; submission is not acceptance.', {
+  taskId: id, summary: text, artifactIds: ids, attemptId: id,
+}, ['taskId', 'summary', 'artifactIds']);
+define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence.', {
+  taskId: id, decision: enumeration('accepted', 'changes_requested'), summary: text, checks,
+}, ['taskId', 'decision', 'summary', 'checks']);
+define('report_stage', 'Freeze a report of the current content and evidence versions.', {
+  stageId: id, summary: text, results: text, artifactIds: ids, verificationIds: ids, risks: texts, nextSteps: text,
+}, ['stageId', 'summary', 'results', 'artifactIds', 'verificationIds', 'risks', 'nextSteps']);
+define('advance_stage', 'Run shared exit guards and apply the frozen human acceptance policy.', { stageId: id }, ['stageId']);
+define('checkpoint_decide', 'Record a real user decision for the exact current report.', {
+  checkpointId: id, reportId: id, reportVersion: integer,
+  decision: enumeration('approved', 'changes_requested', 'deferred'), reason: text,
+}, ['checkpointId', 'reportId', 'reportVersion', 'decision', 'reason']);
+define('record_issue', 'Record a scoped review problem or responsibility conflict.', {
+  storyId: id, stageId: id, taskId: id, title: text, detail: text,
+  severity: enumeration('blocking', 'advisory'), owner: id,
+}, ['title', 'detail', 'severity', 'owner']);
+define('resolve_issue', 'Resolve a problem with an explicit retained rationale.', { issueId: id, resolution: text, decision: text }, ['issueId', 'resolution']);
+define('record_decision', 'Retain the leader coordination decision and its affected objects.', {
+  title: text, reason: text, decision: text, storyIds: ids, taskIds: ids,
+}, ['title', 'reason', 'decision', 'storyIds']);
+define('bind_workspace', 'Host operation: verify an existing Git worktree before binding.', { storyId: id, path: text, expectedBranch: text }, ['storyId', 'path']);
+define('queue_integration', 'Host operation: freeze actual source and target Git versions.', { storyId: id, sourceCommit: text, targetBranch: text }, ['storyId', 'sourceCommit', 'targetBranch']);
+define('record_integration', 'Host operation: verify ancestry and checks for the frozen target.', { integrationId: id, verificationIds: ids }, ['integrationId', 'verificationIds']);
+define('complete_story', 'Complete a Story only after its own activities, criteria and delivery are satisfied.', { storyId: id, summary: text }, ['storyId', 'summary']);
+define('deliver_requirement', 'Deliver the configured result, not an implicit release or production merge.', {
+  summary: text, artifactIds: ids, verificationIds: ids,
+}, ['summary', 'artifactIds', 'verificationIds']);
+define('set_paused', 'Pause/resume planning without releasing active execution responsibility.', { paused: boolean, reason: text }, ['paused', 'reason']);
+define('cancel_task', 'Cancel a non-running task; an unknown execution must first be reconciled.', { taskId: id, reason: text }, ['taskId', 'reason']);
+define('transfer_leader', 'User-only transfer of the effective leader; old execution facts remain recordable.', { newSessionId: id, reason: text }, ['newSessionId', 'reason']);
+
+define('_bind_workspace', 'Trusted verified workspace snapshot.', { storyId: id, workspace }, ['storyId', 'workspace']);
+define('_reserve_attempt', 'Atomically reserve a child id, frozen inputs and write responsibility.', {
+  taskId: id, childSessionId: id, parentSessionId: id, projectRoot: text, provider: id, cwd: text, runtimeEpoch: id,
+  baseline: object(gitFacts),
+}, ['taskId', 'childSessionId', 'parentSessionId', 'projectRoot', 'provider', 'cwd', 'baseline']);
+define('_attempt_status', 'Record a particular runtime observation without releasing responsibility.', {
+  attemptId: id, status: enumeration('running', 'cancelling', 'unknown'), reason: text, actualCwd: text, messageId: id,
+}, ['attemptId', 'status']);
+define('_settle_attempt', 'Record a trusted terminal event on its original attempt, never a newer result.', {
+  attemptId: id, stopReason: id, output: optionalText, outputUri: text, diagnostic: optionalText,
+  outputMeta: object({ sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
+    originalBytes: { type: 'integer', minimum: 0 }, truncated: boolean }, ['sha256', 'originalBytes', 'truncated']),
+}, ['attemptId', 'stopReason', 'output']);
+define('_queue_integration', 'Trusted Git snapshot of the integration queue entry.', {
+  storyId: id, sourceCommit: text, targetBranch: text, targetCommit: text, targetTree: text, verifiedAt: text,
+}, ['storyId', 'sourceCommit', 'targetBranch', 'targetCommit', 'targetTree', 'verifiedAt']);
+define('_record_integration', 'Trusted matched target and ancestry result with combination verification ids.', {
+  integrationId: id, targetCommit: text, targetTree: text, verificationIds: ids, verifiedAt: text,
+}, ['integrationId', 'targetCommit', 'targetTree', 'verificationIds', 'verifiedAt']);
+define('_stale_integration', 'Keep integration evidence but invalidate its applicability.', { integrationId: id, reason: text }, ['integrationId', 'reason']);
+
+export const USER_ACTIONS = Object.freeze(['checkpoint_decide', 'transfer_leader']);
+export const INTERNAL_ACTIONS = Object.freeze(Object.keys(definitions).filter(a => a.startsWith('_')));
+export const PUBLIC_ACTIONS = Object.freeze(Object.keys(definitions).filter(a => !a.startsWith('_') && !USER_ACTIONS.includes(a)));
+
+export function getContract(action) {
+  ensure(Object.hasOwn(definitions, action), 'UNKNOWN_ACTION', 'Unknown Keystone action.', { action });
+  return structuredClone(definitions[action]);
+}
+
+/** Deliberately implements only the JSON-schema vocabulary owned above, not a general schema framework. */
+function validate(value, schema, path) {
+  if (schema.oneOf) {
+    const matches = schema.oneOf.filter(candidate => {
+      try { validate(value, candidate, path); return true; } catch (error) {
+        if (error instanceof KeystoneError) return false;
+        throw error;
+      }
+    });
+    ensure(matches.length === 1, 'INVALID_INPUT', 'Value does not match the contract.', { path });
+    return;
+  }
+  const validType = schema.type === 'object' ? value !== null && typeof value === 'object' && !Array.isArray(value)
+    : schema.type === 'array' ? Array.isArray(value)
+      : schema.type === 'integer' ? Number.isSafeInteger(value) : typeof value === schema.type;
+  ensure(validType, 'INVALID_INPUT', `Expected ${schema.type}.`, { path });
+  if (schema.enum) ensure(schema.enum.includes(value), 'INVALID_INPUT', 'Value is not in the allowed enumeration.', { path, allowed: schema.enum });
+  if (schema.type === 'string') {
+    ensure(value.length >= (schema.minLength ?? 0) && (schema.minLength !== 1 || value.trim().length > 0), 'INVALID_INPUT', 'Text cannot be empty.', { path });
+    ensure(value.length <= (schema.maxLength ?? Infinity), 'INPUT_TOO_LARGE', 'Text exceeds the field limit.', { path });
+    if (schema.pattern) ensure(new RegExp(schema.pattern).test(value), 'INVALID_INPUT', 'Text does not match the required format.', { path });
+  } else if (schema.type === 'integer') {
+    ensure(value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity), 'INVALID_INPUT', 'Integer is out of range.', { path });
+  } else if (schema.type === 'array') {
+    ensure(value.length >= (schema.minItems ?? 0), 'INVALID_INPUT', 'Array has too few items.', { path });
+    if (schema.uniqueItems) ensure(new Set(value.map(v => JSON.stringify(v))).size === value.length, 'INVALID_INPUT', 'Array items must be unique.', { path });
+    for (const [i, item] of value.entries()) validate(item, schema.items, `${path}[${i}]`);
+  } else if (schema.type === 'object') {
+    ensure(Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null, 'INVALID_INPUT', 'Expected a plain JSON object.', { path });
+    for (const key of schema.required ?? []) ensure(Object.hasOwn(value, key), 'INVALID_INPUT', 'Required field is missing.', { path: `${path}.${key}` });
+    for (const [key, item] of Object.entries(value)) {
+      ensure(Object.hasOwn(schema.properties, key), 'INVALID_INPUT', 'Unknown field.', { path: `${path}.${key}` });
+      validate(item, schema.properties[key], `${path}.${key}`);
+    }
+  }
+}
+
+function checkJson(value) {
+  const seen = new Set();
+  function visit(current, path, depth = 0) {
+    ensure(depth <= 64, 'INVALID_INPUT', 'Input nesting exceeds the supported contract depth.', { path });
+    if (typeof current === 'string') ensure(Buffer.byteLength(current) <= LIMITS.textBytes, 'INPUT_TOO_LARGE', 'Text exceeds 64 KiB.', { path });
+    else if (current !== null && typeof current === 'object') {
+      ensure(!seen.has(current), 'INVALID_INPUT', 'Cyclic input is not JSON.', { path });
+      seen.add(current);
+      for (const [key, item] of Object.entries(current)) visit(item, `${path}.${key}`, depth + 1);
+      seen.delete(current);
+    } else ensure(current === null || typeof current === 'boolean' || (typeof current === 'number' && Number.isFinite(current)), 'INVALID_INPUT', 'Input must be JSON.', { path });
+  }
+  visit(value, '$');
+  ensure(Buffer.byteLength(JSON.stringify(value)) <= LIMITS.requestBytes, 'INPUT_TOO_LARGE', 'Request exceeds 1 MiB.');
+}
+
+// Envelope and action data are checked separately so no unrestricted object can sneak through the data schema.
+export function validateExecute(request) {
+  checkJson(request);
+  const envelope = { ...request, data: {} };
+  validate(envelope, object({ action: id, requirementId: id, expectedRevision: integer, requestId: id,
+    data: object({}) }, ['action', 'requestId', 'data']), '$');
+  validate(request.data, getContract(request.action).schema, '$.data');
+  if (request.action === 'create_requirement') {
+    ensure(request.requirementId === undefined && request.expectedRevision === undefined, 'INVALID_INPUT', 'Creation does not take a requirement id or revision.');
+  } else {
+    ensure(request.requirementId && request.expectedRevision !== undefined, 'INVALID_INPUT', 'Mutation requires requirementId and expectedRevision.');
+  }
+  if (request.action === 'record_verification' && request.data.result === 'not_applicable') ensure(request.data.reason?.trim(), 'INVALID_INPUT', 'N/A verification needs a reason.');
+  if (request.action === '_settle_attempt') ensure(Buffer.byteLength(request.data.output) <= LIMITS.outputBytes, 'INPUT_TOO_LARGE', 'Inline execution output exceeds 32 KiB; save the full output first.');
+  return request;
+}
+
+export function validateActor(actor) {
+  validate(actor, object({ kind: enumeration('user', 'agent', 'runtime'), sessionId: id, commandId: id }, ['kind', 'sessionId']), '$.actor');
+  return actor;
+}
+
+export function validateRunRequest(request) {
+  const action = request?.action;
+  ensure(['dispatch', 'cancel', 'reconcile', 'wait'].includes(action), 'UNKNOWN_ACTION', 'Unknown Keystone run action.');
+  const waiting = action === 'wait';
+  const data = waiting ? object({ afterRevision: { type: 'integer', minimum: 0 },
+    timeoutMs: { type: 'integer', minimum: 0, maximum: 30000 } }, ['afterRevision'])
+    : action === 'dispatch' ? object({ taskId: id }, ['taskId'])
+      : object({ attemptId: id }, action === 'cancel' ? ['attemptId'] : []);
+  validate(request, object({ action: enumeration('dispatch', 'cancel', 'reconcile', 'wait'), requirementId: id,
+    requestId: id, expectedRevision: integer, data }, ['action', 'requirementId', 'data',
+    ...(waiting ? [] : ['requestId', 'expectedRevision'])]), '$');
+  return request;
+}
+
+export function validateQuery(request) {
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'contract', 'templates', 'artifact', 'attempt', 'report'),
+    requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
+    offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
+  if (['requirement', 'context', 'history', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
+  return request;
+}

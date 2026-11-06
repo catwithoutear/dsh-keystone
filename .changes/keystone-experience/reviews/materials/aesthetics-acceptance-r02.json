@@ -1,0 +1,281 @@
+{
+  "format": "aesthetics-focused-acceptance-delta",
+  "version": 1,
+  "task": "task-25",
+  "reviewer": "delivery-engineer",
+  "phase": "complete: bounded READY_WITH_NOTES",
+  "at": "2026-11-04T08:37:56.225Z",
+  "candidate": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1-candidate-r02.tgz",
+    "bytes": 144033,
+    "sha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+    "version": "0.2.1",
+    "members": 22,
+    "clientSha256": "11c24e0faa1538fa0c487f02dc8b821fffba62e13d638dfb8580e778f871cf93",
+    "clientBytes": 191707
+  },
+  "guiMatrix": {
+    "source": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/aesthetics-acceptance-r01.json",
+      "bytes": 108314,
+      "sha256": "669df8a500a6f0127e00f3bcec8b8040b7c2d686a40a4adedcb0f05688a61d15"
+    },
+    "package": "173ff2b2041195d431eb4e15f9e4193848da7ec836c3d720ef1eddca77194360",
+    "visualTargets": {
+      "A1": "resolved in matched light/dark desktop/phone fixture",
+      "A2": "resolved in matched Comfortable/Compact ordinary planned-task scan/expansion fixture",
+      "A3": "resolved in sampled business forms, ordinary/JSON editing and light/dark phone focus cases"
+    },
+    "notAnR02FullReplay": true
+  },
+  "deltaGate": {
+    "provenance": "Independent non-author task-24 evidence, read by visual reviewer; not tests executed by delivery-engineer",
+    "source": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/code-review-r02-delta.json",
+      "bytes": 17035,
+      "sha256": "100124419554a9235a50d1af18ba90dd9986713d931a68161e346dccb3419ca2"
+    },
+    "verification": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/code-review-r02-verification.json",
+      "bytes": 4641,
+      "sha256": "d29816e1dc51e4f07c874c2ba4a41488b8e0e0ff8af55db0cd05c38200bc0d0a"
+    },
+    "fixes": {
+      "F1": "helper result -> data attribute -> exact Compact selector checked",
+      "F2": "shared pure helper -> dropdown option checked; bilingual selected-cancelled regression passed"
+    },
+    "independentFocusedBoundary": "26 client-data focused tests and 13 static module checks; exact repository boundary, not GUI",
+    "protectedHostFiles": 16,
+    "protectedUnchanged": true,
+    "fullSuiteBoundary": "author r01 raw evidence retained; not relabelled as 202/independent run"
+  },
+  "freshSpot": {
+    "provenance": "Fresh task-23 official Docker replay, screenshots independently read_image by delivery-engineer; reviewer did not operate the active browser",
+    "officialInstall": {
+      "exitCode": 0,
+      "receiptSource": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-candidate-r02.json",
+      "summarySource": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-summary-r02.json"
+    },
+    "restore": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/restore-evidence.json",
+      "bytes": 559,
+      "sha256": "1e2e3d6547d1abd546fc1671eda288e077d2040ec87405bc81538cc3e7fc0af4"
+    },
+    "restoreInputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "screenshots": [
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/01-list-comfortable-light-1440.png",
+        "bytes": 111419,
+        "sha256": "681526a39fa70cb20867db8f10021040470adef93b9b784de4f0e706b9091aa8",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/02-phone-comfortable-light-390.png",
+        "bytes": 57324,
+        "sha256": "fb08a552b897fa47dc06082488d9ee987fc25291778b93332fb65eb78f3e553e",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/03-list-compact-ordinary-planned.png",
+        "bytes": 106377,
+        "sha256": "c5ecf5f150b000a5ea6b911be840e06de5c023104a9ffa461e2d67d85be2d906",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/04-list-open-neighbor-scrolled.png",
+        "bytes": 85990,
+        "sha256": "fd021fa1c6b93903e8b218cb6e676a2959cd1db13d81e6f866a7bbdc07dae0e8",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/05-stage-design-readonly-navigation.png",
+        "bytes": 89271,
+        "sha256": "76b5e64ad0748cbb7d877a5a0f1db9610a275d834f2ba9c1ae0277a5bced5f8a",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/06-cas-draft-after-concurrent-edit.png",
+        "bytes": 102237,
+        "sha256": "c75ec0c1302c6a162df273e93972f323f0ddc5d8e99a981b277379d10a33d7a6",
+        "readImageByReviewer": true
+      },
+      {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/07-r02-advanced-stale-draft-retained.png",
+        "bytes": 124494,
+        "sha256": "9f52f8f412190c69c736745aa785adf89de9879991f743518b8f3d1b65ff4a62",
+        "readImageByReviewer": true
+      }
+    ],
+    "pixelIdenticalOrdinaryCases": [
+      {
+        "r02": "01-list-comfortable-light-1440.png",
+        "r01": "01-list-closed-comfortable-light-1440.png",
+        "identicalPngSha256": true
+      },
+      {
+        "r02": "02-phone-comfortable-light-390.png",
+        "r01": "02-list-closed-comfortable-light-390.png",
+        "identicalPngSha256": true
+      },
+      {
+        "r02": "03-list-compact-ordinary-planned.png",
+        "r01": "07-list-closed-compact-light-1440.png",
+        "identicalPngSha256": true
+      }
+    ],
+    "phone": {
+      "width": 390,
+      "viewport": {
+        "height": 844,
+        "width": 390
+      },
+      "rootScrollTop": 0,
+      "firstTitle": {
+        "bottom": 638.28125,
+        "height": 24.75,
+        "left": 94,
+        "right": 329.859375,
+        "top": 613.53125,
+        "width": 235.859375
+      }
+    },
+    "neighborHeight": {
+      "closed": 146.890625,
+      "firstOpen": 146.890625,
+      "firstOpenRootScroll": 500
+    },
+    "summaryVisibility": {
+      "comfortable": "Present in images 01/02",
+      "ordinaryPlannedCompact": "Omitted in image03; safety exceptions governed by non-author F1 tests, not fabricated for images"
+    },
+    "cas": {
+      "fidelity": "Exact for one real dual-tab revision7->8 change and unsent-draft preservation/disabled submission, not all concurrency",
+      "friendlySource": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-draft-after-concurrent-edit.json",
+        "bytes": 33284,
+        "sha256": "5ca9bad3e5a3e9cd80abda777b9913daee99514da57973b049988cef1d174855"
+      },
+      "disabledSource": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-cas-unreviewed-submit-disabled.json",
+        "bytes": 33254,
+        "sha256": "b46df099ddc9ae7812564d5173c94eaadb3a5eb223aea0859cf8c1158b0eaa91"
+      },
+      "advancedSource": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/inspection-r02-advanced-stale-draft-retained.json",
+        "bytes": 23788,
+        "sha256": "686094b9ac78e700eb592d11b0f0844bcd9dd19075a1c96ca7b29fce5561521e"
+      },
+      "pairedControl": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/paired-control.json",
+        "bytes": 3761,
+        "sha256": "8b002acbd7dc34711e3fa15ab4acf4fe7279b6cb413b6c49b104bd9269fc2fed"
+      },
+      "finalControl": {
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/candidate-r02/final-control.json",
+        "bytes": 3768,
+        "sha256": "5cbdaa64a4290ecabb1ee43967ec3fd60c629ee83e38ed3a1db365c8f93f6d47"
+      },
+      "fromRevision": 7,
+      "toRevision": 8,
+      "normalAndJsonTitleGoalPreserved": true,
+      "submitDisabledBeforeExplicitReview": true,
+      "unsentDraftAbsentFromSavedTasks": true,
+      "remainingTasks": 2,
+      "attempts": 0,
+      "approvedCheckpoints": 0
+    },
+    "visibleNonzeroAttention": "Image07 shows Needs attention 2 after the legitimate concurrent project edit; no synthetic held/unknown attempt state"
+  },
+  "finalVisualDecision": "READY_WITH_NOTES (bounded A1/A2/A3): R01 targeted GUI matrix + independently reviewed R02 delta + fresh exact-package R02 spot",
+  "reviewerOwnEnvironment": {
+    "started": false,
+    "browserTouched": false,
+    "backgroundJobs": []
+  },
+  "limits": [
+    "Held/unknown/attention business states were not fabricated for pictures",
+    "R01 full GUI evidence is not relabelled as a full R02 execution",
+    "Full site/accessibility/performance/native execution matrix not claimed"
+  ],
+  "exitCode": 0,
+  "sharedEnvironmentCleanup": {
+    "provenance": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-cleanup-r02.json",
+    "ownedContainers": [],
+    "jobs": [
+      {
+        "id": "bash-29a4a7f7837e44be",
+        "phase": "derive",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-e3ff4a1b8cd745ed",
+        "phase": "baseline",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-825ce68b62cf432d",
+        "phase": "candidate-r01",
+        "collected": true,
+        "exitCode": 0
+      },
+      {
+        "id": "bash-85fe2e6bca3b4e9d",
+        "phase": "candidate-r02",
+        "collected": true,
+        "exitCode": 0
+      }
+    ],
+    "r02Stop": {
+      "browserClose": 0,
+      "wrapper": "ETIMEDOUT waiting for docker stop --timeout12; outcome was uncertain until reconciled",
+      "retried": false,
+      "reconciledDockerEmpty": true,
+      "reconciledWebExit": 0
+    },
+    "hostGui34645": [
+      "LISTEN 0      511                      127.0.0.1:34645      0.0.0.0:*    users:((\"deepseek-harnes\",pid=2320341,fd=58))                                            "
+    ],
+    "reviewerOwnedResources": false
+  },
+  "evidenceGenerationNote": "First finalization script used an undefined local cleanup identifier and exited1 before writing; corrected to the record field, all data assertions passed, final generation exit0. No runtime/source action occurred.",
+  "updatedAt": "2026-11-04T08:51:45.103Z",
+  "collectorEvidence": {
+    "provenance": "Official task-23 execution collectors, read by delivery-engineer; no QA verdict substituted for independent image judgment",
+    "summary": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-summary-r02.json",
+      "bytes": 3493,
+      "sha256": "db8d5ebc002b71f464dabe19593deda887b63245b484fbde6b2ae5623d513e78"
+    },
+    "candidateR01": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-candidate-r01.json",
+      "bytes": 47502,
+      "sha256": "544b881988c13dc4c0822c6cf62e620ca7f5d8e89ba24160102e1780c65bf23e"
+    },
+    "candidateR02": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-candidate-r02.json",
+      "bytes": 20894,
+      "sha256": "7bb6022f46ad9a0457f06780adb0e8f6fae5628774eaca4e3fdb0ddc57f20f7a"
+    },
+    "cleanup": {
+      "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-experience/reviews/materials/acceptance-cleanup-r02.json",
+      "bytes": 1818,
+      "sha256": "d0492d40f535226fd531cec9fab3add21806e624a3689f52570d8d48f4757b47"
+    }
+  },
+  "notes": [
+    "Held/unknown/cancelled responsibility combinations rely on task-24 controlled source/tests rather than fabricated GUI state",
+    "R02 dark/full form matrix is reused from attributed R01 evidence; R02 fresh spot is not relabelled as full replay",
+    "The real dual-tab CAS observation covers one revision7->8 stale-draft path only",
+    "This role does not accept or operate the user-profile installation/HOME data; Lead owns that separate verification"
+  ],
+  "artifactValidation": {
+    "report": ".changes/keystone-experience/reviews/ui-aesthetics-r01.md",
+    "headerPreserved": true,
+    "localLinksChecked": 59,
+    "evidenceHashesChecked": 38,
+    "sourceAndIndexEdited": false,
+    "exitCode": 0
+  }
+}

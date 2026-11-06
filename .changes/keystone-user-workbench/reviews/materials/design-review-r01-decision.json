@@ -1,0 +1,46 @@
+{
+  "review": "ordinary-design-r01",
+  "reviewer": "storage-engineer",
+  "task": "task-33",
+  "decision": "READY_WITH_NOTES",
+  "roleDecision": "APPROVE_WITH_NOTES",
+  "phase": "design-readiness",
+  "scope": ["OW-01", "OW-02", "OW-03", "OW-04", "OW-05", "OW-06", "OW-07"],
+  "sourceDigest": "sha256:967b109744569e675e4a82528c3990476358bca8525140bcdd3abf5ab75113d7",
+  "designSha256": "e3ddb1c65cc65fff92688e7b632e2e6b94c415bedb0318fe70ea07e963230a36",
+  "implementationMayProceed": {"uiSlice": true, "fileSlice": true, "singleAuthor": "ux-scout"},
+  "mustFix": [],
+  "families": {
+    "design_quality": "Satisfied at design; canonical CQ-01..12/AQ-01..11 screened",
+    "over_engineering": "Satisfied; repository helpers, official reader and standard runtime before local custom glue",
+    "boundary_contracts": "Satisfied; current UI actor and header-derived scope, existing authority unchanged",
+    "topology_readiness": "Satisfied; explicit same-module source/owner/test map and accepted no-pack rationale",
+    "control_lifecycle": "Satisfied at design; draft/request capture protected, local file abort/epoch/Blob ownership explicit",
+    "failure_recovery": "Satisfied; typed refusals, no partial success/fallback route, old-package rollback",
+    "verification_observability": "Satisfied as a plan; implementation/download/roles remain acceptance gates",
+    "implementation_readiness": "Satisfied; same-file owner and sequential slices, protected-block contract supplied",
+    "artifact_chain": "Satisfied; original user goals, downstream implementation and validation traceable"
+  },
+  "checkedNA": [
+    "new inheritance/subtype hierarchy",
+    "new Host service, Tool or public permission protocol",
+    "persistent domain/schema migration"
+  ],
+  "acceptedTradeoffs": [
+    "Directory cards use known summary/counts only; the selected project's default overview uses the loaded full snapshot, without per-card N+1 reads or invented phases.",
+    "No seven-file pack: a single existing Client module consumes the already mounted official file capability; local UI ownership, lifetime, failure sequence and test mapping are explicit.",
+    "Stat-read-stat detects observable changes but is not an atomic snapshot or digest guarantee.",
+    "Reliable responsible-session name is optional; a truthful business label is allowed rather than inventing a human name."
+  ],
+  "carryForward": [
+    {"id":"N1","gate":"bounded preview, exact native bytes, errors and file-change refusal tests"},
+    {"id":"N2","gate":"current context cancellation/late-result and Blob subview/URL lifetime regression"},
+    {"id":"N3","gate":"protected draft/CAS/checkpoint/rebase/raw-text/request identity comparison"},
+    {"id":"N4","gate":"truthful overview/current-vs-historical applicability and rich light/dark/narrow-screen visuals"},
+    {"id":"N5","gate":"real 354-byte original download with SHA, independent ordinary-user operations, package/data/cleanup evidence"}
+  ],
+  "officialFileContractVerified": true,
+  "newRuntimeDownloadVerified": false,
+  "productAcceptance": "not evaluated; not implied by design readiness",
+  "reopenTrigger": "A need for new Host/API/authority, failure of the official current-actor capability, or changed domain/storage/policy contracts returns the affected slice to design before implementation expands."
+}

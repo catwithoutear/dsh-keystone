@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery } from '../src/contracts.js';
+import { DEFAULT_TEMPLATE, normalizeTemplate, getTemplates } from '../src/templates.js';
+import { KeystoneError } from '../src/errors.js';
+
+const base = () => ({ action: 'add_story', requirementId: 'req', expectedRevision: 1, requestId: 'intent', data: {
+  title: 'A', goal: 'Observable outcome', scope: 'This responsibility', nonGoals: ['Other responsibilities'], acceptance: ['Outcome works'], qualityChecks: [],
+} });
+const code = expected => error => error instanceof KeystoneError && error.code === expected;
+
+test('action catalogs are frozen, disjoint and expose isolated exact data schemas', () => {
+  for (const actions of [PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS]) {
+    assert.ok(Object.isFrozen(actions));
+    for (const action of actions) {
+      const contract = getContract(action);
+      assert.equal(contract.action, action);
+      assert.equal(contract.schema.type, 'object');
+      assert.equal(contract.schema.additionalProperties, false);
+      assert.equal(typeof contract.description, 'string');
+    }
+  }
+  assert.equal(new Set([...PUBLIC_ACTIONS, ...USER_ACTIONS, ...INTERNAL_ACTIONS]).size, PUBLIC_ACTIONS.length + USER_ACTIONS.length + INTERNAL_ACTIONS.length);
+  assert.ok(PUBLIC_ACTIONS.includes('bind_workspace'));
+  assert.ok(!PUBLIC_ACTIONS.includes('checkpoint_decide'));
+  const copy = getContract('add_story'); copy.schema.required.length = 0;
+  assert.ok(getContract('add_story').schema.required.includes('scope'));
+  assert.throws(() => getContract('__proto__'), code('UNKNOWN_ACTION'));
+});
+
+test('unknown envelope/data fields and spoofed authority are rejected', () => {
+  validateExecute(base());
+  for (const field of ['actor', 'source', 'leaderSessionId', 'verified']) {
+    assert.throws(() => validateExecute({ ...base(), [field]: 'fake' }), code('INVALID_INPUT'));
+    const request = base(); request.data[field] = 'fake';
+    assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
+  }
+  const polluted = base(); polluted.data = JSON.parse('{"title":"A","__proto__":{"x":1}}');
+  assert.throws(() => validateExecute(polluted), code('INVALID_INPUT'));
+});
+
+test('required fields, types, empty criteria and semantic verification N/A are validated', () => {
+  for (const [field, value] of [['title', '  '], ['nonGoals', 'not an array'], ['acceptance', []]]) {
+    const request = base(); request.data[field] = value;
+    assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
+  }
+  assert.throws(() => validateExecute({ ...base(), expectedRevision: 1.5 }), code('INVALID_INPUT'));
+  const request = { ...base(), action: 'record_verification', data: { targetType: 'stage', targetId: 's', targetVersion: 1, check: 'check', result: 'not_applicable', evidence: '' } };
+  assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
+  request.data.reason = 'No executable code in this document'; validateExecute(request);
+  request.data.result = 'success'; assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
+});
+
+test('byte limits reject multibyte fields and large JSON without truncating input', () => {
+  const request = base(); request.data.scope = '界'.repeat(22000);
+  assert.throws(() => validateExecute(request), code('INPUT_TOO_LARGE'));
+  request.data.scope = 'normal'; request.data.nonGoals = Array.from({ length: 20 }, () => 'a'.repeat(60000));
+  assert.throws(() => validateExecute(request), code('INPUT_TOO_LARGE'));
+  const settle = { ...base(), action: '_settle_attempt', data: { attemptId: 'attempt', stopReason: 'completed', output: 'a'.repeat(32769) } };
+  assert.throws(() => validateExecute(settle), code('INPUT_TOO_LARGE'));
+});
+
+test('deep/cyclic objects and sparse arrays fail as deterministic invalid input', () => {
+  const deep = base(); let nested = 'leaf';
+  for (let n = 0; n < 100; n++) nested = { nested };
+  deep.data.scope = nested;
+  assert.throws(() => validateExecute(deep), code('INVALID_INPUT'));
+  const sparse = base(); sparse.data.nonGoals = Array(1);
+  assert.throws(() => validateExecute(sparse), code('INVALID_INPUT'));
+  const cyclic = base(); cyclic.data.scope = cyclic;
+  assert.throws(() => validateExecute(cyclic), code('INVALID_INPUT'));
+});
+
+test('precise schema shapes support skills, output metadata and native message identity', () => {
+  const task = getContract('add_task').schema.properties;
+  assert.equal(task.assignee.type, 'string');
+  assert.equal(task.inputs.type, 'string');
+  assert.equal(task.outputs.type, 'string');
+  assert.deepEqual(task.skills.items.required, ['name', 'version']);
+  assert.equal(getContract('report_stage').schema.properties.results.type, 'string');
+  validateExecute({ ...base(), action: '_attempt_status', data: { attemptId: 'a', status: 'running', messageId: 'm' } });
+  validateExecute({ ...base(), action: '_settle_attempt', data: { attemptId: 'a', stopReason: 'completed', output: 'summary', outputUri: 'file:///output.json', outputMeta: { sha256: 'a'.repeat(64), originalBytes: 100000, truncated: true } } });
+});
+
+test('actors and paginated/detail queries reject ambiguous or unbounded inputs', () => {
+  validateActor({ kind: 'agent', sessionId: 'leader' });
+  assert.throws(() => validateActor({ kind: 'user', sessionId: 'leader', source: 'spoofed' }), code('INVALID_INPUT'));
+  for (const limit of [0, 101, 1.1]) assert.throws(() => validateQuery({ view: 'overview', limit }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'history', requirementId: 'r', offset: -1 }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'artifact', requirementId: 'r' }), code('INVALID_INPUT'));
+  validateQuery({ view: 'artifact', requirementId: 'r', artifactId: 'a' });
+});
+
+test('the default five activities are immutable data, with only design optional', () => {
+  assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
+  assert.deepEqual(DEFAULT_TEMPLATE.stages.filter(s => s.optional).map(s => s.stageKey), ['design']);
+  assert.ok(Object.isFrozen(DEFAULT_TEMPLATE.stages));
+  const copy = getTemplates()[0]; copy.stages[0].title = 'changed';
+  assert.equal(DEFAULT_TEMPLATE.stages[0].title, 'Scope');
+  assert.deepEqual(normalizeTemplate(), DEFAULT_TEMPLATE);
+  assert.throws(() => normalizeTemplate('upstream-private-workflow'), code('INVALID_INPUT'));
+});
+
+test('custom templates reject duplicates, dangling prerequisites and cycles', () => {
+  const template = structuredClone(DEFAULT_TEMPLATE);
+  template.stages[1].stageKey = 'scope';
+  assert.throws(() => normalizeTemplate(template), code('INVALID_INPUT'));
+  template.stages[1].stageKey = 'design'; template.stages[0].dependsOn = ['missing'];
+  assert.throws(() => normalizeTemplate(template), code('INVALID_INPUT'));
+  template.stages[0].dependsOn = ['delivery'];
+  assert.throws(() => normalizeTemplate(template), code('CYCLE'));
+});

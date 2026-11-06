@@ -1,0 +1,82 @@
+{
+  "observedAt": "2026-11-05T01:39:38.372410+00:00",
+  "version": "0.2.1",
+  "sourceDatabase": "/home/scutech-yyh/.dsh/keystone/keystone.sqlite",
+  "backup": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/keystone-user-workbench-release/current-profile/before-upgrade.sqlite",
+  "backupBytes": 446464,
+  "backupSha256": "66892d13d513d6410958d3bb3bd60e97b04ea1b7c45a3783dd52363a6f2ea9d9",
+  "backupMethod": "sqlite3.Connection.backup from mode=ro source; facts measured from destination snapshot",
+  "schema": 2,
+  "quickCheck": "ok",
+  "fingerprintAlgorithm": "columns in schema order; canonical JSON row values sorted lexically; UTF8 sha256; same algorithm required after upgrade",
+  "tables": {
+    "history": {
+      "count": 18,
+      "columns": [
+        "seq",
+        "requirement_id",
+        "revision",
+        "data"
+      ],
+      "sha256": "bd0b55dab608a7b6c612f02aa3e4261abd50989ae9afb5012e58c9cc3b6e7eed"
+    },
+    "imports": {
+      "count": 1,
+      "columns": [
+        "source_root",
+        "fingerprint",
+        "data"
+      ],
+      "sha256": "2b010a6659f860bbe123ca2c6ccd2fda1d0c56894f63d6be769d57556c966ae5"
+    },
+    "projects": {
+      "count": 1,
+      "columns": [
+        "id",
+        "workspace_root",
+        "data_path",
+        "mode"
+      ],
+      "sha256": "59a9c02b3cbd8334675dbd22c3951475148f01387744ff8ec0a5fb239399ead0"
+    },
+    "requests": {
+      "count": 18,
+      "columns": [
+        "session_id",
+        "request_id",
+        "hash",
+        "response",
+        "requirement_id",
+        "created_at"
+      ],
+      "sha256": "03cb6acce0eca6982c35375b3b20ebd0b3f0b8f6a03813d212fe03a68e2768de"
+    },
+    "requirements": {
+      "count": 1,
+      "columns": [
+        "id",
+        "revision",
+        "data",
+        "updated_at"
+      ],
+      "sha256": "e896fb3e5dc8d575a6e23b5f54e48defcc5e33a3de5ace83d914c973119b40a7"
+    },
+    "sqlite_sequence": {
+      "count": 1,
+      "columns": [
+        "name",
+        "seq"
+      ],
+      "sha256": "77a04f4afb9ed91a277d3496446b79ea70976a12f5437d9699770581ad8d0243"
+    }
+  },
+  "outputs": [
+    {
+      "path": "/home/scutech-yyh/.dsh/keystone/projects/requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7/outputs/attempt-c47a2cd2-aa27-472c-832b-bd42f5a0fc2f-dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2.json",
+      "bytes": 354,
+      "sha256": "dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+      "matchesOriginal": true
+    }
+  ],
+  "scope": "Keystone business data and its registered native output only; no profile/auth/provider/model or source mutation"
+}

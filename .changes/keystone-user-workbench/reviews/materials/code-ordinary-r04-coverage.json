@@ -1,0 +1,80 @@
+{
+  "reviewMode": "ordinary-native-thorough final bounded re-review; independent opportunities-only simplify; not formal review-run/coverage certification",
+  "task": "task-35",
+  "decision": "READY_WITH_NOTES: no remaining must-fix in reviewed source; product/roles remain separate",
+  "scope": {
+    "snapshot": "code-source-r04.json",
+    "snapshotDigest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+    "clientSha256": "7e5ed9a94601352dbb2e1ae6e9a76a2d086bbfa76ece6b92e82dc9f5a136b4f1",
+    "clientBytes": 250376,
+    "wholeTask": "eight targets from frozen0.2.1 through R02 complete review, corrected F3, R03 affected-consumer review",
+    "currentDelta": "only referenceChoices final branch and one actual Engine/SchemaField regression; eight exact R03 sources compared",
+    "fixDiff": ".cache/keystone-user-workbench-release/root-evidence/code-fixes-r03-r04.diff",
+    "fullDiff": ".cache/keystone-user-workbench-release/root-evidence/code-delta-r04.diff",
+    "edit_authorized": false,
+    "requested_mode": "opportunities",
+    "invariants": ["normal labels unchanged", "raw value/title/order/onChange/payload unchanged", "no mutation of entities or input options", "reader/DI/lifecycle/CSS untouched", "all previous domain/CAS/current-actor guards preserved"]
+  },
+  "findingDispositions": {
+    "F1": "closed: ordinary same-name cases and original four-Story contextual/full-ID counterexample resolved; en/zh actual field replay and unchanged values/title/onChange verified",
+    "F2": "R03 source/relevant Core regressions retained; exact unchanged outside referenceChoices",
+    "G1": "R03 DI fix and actual task36 runtime success retained under independently verified byte equivalence; no invented R04 browser run",
+    "Q1": "R03 explicit rejection remains byte-identical; no new origin resolver or authority",
+    "Q2": "owner exact void contract and optional navigation handling unchanged",
+    "F3": "withdrawn remains withdrawn; actual correct callback wiring unchanged"
+  },
+  "semanticProof": {
+    "predicate": "new Set(result.map(item => item.label)).size === result.length",
+    "normalPath": "returns the same R03 result without any added prefix; empty, singleton, distinct goals and ordinary duplicates compared exactly against restored R03 in en/zh",
+    "collisionPath": "prefix every option, not only previously colliding rows, with its unique positive decimal array index and '. '",
+    "uniqueness": "Distinct indices have distinct decimal prefixes. If one decimal digit sequence prefixes another, the following non-digit dot differs from the other's next digit. Therefore these prefixes are prefix-free, so arbitrary following labels cannot make the full texts equal. No iterative ID concatenation is needed.",
+    "binding": "only copied label is changed; item.value and all other properties/order preserved; actual SchemaField derives title/value/onChange from exact item.value",
+    "limit": "pure source/actual element arguments and real in-memory Engine, not a React/browser/user-success claim"
+  },
+  "unitInventory": [
+    {"unit":"referenceChoices final result binding", "source":"client1048", "necessity":"essential", "disposition":"keep", "evidence":"names the existing R03 final output so the whole candidate set can be checked without recomputing earlier label stages"},
+    {"unit":"global duplicate predicate and all-option prefix map", "source":"client1049-1050", "necessity":"essential", "disposition":"keep", "evidence":"global predicate avoids normal-label churn; whole-set prefix prevents another untouched label from matching a corrected label"},
+    {"unit":"new actual Engine/SchemaField regression", "source":"test545-566", "necessity":"essential", "disposition":"keep", "evidence":"four valid commands/goal references, both locales, distinct labels and unchanged values/title/onChange plus unchanged requirement object"}
+  ],
+  "capabilityComparison": {
+    "block": "MC19 final label collision closure",
+    "requiredResult": "all final labels distinct when required, normal output unchanged and exact immutable choice values preserved",
+    "capabilityChecked": "actual R03 referenceChoices result, native Set uniqueness/cardinality and Array.map, actual SchemaField value/title/onChange consumer; R04 source1048-1050",
+    "alternatives": ["return existing R03 result", "append another suffix only to previously duplicated rows", "prefix every option unconditionally", "custom repeated suffix loop or a new disambiguation library"],
+    "difference": "Returning result fails the actual prior counterexample. Partial suffixes can collide with untouched business strings. Unconditional prefixes change normal labels. Native Set then a conditional whole-set ordinal map supplies the full required result with the prefix-free guarantee and no loop/library/new interface.",
+    "disposition": "keep small local change; no additional simplification or expanded same-scope recommendations",
+    "safety": "no sort, mutation, domain ID rewrite, async work, persistent state or resource ownership change"
+  },
+  "families": {
+    "behavior_and_correctness": "checked: F1 narrow residual closed by original real Engine field scenario and source uniqueness argument",
+    "compatibility_and_migration": "checked: only two target deltas, no schema/manifest/dependency/protocol change; other production members equalR03",
+    "data_integrity_and_persistence": "checked: options and req unchanged, exact value/title/order/onChange retained, no writes outside private memory",
+    "concurrency_lifecycle_state": "unchanged with evidence: all client bytes outside pure referenceChoices equalR03",
+    "security_and_trust": "unchanged with evidence: only React option text changes; current actor, official FS path rejection and DI exactR03",
+    "performance_and_scale": "bounded source assessment: one O(n) Set pass and a conditional O(n) copy, no IO/cache; no new performance matrix claimed",
+    "observability_operations_rollback": "unchanged with evidence: byte-bound package; no new errors/jobs/services; final install/data/cleanup still owner gate",
+    "documentation_tests_user_contract": "checked: docs unchanged; authorR04 actual50, syntax/static0; independent two relevant tests and original-scenario replay, no rerun/sum225",
+    "public_capability_reuse_necessity": "checked: native Set/map suffices, MC19 records actual alternatives; prior comparisons remain inherited with corrected F3 premise",
+    "idioms_naming_api_maintainability": "checked: local result name/native collection operations, no new framework/type/cache or unrelated cleanup"
+  },
+  "inheritance": {
+    "independentProof": "code-ordinary-r04-equivalence-package.json",
+    "allClientOutsideFunctionExactR03": true,
+    "otherRawPackageMembersExactR03": 20,
+    "manifestSemanticEqualR03": true,
+    "actualRuntimeEvidenceRead": "qa-task36-r03-technical.json: actual different current browse caller, complete354B preview, native Chrome Blob saved354B and independent SHA dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2",
+    "runtimeApplicability": "unchanged reader/DI/CSS/callback/lifecycle code can inherit R03 technical observation; evidence is still labeled R03",
+    "notInheritedAsSuccess": "ordinary A/B/C and final-package roleC actual preview/download, current profile/data and delivery completion",
+    "optionalNotes": "S1 agreed defer and S2/S3 nonblocking source opportunities unchanged, not reopened or expanded"
+  },
+  "validation": {
+    "originalCounterexample": "code-ordinary-r04-candidate-probe.json",
+    "independentRelevantCases": "code-ordinary-r04-execution.json: two selected tests passed",
+    "authorRaw": "freeze-r04/helpers.stdout.log actual50/50; verification.json syntax/static exit0",
+    "priorFull": "freeze-r03/full.stdout.log actual225, retained as R03, not rerun or relabeled R04",
+    "archive": "1fee7e833dd990d59936a22e121470eb271cd3ab15d8a9618e786bf75cd2cde5 /164700B/22members;21 current raw-equal and semantic manifest",
+    "identity": "new inventory/read receipts/source-check required, identity only",
+    "productionEdits": false,
+    "guiRunByReviewer": false
+  }
+}

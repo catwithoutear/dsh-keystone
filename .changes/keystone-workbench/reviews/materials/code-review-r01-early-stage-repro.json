@@ -1,0 +1,23 @@
+{
+  "scenario": "real schema-1 SQLite/FS, injected lstat EIO immediately after owned stage mkdir",
+  "sourceSnapshot": "sha256:fd7c49c3af57bd8d3500525fec8720e36eddd9675b6a8241154ba501ed9b03e4",
+  "error": {
+    "code": "STORAGE_CORRUPT",
+    "message": "旧 Keystone 数据未导入。",
+    "details": {
+      "cause": "injected identity lstat EIO after mkdir"
+    }
+  },
+  "unreportedStageCount": 1,
+  "stagePathReturned": false,
+  "targetFactsAfterFailure": 0,
+  "retry": {
+    "imported": 1,
+    "projectIds": [
+      "r_early"
+    ],
+    "replayed": false
+  },
+  "stagesAfterSuccessfulRetry": 1,
+  "temporaryFixtureRemoved": true
+}

@@ -1,0 +1,18 @@
+node_modules/
+.keystone/
+coverage/
+*.tgz
+.DS_Store
+.cache/
+.worktree/
+
+# This project's implementation records are deliberate versioned artifacts.
+!.changes/
+!.changes/**
+
+# Repository-owned agent guidance, policies and ignore rules override the
+# user's global ignores so a fresh clone keeps the same workflow.
+!.gitignore
+!AGENTS.md
+!.rules/
+!.rules/**

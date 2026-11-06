@@ -1,0 +1,16 @@
+{
+  "version": "0.2.1",
+  "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.1.tgz",
+  "bytes": 145133,
+  "sha256": "23923a77fc45f317d5f8f7496fe5b141b2e7006fd7d88ed110154a7328fa7e97",
+  "files": 22,
+  "testedCandidateSha256": "ad29924141755d05184ebbf0afc2c77439f4e653fe549d9dcf7c93e4b13c8ac2",
+  "deltaFromTestedCandidate": [
+    "package/docs/verification.md"
+  ],
+  "allRuntimeResourcesExactToTestedAndInstalled": true,
+  "allMembersMatchCurrentSource": true,
+  "manifestComparison": "semantic",
+  "installedApplication": "applied",
+  "dataPreservationEvidence": "current-profile-postupgrade.json"
+}

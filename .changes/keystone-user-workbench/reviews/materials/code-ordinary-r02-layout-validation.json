@@ -1,0 +1,594 @@
+{
+  "invocation": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+    "--change",
+    "keystone-user-workbench",
+    "--strict-layout",
+    "--status",
+    "--json"
+  ],
+  "exitCode": 1,
+  "report": {
+    "repo_root": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "summary": {
+      "validated_changes": 1,
+      "errors": 10,
+      "warnings": 0
+    },
+    "changes": [
+      {
+        "change_id": "keystone-user-workbench",
+        "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench",
+        "mode": "structured_proposal",
+        "artifacts": [
+          {
+            "path": "proposal.md",
+            "required": true,
+            "status": "present"
+          },
+          {
+            "path": "tasks/",
+            "required": true,
+            "status": "present"
+          },
+          {
+            "path": "README.md",
+            "required": true,
+            "status": "present"
+          },
+          {
+            "path": "specs/README.md",
+            "required": true,
+            "status": "present"
+          },
+          {
+            "path": "tasks.md",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "design.md",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "requirements.md",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "decisions/",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "reviews/",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "timeline/",
+            "required": false,
+            "status": "present"
+          },
+          {
+            "path": "specs/",
+            "required": false,
+            "status": "present"
+          }
+        ],
+        "missing_required": [],
+        "errors": [
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-delta-r01.diff: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-delta-r02.diff: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-focus-probe.mjs: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-r02-probes.mjs: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/code-ordinary-source-read.mjs: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r01.stderr.log: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r01.stdout.log: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r02.stderr.log: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews/materials/package-candidate-r02.stdout.log: unexpected change workspace file: file is under a v2 managed directory but does not match allowed patterns; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it",
+          "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-user-workbench/reviews: too many files: 83 > 80"
+        ],
+        "warnings": [],
+        "next_action": "fix_errors",
+        "expected_files": [
+          {
+            "path": "README.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "decisions/README.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "design.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "plan.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "proposal.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "requirements.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "research.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "reviews/README.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "reviews/materials/baseline-0.2.1.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/baseline-source.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-delta-r01.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-delta-r02.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-coverage.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-focus-probe.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-package-check.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-probes.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-README.md-1-100.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1051-1114.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1115-1260.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1261-1405.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1406-1474.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1475-1595.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1596-1795.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1796-1849.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1850-2008.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1884-1935.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-1936-2001.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2009-2160.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2060-2122.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2161-2246.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2247-2380.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2381-2502.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2405-2465.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-2466-2502.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-610-785.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-632-647.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-786-940.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-833-895.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-896-930.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-client.js-941-1050.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-docs_usage.md-1-160.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-docs_verification.md-1-90.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-locale_en.json-470-588.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-locale_en.json-589-592.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-locale_zh.json-470-588.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-locale_zh.json-589-592.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-package.json-1-53.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-scripts_check.mjs-1-66.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-src_engine.js-1-140.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-src_engine.js-620-699.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-src_engine.js-700-880.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-src_engine.js-940-1005.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-test_client-data.test.js-1-160.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-test_client-data.test.js-161-279.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-test_client-data.test.js-280-463.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-read-test_core.test.js-1-96.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-reads.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-validation.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-packet-r02.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-source-r01.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/code-source-r02.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/design-review-r01-decision.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/design-review-r01-reads.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/design-review-r01-source.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/design-review-r01-validation.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/documentation-stage-validation.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/file-access-contract.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/package-baseline-0.2.1.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r01-manifest.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r01.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r02.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/qa-prep-driver.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/qa-task36-r02-reader-failure.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/source-freeze-r01.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/source-freeze-r02.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/materials/ui-plan-contract.json",
+            "status": "expected",
+            "reason": "allowed Review Packet JSON material"
+          },
+          {
+            "path": "reviews/ordinary-code-r01.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "reviews/ordinary-design-r01.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "reviews/user-first-retest-r01.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "reviews/user-progress-retest-r01.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "reviews/user-results-retest-r01.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "specs/README.md",
+            "status": "expected",
+            "reason": "allowed file under allowed directory"
+          },
+          {
+            "path": "tasks.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "tasks/README.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          },
+          {
+            "path": "terminology.md",
+            "status": "expected",
+            "reason": "allowed file for mode"
+          },
+          {
+            "path": "timeline/README.md",
+            "status": "expected",
+            "reason": "allowed v2 managed directory file"
+          }
+        ],
+        "unexpected_files": [
+          {
+            "path": "reviews/materials/code-delta-r01.diff",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/code-delta-r02.diff",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-focus-probe.mjs",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-r02-probes.mjs",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/code-ordinary-source-read.mjs",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r01.stderr.log",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r01.stdout.log",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r02.stderr.log",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          },
+          {
+            "path": "reviews/materials/package-candidate-r02.stdout.log",
+            "status": "unexpected",
+            "reason": "file is under a v2 managed directory but does not match allowed patterns",
+            "severity": "error"
+          }
+        ],
+        "execution_map": {
+          "exists": false,
+          "assignment_count": 0,
+          "active_assignment_count": 0,
+          "worktrees_checked": false
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

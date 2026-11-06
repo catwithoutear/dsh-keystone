@@ -1,0 +1,27 @@
+{
+  "purpose": "R03 closure of actual Client DI failure and registered-path ambiguity; not a new Host or permission contract",
+  "baselineContract": "file-access-contract.json",
+  "g1": {
+    "runtimeEvidence": "qa-task36-r02-reader-failure.json",
+    "actualError": "cannot get property \"remote.workspaceFiles\" without inject",
+    "source": "R02 client.js:2467 inject lists remote.commands but not remote.workspaceFiles; ArtifactFile:2040 first accesses the guarded namespace",
+    "minimalFix": "explicit Client descriptor inject remote.workspaceFiles from the existing dsh-api-remotes assembly",
+    "notEvidenceOf": ["missing original file", "filesystem permission denial", "wrong installed candidate"],
+    "postFixGate": "actual new-package current-viewer preview and native download of the original354B file with SHA match"
+  },
+  "relativePathDecision": {
+    "mode": "reject unanchored relative registered artifact locations with a clear message in first-version UI",
+    "reason": "current viewing Session header cwd is not necessarily the original artifact producer/project path; matching size/version alone cannot establish identity",
+    "unchanged": ["current UI actor", "official filesystem permissions", "absolute file locations", "official API itself supports relative inputs"],
+    "forbiddenFallbacks": ["saved leader identity", "guessing viewer cwd", "private file route", "ad hoc cross-platform origin resolver"]
+  },
+  "navigationContract": {
+    "provenance": "Lead earlier same-goal exact Client Service.uiWorkspace inspection",
+    "signature": "openSession(target: SessionTarget): void",
+    "targetType": "SessionId | SubagentAddress",
+    "effect": "select a known session/conversation; no authority transfer or execution",
+    "failureModel": "synchronous invocation; do not invent Promise rejection from child Inspect timeout"
+  },
+  "requiresUserReapproval": false,
+  "reason": "necessary reversible correction inside directly authorized Client redesign; no public API, storage, provider/model, default-policy or permission expansion"
+}

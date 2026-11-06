@@ -1,0 +1,110 @@
+{
+  "verifiedAt": "2026-11-05T02:54:17.225Z",
+  "scope": "only own role report/materials/capture directory; no source or other role reads",
+  "reportSha256": "c2067d47d7d13e864c3eae63dd3e4d5049b94a7fbfbb11f22271265ecdca0796",
+  "fiveBusinessEvaluations": 5,
+  "localLinks": 26,
+  "browserRuns": 15,
+  "browserRunsAllExitZero": true,
+  "ownOriginalPngs": 13,
+  "pngReceiptsAndBytesVerified": true,
+  "onlyAllowedReadNavigationCommands": true,
+  "stoppedIssuingBrowserCommandsAt": "2026-11-05T02:46:08.491Z",
+  "environmentStopped": false,
+  "cleanupRequiresRootThen41": true,
+  "databaseIntegrity": "pending41 independent check",
+  "singleUnconfirmedInteractionObservationPreserved": true,
+  "pngs": [
+    {
+      "file": "r04-00-initial.png",
+      "bytes": 64059,
+      "sha256": "927b61464fa485fba5ab288922cef1062f949bd69d9402fac6cc49b9835b6010",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-01-overview.png",
+      "bytes": 126676,
+      "sha256": "e192d4c7aa3425d28a8a619cf4102932a71bb7948d49ef08e8750962a7b431a0",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-02-tasks.png",
+      "bytes": 117909,
+      "sha256": "eb28a4094bbebbfb5c52e85937ac13baec0d6e9d4bf4bbbf08ab61c4e378057b",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-03-task-detail.png",
+      "bytes": 108126,
+      "sha256": "bb722da35e1f59364948294d67c6450e2a13f536aade6df3446754412d55d443",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-04-stages.png",
+      "bytes": 113248,
+      "sha256": "eaa0ab9ee72faef24a876b17f18d669ecafbe805530ca3927d2dc415967e2710",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-05-stage-location.png",
+      "bytes": 113683,
+      "sha256": "5d96e62bbb26c39d2883dc3facee8d780200a41eb2846769b89c9707e12700b1",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-07-results.png",
+      "bytes": 104799,
+      "sha256": "60e1a30e6ac9b72c7ce84feb1d2c06b2cc5b364aab67724c21f3419325a47896",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-08-planned.png",
+      "bytes": 98310,
+      "sha256": "b3e1f84e6ebe3ff6b138bab1af707275293eeaa7df747d981d1731b856fe4bda",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-09-planned-detail.png",
+      "bytes": 112282,
+      "sha256": "ae2296c690828120fd6afc0c4b553804eed6bc7e68d064ebc62b26dfc2569615",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-10-reports.png",
+      "bytes": 96094,
+      "sha256": "5a71b0156573042eae6ce4d74b0d6e7b9eda6d9b9600c606942f407cf7704493",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-12-wording-detail.png",
+      "bytes": 117909,
+      "sha256": "eb28a4094bbebbfb5c52e85937ac13baec0d6e9d4bf4bbbf08ab61c4e378057b",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-13-wording-title.png",
+      "bytes": 115612,
+      "sha256": "14dfcc8aafc35bb24b29bae223f15f53da4a8f5086d072b6d1e233c5f68b9173",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "r04-14-final-overview.png",
+      "bytes": 115310,
+      "sha256": "9d2db370ec6270c058792bbae97eb6bcbab0b26f3cbb26121cb08baf2f03ba11",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

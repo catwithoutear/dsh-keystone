@@ -1,0 +1,280 @@
+{
+  "owner": "docker-scout",
+  "task": "task-23",
+  "at": "2026-11-04T07:33:45.455935+00:00",
+  "status": "verified",
+  "fidelity": "exact",
+  "scope": "Fixed 0.2.0 Docker execution and evidence capture only; no product/aesthetic/code decision",
+  "package": {
+    "path": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.0.tgz",
+    "version": "0.2.0",
+    "sha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+    "bytes": 137289,
+    "files": 22,
+    "clientSha256": "3ae09532a3a4956ee468b58fb25f618a3c89f0e966271cd1865ae1eabbab1e45"
+  },
+  "image": "sha256:16bbe7fe036cff0b5b111722037e85dbbf12e794b0ea06ecd7405be0d3799d81",
+  "dshVersion": "0.2.2-alpha.2",
+  "constraints": {
+    "network": "none",
+    "hostPorts": [],
+    "readOnlyRoot": true,
+    "uid": 1000,
+    "capDrop": "ALL",
+    "tmpfsExec": true,
+    "copiedProfileAuthSessionStore": false,
+    "modelExecution": false,
+    "mockDomCssApi": false,
+    "hostGuiTouched": false
+  },
+  "driverIdentities": {
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/driver.mjs": {
+      "bytes": 8450,
+      "sha256": "6126b9eb29f270ea4671409b18901f2df0728b1b52bdb0f47d877190616f3be7"
+    },
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/ui-actions.mjs": {
+      "bytes": 4641,
+      "sha256": "eb03f17ad2894461f1469159b4eb00e1c8b5db713ee2106f364be5ed8f619b4d"
+    },
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/control-input/preseed-control.mjs": {
+      "bytes": 2471,
+      "sha256": "fc1be83f38af89b416600faf31e55800b6f3bcc9fc6c81252b917dca20340480"
+    },
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/collect.mjs": {
+      "bytes": 3899,
+      "sha256": "00ace323162678d4293d611f44178c9dece6dfa4172fdbadfa1f1610dd5f7388"
+    },
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/snapshot-common.mjs": {
+      "bytes": 3468,
+      "sha256": "df7b4c8c3cce514135e253ae8fc6f94db2524ecfb9da9a2f2ea089bd9b92fe11"
+    },
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/snapshot-final.mjs": {
+      "bytes": 3465,
+      "sha256": "8c3bb578cc134b18ae63370ebca6818e496f92b57d37aecdb16eef0e7509cfb7"
+    }
+  },
+  "deriveRestore": {
+    "event": "owned-control.restore",
+    "task": "task-23",
+    "sourceSha256": "f65bf8c3f0e4ea0306e1e1d80ba57900eacf01572d7645a8761e2f88b1ff9e6a",
+    "bytes": 90112,
+    "schemaVersion": 2,
+    "quickCheck": "ok",
+    "counts": {
+      "requirements": 1,
+      "history": 4,
+      "requests": 4,
+      "projects": 1,
+      "imports": 0
+    },
+    "facts": [
+      {
+        "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "revision": 4
+      }
+    ],
+    "copied": "Keystone control database and empty project directories only",
+    "copiedProfileOrAuthOrSessionStore": false
+  },
+  "baselineRestore": {
+    "event": "owned-control.restore",
+    "task": "task-23",
+    "sourceSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "bytes": 126976,
+    "schemaVersion": 2,
+    "quickCheck": "ok",
+    "counts": {
+      "history": 6,
+      "imports": 0,
+      "projects": 1,
+      "requests": 6,
+      "requirements": 1
+    },
+    "facts": [
+      {
+        "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "revision": 6
+      }
+    ],
+    "copied": "Keystone control database and empty project directories only",
+    "copiedProfileOrAuthOrSessionStore": false
+  },
+  "commonScenario": {
+    "database": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.sqlite",
+    "manifest": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/derive-baseline/common-scenario.json",
+    "sha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+    "bytes": 126976,
+    "facts": {
+      "source": "PM backup plus real UI leader transfer and one normal-form read-only planned task",
+      "sourceSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+      "sourceBytes": 126976,
+      "projectIds": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d"
+      ],
+      "expectedCounts": {
+        "history": 6,
+        "imports": 0,
+        "projects": 1,
+        "requests": 6,
+        "requirements": 1
+      },
+      "tables": {
+        "history": {
+          "count": 6,
+          "sha256": "6ac6ee15a0f8f86e5f61b5fd83751942a10006d4217e3be7766cb4b7a63ffe70"
+        },
+        "imports": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "projects": {
+          "count": 1,
+          "sha256": "5cfea3c314b584a2ef9d83717fe3b7aef7053caac9091ebd670eb35ff1cab107"
+        },
+        "requests": {
+          "count": 6,
+          "sha256": "4292ab26137506ce03f2282a0aa0dd07831a73c9fce5a4cbcc17abf6c295f479"
+        },
+        "requirements": {
+          "count": 1,
+          "sha256": "4927d1f0036ce546140de77e29d69bb77ffec2e411b58d1a512436d51f82ccee"
+        }
+      },
+      "quickCheck": "ok",
+      "sourceEqualsBackup": true,
+      "directories": [
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+        "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d/outputs"
+      ],
+      "projects": [
+        {
+          "id": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "workspace_root": "/tmp/keystone-workspace",
+          "data_path": "/tmp/keystone-home/.dsh/keystone/projects/requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+          "mode": "home"
+        }
+      ],
+      "requirementId": "requirement-afd2c222-4b7c-4f13-92bf-748eb3a23a3d",
+      "revision": 6,
+      "version": 1,
+      "leaderSessionId": "session-c61e22b2-5bb2-4737-8621-e80f2b959107",
+      "policy": {
+        "mode": "every_stage",
+        "checkpoints": []
+      },
+      "stories": [
+        {
+          "id": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "title": "[PM fixture] One-page onboarding guide",
+          "status": "planned"
+        }
+      ],
+      "stages": [
+        {
+          "id": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "title": "Scope",
+          "stageKey": "scope",
+          "storyId": null,
+          "status": "active"
+        },
+        {
+          "id": "stage-5c00de17-7528-43c2-9e72-769709750751",
+          "title": "Design",
+          "stageKey": "design",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-dc55342d-b486-4b7b-bc87-25c05e81b231",
+          "title": "Delivery",
+          "stageKey": "delivery",
+          "storyId": null,
+          "status": "pending"
+        },
+        {
+          "id": "stage-a9b5a306-ab0f-4d5b-8cdc-c6b8f3578fa1",
+          "title": "Implementation",
+          "stageKey": "implementation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        },
+        {
+          "id": "stage-a2927774-64f6-45ce-a0a8-6558fd5ca19a",
+          "title": "Validation",
+          "stageKey": "validation",
+          "storyId": "story-2427c5e2-9f10-4377-af62-df833d671207",
+          "status": "pending"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-75e1b0a5-75e8-4dc7-83e9-692a1899f0d0",
+          "title": "[PM fixture] Draft guide headings",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-248eb98f-c2d1-4a1d-a4e5-6226dfbaeba3"
+        },
+        {
+          "id": "task-0d07346a-64ad-4673-b1f5-7bb1e4d443ce",
+          "title": "[Acceptance fixture] Review the onboarding checklist headings and record unresolved wording questions before the next planning discussion",
+          "stageId": "stage-ac231dfe-8a3a-4b78-86da-1d78b9a83ca3",
+          "storyId": null,
+          "status": "planned",
+          "readOnly": true,
+          "assignee": "session-c61e22b2-5bb2-4737-8621-e80f2b959107"
+        }
+      ],
+      "attempts": 0,
+      "approvedCheckpoints": 0
+    }
+  },
+  "finalBaseline": {
+    "database": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/final-control.sqlite",
+    "manifest": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/docker-workbench/experience-acceptance/baseline-r01/final-control.json",
+    "sha256": "180799deca09ad2fa9090abdf3c26cfee77168de0c1a4e517fde794397e8b3b1",
+    "bytes": 155648,
+    "revision": 7,
+    "leaderSessionId": "session-fafb2278-c5d4-455c-9413-48c0a65be2d0"
+  },
+  "preservation": {
+    "sameTasks": true,
+    "sameStories": true,
+    "sameStages": true,
+    "samePolicy": true,
+    "revisionBefore": 6,
+    "revisionAfter": 7,
+    "versionBefore": 1,
+    "versionAfter": 1,
+    "leaderBefore": "session-c61e22b2-5bb2-4737-8621-e80f2b959107",
+    "leaderAfter": "session-fafb2278-c5d4-455c-9413-48c0a65be2d0",
+    "historyPreserved": true,
+    "requestsPreserved": true,
+    "originalPackageSha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+    "originalPmSha256": "f65bf8c3f0e4ea0306e1e1d80ba57900eacf01572d7645a8761e2f88b1ff9e6a",
+    "productionDriverSha256": "393aa2a252e3e90b3cc3b7c74991692c0261306312fcf6798012fb3a0592a362",
+    "ownedContainers": [],
+    "hostGui34645": [
+      "LISTEN 0      511                      127.0.0.1:34645      0.0.0.0:*    users:((\"deepseek-harnes\",pid=2320341,fd=58))                                            "
+    ],
+    "jobs": [
+      {
+        "id": "bash-29a4a7f7837e44be",
+        "purpose": "derive",
+        "exitCode": 0,
+        "collected": true
+      },
+      {
+        "id": "bash-e3ff4a1b8cd745ed",
+        "purpose": "baseline-replay",
+        "exitCode": 0,
+        "collected": true
+      }
+    ]
+  },
+  "candidate": {
+    "status": "blocked",
+    "reason": "Await Lead-frozen candidate package and exact fingerprints; live implementation is not a test artifact"
+  }
+}

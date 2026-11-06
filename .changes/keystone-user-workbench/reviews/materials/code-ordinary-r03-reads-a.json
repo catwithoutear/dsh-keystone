@@ -1,0 +1,978 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 790,
+    "end_line": 845,
+    "lines": [
+      {
+        "number": 790,
+        "text": "    function displayStageTitle(req, stage, t) {"
+      },
+      {
+        "number": 791,
+        "text": "      const defaults = { scope: 'Scope', design: 'Design', implementation: 'Implementation', validation: 'Validation', delivery: 'Delivery' };"
+      },
+      {
+        "number": 792,
+        "text": "      return req?.template?.id === 'keystone-default' && req.template.version === '1' && stage && own(defaults, stage.stageKey) && defaults[stage.stageKey] === stage.title"
+      },
+      {
+        "number": 793,
+        "text": "        ? t('stageName.' + stage.stageKey) : stage?.title || t('stageNotRecorded');"
+      },
+      {
+        "number": 794,
+        "text": "    }"
+      },
+      {
+        "number": 795,
+        "text": "    function recordInScope(req, row, scope) {"
+      },
+      {
+        "number": 796,
+        "text": "      if (scope === '*') return true;"
+      },
+      {
+        "number": 797,
+        "text": "      const stage = arr(req?.stages).find(item => item.id === row.stageId || row.targetType === 'stage' && item.id === row.targetId);"
+      },
+      {
+        "number": 798,
+        "text": "      const task = arr(req?.tasks).find(item => item.id === row.taskId || row.targetType === 'task' && item.id === row.targetId);"
+      },
+      {
+        "number": 799,
+        "text": "      const integration = row.targetType === 'integration' ? arr(req?.integrations).find(item => item.id === row.targetId) : null;"
+      },
+      {
+        "number": 800,
+        "text": "      const storyId = row.storyId ?? stage?.storyId ?? task?.storyId ?? integration?.storyId ?? (row.targetType === 'story' ? row.targetId : null);"
+      },
+      {
+        "number": 801,
+        "text": "      return (storyId || '') === scope;"
+      },
+      {
+        "number": 802,
+        "text": "    }"
+      },
+      {
+        "number": 803,
+        "text": "    function stageAttentionReason(req, stage) {"
+      },
+      {
+        "number": 804,
+        "text": "      if (stage.needsReassessment) return 'overview.stageReassessment';"
+      },
+      {
+        "number": 805,
+        "text": "      if (stage.status !== 'waiting_confirmation') return null;"
+      },
+      {
+        "number": 806,
+        "text": "      const report = arr(req?.reports).find(row => row.id === stage.reportId && row.stageId === stage.id);"
+      },
+      {
+        "number": 807,
+        "text": "      return !report || report.contentVersion !== stage.contentVersion || report.evidenceVersion !== stage.evidenceVersion || report.iteration !== stage.iteration"
+      },
+      {
+        "number": 808,
+        "text": "        ? 'overview.stageReportStale' : null;"
+      },
+      {
+        "number": 809,
+        "text": "    }"
+      },
+      {
+        "number": 810,
+        "text": "    function overviewFacts(req, scope = '*') {"
+      },
+      {
+        "number": 811,
+        "text": "      const stages = arr(req?.stages).filter(row => recordInScope(req, row, scope));"
+      },
+      {
+        "number": 812,
+        "text": "      const tasks = arr(req?.tasks).filter(row => row.status !== 'cancelled' && recordInScope(req, row, scope));"
+      },
+      {
+        "number": 813,
+        "text": "      const checkpoints = arr(req?.checkpoints).filter(row => stages.some(stage => stage.id === row.stageId)"
+      },
+      {
+        "number": 814,
+        "text": "        && checkpointBindingCurrent(req, { checkpointId: row.id, reportId: row.reportId, reportVersion: row.reportVersion }));"
+      },
+      {
+        "number": 815,
+        "text": "      return {"
+      },
+      {
+        "number": 816,
+        "text": "        stages, tasks,"
+      },
+      {
+        "number": 817,
+        "text": "        activeStages: stages.filter(row => ['active', 'waiting_confirmation'].includes(row.status)),"
+      },
+      {
+        "number": 818,
+        "text": "        attentionStages: stages.filter(row => stageAttentionReason(req, row)),"
+      },
+      {
+        "number": 819,
+        "text": "        heldTasks: tasks.filter(row => arr(req?.attempts).some(attempt => attempt.taskId === row.id && activeAttempt(attempt))),"
+      },
+      {
+        "number": 820,
+        "text": "        attentionTasks: tasks.filter(row => taskLane(req, row) === 'attention'),"
+      },
+      {
+        "number": 821,
+        "text": "        submittedTasks: tasks.filter(row => taskLane(req, row) === 'submitted'),"
+      },
+      {
+        "number": 822,
+        "text": "        checkpoints,"
+      },
+      {
+        "number": 823,
+        "text": "        issues: arr(req?.issues).filter(row => row.status === 'open' && recordInScope(req, row, scope)),"
+      },
+      {
+        "number": 824,
+        "text": "        recentArtifacts: arr(req?.artifacts).filter(row => recordInScope(req, row, scope)).slice()"
+      },
+      {
+        "number": 825,
+        "text": "          .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 3),"
+      },
+      {
+        "number": 826,
+        "text": "      };"
+      },
+      {
+        "number": 827,
+        "text": "    }"
+      },
+      {
+        "number": 828,
+        "text": "    function boardLanes(req, tasks, focus = '*', includeEmpty = false) {"
+      },
+      {
+        "number": 829,
+        "text": "      const order = ['attention', 'submitted', 'running', 'planned', 'accepted'];"
+      },
+      {
+        "number": 830,
+        "text": "      if (focus !== '*') return { visible: order.filter(lane => lane === focus), empty: [] };"
+      },
+      {
+        "number": 831,
+        "text": "      const empty = order.filter(lane => !tasks.some(task => taskLane(req, task) === lane));"
+      },
+      {
+        "number": 832,
+        "text": "      return { visible: includeEmpty ? order : order.filter(lane => !empty.includes(lane)), empty };"
+      },
+      {
+        "number": 833,
+        "text": "    }"
+      },
+      {
+        "number": 834,
+        "text": "    function artifactRecordContext(req, artifact) {"
+      },
+      {
+        "number": 835,
+        "text": "      const task = arr(req?.tasks).find(row => row.id === artifact.taskId);"
+      },
+      {
+        "number": 836,
+        "text": "      const stage = arr(req?.stages).find(row => row.id === artifact.stageId);"
+      },
+      {
+        "number": 837,
+        "text": "      const attempt = arr(req?.attempts).find(row => row.id === artifact.attemptId);"
+      },
+      {
+        "number": 838,
+        "text": "      let history = null;"
+      },
+      {
+        "number": 839,
+        "text": "      if (artifact.applicable === false) history = 'result.notApplicable';"
+      },
+      {
+        "number": 840,
+        "text": "      else if (arr(req?.artifacts).some(row => row.supersedes === artifact.id && row.applicable !== false)) history = 'result.superseded';"
+      },
+      {
+        "number": 841,
+        "text": "      else if (stage && artifact.iteration != null && artifact.iteration !== stage.iteration) history = 'result.previousIteration';"
+      },
+      {
+        "number": 842,
+        "text": "      else if (task?.status === 'cancelled') history = 'result.cancelledWork';"
+      },
+      {
+        "number": 843,
+        "text": "      else if (task && artifact.taskVersion != null && artifact.taskVersion !== task.version) history = 'result.previousVersion';"
+      },
+      {
+        "number": 844,
+        "text": "      else if (task && artifact.attemptOrdinal != null && artifact.attemptOrdinal !== arr(task.attemptIds).length) history = 'result.previousAttempt';"
+      },
+      {
+        "number": 845,
+        "text": "      return { task, stage, attempt, history };"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 850,
+    "end_line": 921,
+    "lines": [
+      {
+        "number": 850,
+        "text": "    const FILE_PREVIEW_BYTES = 256 * 1024;"
+      },
+      {
+        "number": 851,
+        "text": "    const FILE_DOWNLOAD_BYTES = 32 * 1024 * 1024;"
+      },
+      {
+        "number": 852,
+        "text": "    function fileFailure(code, message, details) { return Object.assign(new Error(message), { code, details }); }"
+      },
+      {
+        "number": 853,
+        "text": "    function artifactLocation(uri) {"
+      },
+      {
+        "number": 854,
+        "text": "      if (uri === undefined || uri === null) return { kind: 'inline' };"
+      },
+      {
+        "number": 855,
+        "text": "      if (typeof uri !== 'string' || !uri.trim() || /[\\u0000-\\u001f\\u007f]/.test(uri)) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');"
+      },
+      {
+        "number": 856,
+        "text": "      const value = uri;"
+      },
+      {
+        "number": 857,
+        "text": "      if (/^[A-Za-z]:[\\\\/]/.test(value)) return { kind: 'file', path: value };"
+      },
+      {
+        "number": 858,
+        "text": "      if (/^[A-Za-z]:(?:$|[^\\\\/])/.test(value)) throw fileFailure('artifact-file/relative-path', 'file.error.relative');"
+      },
+      {
+        "number": 859,
+        "text": "      if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {"
+      },
+      {
+        "number": 860,
+        "text": "        if (!value.startsWith('/')) throw fileFailure('artifact-file/relative-path', 'file.error.relative');"
+      },
+      {
+        "number": 861,
+        "text": "        return { kind: 'file', path: value };"
+      },
+      {
+        "number": 862,
+        "text": "      }"
+      },
+      {
+        "number": 863,
+        "text": "      if (/^file:/i.test(value) && !/^file:\\//i.test(value)) throw fileFailure('artifact-file/relative-path', 'file.error.relative');"
+      },
+      {
+        "number": 864,
+        "text": "      let url;"
+      },
+      {
+        "number": 865,
+        "text": "      try { url = new URL(value); } catch { throw fileFailure('artifact-file/invalid-uri', 'file.error.location'); }"
+      },
+      {
+        "number": 866,
+        "text": "      if (['https:', 'http:'].includes(url.protocol)) return { kind: 'external', url: url.href };"
+      },
+      {
+        "number": 867,
+        "text": "      if (url.protocol === 'keystone:') return { kind: 'inline' };"
+      },
+      {
+        "number": 868,
+        "text": "      if (url.protocol !== 'file:' || uri !== uri.trim() || !['', 'localhost'].includes(url.hostname) || url.search || url.hash) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');"
+      },
+      {
+        "number": 869,
+        "text": "      let path;"
+      },
+      {
+        "number": 870,
+        "text": "      try { path = decodeURIComponent(url.pathname); } catch { throw fileFailure('artifact-file/invalid-uri', 'file.error.location'); }"
+      },
+      {
+        "number": 871,
+        "text": "      if (!path || /[\\u0000\\r\\n]/.test(path)) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');"
+      },
+      {
+        "number": 872,
+        "text": "      if (/^\\/[A-Za-z]:\\//.test(path)) path = path.slice(1);"
+      },
+      {
+        "number": 873,
+        "text": "      return { kind: 'file', path };"
+      },
+      {
+        "number": 874,
+        "text": "    }"
+      },
+      {
+        "number": 875,
+        "text": "    function safeFileName(path) {"
+      },
+      {
+        "number": 876,
+        "text": "      let name = String(path).replace(/\\\\/g, '/').split('/').at(-1).normalize('NFC')"
+      },
+      {
+        "number": 877,
+        "text": "        .replace(/[\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069<>:\"/\\\\|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, '');"
+      },
+      {
+        "number": 878,
+        "text": "      while (new TextEncoder().encode(name).byteLength > 180) name = Array.from(name).slice(0, -1).join('');"
+      },
+      {
+        "number": 879,
+        "text": "      return name || 'keystone-result';"
+      },
+      {
+        "number": 880,
+        "text": "    }"
+      },
+      {
+        "number": 881,
+        "text": "    function unwrapFileResult(result) {"
+      },
+      {
+        "number": 882,
+        "text": "      if (!isObject(result) || typeof result.ok !== 'boolean') throw fileFailure('artifact-file/protocol', 'file.error.protocol');"
+      },
+      {
+        "number": 883,
+        "text": "      if (!result.ok) throw fileFailure(result.error?.code || 'artifact-file/remote', result.error?.message || 'file.error.read', result.error);"
+      },
+      {
+        "number": 884,
+        "text": "      return result.value;"
+      },
+      {
+        "number": 885,
+        "text": "    }"
+      },
+      {
+        "number": 886,
+        "text": "    function checkFileStat(stat) {"
+      },
+      {
+        "number": 887,
+        "text": "      if (!isObject(stat) || typeof stat.absolutePath !== 'string' || !stat.absolutePath || typeof stat.version !== 'string' || !stat.version) throw fileFailure('artifact-file/protocol', 'file.error.protocol');"
+      },
+      {
+        "number": 888,
+        "text": "      if (!Number.isSafeInteger(stat.bytes) || stat.bytes < 0) throw fileFailure('artifact-file/unknown-size', 'file.error.unknownSize');"
+      },
+      {
+        "number": 889,
+        "text": "      return stat;"
+      },
+      {
+        "number": 890,
+        "text": "    }"
+      },
+      {
+        "number": 891,
+        "text": "    function validateFileBytes(before, bytes, after, preview = false) {"
+      },
+      {
+        "number": 892,
+        "text": "      checkFileStat(before); checkFileStat(bytes); checkFileStat(after);"
+      },
+      {
+        "number": 893,
+        "text": "      if (before.absolutePath !== bytes.absolutePath || before.absolutePath !== after.absolutePath"
+      },
+      {
+        "number": 894,
+        "text": "        || before.version !== bytes.version || before.version !== after.version || before.bytes !== bytes.bytes || before.bytes !== after.bytes) throw fileFailure('artifact-file/changed', 'file.error.changed');"
+      },
+      {
+        "number": 895,
+        "text": "      if (!(bytes.data instanceof Uint8Array) || bytes.offset !== 0 || typeof bytes.eof !== 'boolean') throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');"
+      },
+      {
+        "number": 896,
+        "text": "      const expected = preview ? Math.min(FILE_PREVIEW_BYTES, before.bytes) : before.bytes;"
+      },
+      {
+        "number": 897,
+        "text": "      if (bytes.data.byteLength !== expected || bytes.eof !== (bytes.data.byteLength === before.bytes)) throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');"
+      },
+      {
+        "number": 898,
+        "text": "      if (!preview && bytes.data.byteLength > FILE_DOWNLOAD_BYTES) throw fileFailure('artifact-file/too-large', 'file.error.tooLarge', { limit: FILE_DOWNLOAD_BYTES });"
+      },
+      {
+        "number": 899,
+        "text": "      return bytes;"
+      },
+      {
+        "number": 900,
+        "text": "    }"
+      },
+      {
+        "number": 901,
+        "text": "    async function readArtifactFile(remote, sessionId, path, preview, signal) {"
+      },
+      {
+        "number": 902,
+        "text": "      const location = artifactLocation(path);"
+      },
+      {
+        "number": 903,
+        "text": "      if (location.kind !== 'file') throw fileFailure('artifact-file/invalid-uri', 'file.error.location');"
+      },
+      {
+        "number": 904,
+        "text": "      path = location.path;"
+      },
+      {
+        "number": 905,
+        "text": "      const active = () => { if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError', code: 'gateway/cancelled' }); };"
+      },
+      {
+        "number": 906,
+        "text": "      if (!sessionId || !remote?.stat || !remote?.readBytes) throw fileFailure('artifact-file/unavailable', 'file.error.unavailable');"
+      },
+      {
+        "number": 907,
+        "text": "      active();"
+      },
+      {
+        "number": 908,
+        "text": "      const before = checkFileStat(unwrapFileResult(await remote.stat(sessionId, path, signal)));"
+      },
+      {
+        "number": 909,
+        "text": "      active();"
+      },
+      {
+        "number": 910,
+        "text": "      if (!preview && before.bytes > FILE_DOWNLOAD_BYTES) throw fileFailure('artifact-file/too-large', 'file.error.tooLarge', { limit: FILE_DOWNLOAD_BYTES });"
+      },
+      {
+        "number": 911,
+        "text": "      const options = preview && before.bytes > 0 ? { range: { offset: 0, length: Math.min(FILE_PREVIEW_BYTES, before.bytes) } } : {};"
+      },
+      {
+        "number": 912,
+        "text": "      const bytes = unwrapFileResult(await remote.readBytes(sessionId, path, options, signal));"
+      },
+      {
+        "number": 913,
+        "text": "      active();"
+      },
+      {
+        "number": 914,
+        "text": "      const after = unwrapFileResult(await remote.stat(sessionId, path, signal));"
+      },
+      {
+        "number": 915,
+        "text": "      active();"
+      },
+      {
+        "number": 916,
+        "text": "      return validateFileBytes(before, bytes, after, preview);"
+      },
+      {
+        "number": 917,
+        "text": "    }"
+      },
+      {
+        "number": 918,
+        "text": "    function artifactPreview(artifact, bytes, attempt) {"
+      },
+      {
+        "number": 919,
+        "text": "      let value;"
+      },
+      {
+        "number": 920,
+        "text": "      try { value = new TextDecoder('utf-8', { fatal: true }).decode(bytes.data, { stream: !bytes.eof }); }"
+      },
+      {
+        "number": 921,
+        "text": "      catch { throw fileFailure('artifact-file/not-text', 'file.error.notText'); }"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 995,
+    "end_line": 1065,
+    "lines": [
+      {
+        "number": 995,
+        "text": "      let envelope;"
+      },
+      {
+        "number": 996,
+        "text": "      try { envelope = JSON.parse(execution.result.text); }"
+      },
+      {
+        "number": 997,
+        "text": "      catch (error) { throw uiError('protocol', 'INVALID_ENVELOPE', error.message, undefined, payload.type !== 'query' && payload.action !== 'wait'); }"
+      },
+      {
+        "number": 998,
+        "text": "      if (!isObject(envelope) || typeof envelope.ok !== 'boolean') {"
+      },
+      {
+        "number": 999,
+        "text": "        throw uiError('protocol', 'INVALID_ENVELOPE', 'err.businessOutcome', undefined, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1000,
+        "text": "      }"
+      },
+      {
+        "number": 1001,
+        "text": "      return envelope;"
+      },
+      {
+        "number": 1002,
+        "text": "    }"
+      },
+      {
+        "number": 1003,
+        "text": "    function assertOK(envelope) {"
+      },
+      {
+        "number": 1004,
+        "text": "      if (!envelope.ok) throw uiError('business', envelope.error?.code || 'OPERATION_REFUSED', envelope.error?.message || 'err.operationRefused', envelope.error?.details, false);"
+      },
+      {
+        "number": 1005,
+        "text": "      if (!isObject(envelope.result)) throw uiError('protocol', 'INVALID_RESULT', 'err.resultObject');"
+      },
+      {
+        "number": 1006,
+        "text": "      return envelope.result;"
+      },
+      {
+        "number": 1007,
+        "text": "    }"
+      },
+      {
+        "number": 1008,
+        "text": "    function Button({ children, onClick, disabled = false, primary = false, danger = false, title, type = 'button', ...rest }) {"
+      },
+      {
+        "number": 1009,
+        "text": "      return h('button', { type, className: 'ks-button' + (primary ? ' primary' : '') + (danger ? ' danger' : ''), onClick, disabled, title, ...rest }, children);"
+      },
+      {
+        "number": 1010,
+        "text": "    }"
+      },
+      {
+        "number": 1011,
+        "text": "    function Status({ value, kind, t }) {"
+      },
+      {
+        "number": 1012,
+        "text": "      if (value === undefined || value === null || value === '') return h('span', { className: 'ks-muted' }, t('notRecorded'));"
+      },
+      {
+        "number": 1013,
+        "text": "      const good = ['accepted', 'completed', 'delivered', 'passed', 'approved', 'integrated'];"
+      },
+      {
+        "number": 1014,
+        "text": "      const warning = ['waiting_confirmation', 'submitted', 'cancelling', 'unknown', 'deferred', 'not_run', 'stale', 'changes_requested'];"
+      },
+      {
+        "number": 1015,
+        "text": "      const bad = ['failed', 'interrupted'];"
+      },
+      {
+        "number": 1016,
+        "text": "      const tone = kind === 'attempt' && value === 'completed' ? 'idle' : good.includes(value) ? 'success' : warning.includes(value) ? 'warning' : bad.includes(value) ? 'error' : 'idle';"
+      },
+      {
+        "number": 1017,
+        "text": "      const key = kind && own(MESSAGES, kind + 'Status.' + value) ? kind + 'Status.' + value : 'status.' + value;"
+      },
+      {
+        "number": 1018,
+        "text": "      return h('span', { className: 'ks-badge ' + tone, title: String(value) }, own(MESSAGES, key) ? t(key) : String(value));"
+      },
+      {
+        "number": 1019,
+        "text": "    }"
+      },
+      {
+        "number": 1020,
+        "text": "    function Empty({ t, children }) { return h('div', { className: 'ks-empty' }, children || t('noRows')); }"
+      },
+      {
+        "number": 1021,
+        "text": "    function Note({ children, tone = '', role }) { return h('div', { className: 'ks-note ' + tone, role }, children); }"
+      },
+      {
+        "number": 1022,
+        "text": "    function referenceLabel(ref, req, t) {"
+      },
+      {
+        "number": 1023,
+        "text": "      if (!ref) return '';"
+      },
+      {
+        "number": 1024,
+        "text": "      const owner = ref.type === 'stage' || ref.type === 'task' ? ref.storyId ? arr(req?.stories).find(story => story.id === ref.storyId)?.title || ref.storyId : t('sharedStages') : '';"
+      },
+      {
+        "number": 1025,
+        "text": "      const statusKey = own(MESSAGES, ref.type + 'Status.' + ref.status) ? ref.type + 'Status.' + ref.status : 'status.' + ref.status;"
+      },
+      {
+        "number": 1026,
+        "text": "      const title = ref.type === 'stage' ? displayStageTitle(req, arr(req?.stages).find(stage => stage.id === ref.id) || ref, t) : ref.title;"
+      },
+      {
+        "number": 1027,
+        "text": "      return [owner, title, ref.status ? own(MESSAGES, statusKey) ? t(statusKey) : ref.status : ''].filter(Boolean).join(' · ');"
+      },
+      {
+        "number": 1028,
+        "text": "    }"
+      },
+      {
+        "number": 1029,
+        "text": "    function referenceChoices(options, type, req, t) {"
+      },
+      {
+        "number": 1030,
+        "text": "      if (!options || !type) return options;"
+      },
+      {
+        "number": 1031,
+        "text": "      const refs = options.map(item => entityReference(req, type, item.value));"
+      },
+      {
+        "number": 1032,
+        "text": "      const rows = options.map((item, index) => refs[index] ? { ...item, label: referenceLabel(refs[index], req, t) } : { ...item });"
+      },
+      {
+        "number": 1033,
+        "text": "      const counts = values => { const result = new Map(); for (const value of values) result.set(value, (result.get(value) || 0) + 1); return result; };"
+      },
+      {
+        "number": 1034,
+        "text": "      const baseCounts = counts(rows.map(item => item.label));"
+      },
+      {
+        "number": 1035,
+        "text": "      const contextual = rows.map((item, index) => {"
+      },
+      {
+        "number": 1036,
+        "text": "        const ref = refs[index];"
+      },
+      {
+        "number": 1037,
+        "text": "        if (!ref || baseCounts.get(item.label) < 2) return item;"
+      },
+      {
+        "number": 1038,
+        "text": "        const entity = versionsFor(req, type).find(row => row.id === item.value);"
+      },
+      {
+        "number": 1039,
+        "text": "        const stage = type === 'task' ? arr(req?.stages).find(row => row.id === entity?.stageId) : null;"
+      },
+      {
+        "number": 1040,
+        "text": "        const owner = type === 'stage' ? entity?.storyId ? arr(req?.stories).find(row => row.id === entity.storyId) : req : entity;"
+      },
+      {
+        "number": 1041,
+        "text": "        const goal = typeof owner?.goal === 'string' ? Array.from(owner.goal.replace(/\\s+/g, ' ').trim()).slice(0, 80).join('') : '';"
+      },
+      {
+        "number": 1042,
+        "text": "        const context = [stage && displayStageTitle(req, stage, t), type === 'stage' && entity?.stageKey && t('candidate.stageKey', { key: entity.stageKey }), goal && t('candidate.goal', { goal })].filter(Boolean);"
+      },
+      {
+        "number": 1043,
+        "text": "        return context.length ? { ...item, label: [item.label, ...context].join(' · ') } : item;"
+      },
+      {
+        "number": 1044,
+        "text": "      });"
+      },
+      {
+        "number": 1045,
+        "text": "      const contextCounts = counts(contextual.map(item => item.label));"
+      },
+      {
+        "number": 1046,
+        "text": "      const shortened = contextual.map(item => contextCounts.get(item.label) > 1 ? { ...item, label: item.label + ' · ' + shortId(item.value) } : item);"
+      },
+      {
+        "number": 1047,
+        "text": "      const shortCounts = counts(shortened.map(item => item.label));"
+      },
+      {
+        "number": 1048,
+        "text": "      return shortened.map((item, index) => shortCounts.get(item.label) > 1 ? { ...item, label: contextual[index].label + ' · ' + item.value } : item);"
+      },
+      {
+        "number": 1049,
+        "text": "    }"
+      },
+      {
+        "number": 1050,
+        "text": "    function sessionLabel(id, sessionId, t) {"
+      },
+      {
+        "number": 1051,
+        "text": "      return id && id === sessionId ? t('currentResponsible') + ' · ' + shortId(id) : shortId(id) || t('notRecorded');"
+      },
+      {
+        "number": 1052,
+        "text": "    }"
+      },
+      {
+        "number": 1053,
+        "text": "    function ErrorBox({ error, t, onClear, req, onNavigate }) {"
+      },
+      {
+        "number": 1054,
+        "text": "      if (!error) return null;"
+      },
+      {
+        "number": 1055,
+        "text": "      const title = { rpc: 'errorRpc', command: 'errorCommand', business: 'errorBusiness', protocol: 'errorProtocol', local: 'errorLocal' }[error.layer] || 'errorLocal';"
+      },
+      {
+        "number": 1056,
+        "text": "      return h(Note, { tone: 'error', role: 'alert' },"
+      },
+      {
+        "number": 1057,
+        "text": "        h('div', { className: 'ks-heading' }, h('strong', null, t(title) + ' · ' + (error.code || 'ERROR')), onClear && h(Button, { onClick: onClear }, t('close'))),"
+      },
+      {
+        "number": 1058,
+        "text": "        h('p', null, own(MESSAGES, error.message) ? t(error.message) : error.message),"
+      },
+      {
+        "number": 1059,
+        "text": "        errorReferences(req, error.details).map(ref => h('div', { className: 'ks-recovery-target', key: ref.type + ref.id },"
+      },
+      {
+        "number": 1060,
+        "text": "          h('span', null, referenceLabel(ref, req, t)), onNavigate && h(Button, { onClick: () => onNavigate(ref.type === 'stage' ? 'stages' : ref.type === 'story' ? 'stories' : 'tasks', ref.type === 'story' ? ref.id : ref.storyId || '') }, t('viewTarget')))),"
+      },
+      {
+        "number": 1061,
+        "text": "        error.details !== undefined && h('details', null, h('summary', null, t('errorDetails')), h('pre', { className: 'ks-code' }, pretty(error.details))));"
+      },
+      {
+        "number": 1062,
+        "text": "    }"
+      },
+      {
+        "number": 1063,
+        "text": "    function Values({ pairs, t }) {"
+      },
+      {
+        "number": 1064,
+        "text": "      const filtered = pairs.filter(([, value]) => value !== undefined && value !== null && value !== '');"
+      },
+      {
+        "number": 1065,
+        "text": "      return h('dl', { className: 'ks-keyvalues' }, filtered.flatMap(([key, value], index) => [h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, Array.isArray(value) && !value.length ? t('none') : text(value))]));"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:1be112bbdfe85bf53420467491b6bfcd03e89a971ef500af4b6b976fd13ae001",
+    "path": "client.js",
+    "sha256": "sha256:2970fb4b46e8f9b355dfe15625d2a5015c82781f24660e717e73a4503ddfbcda",
+    "start_line": 1573,
+    "end_line": 1607,
+    "lines": [
+      {
+        "number": 1573,
+        "text": "        h('span', { className: 'ks-help' }, t('linesHint')));"
+      },
+      {
+        "number": 1574,
+        "text": "    }"
+      },
+      {
+        "number": 1575,
+        "text": "    function SchemaField({ name, schema, value, path, required, draft, req, templates, action, locked, onChange, disabled, sessionId, t }) {"
+      },
+      {
+        "number": 1576,
+        "text": "      const identity = React.useId();"
+      },
+      {
+        "number": 1577,
+        "text": "      const label = path.length === 1 && ['create_requirement', 'add_task', 'add_story'].includes(action) && own(MESSAGES, 'question.' + name) ? t('question.' + name) : fieldLabel(name, t);"
+      },
+      {
+        "number": 1578,
+        "text": "      const labelNode = h('label', { className: 'ks-label', htmlFor: identity }, label, required && h('span', { className: 'ks-required', 'aria-hidden': true }, ' *'));"
+      },
+      {
+        "number": 1579,
+        "text": "      const readonly = path.length === 1 && locked.includes(name) || action === 'checkpoint_decide' && ['checkpointId', 'reportId', 'reportVersion'].includes(name)"
+      },
+      {
+        "number": 1580,
+        "text": "        || action === 'record_verification' && name === 'targetVersion';"
+      },
+      {
+        "number": 1581,
+        "text": "      const change = next => onChange(path, next);"
+      },
+      {
+        "number": 1582,
+        "text": "      const type = referenceType(name, draft);"
+      },
+      {
+        "number": 1583,
+        "text": "      const options = referenceChoices(choicesFor(name, draft, req, templates, t), type, req, t);"
+      },
+      {
+        "number": 1584,
+        "text": "      if (readonly && schema.type === 'string' && type) {"
+      },
+      {
+        "number": 1585,
+        "text": "        const ref = entityReference(req, type, value);"
+      },
+      {
+        "number": 1586,
+        "text": "        return h('div', { className: 'ks-field' }, labelNode,"
+      },
+      {
+        "number": 1587,
+        "text": "          h('input', { id: identity, readOnly: true, value: ref ? referenceLabel(ref, req, t) : name === 'storyId' && !value ? t('sharedStages') : value ?? '' }),"
+      },
+      {
+        "number": 1588,
+        "text": "          value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));"
+      },
+      {
+        "number": 1589,
+        "text": "      }"
+      },
+      {
+        "number": 1590,
+        "text": "      if (schema.type === 'object') {"
+      },
+      {
+        "number": 1591,
+        "text": "        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),"
+      },
+      {
+        "number": 1592,
+        "text": "          h(FormFields, { schema, value: value || {}, base: path, draft, req, templates, action, locked, onChange, disabled, sessionId, t }));"
+      },
+      {
+        "number": 1593,
+        "text": "      }"
+      },
+      {
+        "number": 1594,
+        "text": "      if (schema.type === 'boolean') {"
+      },
+      {
+        "number": 1595,
+        "text": "        return h('div', { className: 'ks-field' }, h('label', { className: 'ks-choice', htmlFor: identity },"
+      },
+      {
+        "number": 1596,
+        "text": "          h('input', { type: 'checkbox', id: identity, checked: value === true, disabled: disabled || readonly,"
+      },
+      {
+        "number": 1597,
+        "text": "            onChange: event => change(event.target.checked) }), h('span', null, label)));"
+      },
+      {
+        "number": 1598,
+        "text": "      }"
+      },
+      {
+        "number": 1599,
+        "text": "      if (schema.type === 'array' && schema.items?.type === 'object') {"
+      },
+      {
+        "number": 1600,
+        "text": "        const items = arr(value);"
+      },
+      {
+        "number": 1601,
+        "text": "        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),"
+      },
+      {
+        "number": 1602,
+        "text": "          items.map((item, index) => h('div', { className: 'ks-inline-editor', key: index },"
+      },
+      {
+        "number": 1603,
+        "text": "            h(FormFields, { schema: schema.items, value: item, base: [...path, index], draft, req, templates, action, locked, onChange, disabled, sessionId, t }),"
+      },
+      {
+        "number": 1604,
+        "text": "            h(Button, { onClick: () => change(items.filter((_, row) => row !== index)), disabled }, t('removeRow')))),"
+      },
+      {
+        "number": 1605,
+        "text": "          h(Button, { onClick: () => change([...items, initialData(schema.items)]), disabled }, t('addRow')));"
+      },
+      {
+        "number": 1606,
+        "text": "      }"
+      },
+      {
+        "number": 1607,
+        "text": "      if (schema.type === 'array' && (ID_LISTS.has(name) || schema.items?.enum)) {"
+      }
+    ]
+  }
+]

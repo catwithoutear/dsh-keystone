@@ -1,0 +1,18 @@
+{
+  "source": "Lead transcription of actual plugin_manager, Host/Client Inspect, and keystone_storage/query tool receipts",
+  "bundle": "dsh-keystone",
+  "version": "0.2.0",
+  "installedSpec": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/dist/dsh-keystone-0.2.0-candidate-r03.tgz",
+  "application": "applied",
+  "enabled": true,
+  "packageResultExitCode": 0,
+  "warnings": [],
+  "pnpmGenericWarningsRetained": ["deprecated domexception@4.0.0", "peer dependency issues"],
+  "packageLog": "/home/scutech-yyh/.dsh/profiles/desktop/.plugin-manager/logs/operation-dxRX9P/pnpm.log",
+  "config": {"entry": "include:keystone", "status": "schema", "storageRoot": "/home/scutech-yyh/.dsh/keystone", "storageConst": true, "appearanceVolatile": true},
+  "clientSlotsObserved": {"settings.section": {"available": true, "keystoneActive": true}, "main": {"available": true, "keystoneActive": true}},
+  "legacyInspection": {"fingerprint": "3061e309215738170ddc31e99e471642e46a9d8ac32b54e609ec06038bbdc392", "count": 1, "activeAttempts": 0, "conflicts": 0},
+  "legacyImport": {"ok": true, "imported": 1, "replayed": false, "projectIds": ["requirement-0cfbaac3-d4a2-4f82-8f0f-ec4f4a13e8f7"]},
+  "postImportOverview": {"total": 1, "status": "delivered", "revision": 18, "version": 1, "acceptedTasks": 1, "activeAttempts": 0, "uncertainAttempts": 0},
+  "assurance": "Read-only SQLite/runtime-file verification is separately in current-profile-postupgrade.json; rendered interactions are from the isolated Docker records, not inferred from Slot registration. Final documentation repack can change archive SHA while matching these installed runtime/resources."
+}

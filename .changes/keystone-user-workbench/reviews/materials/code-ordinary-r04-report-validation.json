@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-11-05T02:14:04.295Z",
+  "reviewDecision": "R04 READY_WITH_NOTES",
+  "reportSha256": "4fc8f22c9d97559e0146237d0c66febd97cfac85f6f291b90c9fe2e5d521e3ab",
+  "localLinks": 69,
+  "missingLinks": [],
+  "sourceDigest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+  "identityOnly": true,
+  "F1ResidualClosed": true,
+  "F3WithdrawalPreserved": true,
+  "R03HistoryPreserved": true,
+  "tenFamilyApplicabilityRecorded": true,
+  "independentRelevantTests": "2/2 plus real Engine en/zh counterexample replay",
+  "runtimeInheritance": "R03 task36 kept labeled R03 under byte equivalence; final roleC still actual gate",
+  "productionEdits": false,
+  "guiRunByReviewer": false
+}

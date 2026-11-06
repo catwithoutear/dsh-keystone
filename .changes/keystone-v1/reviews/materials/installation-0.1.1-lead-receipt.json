@@ -1,0 +1,32 @@
+{
+  "provenance": {
+    "kind": "lead-transcribed-tool-receipt",
+    "source": "Team Lead message received by delivery-engineer",
+    "originalToolEventSequence": null,
+    "note": "This is a transcription supplied by the Lead, not an independently recovered raw plugin_manager event."
+  },
+  "receipt": {
+    "stage": "enable",
+    "target": "dsh-keystone",
+    "enabled": true,
+    "changed": true,
+    "application": "applied",
+    "bundle": "dsh-keystone",
+    "version": "0.1.1",
+    "warnings": [],
+    "approvedBuilds": [],
+    "registries": ["https://registry.npmjs.org/"],
+    "packageResult": {"exitCode": 0},
+    "logPath": "/home/scutech-yyh/.dsh/profiles/desktop/.plugin-manager/logs/operation-kQ4egL/pnpm.log"
+  },
+  "leadReportedManagerOutput": {
+    "upgrade": "- 0.1.0 + 0.1.1",
+    "downloaded": 0,
+    "genericWarnings": ["peer", "deprecated"]
+  },
+  "earlierParameterFailure": {
+    "cause": "Lead supplied an empty registry parameter",
+    "effect": "Parameter validation rejected the request before profile mutation",
+    "successfulRetryRegistry": "https://registry.npmjs.org/"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "owner": "docker-scout",
+  "task": "task-23",
+  "at": "2026-11-04T08:42:36.924284+00:00",
+  "status": "verified",
+  "fidelity": "exact",
+  "ownedContainers": [],
+  "hostGui34645": [
+    "LISTEN 0      511                      127.0.0.1:34645      0.0.0.0:*    users:((\"deepseek-harnes\",pid=2320341,fd=58))                                            "
+  ],
+  "jobs": [
+    {
+      "id": "bash-29a4a7f7837e44be",
+      "phase": "derive",
+      "collected": true,
+      "exitCode": 0
+    },
+    {
+      "id": "bash-e3ff4a1b8cd745ed",
+      "phase": "baseline",
+      "collected": true,
+      "exitCode": 0
+    },
+    {
+      "id": "bash-825ce68b62cf432d",
+      "phase": "candidate-r01",
+      "collected": true,
+      "exitCode": 0
+    },
+    {
+      "id": "bash-85fe2e6bca3b4e9d",
+      "phase": "candidate-r02",
+      "collected": true,
+      "exitCode": 0
+    }
+  ],
+  "r02Stop": {
+    "browserClose": 0,
+    "wrapper": "ETIMEDOUT waiting for docker stop --timeout12; outcome was uncertain until reconciled",
+    "retried": false,
+    "reconciledDockerEmpty": true,
+    "reconciledWebExit": 0
+  },
+  "originalPackageSha256": "283482641af5c10251e4b746c886718339a7ffe3f1fd7caa08f90841f57d44b9",
+  "originalPmBackupSha256": "f65bf8c3f0e4ea0306e1e1d80ba57900eacf01572d7645a8761e2f88b1ff9e6a",
+  "productionDriverSha256": "393aa2a252e3e90b3cc3b7c74991692c0261306312fcf6798012fb3a0592a362",
+  "commonInputSha256": "6cca8ad37f056ce7be73b51d09b70687cb5b00053a6cd49403422a2d0c6e61fa",
+  "retained": "Owned immutable test control backups, scripts and safe visual/DOM evidence in experience-acceptance; JSON materials only in regulated reviews/materials",
+  "copiedAuthProfileSessionStore": false,
+  "sourceFilesEdited": false,
+  "userProfileInstalled": false,
+  "modelExecution": false,
+  "fakeResultsOrApproval": false
+}

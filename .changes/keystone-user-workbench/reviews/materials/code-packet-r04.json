@@ -1,0 +1,94 @@
+{
+  "reviewMode": "ordinary independent complete-scope review, not native formal review-run",
+  "owningSubsystem": "Keystone Client",
+  "goal": "OW-01..07 in accepted design; default business overview, truthful progress/focus, real result explanation/preview/download, richer meaningful colors; actual user operations remain later gate",
+  "scope": [
+    "client.js",
+    "locale/en.json",
+    "locale/zh.json",
+    "test/client-data.test.js",
+    "package.json",
+    "README.md",
+    "docs/usage.md",
+    "docs/verification.md"
+  ],
+  "baselineArchive": "dist/dsh-keystone-0.2.1.tgz",
+  "baselineSha256": "23923a77fc45f317d5f8f7496fe5b141b2e7006fd7d88ed110154a7328fa7e97",
+  "snapshot": ".changes/keystone-user-workbench/reviews/materials/code-source-r04.json",
+  "snapshotDigest": "sha256:02f573dc66633e848deb07e017b2d435f47042d36f2bf6c5250d390571a6609f",
+  "diff": ".cache/keystone-user-workbench-release/root-evidence/code-delta-r04.diff",
+  "sourceFreeze": ".changes/keystone-user-workbench/reviews/materials/source-freeze-r04.json",
+  "candidate": ".changes/keystone-user-workbench/reviews/materials/package-candidate-r04.json",
+  "design": ".changes/keystone-user-workbench/design.md",
+  "requirements": ".changes/keystone-user-workbench/requirements.md",
+  "designReview": ".changes/keystone-user-workbench/reviews/ordinary-design-r01.md",
+  "publicContract": ".changes/keystone-user-workbench/reviews/materials/file-access-contract.json",
+  "validation": {
+    "author": ".cache/keystone-user-workbench-ui/freeze-r04/verification.json",
+    "targeted": ".cache/keystone-user-workbench-ui/freeze-r04/helpers.stdout.log",
+    "static": ".cache/keystone-user-workbench-ui/freeze-r04/static.stdout.log",
+    "protection": ".cache/keystone-user-workbench-ui/freeze-r04/protected-handlers.json",
+    "priorFull": ".cache/keystone-user-workbench-ui/freeze-r03/full.stdout.log",
+    "note": "R04 actual50/50/static0; R03 actual225 inherited with explicit exact remaining-production-byte proof, not summed"
+  },
+  "requiredFamilies": 10,
+  "requiredSkills": [
+    "multi-lens-review",
+    "simplify",
+    "review-packet-gate"
+  ],
+  "sourceInventoryInvocation": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/skills/review/review-packet-gate/scripts/review-target-digest.mjs",
+    "source-inventory",
+    "--code-root",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "--snapshot",
+    ".changes/keystone-user-workbench/reviews/materials/code-source-r04.json",
+    "--json"
+  ],
+  "sourceReadTemplate": [
+    "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+    "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/skills/review/review-packet-gate/scripts/review-target-digest.mjs",
+    "source-read",
+    "--code-root",
+    "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "--snapshot",
+    ".changes/keystone-user-workbench/reviews/materials/code-source-r04.json",
+    "--path",
+    "RELATIVE_FILE",
+    "--start",
+    "ONE_BASED",
+    "--end",
+    "INCLUSIVE",
+    "--json"
+  ],
+  "scopeConstraints": [
+    "read-only production",
+    "owner ux-scout fixes verified findings",
+    "do not infer overall percent/health or artifact acceptance",
+    "current UI actor official reader, no saved-leader scope/new Host permissions",
+    "protected RPC/CAS/identity remains but changed render/caller semantics still review"
+  ],
+  "carryNote": "Prior nonblocking S1 reuse of computed stage prerequisites was deferred; compare current block and behavior before disposition, do not force an unrelated rewrite",
+  "remainingAcceptance": [
+    "actual UI preview and native Blob save/hash",
+    "ordinary A planning submit/B progress explanation and navigation/C download and result understanding",
+    "rendered light/dark1440/390, focus and draft/CAS sampling",
+    "current profile installation/data preservation and cleanup"
+  ],
+  "output": ".changes/keystone-user-workbench/reviews/ordinary-code-r01.md",
+  "writeScope": "ordinary-code-r01.md and materials/code-* only",
+  "fixDiff": ".cache/keystone-user-workbench-release/root-evidence/code-fixes-r03-r04.diff",
+  "reviewBasis": "R02 complete review plus R03 affected-consumer review; only final-label fallback and one actual Engine/SchemaField test change in R04",
+  "r02ExactSources": ".cache/keystone-user-workbench-release/source-r02",
+  "r03Clarifications": ".changes/keystone-user-workbench/reviews/materials/file-access-r03-clarification.json",
+  "f3Counterproof": ".changes/keystone-user-workbench/reviews/materials/code-f3-counterproof-r02.json",
+  "findingDispositionRequired": [
+    "F1-R03 narrow final label fallback collision; validate exact original real Engine/SchemaField counterexample and unchanged payload",
+    "All other code/reader/DI/CSS equalR03, technical36 actual remains R03, final roleC independently executes final package download"
+  ],
+  "changedDocuments": "No documentation delta from R03",
+  "r03ExactSources": ".cache/keystone-user-workbench-release/source-r03",
+  "equivalence": ".changes/keystone-user-workbench/reviews/materials/code-r04-runtime-equivalence.json"
+}

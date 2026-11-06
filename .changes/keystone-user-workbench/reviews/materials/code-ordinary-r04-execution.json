@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-11-05T02:06:04.503Z",
+  "node": "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+  "args": [
+    "--test",
+    "--test-name-pattern",
+    "real Engine business goals containing other candidate IDs|candidate context appears only",
+    "test/client-data.test.js"
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "stdout": "✔ candidate context appears only for visible conflicts and full IDs resolve abbreviated-ID collisions (7.145778ms)\n✔ real Engine business goals containing other candidate IDs cannot collide after final disambiguation (30.972971ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 190.189408\n",
+  "stderr": "",
+  "scope": "two relevant cases only; no unrelated full matrix or GUI"
+}

@@ -1,0 +1,103 @@
+{
+  "format": "release-validation",
+  "version": 1,
+  "node": "v24.21.0",
+  "fullSuiteReused": ".changes/keystone-v1/reviews/materials/verification-node24-patch.json",
+  "fullSuiteRerun": false,
+  "checks": {
+    "static": {
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "scripts/check.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "Verified 11 JavaScript entry/modules, balanced locales, original SVG safety, and bundle manifest.\nStatic checks do not establish rendered appearance or native provider execution.\n",
+      "stderr": "",
+      "status": "verified",
+      "fidelity": "exact"
+    },
+    "strictLayout": {
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+        "--change",
+        "keystone-v1",
+        "--strict-layout"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "INFO: keystone-v1: mode=structured_proposal errors=0 warnings=0\nNEXT_ACTION: keystone-v1: ready\nINFO: validated_changes=1 errors=0 warnings=0\nNEXT_ACTION: summary: ready\n",
+      "stderr": "",
+      "passed": true,
+      "fidelity": "exact",
+      "status": "verified"
+    },
+    "documentation": {
+      "method": "Node JSON.parse on every materials/*.json; check local Markdown links and exact Lead-requested evidence labels/source-checkout notices; verify final archive SHA and frozen r06 source hashes",
+      "exitCode": 0,
+      "status": "verified",
+      "fidelity": "exact",
+      "markdownFilesChecked": 11,
+      "linksChecked": 80,
+      "missingLinks": [],
+      "jsonFilesChecked": 34,
+      "evidenceBoundaryLabelsChecked": true,
+      "sourceOnlyInstructionsChecked": true,
+      "sourceOnlyEvidenceLinksChecked": true
+    }
+  },
+  "attempts": [
+    {
+      "check": "strictLayout",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+        "--change",
+        "keystone-v1",
+        "--strict-layout"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "stdout": "INFO: keystone-v1: mode=structured_proposal errors=2 warnings=0\nNEXT_ACTION: keystone-v1: fix_errors\nGUIDE: keystone-v1: fix errors before freezing, committing, or handing off this change workspace\nERROR: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-v1/reviews/README.md: release-patch-r03.md: index description does not match child description\nERROR: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-v1/tasks/README.md: slice-004-release-validation.md: index description does not match child description\nINFO: validated_changes=1 errors=2 warnings=0\nNEXT_ACTION: summary: fix_errors\nGUIDE: summary: fix errors before freezing, committing, or handing off this change workspace\n",
+      "stderr": "",
+      "fidelity": "exact",
+      "passed": false,
+      "disposition": "Fixed exact child-index description mismatches for release-patch-r03 and slice-004"
+    },
+    {
+      "check": "strictLayout-before-ac-clarification",
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js",
+        "--change",
+        "keystone-v1",
+        "--strict-layout"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "INFO: keystone-v1: mode=structured_proposal errors=0 warnings=0\nNEXT_ACTION: keystone-v1: ready\nINFO: validated_changes=1 errors=0 warnings=0\nNEXT_ACTION: summary: ready\n",
+      "stderr": "",
+      "passed": true,
+      "fidelity": "exact",
+      "status": "verified",
+      "disposition": "Prior successful candidate preserved before Lead requested narrow evidence-label and source-checkout clarification"
+    }
+  ],
+  "final": {
+    "exitCode": 0,
+    "status": "verified",
+    "fidelity": "exact",
+    "runtimeSourceModified": false,
+    "installedModified": false,
+    "fullTestsRerun": false,
+    "packageSha256": "c730bc249c8466e36219ebbc170a833e2d39ee84e30c7eeac5e5856d51a260c7",
+    "packageBytes": 110884,
+    "packageFiles": 20,
+    "notes": "No install/profile/provider/model/configuration/permission change, no SQL writes or Keystone business actions by delivery-engineer",
+    "installRerun": false
+  },
+  "documentationRevision": 2,
+  "previousValidation": "release-validation-before-ac-clarification.json",
+  "staticCheckReused": true
+}

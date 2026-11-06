@@ -1,0 +1,149 @@
+{
+  "task": "task-44",
+  "observedAt": "2026-11-05T03:15:55.694Z",
+  "decision": "READY",
+  "mode": "short final docs-only consumption after all user phases sealed; not a new code or user-experience gate",
+  "documents": [
+    {
+      "path": "docs/verification.md",
+      "bytes": 6890,
+      "sha256": "d548b1692bdef3bd0f6644f05f9ef08769d198fe494fe4c9df3991b4575edcb6",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 47,
+        "complete": true
+      }
+    },
+    {
+      "path": "docs/usage.md",
+      "bytes": 12107,
+      "sha256": "276ed675003575e3e9de18f14982435c1dcf9092a6603f0907a5a82692200626",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 97,
+        "complete": true
+      }
+    }
+  ],
+  "actuallyReadEvidence": [
+    {
+      "path": ".changes/keystone-user-workbench/reviews/user-first-retest-r01.md",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 80
+      },
+      "sha256AfterPermittedMetadataEdit": "9f0c5567df1d90112c6ae4e387ca624ac04ae532d70c76f457f53afacdb4f356"
+    },
+    {
+      "path": ".changes/keystone-user-workbench/reviews/user-progress-retest-r01.md",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 56
+      },
+      "sha256AfterPermittedMetadataEdit": "fe917efecede7aa11ad8cfe12aabeda0ae9ea16708d715658b067edf4e0823f5"
+    },
+    {
+      "path": ".changes/keystone-user-workbench/reviews/user-results-retest-r01.md",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 74
+      },
+      "sha256AfterPermittedMetadataEdit": "b92af81f46680b9dd6988306bd0d2ba3538da3f1bc2a926a6b663d181c5e8924"
+    },
+    {
+      "path": ".changes/keystone-user-workbench/reviews/materials/qa-task41-r04-final.json",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 1,
+        "end": 121
+      },
+      "sha256AfterPermittedMetadataEdit": "0df8bcc2bcfcb1e5378d80d9b503fe6323f6c56ca25434780e2e74c890d64851"
+    },
+    {
+      "path": ".changes/keystone-user-workbench/reviews/materials/qa-task36-r03-technical.json",
+      "actuallyRead": {
+        "tool": "read",
+        "start": 42,
+        "end": 76
+      },
+      "sha256AfterPermittedMetadataEdit": "aba7e6f80374faf2f20d12504c8ee36b4798a974a89eeee093ab148aed3e8589"
+    }
+  ],
+  "checks": [
+    {
+      "id": "main-task-vs-all-experience",
+      "result": "consistent",
+      "anchors": "verification3,29-39; A11,45-62; B11-25,40-48; C11-13,39-66",
+      "fact": "All three major role tasks completed, observations and understanding limits remain. No claim that all experience passed or that AI roles are recruited human participants."
+    },
+    {
+      "id": "test-version-provenance",
+      "result": "consistent",
+      "anchors": "verification19-20",
+      "fact": "225/225 remains actualR03;50/50 and syntax/static remain actualR04; not added or relabeled. Matches previously read sealed code-stage raw evidence; no tests rerun or raw logs re-opened in task44."
+    },
+    {
+      "id": "runtime-version-and-file",
+      "result": "consistent",
+      "anchors": "verification21-27; qa36 readerMainPath42-76; C27-39,68-73; qa41 package19 and CDataAndNativeFile56-83",
+      "fact": "R03 technical354B preview/native save remains labeledR03. C independently performed actualR04 native saved download and41 live-byte equality. SHA dfc4902050f262aeab2a73268f5ad4b37b96154ef10447f119d4787c552581f2 proves transfer, not full business suitability."
+    },
+    {
+      "id": "A-observations-and-target-count",
+      "result": "consistent",
+      "anchors": "verification33,37,39; usage35; A28-31,39-43,59-62; qa41 AData24-45",
+      "fact": "A actually saved only a planning project, with document target echoed and0 registered deliverable items/0 tasks/0 artifacts. Usage explains intended name/location/reference, save does not generate file, and count concerns separately registered items. It does not retroactively erase A field/count guessing, initial radio state unknown or unconfirmed task navigation. No UI/domain change is claimed."
+    },
+    {
+      "id": "B-limits",
+      "result": "consistent",
+      "anchors": "verification34,37,39; B13,21-23,44-48",
+      "fact": "B code-review prior context and nonblind AI-role boundary explicit; unknown priority/date/real risk/person retained. One detail click did not show expansion; title entry later did. No cause or stable failure inferred."
+    },
+    {
+      "id": "C-understanding-scope",
+      "result": "consistent",
+      "anchors": "verification35,39; C33-39,62-66",
+      "fact": "C can describe saved read-only execution return and recorded checks, yet technical artifact meaning and reception sufficiency require responsible session; jump untested. Download success is not broad UX/technical acceptance."
+    },
+    {
+      "id": "data-and-resource-scope",
+      "result": "consistent",
+      "anchors": "verification37,43-47; qa41 AData/BData/CData/resources",
+      "fact": "A originalr6 rows preserved plus one legal creation; B/C original table fingerprints equal, not a global zero-write claim. QA41 records browser/container/job exits0 after Root confirmations. Scope is measured role environments, not current desktop installation."
+    },
+    {
+      "id": "final-pack-install-proof-separation",
+      "result": "consistent",
+      "anchors": "verification5,43,45",
+      "fact": "Final packaging may include updated docs; exact current-profile install/backup/post-comparison are separate Root receipts, not asserted by package self-hash. Task44 does not seal final archive, verify17 runtime resources again or perform plugin_manager upgrade."
+    }
+  ],
+  "factCorrectionsRequired": [],
+  "ownReportMetadata": {
+    "path": ".changes/keystone-user-workbench/reviews/user-progress-retest-r01.md",
+    "change": "frontmatter status:draft -> reviewed only",
+    "beforeSha256": "c2067d47d7d13e864c3eae63dd3e4d5049b94a7fbfbb11f22271265ecdca0796",
+    "afterSha256": "fe917efecede7aa11ad8cfe12aabeda0ae9ea16708d715658b067edf4e0823f5",
+    "bodySha256": "bb160a329c88028ba223e9e2351a54fffe753b425e81dfd093332d796c5141ea",
+    "bodyAndOpinionsUnchanged": true
+  },
+  "boundaries": {
+    "userPhasesSealedBeforeCrossRoleReading": true,
+    "otherRoleReportsNotModified": true,
+    "publicDocsNotModified": true,
+    "sourceLocaleManifestNotReadOrModifiedInTask44": true,
+    "noCode35Reopen": true,
+    "noTestsOrBrowserOrEnvironmentCommands": true,
+    "noNewSameScopeRecommendations": true,
+    "onlyWrites": [
+      ".changes/keystone-user-workbench/reviews/user-progress-retest-r01.md",
+      ".changes/keystone-user-workbench/reviews/materials/code-final-docs.json"
+    ]
+  }
+}

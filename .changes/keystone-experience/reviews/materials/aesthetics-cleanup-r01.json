@@ -1,0 +1,39 @@
+{
+  "format": "aesthetics-review-cleanup",
+  "version": 1,
+  "owner": "delivery-engineer",
+  "task": "task-21",
+  "container": "keystone-aesthetics-review-20261104-1347",
+  "browserSession": "keystone-aesthetics-review",
+  "stopMethod": "Owned driver stop; label ownership assertion executed before close/stop",
+  "browserCloseExitCode": 0,
+  "stopExitCode": 0,
+  "postCheck": {
+    "command": [
+      "docker",
+      "ps",
+      "-aq",
+      "--filter",
+      "name=^/keystone-aesthetics-review-20261104-1347$"
+    ],
+    "exitCode": 0,
+    "stdout": "",
+    "containerAbsent": true
+  },
+  "job": {
+    "id": "bash-96ab91e84b814214",
+    "status": "completed",
+    "exitCode": 0,
+    "webExitCode": 0,
+    "collectedWith": "job_output"
+  },
+  "retained": [
+    ".cache/docker-workbench/experience-aesthetics/driver.mjs",
+    ".cache/docker-workbench/experience-aesthetics/run-01 screenshots and scrubbed runtime log"
+  ],
+  "retentionOwner": "Lead may use these owned cache screenshots as review evidence; no browser auth/profile/session-store copied",
+  "unrelatedContainersOrSessionsTouched": false,
+  "hostGuiOrUserProfileTouched": false,
+  "at": "2026-11-04T06:14:31.225Z",
+  "exitCode": 0
+}

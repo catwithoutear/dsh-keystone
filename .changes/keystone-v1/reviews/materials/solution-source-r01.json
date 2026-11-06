@@ -1,0 +1,1 @@
+{"command":"source-snapshot","status":"error","error_code":"SOURCE_OUTSIDE_SCOPE","message":"each target must have source in the selected includes"}

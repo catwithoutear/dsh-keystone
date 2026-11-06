@@ -1,0 +1,15 @@
+{
+  "issue": "F3 original scope-loss finding used the wrong consumer wiring",
+  "disposition": "withdraw production-defect claim; retain actual-consumer regression requirement",
+  "provenance": "Author raised source counterevidence; Lead independently extracted and read immutable R02 archive source",
+  "archive": "dist/dsh-keystone-0.3.0-candidate-r02.tgz",
+  "archiveSha256": "50165feb6d2124183510cf3911759dfb15d7e140a41309c67be9eeefa769f032",
+  "immutableSource": ".cache/keystone-user-workbench-release/source-r02/client.js",
+  "sourceSha256": "154bbf1f5a4b6ae080307e39d8d7a42bc38cdb18f35b44ead2a4e3010c4b8ee0",
+  "actualOverviewWiring": {"line":2363,"onTasks":"lane => { setFocus(lane); setTab('tasks'); }","resetsScope":false},
+  "actualHeaderShortcut": {"line":2376,"callback":"lane => { setScope('*'); setFocus(lane); setTab('tasks'); }","resetsScope":true},
+  "originalProbe": "code-ordinary-r02-focus-probe.json",
+  "probeError": "artificially supplied api.focusTasks to ProjectOverview instead of executing production panels.projectOverview wiring",
+  "limit": "source/caller counterproof, not a new GUI execution or proof of every navigation path",
+  "remainingGate": "G1 actual Client namespace injection failure plus F1/F2 remain NOT_READY; original author adds actual wiring tests without unnecessary behavior change"
+}

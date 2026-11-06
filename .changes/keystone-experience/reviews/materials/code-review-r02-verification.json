@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-04T08:19:32.863Z",
+  "snapshot_digest": "sha256:f794acce1ee1519c35a4510773fc5173887c1a1d6018e5380612b9c939a85a5a",
+  "fixes": {
+    "F1": "helper result -> data attribute -> exact Compact selector checked",
+    "F2": "shared pure helper -> dropdown option checked; bilingual selected-cancelled regression passed"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "scripts/check.mjs"
+      ],
+      "startedAt": "2026-11-04T08:19:31.755Z",
+      "finishedAt": "2026-11-04T08:19:32.432Z",
+      "status": 0,
+      "signal": null,
+      "stdout": "Verified 13 JavaScript entry/modules, balanced locales, original SVG safety, and bundle manifest.\nStatic checks do not establish rendered appearance or native provider execution.\n",
+      "stderr": "",
+      "fidelity": "exact for this repository static/focused boundary; not GUI"
+    },
+    {
+      "command": [
+        "/home/scutech-yyh/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "test/client-data.test.js"
+      ],
+      "startedAt": "2026-11-04T08:19:32.432Z",
+      "finishedAt": "2026-11-04T08:19:32.676Z",
+      "status": 0,
+      "signal": null,
+      "stdout": "✔ explicit rebase refreshes the target version and candidates while preserving entered evidence (3.376884ms)\n✔ rebase preserves a manually edited version by refusing an automatic conflict resolution (0.432329ms)\n✔ a missing target is explicit and does not keep an automatically derived stale version (0.444895ms)\n✔ a checkpoint can rebase only an unrelated revision and never retarget a new report (0.846856ms)\n✔ stop eligibility includes unknown and cancelling responsibility and excludes terminal attempts (1.143432ms)\n✔ held execution outranks manual submission and invalidated inputs (0.753685ms)\n✔ historical failed execution cannot hide later submitted or accepted results (0.464717ms)\n✔ only the latest attempt on current task inputs supplies a failed-work reason (0.40574ms)\n✔ cancelled records stay separate and ended failures do not claim directory ownership (0.739198ms)\n✔ ordinary planned summaries can compact without inheriting another task’s held execution (0.566753ms)\n✔ planned summaries remain visible for every held state, including attention combinations (0.484912ms)\n✔ review, accepted, reassessment and current failed-result summaries do not compact away (0.328544ms)\n✔ scope choices keep and label the selected cancelled Story without changing the scope or normal choices (2.949295ms)\n✔ overview consumes Host counts without complete aggregates and does not invent a zero (0.438193ms)\n✔ selected-project counts obey the shared acceptance and responsibility contract (0.64857ms)\n✔ HOME metadata permits another execution root without resetting selection (0.377956ms)\n✔ background HOME overview cannot replace selected project metadata with caller CWD (0.2733ms)\n✔ metadata detects another HOME owner and rejects stale legacy workspace responses (0.266472ms)\n✔ stage keys resolve shared and current-Story instances, rather than entity IDs (1.180264ms)\n✔ shared delivery resolves only required non-cancelled Story instances (0.411131ms)\n✔ without required Story instances shared delivery still resolves its shared ancestor (0.483871ms)\n✔ repeated dependency paths are deduplicated and a malformed fallback cycle terminates (0.442518ms)\n✔ projection reports missing keys and treats terminal records only as absence of an obvious blocker (0.549615ms)\n✔ new-project guidance identifies the actual shared initial stage and Story guidance keeps its scope (0.493439ms)\n✔ readable references retain truthful IDs and error recovery identifies the direct prerequisite (0.714414ms)\n✔ form groups account for each contract property exactly once including future required fields (0.898655ms)\nℹ tests 26\nℹ suites 0\nℹ pass 26\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 173.060109\n",
+      "stderr": "",
+      "fidelity": "exact for this repository static/focused boundary; not GUI"
+    }
+  ],
+  "protectedHostFiles": 16,
+  "protectedUnchanged": true,
+  "authorR02RawHashesChecked": true,
+  "candidateR02Members": 22,
+  "sourceCheck": {
+    "status": "ok",
+    "snapshot_digest": "sha256:f794acce1ee1519c35a4510773fc5173887c1a1d6018e5380612b9c939a85a5a",
+    "source_identity_verified": true,
+    "semantics_verified": false,
+    "gaps": []
+  },
+  "full198": "author r01 raw evidence retained; not relabelled as 202/independent run"
+}
