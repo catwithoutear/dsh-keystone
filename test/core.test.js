@@ -382,6 +382,28 @@ test('cross-Story task dependencies participate in baseline invalidation and exe
     unaffected: [{ storyId: second.b.id, reason: 'Incorrectly claims independence' }] }), code('INVALID_INPUT'));
 });
 
+test('requirement-stage task closure cannot be exempted', t => {
+  const build = () => {
+    const f = setup(t); f.finish('scope');
+    const design = f.stage('design'); f.run('start_stage', { stageId: design.id });
+    const designTask = f.task(design.id);
+    const story = f.story('A');
+    const implementation = f.stage('implementation', story.id);
+    const task = f.task(implementation.id, { dependencies: [designTask.id] });
+    return { f, story, task };
+  };
+  const first = build();
+  first.f.run('update_requirement', { shared: 'contract version two', reason: 'Design task changed' });
+  assert.equal(first.f.r().tasks.find(task => task.id === first.task.id).needsReassessment, true);
+  assert.ok(first.f.r().changes.at(-1).impactStoryIds.includes(first.story.id));
+  const second = build();
+  const revision = second.f.r().revision;
+  assert.throws(() => second.f.run('update_requirement', { shared: 'contract version two', reason: 'Claim independence',
+    unaffected: [{ storyId: second.story.id, reason: 'The design task does not affect this Story' }] }), code('INVALID_INPUT'));
+  assert.equal(second.f.r().revision, revision);
+  assert.equal(second.f.r().stories.find(story => story.id === second.story.id).needsReassessment, false);
+});
+
 test('story evidence alone counts as progress for baseline invalidation', t => {
   const f = setup(t); const story = f.story('A');
   f.verify('story', story.id, 'A works');
@@ -987,6 +1009,45 @@ test('release delivery records the external fact without inventing a deployment 
   assert.equal(f.r().status, 'delivered');
   assert.equal(f.r().delivery.kind, 'release');
   assert.equal(f.r().delivery.target, 'release-2026.11');
+});
+
+test('release rejects not_applicable and non-requirement release evidence', t => {
+  const prepare = () => {
+    const f = setup(t, { delivery: { kind: 'release', target: 'release-2026.11' } });
+    f.finish('scope'); f.run('skip_stage', { stageId: f.stage('design').id, reason: 'No shared design' });
+    const overall = f.verify('requirement', f.requirementId, 'Requirement works');
+    const delivery = f.stage('delivery'); f.run('start_stage', { stageId: delivery.id });
+    const record = f.artifact(delivery.id, null, 'release-record');
+    const deliveryRecord = f.artifact(delivery.id, null, 'delivery-record');
+    return { f, overall, delivery, record, deliveryRecord };
+  };
+  const na = prepare();
+  const inapplicable = na.f.verify('requirement', na.f.requirementId, 'Release release-2026.11', 'not_applicable', 'External audit not run', 'external_record');
+  na.f.finish('delivery', null, [na.overall.id, inapplicable.id]);
+  assert.throws(() => na.f.run('deliver_requirement', { summary: 'Release delivered', artifactIds: [na.record.id], verificationIds: [na.overall.id, inapplicable.id] }), code('CHECK_FAILED'));
+  const wrongTarget = prepare();
+  const stageEvidence = wrongTarget.f.verify('stage', wrongTarget.delivery.id, 'Release release-2026.11', 'passed', undefined, 'external_record');
+  wrongTarget.f.finish('delivery', null, [wrongTarget.overall.id, stageEvidence.id]);
+  assert.throws(() => wrongTarget.f.run('deliver_requirement', { summary: 'Release delivered', artifactIds: [wrongTarget.record.id], verificationIds: [wrongTarget.overall.id] }), code('CHECK_FAILED'));
+});
+
+test('duplicate exemptions are rejected', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  f.run('start_stage', { stageId: f.stage('implementation', story.id).id }); f.task(f.stage('implementation', story.id).id);
+  assert.throws(() => f.run('update_requirement', { shared: 'contract version two', reason: 'Duplicate exemption',
+    unaffected: [{ storyId: story.id, reason: 'First claim' }, { storyId: story.id, reason: 'Second claim' }] }), code('INVALID_INPUT'));
+});
+
+test('trace truncates long checks and paginates consistently', t => {
+  const f = setup(t); const long = 'x'.repeat(600);
+  f.run('update_requirement', { acceptance: [long, 'second criterion'], reason: 'Long trace criteria' });
+  const page = f.engine.query({ view: 'trace', requirementId: f.requirementId, limit: 1 }).result.trace;
+  assert.equal(page.total, 2); assert.equal(page.rows.length, 1); assert.equal(page.rows[0].check.length, 512);
+  assert.equal(page.rows[0].checkTruncated, true); assert.equal(page.hasMore, true); assert.equal(page.nextOffset, 1);
+  const next = f.engine.query({ view: 'trace', requirementId: f.requirementId, limit: 1, offset: 1 }).result.trace;
+  assert.equal(next.rows.length, 1); assert.equal(next.hasMore, false); assert.equal(next.nextOffset, null);
+  const sum = value => value.summary.currentPassedChecks + value.summary.currentOther + value.summary.stale + value.summary.missing + value.summary.cancelled;
+  assert.equal(sum(next), next.summary.total);
 });
 
 test('trace reports current, missing and stale acceptance evidence', t => {

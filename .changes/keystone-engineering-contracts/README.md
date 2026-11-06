@@ -26,8 +26,8 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
 ## Current Phase
 
 - Phase: P0（`e5ff45b`）、P1（`8b96a1c`）已合并；P2/P3 在 PR #5（`644ec9f`）合并。
-- Docker: 最终 1.0.0 归档 `dist/dsh-keystone-1.0.0.tgz`，SHA-256 `17d6e063e7cd1284d0abfb16f465a278160f86656fc800db0f3d7d38b3fddb42`；同源 desktop 镜像安装无 exemption，面板/设置渲染通过。
-- Review: P2/P3 复审 findings 已全部处置；最终闭环复审会话失败，未取得独立 ship 结论，已在 tasks 记录。
+- Docker: 最终 1.0.0 归档 `dist/dsh-keystone-1.0.0.tgz`，SHA-256 `35fb4f37dbffe2f6d52660558da1cbbc546470427ee0578672186a0c59d1b8e1`；同源 desktop 镜像安装无 exemption，面板/设置渲染通过。
+- Review: P2/P3 复审 findings 已全部处置；独立闭环复审 r03 结论 **SHIP**，无未关闭 P1/P2。
 - Next: 稳定 ID 追踪与类型化覆盖留下一切片；tag/Release 等发版指令。
 
 ## Docker Gate
@@ -36,6 +36,8 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
 - 运行参数：`--network=none --read-only --user 1000:1000 --cap-drop=ALL --pids-limit=512 --memory=4g --cpus=4 --tmpfs /tmp:rw,size=2g`。
 - 必需环境：`NARB_DISABLE_NATIVE_CACHE=1`（tmpfs 默认不可执行，缓存 native binding 会 `failed to map segment`）。
 - 本机 `agent-browser` 只读挂载并在 PATH 暴露；证据在 `.cache/compat/1.0.0-out/`。
+- 镜像 ID `sha256:1745b7c74f44f8609a3137bc0fc107bd4142c283e73ffe88bf7127debf829bc4`；容器 exit 0。
+- 独立闭环复审 r03：**SHIP**；P1/P2 无未关闭项，P3 文档/证据项已在本轮修正。
 
 ## Task Tag Registry
 

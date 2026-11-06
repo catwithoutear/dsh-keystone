@@ -3,7 +3,7 @@ import { PUBLIC_ACTIONS } from './contracts.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，trace 查看验收条件与当前证据；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，trace 查看验收覆盖（current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },

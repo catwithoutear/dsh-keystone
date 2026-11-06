@@ -66,7 +66,7 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 
 通过 DSH `plugin_manager` 安装本地归档或仓库的绝对目录。变更影响当前 profile 的全部会话，由插件管理执行；不要手工改 profile。当前包保持 private，没有远程发布。实际检查结果、隔离环境截图和未覆盖范围见[验证记录](<docs/verification.md>)。
 
-Story 可绑定已有 Git worktree，派发前核对真实目录、共同仓库、分支和提交。受管写任务在重叠目录互斥，只读任务可并行。交付支持文档、可审查分支、PR 引用、已集成分支或发布记录；发布记录必须有 `release-record` 成果和至少一条 `external_record` 验证，内核只登记外部事实，不建模部署或回滚。登记集成时检查真实 Git 祖先关系与目标版本。
+Story 可绑定已有 Git worktree，派发前核对真实目录、共同仓库、分支和提交。受管写任务在重叠目录互斥，只读任务可并行。交付支持文档、可审查分支、PR 引用、已集成分支或发布记录；发布记录必须有最终交付阶段当前汇报中的 `release-record`，以及 requirement 上 `check` 恰为 `Release <target>` 且结果为 `passed` 的 `external_record` 验证，内核只登记外部事实，不建模部署或回滚。登记集成时检查真实 Git 祖先关系与目标版本。
 
 ## 开发与证据
 

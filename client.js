@@ -699,7 +699,7 @@ window.__ModuleLoader__.load({
       "errmsg.emptyText": ["This text cannot be empty.","此字段不能为空。"],
       "errmsg.deliveryVerification": ["Delivery omits applicable overall verification.","交付缺少适用的整体验证。"],
       "errmsg.acceptedNoResult": ["Accepted task has no applicable submitted result artifact.","已验收任务没有适用的已提交成果。"],
-      "hint.artifactKind": ["Examples: document, design, test_report, execution_result, review. Free text stays allowed.","示例：document、design、test_report、execution_result、review；仍可填写自定义值。"],
+      "hint.artifactKind": ["Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.","示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。"],
       "example.artifactKind": ["e.g. document","例如 document"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {

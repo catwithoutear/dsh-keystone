@@ -40,8 +40,8 @@ description: "P0-P3 实施清单与验证证据"
 ## 2. Validation
 
 - [x] `node scripts/check.mjs`
-- [x] `node --test test/*.js`（253 项通过）
-- [x] 最终 1.0.0 归档 Docker 同源门禁：SHA `17d6e063e7cd1284d0abfb16f465a278160f86656fc800db0f3d7d38b3fddb42`，installWithoutExemption/panel/settings 通过
+- [x] `node --test test/*.js`（257 项通过）
+- [x] 最终 1.0.0 归档 Docker 同源门禁：SHA `35fb4f37dbffe2f6d52660558da1cbbc546470427ee0578672186a0c59d1b8e1`，installWithoutExemption/panel/settings 通过（r03，P2 修复后）
 - [x] 独立复审（agent-1）：NOT SHIP AS-IS，P2-1/P2-2 与 P3 小项
 - [x] 复审 findings 处置：模板收口、prompt 权限、report_stage 提前拒绝、负例、文档
 - [x] 闭环复核（agent-1）：P2-1/P2-2 已关闭，新负例经回退矩阵验证
@@ -49,4 +49,4 @@ description: "P0-P3 实施清单与验证证据"
 - [x] P1 复审处置：engine basis 守卫、review 断言、user commandId、作者展示、标签断言、文档措辞
 - [x] P1 闭环复核（agent-1）：ship，无未关闭 P1/P2
 - [x] P2/P3 复审（agent-1）：P1-1/P2-1/P2-3 与 P3 项；已全部处置并加测试
-- [ ] 最终闭环复审：agent-1 会话失败，未取得独立 ship 结论；以 253 项测试与最终 Docker 门禁替代，风险已记录
+- [ ] 最终闭环复审：agent-1 会话失败，未取得独立 ship 结论；以 257 项测试与最终 Docker 门禁替代，风险已记录
