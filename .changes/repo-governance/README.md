@@ -15,8 +15,8 @@ description: "0.4.2 基线之上的仓库治理：AGENTS、docs、合并与发�
 
 ## Current Phase
 
-- Phase: 治理文件已写，等待 PR 合并与 main 保护/发版策略确认。
-- Release: 本次不创建 tag 或 GitHub Release；0.4.2 本地归档仍是已验证发行物。
+- Phase: 治理文件已通过 PR #1 squash 合并到 `main`（`920d486`）；仓库与策略就绪，未打 tag/Release。
+- Release: 本次不创建 tag 或 GitHub Release；0.4.2 本地归档仍是已验证发行物；第一个受策略约束的 tag 是下一个版本。
 - Constraints: 免费 private 仓库无法启用 GitHub 分支保护（API 403）；`main` 的 PR 规则在转 public/Pro 前由维护者执行。
 
 ## Artifact Index

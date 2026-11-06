@@ -13,8 +13,8 @@ description: "仓库治理的实际完成项与剩余项"
 | 3 | 治理分支与 AGENTS/docs/.rules/CHANGELOG/workflows | done | `docs/repo-governance` 提交 |
 | 4 | 文档 allowlist 保持 22 成员 | done | `package.json files`、`npm pack --dry-run` |
 | 5 | 独立复审与处置 | done | `reviews/r01-governance.md` |
-| 6 | PR、CI、squash 合并 | pending | PR |
-| 7 | 分支保护（需 Pro/public） | blocked | GitHub API 403；政策记录 |
+| 6 | PR、CI、squash 合并 | done | PR #1；verify(22/24) 通过；squash `920d486` |
+| 7 | 分支保护（需 Pro/public） | blocked | GitHub API 403；`.rules/merge-policy.md` 记录，PR 规则由维护者执行 |
 
 ## 未覆盖
 
