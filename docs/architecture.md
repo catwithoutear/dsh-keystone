@@ -1,0 +1,96 @@
+# Keystone 架构
+
+本文说明 Keystone 在 DSH 中的位置、Host 与 Client 的分工、数据落点、写入事务、原生执行路径与兼容探测。它只描述当前源码（0.4.2）的事实；能力矩阵与验证边界见[兼容性](compatibility.md)与[验证记录](verification.md)。
+
+## 一、插件在 DSH 中的位置
+
+Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`id: keystone`，`name: dsh-keystone`）。它不修改 DSH 源码，也不启动第二个应用：
+
+- Host 侧通过 Cordis 的公开服务接入：`inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`（[index.js](../index.js)）。
+- Client 侧只使用分配的 Slot：`settings.section`、`sidebar.panellist`、`main`、`conversation.view`、`conversation.input.left`，界面颜色使用宿主主题变量。静态检查禁止私有 Harness UI 包 import 与颜色字面量（[scripts/check.mjs](../scripts/check.mjs)）。
+
+插件提供 1 个命令（`keystone`）、4 个模型工具，以及一段 system prompt 片段（order 76），见[src/tools.js](../src/tools.js)。
+
+## 二、Host 与 Client 的分工
+
+| 侧 | 负责 | 不负责 |
+|---|---|---|
+| Host（Node） | 业务状态机、持久化、权限与 actor 校验、revision/CAS、原生派发与停止、Git 核对、文件预览授权 | 界面布局、颜色、文案排版 |
+| Client（浏览器） | 工程目录与四个页签、看板/列表、弹窗表单、预览与下载入口、设置页 | 直接读写数据库、决定业务状态、替用户做验收 |
+
+界面只显示已登记事实：目录卡片给状态、计数与目标，不用任务验收比冒充工程完成率；「需要你处理」只列待确认汇报、待验收任务、需注意任务与已登记问题（[README](../README.md)）。
+
+## 三、入口与模块职责
+
+| 文件 | 职责 |
+|---|---|
+| [index.js](../index.js) | 导出 `Config`、`inject` 与 `apply`；注册 `keystone` 命令、四个工具与 prompt 片段；卸载时反序 dispose 并关闭服务。 |
+| [src/service.js](../src/service.js) | `KeystoneService`：会话到工程入口的解析（`entryFor`）、actor 与权限（`assertRoot`/`isRootAgent`/`assertChildWrite`）、写入编排（`mutate`）、revision 等待（`wait`）、`command`。 |
+| [src/engine.js](../src/engine.js) | 业务事务内核：阶段、任务、尝试、成果、验证、汇报、检查点、问题、决定、工作区与集成的状态与准入规则；`mutate` 保持同步，便于在单个事务内完成。 |
+| [src/store.js](../src/store.js) | `SqliteStore`：schema 2 统一数据库、`transact`（CAS + 回执 + history）、目录索引、旧库快照导入的落库侧。 |
+| [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
+| [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：`spawn` 派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
+| [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
+| [src/contracts.js](../src/contracts.js) | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS` 与请求校验。 |
+| [src/config.js](../src/config.js) | HOME 根解析（`DSH_HOME` 或 `~/.dsh`）与 Schemastery `Config`（含默认看板/密度等外观字段）。 |
+| [src/templates.js](../src/templates.js) | 内置流程模板与规范化：阶段、依赖、可选阶段与必需成果。 |
+| [src/errors.js](../src/errors.js) | `KeystoneError`（确定性拒绝，带 `code` 与 `details`）与 `ensure`。 |
+| [client.js](../client.js) | 浏览器端工作台：工程目录、概览/工作/交付/记录四个页签、看板与弹窗、设置页、消息表。仓库内没有生成脚本，直接维护。 |
+
+## 四、数据布局
+
+- 默认根目录 `<DSH_HOME>/keystone`；未设置 `DSH_HOME` 时 `~/.dsh/keystone`（[src/config.js](../src/config.js)）。
+- 统一数据库 `keystone.sqlite`（schema 2）保存全部工程事实、历史、回执与可信目录关联。
+- 每个工程使用 `requirementId` 作为稳定 ID，文件目录为 `projects/<工程ID>`，原生执行全文写在该目录的 `outputs`。
+- 工程信息中分别显示工程 ID、执行工作目录、工程数据目录与统一数据库。**工作目录用于代码/Git/原生执行，不决定数据存储位置**；设置中的 HOME 路径为只读。
+- 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）保留原样，只能通过「检查旧数据」查看快照再显式导入；导入是快照副本，不是持续合并。源有受管执行、指纹已变化或目标 ID/请求冲突时整批拒绝。
+
+## 五、一次写入的事务
+
+所有业务写入都经过 `SqliteStore.transact`（[src/store.js](../src/store.js)）：
+
+1. `BEGIN IMMEDIATE` 开写事务。
+2. 读当前聚合体，执行授权检查（actor 类型、工程归属、Host 专属动作）。
+3. 若 `(session_id, request_id)` 已有回执且意图哈希相同，直接返回原回执；哈希不同返回 `IDEMPOTENCY_CONFLICT`。
+4. 校验 `expectedRevision`，不匹配返回 `STALE_REVISION`，不覆盖新版本。
+5. 同步执行 mutate，聚合体 `revision + 1` 后写回，并追加一条带 before/after 的 history。
+6. 保存回执，`COMMIT`；任何异常回滚。
+
+限制：请求 1 MiB、单段文本 64 KiB、聚合体总量 16 MiB、上下文 1 MiB、内联输出 32 KiB（[src/contracts.js](../src/contracts.js)）。因此 Agent 的正确用法是：先读当前 `revision`，写入时带 `expectedRevision` 与唯一 `requestId`；结果不明或重试沿用同一意图标识。
+
+## 六、原生派发、停止与核对
+
+原生执行由 `KeystoneRuntime` 处理（[src/runtime.js](../src/runtime.js)）：
+
+1. 仅当宿主提供 `subagents.getProvider('spawn')` 时才可派发；否则派发被拒绝而不是假装成功。
+2. 派发前核对任务状态、活动尝试、依赖版本与执行位置；工作区绑定必须仍是真实目录、共同仓库与预期分支（[src/git.js](../src/git.js)）。
+3. 派发后进入 `dispatching`，激活子会话后为 `running`；尝试记录里的 `RUNTIME_EPOCH`（`pid:timeOrigin`）跨插件重载稳定，真实 Host 重启后变化，用于区分"同一进程内重载"和"宿主重启"。
+4. 停止是请求：`cancelling` 只表示已请求停止；实际结果由 settle/reconcile 依据真实观察判定为 `completed`、`failed` 或 `interrupted`。
+5. 冷启动后对未知活动的尝试做只读核对；无法确认时保留 `unknown`，并在可用接口缺失时报 `RUNTIME_UNCONFIRMED`。
+
+取消与查询都是可重试但必须幂等的动作：回执记录意图，而不是"已停止"的承诺。
+
+## 七、兼容能力探测
+
+desktop 0.2.2-rc.1 与 npm 同版本的构建不同：`AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`。插件按可用能力取用，不要求宿主补齐：
+
+- `isRootAgent`：有 `roots()` 时用它；缺失时用持久 `header.origin !== 'subagent'` 加 `agents.get(id) === agent` 判定，任一项不满足即拒绝（[src/service.js](../src/service.js)）。
+- `releaseColdChild`：有目标释放接口时释放确切子会话；desktop 缺失时只中断该子会话并保留 `RUNTIME_UNCONFIRMED`，**不**调用整树停止（那会关闭仍在继续的主会话的子代理准入）。
+- `engines.dsh` 用范围而不是精确值（`>=0.2.2-alpha.2 <0.2.3-0`），使 alpha.2、rc.1 与后续正式版都能被安装门禁接受。
+
+矩阵与证据见[兼容性](compatibility.md)。
+
+## 八、信任边界
+
+- **人类与 Agent 分开。** `checkpoint_decide` 与 `transfer_leader` 属 `USER_ACTIONS`，只接受真实用户命令；Agent 业务动作白名单不包含它们（[src/contracts.js](../src/contracts.js)、[src/service.js](../src/service.js)）。
+- **子会话写入受限。** 子会话只能 `register_artifact`、`record_verification`、`submit_task`、`record_issue`；打开工程入口必须先在主会话完成，否则 `PROJECT_NOT_OPEN`。
+- **Host 不信客户端。** 传入的目录、分支、提交、版本都以 Host 侧真实读取与 Git 查询为准；目录必须是绝对路径、非符号链接、离开核定位置即 `WORKSPACE_MISMATCH`。
+- **文件读取受限。** 预览与下载按当前 DSH 会话的文件权限执行；缺失、权限不足、超限与读取期间变化都显式失败，不返回部分内容冒充完整文件。
+- **数据只写 HOME。** 工作目录里的旧库与导入源只读；不为取证或修复而改写用户 profile 或数据库。
+
+## 九、有意不做的事
+
+- 不做第二套 UI 运行栈、构建步骤或安装脚本；`npm run` 只有 `test`/`check`/`verify`。
+- 不做全局 DOM 注入、固定定位浮层或额外 iframe。
+- 不新增 runtime 依赖（静态检查强制为 0）。
+- 不把未确认的执行记为完成，也不把"请求停止"渲染成"已停止"。

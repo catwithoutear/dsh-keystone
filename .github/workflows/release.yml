@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'catwithoutear/dsh-keystone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Verify tag and distribution identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="v$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF_NAME" = "$version" || {
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version $version"
+            exit 1
+          }
+          node -e "if (require('./package.json').private !== true) { console.error('package must remain private'); process.exit(1); }"
+
+      - name: Static contract and tests
+        run: |
+          node scripts/check.mjs
+          node --test test/*.js
+
+      - name: Build release archive and evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          npm pack --ignore-scripts --pack-destination dist > /tmp/pack.log
+          tgz="$(tail -n 1 /tmp/pack.log)"
+          test -f "dist/$tgz"
+          (cd dist && sha256sum "$tgz" > SHA256SUMS)
+          tar -tzf "dist/$tgz" | wc -l > dist/MEMBERS.txt
+          printf '%s\n' "archive=dist/$tgz" "sha256=$(cut -d' ' -f1 dist/SHA256SUMS)" "members=$(cat dist/MEMBERS.txt)"
+
+      - name: Create draft GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tgz="$(ls dist/*.tgz)"
+          gh release create "$GITHUB_REF_NAME" "$tgz" dist/SHA256SUMS dist/MEMBERS.txt \
+            --draft --generate-notes --title "dsh-keystone $GITHUB_REF_NAME"
+
+# The exact desktop Docker evidence is produced locally before tagging; this
+# workflow does not run it and does not publish to npm.
