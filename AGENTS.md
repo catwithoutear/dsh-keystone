@@ -1,0 +1,136 @@
+# AGENTS.md
+
+## 项目概述
+
+`dsh-keystone`（显示名「拱心石」）是 DeepSeek Harness 的工程协作与交付插件：把需求的规划、实施、验收、集成与交付登记为持久事实，界面上看「现在怎样、要做什么、交出了什么、留下了什么记录」。
+
+- 当前版本 **0.4.2**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
+- 支持 DSH `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 构建 `0.2.2-rc.1-4e7f363`），Node `>=22.13.0`（使用 `node:sqlite`）。
+- 不修改 DSH 源码：Host 只用公开服务与 Cordis 接缝，Client 只用分配的 Slot。
+
+## 项目布局
+
+```text
+index.js              Host 入口：Config、inject、apply、命令与工具注册
+client.js             浏览器端工作台（仓库内无生成步骤，直接维护）
+src/                  Host 与共享逻辑（纯 ESM）
+test/                 node:test 测试与宿主夹具
+docs/                 仓库文档；requirements/usage/verification 随包分发，architecture/compatibility 仅仓库
+.rules/               仓库内部策略（dev/merge/release/worktree），不随包分发
+.changes/             结构化变更记录与证据（有意入库）
+scripts/check.mjs     静态合同检查；scripts/docker-workbench.mjs 历史本地 Docker 驱动（非当前精确 desktop 门禁）
+locale/               中英消息表与插件元数据
+dist/                 发行归档与历史 UI 证据（*.tgz 不入库）
+cordis.patch.yml      bundle 插入条目（id: keystone）
+CHANGELOG.md          版本记录
+```
+
+## 架构与入口
+
+| 路径 | 职责 |
+|---|---|
+| `index.js` | `inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`；注册 `keystone` 命令、四个工具与 system prompt 片段（order 76）。 |
+| `src/service.js` | `KeystoneService`：会话→工程入口解析、actor 与权限、写入编排、revision 等待、`command`。 |
+| `src/engine.js` | 业务事务内核：阶段/任务/验收/交付状态机与准入规则，同步 mutate。 |
+| `src/store.js` | `SqliteStore`：schema 2 统一数据库、CAS、回执、历史。 |
+| `src/storage.js` | `ProjectStorage`：HOME 根、`projects/<id>`、原生输出、0.1.1 旧库显式导入。 |
+| `src/runtime.js` | `KeystoneRuntime`：spawn 派发、停止请求、真实核对、冷恢复。 |
+| `src/git.js` | 工作区识别、绑定、集成入队与真实祖先核对。 |
+| `src/contracts.js` | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS`。 |
+| `src/tools.js` | `keystone_query`/`keystone_mutate`/`keystone_run`/`keystone_storage` 与 `KEYSTONE_PROMPT`。 |
+| `src/config.js` | HOME 根解析与 Schemastery `Config`（含外观字段）。 |
+| `src/templates.js` | 内置流程模板与规范化。 |
+| `src/errors.js` | `KeystoneError`（确定性拒绝）与 `ensure`。 |
+
+细节与数据流见 [docs/architecture.md](docs/architecture.md)。
+
+## 关键不变量
+
+### 没有构建步骤
+
+- 仓库没有打包器或生成脚本；`npm run` 只有 `test`/`check`/`verify`（`package.json:37-41`）。不要去找 `build.mjs`。
+- `scripts/check.mjs:17` 禁止 `preinstall`/`install`/`postinstall`/`prepare`/`prepack` 钩子：新增脚本前先读 check，再决定是否同步它。
+- `client.js` 与 `locale/en.json`、`locale/zh.json` 的键必须完全一致（`scripts/check.mjs:47-55`）；界面颜色只能用宿主主题变量，禁止颜色字面量（`:41`）；禁止 import 私有 Harness UI 包（`:39`）。
+
+### package.json 是合同
+
+`scripts/check.mjs:10-21` 与文件末尾的 docs allowlist 断言检查 `name`、`type`、`private`、`engines.dsh`、`engines.node`、schemastery peer、零 runtime 依赖、`exports`、`dsh` manifest 与 `files` 白名单。改版本、engines、exports、files 或依赖前，必须先读它并同步修改；`node scripts/check.mjs` 是唯一快速的合同检查。
+
+### 存储与数据边界
+
+- 默认根 `<DSH_HOME>/keystone`，未设置 `DSH_HOME` 时 `~/.dsh/keystone`（`src/config.js:7-9`）。统一数据库 `keystone.sqlite`（schema 2，`src/store.js:8`），每工程目录 `projects/<requirementId>`，原生输出在该目录的 `outputs`。
+- 工程 ID 是稳定的 `requirementId`；执行工作目录用于代码/Git/原生执行，**不**决定数据存储位置（`README.md:46`）。
+- 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）只做**显式、非破坏**导入：`src/storage.js:105-128` 只接受 schema 1，源有受管执行、指纹变化或目标冲突时整批拒绝（`README.md:48`）。导入是快照，不合并后续旧版写入。
+
+### 事务、版本与幂等
+
+- 所有写入经 `SqliteStore.transact`（`src/store.js:274`）：`BEGIN IMMEDIATE`；`expectedRevision` 做 CAS，过期写返回 `STALE_REVISION`；`(session_id, request_id)` 保存回执，同键异参返回 `IDEMPOTENCY_CONFLICT`（`src/store.js:286`）；每个 revision 写一条带 before/after 的 history（`src/store.js:314-317`）。
+- 聚合体上限 16 MiB（`src/store.js:302`、`src/contracts.js:3-5`）。写入意图不明或重试时沿用同一 `requestId`，不要用新 ID 重试未决写入。
+
+### 人工确认与权限
+
+- `checkpoint_decide`、`transfer_leader` 属 `USER_ACTIONS`（`src/contracts.js:117`）：只接受真实用户命令，不在 agent 业务动作白名单内（`README.md:59`）。**agent 不得替用户做验收、确认或负责人移交。**
+- 子会话只允许 `register_artifact`、`record_verification`、`submit_task`、`record_issue`（`src/service.js:12`）；工程入口必须先在主会话打开 Keystone，否则 `PROJECT_NOT_OPEN`（`src/service.js:99-111`）。
+- 工作区绑定、集成入队与登记是 Host 动作（`HOST_ACTIONS`，`src/service.js:11`），并核对真实目录、共同仓库、分支与祖先关系（`src/git.js:58-140`）。
+
+### 原生执行、停止与未知
+
+- 只有宿主提供 `subagents.getProvider('spawn')` 时才可派发（`src/runtime.js:67`）；活动状态为 `dispatching/running/cancelling/unknown`（`:8`）。
+- 取消只是"请求停止"，不等于已停止；实际结束由 settle/reconcile 按真实观察判定（`src/runtime.js:236-408`）。`RUNTIME_EPOCH` 跨插件重载稳定、真实 Host 重启后变化（`:10`），不要用它之外的猜测判断"还活着"。
+- **红线**：desktop 缺 `drainChildren()` 时只中断精确子会话并以 `RUNTIME_UNCONFIRMED` 保留未知；绝不对仍在继续的主会话调用整树 `drainDescendants()`（`src/runtime.js:273-285`）——那会关闭该主会话的子代理准入。
+
+### desktop 与 npm 同版本构建不同
+
+desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f363`）的 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`，而 npm 0.2.2-rc.1 有（`docs/verification.md:41-46`）。处置：`isRootAgent` 在缺 `roots()` 时用持久 `header.origin !== 'subagent'` 加 `agents.get(id) === agent` 判定（`src/service.js:99-106`）；不要退回"任意会话都能打开工程"。
+
+### 崩溃证据边界
+
+2026-11-05 的 desktop 崩溃**因果未证实**：日志只有宿主停止与 GLib 断言，没有插件栈（`README.md:65`、`docs/verification.md:59-78`）。禁止把"安装成功"或"时间相邻"当因果，禁止重跑 CDP 探测 `process.getBuiltinModule('module')._load('electron')`（`docs/verification.md:70,78`）。0.4.1 是热应用到运行两天的宿主，不是重启后加载（`:61`）。
+
+### 精确 desktop 门禁只能本地
+
+唯一被接受的 desktop 证据是"容器内 dsh 与 desktop 是同一份代码"：从 `/opt/DeepSeek Harness/resources/app.asar` 提取 `dsh/` 子树建镜像，再离线安装归档（`docs/verification.md:103-115`，脚本 `.cache/compat/extract-asar-dsh.mjs`、`.cache/compat/verify-rc1.sh`）。app.asar 只存在于本机，GitHub Actions 无法重建，因此 **CI 不得声称覆盖 desktop 渲染**，发版说明必须写明证据来源。
+
+### 验证与证据纪律
+
+- `node scripts/check.mjs`：13 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
+- `node --test test/*.js`：当前 240 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
+- 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
+
+## 开发命令
+
+```sh
+node scripts/check.mjs                 # 静态合同
+node --test test/*.js                  # 全量测试
+npm run verify                         # check + test
+npm pack --dry-run --ignore-scripts    # 核对发行成员（以实际输出为准；仅 requirements/usage/verification 随包）
+```
+
+无第三方依赖：克隆后不需要 `npm install`。安装/升级到本地 profile 只通过 DSH 插件管理执行（`README.md:67`），不要手工改 profile 或 pnpm 配置。
+
+## 测试
+
+`test/*.test.js` 覆盖：`core`（状态机与准入）、`contracts`、`store`（CAS/回执/history）、`storage`（HOME、旧库导入）、`runtime`（派发/停止/冷恢复）、`service`（入口解析与权限）、`git`（工作区与集成核对）、`project-routing`、`client-data`（客户端数据投影）。`test/host-fixtures.js` 提供宿主夹具（假 `agents`/`subagents`/`workingDirectory`，含 `drainChildren` 缺失与 spawn 不可用两种形态）。桌面/浏览器行为、真实模型质量与视觉布局不在测试覆盖内。
+
+## 文档、变更记录与发版职责
+
+- 用户可见行为：更新 `README.md` 的「使用入口」节与 `docs/usage.md`。
+- 架构与兼容：`docs/architecture.md`、`docs/compatibility.md`。
+- 验证结论：`docs/verification.md`。
+- 非小改动先建 `.changes/<change-id>/`（`requirements`、`research`、`proposal`、`design`、`plan`，再补决策/时间线/任务分片/复审），完成后跑 `harness-change-validate`；工具未在 PATH：
+  `node "${HARNESS_CORE:-/home/scutech-yyh/WORKSPACE/harness/agent-harness-core}/bin/harness-change-doc.js" --state-root . init <change-id> --description "..."`
+- 版本记录：`CHANGELOG.md`（Keep a Changelog）；版本、tag 与发行物规则见 `.rules/release-policy.md`，分支与 PR 规则见 `.rules/merge-policy.md`。
+
+## 安全与数据边界
+
+- 不读取、不写入用户凭据；没有模型凭据时如实报告失败（`docs/verification.md:106,133`），不伪造成功执行。
+- 文件预览/下载按当前 DSH 会话的文件权限执行；缺失、权限不足、超限或读取期间变化都要显式失败（`README.md:24`）。
+- 不为取证而修改用户 profile、数据库或 desktop 安装；确需隔离验证时用独立 `DSH_HOME` 与容器（`docs/verification.md:119`）。
+- 提交与发布不含 `.cache/`、`.worktree/`、`*.tgz`、`.keystone/`；工程数据只写 HOME，工作目录里的旧库与导入源只读。
+
+## 仓库说明
+
+- `main` 只读：一切改动（含文档与策略）走 `<type>/<topic>` 分支 + PR + squash 合并，见 `.rules/merge-policy.md`。
+- 本仓库是 GitHub **private** 免费仓库，分支保护 API 返回 403「Upgrade to GitHub Pro or make this repository public」。在转 public 或升级 Pro 之前，PR 规则由维护者执行，**不得**因为服务器没拦就直推 `main`。
+- `AGENTS.md`、`.rules/**`、`.gitignore` 由仓库 `.gitignore` 的否定规则覆盖用户的全局 ignore（`.gitignore:15-18`），正常 `git add` 即可，不需要 `-f`。`.changes/**` 是有意入库的证据。

@@ -79,4 +79,15 @@ node --test test/*.js
 
 发行包包含 22 个成员，不包含测试、脚本、缓存或 `.changes`。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
 
+## 仓库与流程
+
+仓库托管在 GitHub `catwithoutear/dsh-keystone`（private）。`main` 是发布线，改动走 `<type>/<topic>` 分支 + PR + squash；当前免费 private 仓库无法启用 GitHub 分支保护，PR 规则由维护者执行，详见[合并策略](<.rules/merge-policy.md>)。
+
+以下为仓库文档，不随发行包分发：
+
+- 版本记录：[CHANGELOG.md](<CHANGELOG.md>)
+- 架构与兼容：[架构](<docs/architecture.md>)、[兼容性](<docs/compatibility.md>)
+- 开发、测试与本地桌面门禁：[开发规则](<.rules/development.md>)
+- 发版、tag 与发行物纪律：[发版策略](<.rules/release-policy.md>)
+
 本轮 desktop 兼容与崩溃定位见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/README.md>)；此前界面重构见[拱心石界面重置](<.changes/keystone-ui-reset/README.md>)，三角色评审后的修复见[0.4.1 修复记录](<.changes/keystone-0.4.1-fixes/README.md>)。更早的[普通用户工作台改版](<.changes/keystone-user-workbench/README.md>)、[体验优化](<.changes/keystone-experience/README.md>)、[HOME 与独立设置](<.changes/keystone-workbench/README.md>)、[原生现场交付](<.changes/keystone-v1/README.md>)保留各自证据；本轮不沿用历史通过结论替代实际渲染核对。[原始需求](<docs/requirements.md>)保留为历史基线。实现入口：[事务内核](<src/engine.js>)、[宿主服务](<src/service.js>)、[存储与导入](<src/storage.js>)、[工作台](<client.js>)。
