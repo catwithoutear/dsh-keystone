@@ -25,10 +25,17 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
 
 ## Current Phase
 
-- Phase: P0（`e5ff45b`）与 P1（`8b96a1c`）已合并；P2 默认失效、P3 发布事实/trace/UI 种子已实现，等待复审与 Docker 门禁。
-- Next checkpoint: Docker 同版本启用通过 + 独立复审后提交 PR；稳定 ID 追踪留下一切片。
-- Owner: lead。
-- Next checkpoint: P1 复审处置后提交 PR；随后 P2 默认失效。
+- Phase: P0（`e5ff45b`）、P1（`8b96a1c`）已合并；P2/P3 在 PR #5（`644ec9f`）合并。
+- Docker: 最终 1.0.0 归档 `dist/dsh-keystone-1.0.0.tgz`，SHA-256 `17d6e063e7cd1284d0abfb16f465a278160f86656fc800db0f3d7d38b3fddb42`；同源 desktop 镜像安装无 exemption，面板/设置渲染通过。
+- Review: P2/P3 复审 findings 已全部处置；最终闭环复审会话失败，未取得独立 ship 结论，已在 tasks 记录。
+- Next: 稳定 ID 追踪与类型化覆盖留下一切片；tag/Release 等发版指令。
+
+## Docker Gate
+
+- 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`；运行时取自 `/opt/DeepSeek Harness/resources/app.asar` 的 `dsh/` 子树。
+- 运行参数：`--network=none --read-only --user 1000:1000 --cap-drop=ALL --pids-limit=512 --memory=4g --cpus=4 --tmpfs /tmp:rw,size=2g`。
+- 必需环境：`NARB_DISABLE_NATIVE_CACHE=1`（tmpfs 默认不可执行，缓存 native binding 会 `failed to map segment`）。
+- 本机 `agent-browser` 只读挂载并在 PATH 暴露；证据在 `.cache/compat/1.0.0-out/`。
 
 ## Task Tag Registry
 
