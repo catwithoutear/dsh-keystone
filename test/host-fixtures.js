@@ -127,15 +127,36 @@ export async function fixture(t, options = {}) {
     return f.raw({ type: 'run', action, data, requirementId: f.requirementId,
       ...(action === 'wait' ? {} : { expectedRevision: requirement.revision, requestId: randomUUID() }), ...extra });
   };
+  const currentArtifacts = requirement => requirement.artifacts.filter(artifact => artifact.applicable !== false
+    && !requirement.artifacts.some(newer => newer.supersedes === artifact.id));
+  // Host-flow convenience: satisfy the current template contract; gate negatives belong in direct mutate tests.
   f.report = async (stageId, { artifactIds, verificationIds = [] } = {}) => {
-    let ids = artifactIds;
-    if (!ids) {
-      const artifact = await f.mutate('register_artifact', { stageId, kind: 'document', title: '阶段产物',
-        uri: `inline:${randomUUID()}`, content: '已保存的实际阶段结果' });
-      ids = [artifact.result.entity.id];
+    let requirement = await f.read();
+    let stage = requirement.stages.find(item => item.id === stageId);
+    const kinds = stage.requiredArtifacts.length ? stage.requiredArtifacts : ['document'];
+    for (const kind of kinds) {
+      const existing = currentArtifacts(requirement).find(artifact => artifact.stageId === stageId && artifact.kind === kind
+        && !artifact.taskId && artifact.iteration === stage.iteration);
+      if (!existing) {
+        await f.mutate('register_artifact', { stageId, kind, title: `阶段成果 ${kind}`,
+          uri: `inline:${randomUUID()}`, content: '已保存的实际阶段结果' });
+        requirement = await f.read(); stage = requirement.stages.find(item => item.id === stageId);
+      }
+    }
+    const ids = artifactIds ?? currentArtifacts(requirement).filter(item => item.stageId === stageId
+      && item.iteration === stage.iteration && !item.taskId).map(item => item.id);
+    const currentVerifications = [...verificationIds];
+    for (const check of stage.checks) {
+      if (!requirement.verifications.some(verification => verification.targetType === 'stage' && verification.targetId === stageId
+        && verification.targetVersion === stage.contentVersion && verification.check === check && verification.result === 'passed')) {
+        const verification = await f.mutate('record_verification', { targetType: 'stage', targetId: stageId,
+          targetVersion: stage.contentVersion, check, result: 'passed', evidence: '已按当前成果核对阶段合同检查' });
+        currentVerifications.push(verification.result.entity.id);
+        requirement = await f.read(); stage = requirement.stages.find(item => item.id === stageId);
+      }
     }
     await f.mutate('report_stage', { stageId, summary: '阶段目标已形成实际结果', results: '阶段产物和验证均可查',
-      artifactIds: ids, verificationIds, risks: [], nextSteps: '按明确依赖继续' });
+      artifactIds: ids, verificationIds: currentVerifications, risks: [], nextSteps: '按明确依赖继续' });
     return f.mutate('advance_stage', { stageId });
   };
   f.readyTask = async ({ readOnly = true, storyCount = 2 } = {}) => {

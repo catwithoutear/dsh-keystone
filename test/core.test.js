@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SqliteStore } from '../src/store.js';
 import { KeystoneEngine } from '../src/engine.js';
 import { KeystoneError } from '../src/errors.js';
-import { DEFAULT_TEMPLATE } from '../src/templates.js';
+import { DEFAULT_TEMPLATE, normalizeTemplate } from '../src/templates.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -31,7 +31,12 @@ function setup(t, { mode = 'autonomous', checkpoints = [], delivery = { kind: 'd
   const run = (action, data, actor = leader, overrides = {}, facts) => engine.execute(request(action, data, overrides), actor, facts);
   const stage = (key, storyId = null) => r().stages.find(s => s.stageKey === key && s.storyId === storyId);
   const story = title => run('add_story', boundary(title)).result.entity;
-  const artifact = (stageId, taskId) => run('register_artifact', { stageId, ...(taskId ? { taskId } : {}), kind: 'document', title: 'Discoverable result', uri: 'file:///result.txt', content: 'Verified result' }).result.entity;
+  const artifact = (stageId, taskId, kind) => {
+    const stage = r().stages.find(s => s.id === stageId);
+    return run('register_artifact', { stageId, ...(taskId ? { taskId } : {}),
+      kind: kind ?? (taskId ? 'document' : stage.requiredArtifacts[0] ?? 'document'),
+      title: 'Discoverable result', uri: 'file:///result.txt', content: 'Verified result' }).result.entity;
+  };
   const verify = (targetType, targetId, check, result = 'passed', reason) => {
     const current = r();
     const targets = { requirement: [current], story: current.stories, task: current.tasks, stage: current.stages, integration: current.integrations };
@@ -45,20 +50,43 @@ function setup(t, { mode = 'autonomous', checkpoints = [], delivery = { kind: 'd
     const cp = current.checkpoints.findLast(cp => cp.stageId === stageId && cp.reportId === s.reportId);
     return run('checkpoint_decide', { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion, decision: 'approved', reason: 'Reviewed this exact report' }, user);
   };
-  const report = (stageId, verificationIds = []) => {
-    const current = r();
-    const stage = current.stages.find(s => s.id === stageId);
-    const artifactIds = current.artifacts.filter(a => a.stageId === stageId && a.iteration === stage.iteration && a.applicable !== false
+  const stageArtifacts = stageId => {
+    const current = r(); const stage = current.stages.find(s => s.id === stageId);
+    return current.artifacts.filter(a => a.stageId === stageId && a.iteration === stage.iteration && a.applicable !== false
       && (!a.taskId || current.tasks.find(task => task.id === a.taskId)?.submittedArtifactIds?.includes(a.id))
-      && !current.artifacts.some(newer => newer.supersedes === a.id)).map(a => a.id);
+      && !current.artifacts.some(newer => newer.supersedes === a.id));
+  };
+  // Test convenience: finish() satisfies the current template contract; negative tests call
+  // report_stage/advance_stage directly so the gate itself is exercised.
+  const ensureArtifacts = stageId => {
+    let current = r(); let stage = current.stages.find(s => s.id === stageId);
+    if (!stage.requiredArtifacts.length && stageArtifacts(stageId).length === 0) artifact(stageId, null, 'document');
+    for (const kind of stage.requiredArtifacts) {
+      if (!stageArtifacts(stageId).some(a => a.kind === kind)) artifact(stageId, null, kind);
+      current = r(); stage = current.stages.find(s => s.id === stageId);
+    }
+  };
+  const satisfyChecks = stageId => {
+    const ids = [];
+    let current = r(); let stage = current.stages.find(s => s.id === stageId);
+    for (const check of stage.checks) {
+      const passed = current.verifications.some(v => v.targetType === 'stage' && v.targetId === stageId
+        && v.targetVersion === stage.contentVersion && v.check === check && v.result === 'passed');
+      if (!passed) ids.push(verify('stage', stageId, check).id);
+      current = r(); stage = current.stages.find(s => s.id === stageId);
+    }
+    return ids;
+  };
+  const report = (stageId, verificationIds = []) => {
+    ensureArtifacts(stageId);
     return run('report_stage', { stageId, summary: 'Stage outcome', results: 'Observable results saved',
-      artifactIds, verificationIds, risks: [], nextSteps: 'Proceed to the next applicable activity' }).result.entity;
+      artifactIds: stageArtifacts(stageId).map(a => a.id), verificationIds, risks: [], nextSteps: 'Proceed to the next applicable activity' }).result.entity;
   };
   const finish = (key, storyId = null, verificationIds = [], approveNow = true) => {
     const s = stage(key, storyId);
     if (s.status === 'pending') run('start_stage', { stageId: s.id });
-    if (!r().artifacts.some(a => a.stageId === s.id)) artifact(s.id);
-    report(s.id, verificationIds);
+    ensureArtifacts(s.id);
+    report(s.id, [...verificationIds, ...satisfyChecks(s.id)]);
     const receipt = run('advance_stage', { stageId: s.id });
     if (approveNow) approve(s.id);
     return receipt;
@@ -96,7 +124,7 @@ for (const policy of [
   ] });
   const taskVerifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
   f.finish('implementation', story.id, taskVerifications);
-  const storyCheck = f.verify('story', story.id, 'Story A works');
+  const storyCheck = f.verify('story', story.id, story.acceptance[0]);
   f.finish('validation', story.id, [storyCheck.id]);
   f.run('complete_story', { storyId: story.id, summary: 'Story delivery definition met' });
   const overall = f.verify('requirement', f.requirementId, 'Requirement works');
@@ -145,6 +173,89 @@ test('optional skip requires reason, satisfied prerequisites and no required tas
   f.finish('scope'); f.task(f.stage('design').id);
   assert.throws(() => f.run('skip_stage', { stageId: f.stage('design').id, reason: 'required task exists' }), code('STAGE_BLOCKED'));
   assert.equal(f.stage('design').status, 'pending');
+});
+
+test('default scope rejects an undeclared result kind until the contract artifact is current', t => {
+  const f = setup(t); const scope = f.stage('scope');
+  f.run('start_stage', { stageId: scope.id });
+  const wrong = f.artifact(scope.id, null, 'document');
+  const payload = { stageId: scope.id, summary: 'Scope formed', results: 'A document exists', risks: [], nextSteps: 'Continue' };
+  assert.throws(() => f.run('report_stage', { ...payload, artifactIds: [wrong.id], verificationIds: [] }), code('MISSING_ARTIFACT'));
+  const brief = f.artifact(scope.id, null, 'scope-brief');
+  f.run('report_stage', { ...payload, artifactIds: [brief.id], verificationIds: [] });
+  f.run('advance_stage', { stageId: scope.id });
+  assert.equal(f.stage('scope').status, 'completed');
+});
+
+test('default stage checks require passed evidence; not_applicable cannot satisfy the contract', t => {
+  const f = setup(t); f.finish('scope'); const design = f.stage('design');
+  f.run('start_stage', { stageId: design.id });
+  const artifact = f.artifact(design.id);
+  assert.deepEqual(artifact.kind, 'design');
+  const check = design.checks[0];
+  const na = f.verify('stage', design.id, check, 'not_applicable', 'No separate design applies');
+  const payload = { stageId: design.id, summary: 'Design considered', results: 'Design artifact recorded', risks: [], nextSteps: 'Continue' };
+  f.run('report_stage', { ...payload, artifactIds: [artifact.id], verificationIds: [na.id] });
+  assert.throws(() => f.run('advance_stage', { stageId: design.id }), code('CHECK_FAILED'));
+  const passed = f.verify('stage', design.id, check);
+  f.run('report_stage', { ...payload, artifactIds: [artifact.id], verificationIds: [passed.id] });
+  f.run('advance_stage', { stageId: design.id });
+  assert.equal(f.stage('design').status, 'completed');
+});
+
+test('custom templates cannot drop shared stage contracts, and the builtin id resolves to the builtin contract', t => {
+  let serial = 0;
+  const create = template => {
+    const store = new SqliteStore(':memory:');
+    try {
+      return new KeystoneEngine(store).execute({ action: 'create_requirement', requestId: `template-${++serial}`,
+        data: { ...boundary('Requirement'), policy: { mode: 'autonomous', checkpoints: [] },
+          delivery: { kind: 'documents', target: 'docs' }, template } }, leader);
+    } finally { store.close(); }
+  };
+  const stages = [{ stageKey: 'scope', scope: 'requirement', title: 'Scope', requiredArtifacts: ['document'] },
+    { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['scope'] }];
+  assert.throws(() => create({ id: 'empty', version: '1', stages: [{ stageKey: 'scope', scope: 'requirement', title: 'Scope' },
+    { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['scope'] }] }), code('INVALID_INPUT'));
+  assert.deepEqual(normalizeTemplate({ id: 'keystone-default', version: '9', stages }), DEFAULT_TEMPLATE);
+  assert.ok(create({ id: 'custom', version: '1', stages }).requirementId);
+});
+
+test('validation contract rejects a missing test report and non-passed checks', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  f.finish('implementation', story.id);
+  const s = f.stage('validation', story.id); f.run('start_stage', { stageId: s.id });
+  const wrong = f.artifact(s.id, null, 'document');
+  const payload = { stageId: s.id, summary: 'Validation', results: 'Checks observed', risks: [], nextSteps: 'Continue' };
+  assert.throws(() => f.run('report_stage', { ...payload, artifactIds: [wrong.id], verificationIds: [] }), code('MISSING_ARTIFACT'));
+  const report = f.artifact(s.id, null, 'test-report');
+  const failed = f.verify('stage', s.id, s.checks[0], 'failed');
+  f.run('report_stage', { ...payload, artifactIds: [report.id], verificationIds: [failed.id] });
+  assert.throws(() => f.run('advance_stage', { stageId: s.id }), code('CHECK_FAILED'));
+  const passed = f.verify('stage', s.id, s.checks[0]);
+  f.run('report_stage', { ...payload, artifactIds: [report.id], verificationIds: [passed.id] });
+  f.run('advance_stage', { stageId: s.id });
+  assert.equal(f.stage('validation', story.id).status, 'completed');
+});
+
+test('delivery contract rejects a missing delivery record and non-passed checks', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  f.finish('implementation', story.id);
+  const storyCheck = f.verify('story', story.id, story.acceptance[0]);
+  f.finish('validation', story.id, [storyCheck.id]);
+  f.run('complete_story', { storyId: story.id, summary: 'Story complete' });
+  const s = f.stage('delivery'); f.run('start_stage', { stageId: s.id });
+  const wrong = f.artifact(s.id, null, 'document');
+  const payload = { stageId: s.id, summary: 'Delivery', results: 'Delivered', risks: [], nextSteps: 'Close' };
+  assert.throws(() => f.run('report_stage', { ...payload, artifactIds: [wrong.id], verificationIds: [] }), code('MISSING_ARTIFACT'));
+  const record = f.artifact(s.id, null, 'delivery-record');
+  const failed = f.verify('stage', s.id, s.checks[0], 'failed');
+  f.run('report_stage', { ...payload, artifactIds: [record.id], verificationIds: [failed.id] });
+  assert.throws(() => f.run('advance_stage', { stageId: s.id }), code('CHECK_FAILED'));
+  const passed = f.verify('stage', s.id, s.checks[0]);
+  f.run('report_stage', { ...payload, artifactIds: [record.id], verificationIds: [passed.id] });
+  f.run('advance_stage', { stageId: s.id });
+  assert.equal(f.stage('delivery').status, 'completed');
 });
 
 test('verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence', t => {
@@ -712,11 +823,11 @@ test('C2: a task-free shared checkpoint is invalidated by a new overall baseline
 
 test('C3: a shared intermediate review after Story implementation must not wait for whole Story completion', t => {
   const template = { id: 'interleaved', version: '1', stages: [
-    { stageKey: 'scope', scope: 'requirement', title: 'Scope' },
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope', requiredArtifacts: ['document'] },
     { stageKey: 'implementation', scope: 'story', title: 'Implementation', dependsOn: ['scope'] },
-    { stageKey: 'review', scope: 'requirement', title: 'Shared review', dependsOn: ['implementation'] },
+    { stageKey: 'review', scope: 'requirement', title: 'Shared review', dependsOn: ['implementation'], requiredArtifacts: ['document'] },
     { stageKey: 'validation', scope: 'story', title: 'Validation', dependsOn: ['review'] },
-    { stageKey: 'delivery', scope: 'requirement', title: 'Delivery', dependsOn: ['validation'] },
+    { stageKey: 'delivery', scope: 'requirement', title: 'Delivery', dependsOn: ['validation'], requiredArtifacts: ['document'] },
   ] };
   const f = setup(t, { template }); const story = f.story('A'); f.finish('scope'); f.finish('implementation', story.id);
   assert.notEqual(f.r().stories[0].status, 'completed'); f.finish('review');
@@ -731,9 +842,9 @@ test('C3: a shared intermediate review after Story implementation must not wait 
 test('C3: only explicit terminal policy waits for completed Stories, while overall delivery always requires them', t => {
   assert.deepEqual(DEFAULT_TEMPLATE.stages.filter(s => s.requiresStoriesCompleted).map(s => s.stageKey), ['delivery']);
   const template = { id: 'not-implicitly-terminal', version: '1', stages: [
-    { stageKey: 'scope', scope: 'requirement', title: 'Scope' },
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope', requiredArtifacts: ['document'] },
     { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['scope'] },
-    { stageKey: 'delivery', scope: 'requirement', title: 'Intermediate join despite its name', dependsOn: ['build'] },
+    { stageKey: 'delivery', scope: 'requirement', title: 'Intermediate join despite its name', dependsOn: ['build'], requiredArtifacts: ['document'] },
   ] };
   const f = setup(t, { template }); const story = f.story('A'); f.finish('scope'); f.finish('build', story.id);
   f.run('start_stage', { stageId: f.stage('delivery').id }); assert.equal(f.stage('delivery').requiresStoriesCompleted, false);
@@ -749,8 +860,8 @@ test('C4: a 59-node double-diamond workflow completes add_story within a bounded
     import {SqliteStore} from './src/store.js'; import {KeystoneEngine} from './src/engine.js';
     const store=new SqliteStore(':memory:'); const engine=new KeystoneEngine(store); const actor={kind:'agent',sessionId:'leader'};
     const base={title:'x',goal:'x',scope:'x',nonGoals:[],acceptance:['x'],qualityChecks:[]};
-    const stages=[{stageKey:'root',scope:'requirement',title:'root'}]; let previous=['root'];
-    for(let n=0;n<29;n++){const keys=['a'+n,'b'+n];for(const key of keys)stages.push({stageKey:key,scope:n===28&&key===keys[1]?'story':'requirement',title:key,dependsOn:previous});previous=keys;}
+    const stages=[{stageKey:'root',scope:'requirement',title:'root',requiredArtifacts:['document']}]; let previous=['root'];
+    for(let n=0;n<29;n++){const keys=['a'+n,'b'+n];for(const key of keys){const scope=n===28&&key===keys[1]?'story':'requirement';stages.push({stageKey:key,scope,title:key,dependsOn:previous,...(scope==='requirement'?{requiredArtifacts:['document']}:{})});}previous=keys;}
     const start=performance.now(); const created=engine.execute({action:'create_requirement',requestId:'create',data:{...base,policy:{mode:'autonomous',checkpoints:[]},delivery:{kind:'documents',target:'docs'},template:{id:'diamond',version:'1',stages}}},actor);
     const added=engine.execute({action:'add_story',requirementId:created.requirementId,expectedRevision:created.revision,requestId:'story',data:base},actor);
     console.log(JSON.stringify({revision:added.revision,stages:added.result.requirement.stages.length,elapsedMs:performance.now()-start}));store.close();
@@ -812,7 +923,7 @@ test('custom data templates work without upstream paths, fixed skill names or ha
   const template = { id: 'custom', version: '7', stages: [
     { stageKey: 'plan', scope: 'requirement', title: 'Plan', requiredArtifacts: ['document'] },
     { stageKey: 'build', scope: 'story', title: 'Build', dependsOn: ['plan'], checks: ['build proof'] },
-    { stageKey: 'finish', scope: 'requirement', title: 'Finish', dependsOn: ['build'] },
+    { stageKey: 'finish', scope: 'requirement', title: 'Finish', dependsOn: ['build'], requiredArtifacts: ['document'] },
   ] };
   const f = setup(t, { template }); const story = f.story('Custom'); f.finish('plan');
   f.run('start_stage', { stageId: f.stage('build', story.id).id }); f.artifact(f.stage('build', story.id).id);

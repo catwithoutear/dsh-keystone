@@ -95,7 +95,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 245 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

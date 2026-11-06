@@ -9,10 +9,30 @@ there is no npm publication.
 
 ### Changed
 
-- Repository governance only: added `AGENTS.md`, `.rules/*` policies, architecture
-  and compatibility docs, CI verify/release workflows, and an explicit
-  distribution allowlist. No runtime behavior changed; the shipped 0.4.2 archive
-  still contains 22 members.
+- The default workflow template is now version 2 and carries stage contracts:
+  scope, design, validation and delivery declare required result kinds
+  (`scope-brief`, `design`, `test-report`, `delivery-record`), while design,
+  validation and delivery also declare contract checks. Implementation is
+  proven by accepted task artifacts instead of a duplicate stage document.
+- Stage contract checks now require `passed` on the current content version.
+  `not_applicable` no longer satisfies a named stage check; a whole optional
+  stage is declared N/A through `skip_stage` with a reason and an N/A report.
+- `scripts/check.mjs` now fails when the default stage contracts are emptied or
+  use an undocumented result kind. The client recognizes builtin template v2
+  titles.
+- A custom template can no longer redefine the builtin `keystone-default` id or
+  leave a requirement-scope stage without a required artifact or check.
+  `report_stage` also rejects a missing contract artifact immediately instead of
+  waiting for `advance_stage`.
+- Repository governance was added before this change: `AGENTS.md`, `.rules/*`,
+  architecture and compatibility docs, CI verify/release workflows, and the
+  distribution allowlist. It did not change runtime behavior; the shipped 0.4.2
+  archive still contains 22 members.
+
+### Notes
+
+- Stored requirements keep the template version they were created with; old
+  projects can be discarded instead of migrated.
 
 ## [0.4.2] - 2026-11-06
 
