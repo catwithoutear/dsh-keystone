@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -39,7 +41,11 @@ jobs:
         run: npm pack --dry-run --ignore-scripts
 
       - name: Diff hygiene
-        run: git diff --check
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          git diff --check "origin/${{ github.base_ref }}...HEAD"
 
 # The exact desktop gate is intentionally local-only: it needs the installed
 # dsh desktop app.asar (or its extracted dsh/ subtree) and a prebuilt isolated

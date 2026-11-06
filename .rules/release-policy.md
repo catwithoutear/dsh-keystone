@@ -58,7 +58,7 @@ npm pack --dry-run --ignore-scripts
 git diff --check
 ```
 
-- `npm pack --dry-run` 的成员必须与 `files` 白名单一致。成员数以实际输出为准（0.4.2 为 22 个；只有 `docs/requirements.md`、`docs/usage.md`、`docs/verification.md` 随包，新增仓库文档不改变成员数），不要把数字写死在文档或工作流里。
+- `npm pack --dry-run` 的成员必须与 `files` 白名单一致。成员数以实际输出为准；只有 `docs/requirements.md`、`docs/usage.md`、`docs/verification.md` 随包，新增仓库文档不改变成员数。不要把数字写死在文档或工作流里。
 - 静态检查与测试**不**覆盖桌面渲染、真实模型与视觉布局；这些必须另有证据。
 - 实质性改动的独立复审结论要能指到记录（PR 或 `.changes/<id>/reviews/`）。
 
@@ -74,6 +74,8 @@ git diff --check
 这一步**不能**由 GitHub Actions 完成（`app.asar` 只在本机）。发行说明必须写"desktop 证据来自本地隔离镜像验证"，不得暗示 CI 覆盖了桌面。
 
 ## 七、tag 纪律
+
+0.1.0 到 0.4.2 是在本策略建立前用本地归档记录的版本，仓库里没有对应的 annotated tag；第一个受本策略约束的 tag 是下一个版本。不要为了补齐历史而回打旧 tag。
 
 1. 确认工作区干净：`git status --short` 无输出。
 2. 取最新：`git switch main && git pull --ff-only`。

@@ -48,13 +48,13 @@ CHANGELOG.md          版本记录
 
 ### 没有构建步骤
 
-- 仓库没有打包器或生成脚本；`npm run` 只有 `test`/`check`/`verify`（`package.json:35-39`）。不要去找 `build.mjs`。
+- 仓库没有打包器或生成脚本；`npm run` 只有 `test`/`check`/`verify`（`package.json:37-41`）。不要去找 `build.mjs`。
 - `scripts/check.mjs:17` 禁止 `preinstall`/`install`/`postinstall`/`prepare`/`prepack` 钩子：新增脚本前先读 check，再决定是否同步它。
 - `client.js` 与 `locale/en.json`、`locale/zh.json` 的键必须完全一致（`scripts/check.mjs:47-55`）；界面颜色只能用宿主主题变量，禁止颜色字面量（`:41`）；禁止 import 私有 Harness UI 包（`:39`）。
 
 ### package.json 是合同
 
-`scripts/check.mjs:10-21` 断言 `name`、`type`、`private`、`engines.dsh`、`engines.node`、schemastery peer、零 runtime 依赖、`exports`、`dsh` manifest 与 `files` 白名单。改版本、engines、exports、files 或依赖前，必须先读它并同步修改；`node scripts/check.mjs` 是唯一快速的合同检查。
+`scripts/check.mjs:10-21` 与文件末尾的 docs allowlist 断言检查 `name`、`type`、`private`、`engines.dsh`、`engines.node`、schemastery peer、零 runtime 依赖、`exports`、`dsh` manifest 与 `files` 白名单。改版本、engines、exports、files 或依赖前，必须先读它并同步修改；`node scripts/check.mjs` 是唯一快速的合同检查。
 
 ### 存储与数据边界
 
@@ -64,8 +64,8 @@ CHANGELOG.md          版本记录
 
 ### 事务、版本与幂等
 
-- 所有写入经 `SqliteStore.transact`（`src/store.js:274`）：`BEGIN IMMEDIATE`；`expectedRevision` 做 CAS，过期写返回 `STALE_REVISION`；`(session_id, request_id)` 保存回执，同键异参返回 `IDEMPOTENCY_CONFLICT`（`:288-295`）；每个 revision 写一条带 before/after 的 history（`:326`）。
-- 聚合体上限 16 MiB（`src/store.js:307`、`src/contracts.js:3-5`）。写入意图不明或重试时沿用同一 `requestId`，不要用新 ID 重试未决写入。
+- 所有写入经 `SqliteStore.transact`（`src/store.js:274`）：`BEGIN IMMEDIATE`；`expectedRevision` 做 CAS，过期写返回 `STALE_REVISION`；`(session_id, request_id)` 保存回执，同键异参返回 `IDEMPOTENCY_CONFLICT`（`src/store.js:286`）；每个 revision 写一条带 before/after 的 history（`src/store.js:314-317`）。
+- 聚合体上限 16 MiB（`src/store.js:302`、`src/contracts.js:3-5`）。写入意图不明或重试时沿用同一 `requestId`，不要用新 ID 重试未决写入。
 
 ### 人工确认与权限
 
@@ -104,7 +104,7 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 node scripts/check.mjs                 # 静态合同
 node --test test/*.js                  # 全量测试
 npm run verify                         # check + test
-npm pack --dry-run --ignore-scripts    # 核对发行成员（0.4.2 为 22 个；仅 requirements/usage/verification 随包）
+npm pack --dry-run --ignore-scripts    # 核对发行成员（以实际输出为准；仅 requirements/usage/verification 随包）
 ```
 
 无第三方依赖：克隆后不需要 `npm install`。安装/升级到本地 profile 只通过 DSH 插件管理执行（`README.md:67`），不要手工改 profile 或 pnpm 配置。
@@ -119,7 +119,7 @@ npm pack --dry-run --ignore-scripts    # 核对发行成员（0.4.2 为 22 个�
 - 架构与兼容：`docs/architecture.md`、`docs/compatibility.md`。
 - 验证结论：`docs/verification.md`。
 - 非小改动先建 `.changes/<change-id>/`（`requirements`、`research`、`proposal`、`design`、`plan`，再补决策/时间线/任务分片/复审），完成后跑 `harness-change-validate`；工具未在 PATH：
-  `node /home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-doc.js --state-root . init <change-id> --description "..."`
+  `node "${HARNESS_CORE:-/home/scutech-yyh/WORKSPACE/harness/agent-harness-core}/bin/harness-change-doc.js" --state-root . init <change-id> --description "..."`
 - 版本记录：`CHANGELOG.md`（Keep a Changelog）；版本、tag 与发行物规则见 `.rules/release-policy.md`，分支与 PR 规则见 `.rules/merge-policy.md`。
 
 ## 安全与数据边界
@@ -133,4 +133,4 @@ npm pack --dry-run --ignore-scripts    # 核对发行成员（0.4.2 为 22 个�
 
 - `main` 只读：一切改动（含文档与策略）走 `<type>/<topic>` 分支 + PR + squash 合并，见 `.rules/merge-policy.md`。
 - 本仓库是 GitHub **private** 免费仓库，分支保护 API 返回 403「Upgrade to GitHub Pro or make this repository public」。在转 public 或升级 Pro 之前，PR 规则由维护者执行，**不得**因为服务器没拦就直推 `main`。
-- `AGENTS.md`、`.rules/**`、`.gitignore` 由仓库 `.gitignore` 的否定规则覆盖用户的全局 ignore（`.gitignore:11-17`），正常 `git add` 即可，不需要 `-f`。`.changes/**` 是有意入库的证据。
+- `AGENTS.md`、`.rules/**`、`.gitignore` 由仓库 `.gitignore` 的否定规则覆盖用户的全局 ignore（`.gitignore:15-18`），正常 `git add` 即可，不需要 `-f`。`.changes/**` 是有意入库的证据。

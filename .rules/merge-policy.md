@@ -50,7 +50,7 @@ GitHub 侧应设置：要求 PR 才能合并；禁止直接推送与强推；禁
    - 证据：跑过的命令与结果（`node scripts/check.mjs`、`node --test test/*.js`、`npm pack --dry-run` 的成员数）、相关截图或会话记录；
    - 未验证项：例如 desktop 重装、DSH 重启、真实模型执行；
    - 关联的 `.changes/<change-id>`（如有）。
-3. CI 必须绿：`verify` 工作流（Node 22 与 24 的静态检查 + 测试 + 打包检查 + `git diff --check`）。红着不合并。
+3. CI 必须绿：`verify` 工作流（Node 22 与 24 的静态检查 + 测试 + 打包检查 + 相对 `origin/main` 的 `git diff --check`）。红着不合并。
 4. 合并方式只能是 **squash merge**：一个 PR 在 `main` 上产生一个提交，提交标题沿用 PR 标题（Conventional 格式），正文保留 PR 摘要。
 5. 合并后删除远程分支并移除本地 worktree。
 

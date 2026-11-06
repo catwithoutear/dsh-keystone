@@ -13,7 +13,7 @@
 | desktop 构建 | `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`，Web UI 构建串 `0.2.2-rc.1-4e7f363`，内置 Node 24.21.0 |
 | 分发 | 本地归档（`npm pack` 产物），由 DSH 插件管理安装；不发布到 npm |
 
-安装门禁使用 `semver.satisfies(..., { includePrerelease: true })` 判断 `engines.dsh`；因此 0.4.1 的精确值 `0.2.2-alpha.2` 会把 desktop 升级到 0.2.2-rc.1 后的安装直接拒绝（错误文本见[验证记录](verification.md)「问题与根因」第 1 节）。0.4.2 改为范围后，alpha.2、rc.1 与正式版都被接受。
+安装门禁使用 `semver.satisfies(..., { includePrerelease: true })` 判断 `engines.dsh`（实现观察；本轮由本地安装结果验证，未由 CI 复跑该检查）；因此 0.4.1 的精确值 `0.2.2-alpha.2` 会把 desktop 升级到 0.2.2-rc.1 后的安装直接拒绝（错误文本见[验证记录](verification.md)「问题与根因」第 1 节）。0.4.2 改为范围后，alpha.2、rc.1 与正式版都被接受。
 
 ## 二、desktop 与 npm 同版本构建不同
 
@@ -47,7 +47,7 @@ desktop 的 `@deepseek-ai/dsh-desktop-runtime` 版本号是 0.2.2-rc.1，但 `ds
 **已实际验证**（详见[验证记录](verification.md)）：
 
 - 隔离 Docker 中，容器内 dsh 与 desktop 同源：离线安装 0.4.2 无 exemption 成功，门禁接受 0.2.2-rc.1，面板与设置页可渲染，无 `TypeError` 或 `INFRASTRUCTURE_ERROR`。
-- 精确 desktop 运行时（Electron-as-Node + 独立 `DSH_HOME` + 既有 UI 夹具数据库）：工程列表、概览、工作、交付、记录、设置页均正常渲染。
+- 精确 desktop 运行时（Electron-as-Node + 独立 `DSH_HOME` + 既有 UI 夹具数据库）：工程列表、概览、工作、交付、记录、设置页均打开过；截图保存列表、概览、记录、设置四个页面（工作/交付页未截图）。
 - 静态检查与单元测试：13 个入口/模块、双语键、locale 与消息表一致、无颜色字面量、manifest/图标；240 项测试通过。
 
 **未验证或有限**：

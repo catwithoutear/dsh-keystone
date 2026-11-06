@@ -78,10 +78,9 @@ ls .cache/compat/verify-rc1.sh           # 构建、运行、断言、落证据
 - 非小改动先建 `.changes/<change-id>/`（`requirements`、`research`、`proposal`、`design`、`plan`，再补 `decisions`/`timeline`/`tasks`/`reviews`），完成后运行校验：
 
 ```sh
-TOOL=/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-doc.js
-VALID=/home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js
-node "$TOOL" --state-root . init <change-id> --description "..."
-node "$VALID" --state-root . --change <change-id>
+CORE="${HARNESS_CORE:-/home/scutech-yyh/WORKSPACE/harness/agent-harness-core}"
+node "$CORE/bin/harness-change-doc.js" --state-root . init <change-id> --description "..."
+node "$CORE/bin/harness-change-validate.js" --state-root . --change <change-id>
 ```
 
 - `.changes/**` 有意入库；`.cache/**`（本地脚本与证据）、`.worktree/**`、`*.tgz`、`.keystone/**` 不入库。
@@ -92,7 +91,7 @@ node "$VALID" --state-root . --change <change-id>
 node scripts/check.mjs
 node --test test/*.js
 npm pack --dry-run --ignore-scripts     # 成员数与 files 白名单符合预期
-git diff --check                        # 无空白错误
+git diff --check origin/main...HEAD     # 分支相对 main 无空白错误
 ```
 
 - 文档与代码一致：`engines`、成员数、支持的 DSH 版本不要留旧数字。

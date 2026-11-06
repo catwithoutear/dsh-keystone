@@ -58,6 +58,10 @@ assert.ok(Buffer.byteLength(icon) <= 256 * 1024);
 assert.match(icon, /<svg\b[^>]*xmlns=["']http:\/\/www\.w3\.org\/2000\/svg["']/);
 assert.ok(!/<script|<foreignObject|\bon\w+\s*=|(?:href|src)\s*=\s*["'](?:https?:|data:|javascript:)/i.test(icon), 'Icon is self-contained artwork.');
 assert.match(icon, /<\/svg>\s*$/);
+const shippedDocs = pkg.files.filter(name => name.startsWith('docs/'));
+assert.deepEqual(shippedDocs, ['docs/requirements.md', 'docs/usage.md', 'docs/verification.md'],
+  'The distribution allowlist ships exactly the three public docs; repository-only docs stay out.');
+
 const patch = await read('cordis.patch.yml');
 assert.match(patch, /id:\s*keystone\s*\n\s*name:\s*dsh-keystone/);
 for (const file of ['README.md', 'docs/usage.md', 'locale/en.json', 'locale/zh.json', 'icon.svg', 'cordis.patch.yml']) {
