@@ -288,6 +288,18 @@ function invalidateTaskDependents(r, identities) {
     }
   } while (changed);
 }
+function storyHasProgress(r, story) {
+  return story.status !== 'planned' || story.workspaceId
+    || r.tasks.some(task => task.storyId === story.id && task.status !== 'cancelled')
+    || r.artifacts.some(artifact => artifact.storyId === story.id)
+    || r.verifications.some(verification => (verification.targetType === 'story' && verification.targetId === story.id)
+      || (verification.targetType === 'stage' && entity(r, 'stage', verification.targetId).storyId === story.id)
+      || (verification.targetType === 'task' && entity(r, 'task', verification.targetId).storyId === story.id))
+    || stagesForScope(r, story.id).some(terminalStage);
+}
+function invalidatableStories(r) {
+  return r.stories.filter(story => story.status !== 'cancelled' && storyHasProgress(r, story));
+}
 function affectedStories(r, identities) {
   const affected = new Set(identities);
   for (const key of identities) entity(r, 'story', key);
@@ -358,9 +370,39 @@ export class KeystoneEngine {
     let result;
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'context') result = { context: this.context(r, request.taskId, request.storyId) };
+    else if (view === 'trace') result = { trace: this.trace(r, { offset, limit }) };
     else if (['artifact', 'attempt', 'report'].includes(view)) result = { [view]: entity(r, view, request[`${view}Id`]) };
     else result = { requirement: r };
     return { ok: true, result, requirementId: r.id, revision: r.revision };
+  }
+
+  trace(r, { offset = 0, limit = 50 } = {}) {
+    const rows = [];
+    const collect = (scope, target, storyId, taskId) => {
+      const currentVersion = stableVersion(scope, target);
+      const cancelled = target.status === 'cancelled';
+      for (const check of [...new Set([...target.acceptance, ...target.qualityChecks])]) {
+        const latest = latestVerifications(r, v => v.targetType === scope && v.targetId === target.id && v.check === check)[0];
+        rows.push({ scope, targetId: target.id, storyId, taskId, targetStatus: target.status ?? null, check: check.slice(0, 512), checkTruncated: check.length > 512,
+          result: latest?.result ?? 'missing', basis: latest?.basis ?? null, verificationId: latest?.id ?? null,
+          verifiedVersion: latest?.targetVersion ?? null, currentVersion,
+          current: Boolean(latest) && !cancelled && latest.targetVersion === currentVersion && !target.needsReassessment });
+      }
+    };
+    collect('requirement', r, null, null);
+    for (const story of r.stories) collect('story', story, story.id, null);
+    for (const task of r.tasks) collect('task', task, task.storyId ?? null, task.id);
+    const summary = { total: rows.length, currentPassedChecks: 0, currentOther: 0, stale: 0, missing: 0, cancelled: 0 };
+    for (const row of rows) {
+      if (row.targetStatus === 'cancelled') summary.cancelled++;
+      else if (row.current && row.result === 'passed') summary.currentPassedChecks++;
+      else if (row.current) summary.currentOther++;
+      else if (row.result === 'missing') summary.missing++;
+      else summary.stale++;
+    }
+    const page = rows.slice(offset, offset + limit);
+    return { rows: page, summary, total: rows.length, offset, limit,
+      hasMore: offset + limit < rows.length, nextOffset: offset + limit < rows.length ? offset + limit : null };
   }
 
   context(r, taskId, storyId) {
@@ -501,8 +543,28 @@ export class KeystoneEngine {
     r.version++;
     if (r.status === 'delivered') r.status = 'active';
     invalidateStages(r, r.stages.filter(s => s.storyId === null && !terminalStage(s)));
-    const impactStoryIds = invalidateStories(r, data.impactStoryIds);
-    r.changes.push({ id: id('change'), action: 'update_requirement', reason: data.reason, impactStoryIds, previous, createdAt: now() });
+    const candidates = invalidatableStories(r);
+    const exemptions = structuredClone(data.unaffected ?? []);
+    const exempt = new Set();
+    for (const item of exemptions) {
+      const story = entity(r, 'story', item.storyId);
+      ensure(candidates.some(candidate => candidate.id === story.id), 'INVALID_INPUT', 'Only a Story with current progress can be exempted from a requirement baseline change.', { storyId: story.id });
+      ensure(!exempt.has(story.id), 'INVALID_INPUT', 'A Story can be exempted only once.', { storyId: story.id });
+      exempt.add(story.id);
+    }
+    const beforeStory = new Map(r.stories.map(story => [story.id, { status: story.status, reassessment: story.needsReassessment }]));
+    const beforeStage = new Map(r.stages.map(stage => [stage.id, stage.contentVersion]));
+    const invalidated = candidates.filter(story => !exempt.has(story.id)).map(story => story.id);
+    invalidateStories(r, invalidated);
+    const touched = new Set();
+    for (const story of r.stories) {
+      const before = beforeStory.get(story.id);
+      const stageChanged = r.stages.some(stage => stage.storyId === story.id && stage.contentVersion !== beforeStage.get(stage.id));
+      if (stageChanged || story.status !== before.status || story.needsReassessment !== before.reassessment) touched.add(story.id);
+    }
+    for (const storyId of exempt) ensure(!touched.has(storyId), 'INVALID_INPUT', 'A Story touched through task or dependency closure cannot be exempted.', { storyId });
+    const impactStoryIds = r.stories.filter(story => touched.has(story.id)).map(story => story.id);
+    r.changes.push({ id: id('change'), action: 'update_requirement', reason: data.reason, impactStoryIds, unaffected: exemptions, previous, createdAt: now() });
     return outcome(r);
   }
 
@@ -1078,7 +1140,21 @@ export class KeystoneEngine {
     for (const key of data.verificationIds) ensure(checks.some(v => v.id === key), 'STALE_EVIDENCE', 'Delivery check is stale or belongs to another object.', { verificationId: key });
     ensure(data.artifactIds.length > 0, 'MISSING_ARTIFACT', 'Delivery needs a discoverable result.');
     for (const key of data.artifactIds) ensure(currentArtifact(r, entity(r, 'artifact', key)), 'MISSING_ARTIFACT', 'Delivery references a superseded result.', { artifactId: key });
-    if (r.delivery.kind !== 'documents') ensure(r.workspaces.length > 0, 'WORKSPACE_MISMATCH', 'Code delivery needs verified Git workspace facts.');
+    if (!['documents', 'release'].includes(r.delivery.kind)) ensure(r.workspaces.length > 0, 'WORKSPACE_MISMATCH', 'Code delivery needs verified Git workspace facts.');
+    if (r.delivery.kind === 'release') {
+      const final = finalStages(r, null);
+      const releaseCheck = `Release ${r.delivery.target}`;
+      ensure(data.artifactIds.some(key => {
+        const artifact = entity(r, 'artifact', key);
+        if (!(artifact.kind === 'release-record' && artifact.storyId === null && currentArtifact(r, artifact))) return false;
+        const stage = entity(r, 'stage', artifact.stageId);
+        if (!final.some(candidate => candidate.id === stage.id)) return false;
+        const report = stageReport(r, stage);
+        return Boolean(report) && report.artifactIds.includes(artifact.id);
+      }), 'MISSING_ARTIFACT', 'Release delivery needs a current release-record artifact in the final delivery report.');
+      ensure(final.some(stage => verificationsForStage(r, stage).some(verification => verification.check === releaseCheck && verification.basis === 'external_record')),
+        'CHECK_FAILED', 'Release delivery needs an external-record verification for the exact release target.', { check: releaseCheck });
+    }
     if (r.delivery.kind === 'integrated_branch') for (const story of r.stories.filter(s => s.required)) {
       const integration = r.integrations.findLast(i => i.storyId === story.id && i.status !== 'superseded');
       ensure(integration?.status === 'integrated' && integration.storyVersion === story.version, 'BASELINE_CHANGED', 'Delivery integration evidence is stale.', { storyId: story.id });

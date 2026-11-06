@@ -16,7 +16,7 @@ const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
 const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record');
 const scope = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
-const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch'), target: text }, ['kind', 'target']);
+const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch', 'release'), target: text }, ['kind', 'target']);
 const template = object({ id, version: { oneOf: [id, integer] }, title: text,
   stages: array(object({ stageKey: id, scope: enumeration('requirement', 'story'), title: text,
     optional: boolean, requiresStoriesCompleted: boolean, dependsOn: ids, requiredArtifacts: texts, checks: texts }, ['stageKey', 'scope', 'title']), 1) }, ['id', 'version', 'stages']);
@@ -34,9 +34,10 @@ function define(action, description, properties, required = []) {
 define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy.', {
   ...scope, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },
 }, [...Object.keys(scope), 'policy', 'delivery']);
-define('update_requirement', 'Version the requirement baseline and explicitly identify affected Stories.', {
-  ...scope, shared: optionalText, reason: text, impactStoryIds: ids,
-}, ['reason', 'impactStoryIds']);
+define('update_requirement', 'Version the requirement baseline; started Stories are invalidated unless explicitly exempted with a reason.', {
+  ...scope, shared: optionalText, reason: text,
+  unaffected: array(object({ storyId: id, reason: text }, ['storyId', 'reason'])),
+}, ['reason']);
 define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scope, required: boolean }, Object.keys(scope));
 define('update_story', 'Change a Story baseline with a reason; actual dependents are reassessed.', {
   ...scope, storyId: id, required: boolean, reason: text, impactStoryIds: ids,
@@ -214,10 +215,10 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'contract', 'templates', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
 }

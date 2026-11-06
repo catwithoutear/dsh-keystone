@@ -5,7 +5,7 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
-## [Unreleased]
+## [1.0.0] - 2026-11-06
 
 ### Changed
 
@@ -20,6 +20,13 @@ there is no npm publication.
 - `scripts/check.mjs` now fails when the default stage contracts are emptied or
   use an undocumented result kind. The client recognizes builtin template v2
   titles.
+- Release delivery is recorded as an external fact: it needs a current
+  `release-record` artifact and at least one `external_record` verification;
+  deployment and rollback are still not modeled. `query view=trace` exposes
+  acceptance coverage and staleness as a read-only projection.
+- Requirement baseline changes now invalidate every Story with current progress
+  by default; keeping a Story baseline requires an explicit `unaffected` entry
+  with a reason. Stories reached through Story or task dependencies cannot be exempted.
 - Verification records now carry an explicit `basis` (`agent_report`, `tool_run`,
   `ci_run`, `review`, `user_acceptance`, `external_record`); the kernel records
   and displays it but does not verify the claim. `user_acceptance` is limited to
@@ -34,6 +41,15 @@ there is no npm publication.
   architecture and compatibility docs, CI verify/release workflows, and the
   distribution allowlist. It did not change runtime behavior; the shipped 0.4.2
   archive still contains 22 members.
+
+### Upgrade note
+
+- `update_requirement` no longer accepts `impactStoryIds`; old calls fail with
+  `INVALID_INPUT`. Omit `unaffected` to invalidate every started Story, or list
+  the Stories that must keep their baseline with a reason.
+- Verification records require `basis`. Release delivery requires a current
+  `release-record` in the final report and an `external_record` verification
+  whose check is exactly `Release <target>`.
 
 ### Notes
 

@@ -42,13 +42,15 @@ desktop 的 `@deepseek-ai/dsh-desktop-runtime` 版本号是 0.2.2-rc.1，但 `ds
 
 这一步**无法在 GitHub Actions 中重建**：`app.asar` 只存在于本机 desktop 安装，仓库不入库该二进制，公开 CI 也没有它。因此 CI 只跑静态检查与单元测试（见 [.github/workflows/verify.yml](../.github/workflows/verify.yml)）；发版说明必须写明 desktop 证据来自本地隔离镜像。
 
+1.0.0 沿用相同的 `engines.dsh` 范围与 desktop 能力探测；本轮 Docker 同源验证记录见[验证记录](verification.md)的 1.0.0 节。
+
 ## 四、已验证与未验证
 
 **已实际验证**（详见[验证记录](verification.md)）：
 
 - 隔离 Docker 中，容器内 dsh 与 desktop 同源：离线安装 0.4.2 无 exemption 成功，门禁接受 0.2.2-rc.1，面板与设置页可渲染，无 `TypeError` 或 `INFRASTRUCTURE_ERROR`。
 - 精确 desktop 运行时（Electron-as-Node + 独立 `DSH_HOME` + 既有 UI 夹具数据库）：工程列表、概览、工作、交付、记录、设置页均打开过；截图保存列表、概览、记录、设置四个页面（工作/交付页未截图）。
-- 静态检查与单元测试：13 个入口/模块、双语键、locale 与消息表一致、无颜色字面量、manifest/图标；247 项测试通过。
+- 静态检查与单元测试：13 个入口/模块、双语键、locale 与消息表一致、无颜色字面量、manifest/图标；253 项测试通过。
 
 **未验证或有限**：
 

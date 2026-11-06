@@ -136,6 +136,7 @@ window.__ModuleLoader__.load({
       "enum.review_branch": ["Reviewable branch","可审查分支"],
       "enum.pull_request": ["Pull request reference","PR 引用"],
       "enum.integrated_branch": ["Integrated branch","已集成分支"],
+      "enum.release": ["Release record","发布记录"],
       "enum.approved": ["Approve the current report","批准当前汇报"],
       "enum.changes_requested": ["Request changes","要求修改"],
       "enum.deferred": ["Defer the decision","暂缓决定"],
@@ -230,6 +231,7 @@ window.__ModuleLoader__.load({
       "field.template": ["Flow template","流程模板"],
       "field.reason": ["Reason","原因"],
       "field.impactStoryIds": ["Affected deliverables","受影响的交付项"],
+      "field.unaffected": ["Unaffected deliverables with reasons","不受影响的交付项及理由"],
       "field.storyId": ["Planned deliverable","所属计划交付"],
       "field.stageId": ["Stage","阶段"],
       "field.taskId": ["Task","任务"],
@@ -1121,7 +1123,7 @@ window.__ModuleLoader__.load({
       const definitions = [
         ['purpose', ['title', 'goal', 'scope', 'nonGoals', 'summary', 'content']],
         ['acceptance', ['acceptance', 'qualityChecks', 'checks', 'result', 'basis', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
-        ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills']],
+        ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills', 'unaffected']],
         ['policy', ['policy', 'delivery', 'template']],
       ];
       const used = new Set();
@@ -1889,7 +1891,7 @@ window.__ModuleLoader__.load({
     const LONG_FIELDS = new Set(['goal', 'scope', 'inputs', 'outputs', 'content', 'summary', 'evidence', 'detail', 'reason', 'results', 'nextSteps', 'resolution', 'decision', 'shared']);
     const ID_LISTS = new Set(['artifactIds', 'verificationIds', 'storyIds', 'taskIds', 'impactStoryIds', 'dependencies', 'checkpoints']);
     const FIELD_ORDER = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'policy', 'template', 'delivery', 'shared',
-      'storyId', 'stageId', 'taskId', 'inputs', 'outputs', 'assignee', 'readOnly', 'dependencies', 'skills', 'reason'];
+      'storyId', 'stageId', 'taskId', 'inputs', 'outputs', 'assignee', 'readOnly', 'dependencies', 'skills', 'unaffected', 'reason'];
     function fieldLabel(key, t) { return own(MESSAGES, 'field.' + key) ? t('field.' + key) : key; }
     function enumLabel(value, t) { return own(MESSAGES, 'policy.' + value) ? t('policy.' + value) : own(MESSAGES, 'enum.' + value) ? t('enum.' + value) : value; }
     function objectName(entity) { const label = entity.title || entity.check || entity.summary; return label ? label + ' · ' + entity.id : entity.id; }
@@ -2077,7 +2079,7 @@ window.__ModuleLoader__.load({
         const multiline = LONG_FIELDS.has(name) && !readonly;
         const props = { id: identity, required: required && (schema.minLength || 0) > 0, minLength: schema.minLength, maxLength: schema.maxLength, value: value ?? '', disabled, readOnly: readonly,
           onChange: event => change(event.target.value) };
-        const kindChoices = action === 'register_artifact' && name === 'kind' ? ['document', 'design', 'test_report', 'execution_result', 'review'] : null;
+        const kindChoices = action === 'register_artifact' && name === 'kind' ? ['scope-brief', 'design', 'test-report', 'delivery-record', 'release-record', 'document', 'execution_result', 'review'] : null;
         return h('div', { className: 'ks-field' + (multiline && !['goal', 'scope', 'inputs', 'outputs'].includes(name) ? ' wide' : '') }, labelNode,
           own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),
           multiline ? h('textarea', { ...props, rows: 3, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined })
@@ -2360,6 +2362,7 @@ window.__ModuleLoader__.load({
                 stage.optional && ['pending', 'active'].includes(stage.status) && h(ActionButton, { action: 'skip_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
                 stage.status === 'active' && h(React.Fragment, null,
                   h(ActionButton, { action: 'add_task', seed: { stageId: stage.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, locked: ['stageId', 'storyId'], open, disabled, t }),
+                  h(ActionButton, { action: 'record_verification', seed: { targetType: 'stage', targetId: stage.id, targetVersion: stage.contentVersion }, locked: ['targetType', 'targetId', 'targetVersion'], open, disabled, t }),
                   h(ActionButton, { action: 'report_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
                   h(ActionButton, { action: 'advance_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t })),
                 ['completed', 'skipped'].includes(stage.status) && h(ActionButton, { action: 'reopen_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),

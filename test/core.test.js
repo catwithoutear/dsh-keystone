@@ -349,23 +349,70 @@ test('task reviews require complete checks and artifacts, preserve changes reque
   assert.throws(() => f.run('submit_task', { taskId: task.id, summary: 'reuse obsolete artifact', artifactIds: [a.id] }), code('MISSING_ARTIFACT'));
 });
 
-test('scoped baseline changes affect only declared Stories and their actual dependents', t => {
-  const f = setup(t); const a = f.story('A'), b = f.story('B'), c = f.story('C');
-  f.run('add_dependency', { kind: 'story', fromId: c.id, toId: a.id, stageKey: 'implementation' }); f.shared();
+test('requirement baseline changes invalidate every started Story by default', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
   f.run('start_stage', { stageId: f.stage('implementation', a.id).id }); f.run('start_stage', { stageId: f.stage('implementation', b.id).id });
   const ta = f.task(f.stage('implementation', a.id).id), tb = f.task(f.stage('implementation', b.id).id);
-  const oldB = f.stage('implementation', b.id);
-  f.run('update_requirement', { shared: 'contract version two', reason: 'A contract correction', impactStoryIds: [a.id] });
+  f.run('update_requirement', { shared: 'contract version two', reason: 'A contract correction' });
   const r = f.r();
   assert.equal(r.version, 2); assert.equal(r.shared.version, 2);
   assert.equal(r.tasks.find(t => t.id === ta.id).needsReassessment, true);
-  assert.equal(r.tasks.find(t => t.id === tb.id).needsReassessment, false);
-  assert.equal(f.stage('implementation', b.id).contentVersion, oldB.contentVersion);
-  assert.deepEqual(new Set(r.changes.at(-1).impactStoryIds), new Set([a.id, c.id]));
+  assert.equal(r.tasks.find(t => t.id === tb.id).needsReassessment, true);
+  assert.deepEqual(new Set(r.changes.at(-1).impactStoryIds), new Set([a.id, b.id]));
+  assert.deepEqual(r.changes.at(-1).unaffected, []);
   assert.throws(() => f.reserve(ta.id), code('STAGE_BLOCKED'));
   f.run('acknowledge_task', { taskId: ta.id, reason: 'Updated task against effective contract' });
-  assert.equal(f.r().tasks.find(t => t.id === ta.id).version, 2);
   assert.equal(f.r().changes.at(-1).previous.shared.content, 'contract version one');
+});
+
+test('cross-Story task dependencies participate in baseline invalidation and exemptions', t => {
+  const build = () => {
+    const f = setup(t); const a = f.story('A'), b = f.story('B'); f.shared();
+    for (const story of [a, b]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+    const taskA = f.task(f.stage('implementation', a.id).id);
+    const taskB = f.task(f.stage('implementation', b.id).id, { dependencies: [taskA.id] });
+    return { f, a, b, taskA, taskB };
+  };
+  const first = build();
+  first.f.run('update_requirement', { shared: 'contract version two', reason: 'Task inputs changed' });
+  assert.equal(first.f.r().tasks.find(task => task.id === first.taskB.id).needsReassessment, true);
+  assert.deepEqual(new Set(first.f.r().changes.at(-1).impactStoryIds), new Set([first.a.id, first.b.id]));
+  const second = build();
+  assert.throws(() => second.f.run('update_requirement', { shared: 'contract version two', reason: 'Task dependency makes B affected',
+    unaffected: [{ storyId: second.b.id, reason: 'Incorrectly claims independence' }] }), code('INVALID_INPUT'));
+});
+
+test('story evidence alone counts as progress for baseline invalidation', t => {
+  const f = setup(t); const story = f.story('A');
+  f.verify('story', story.id, 'A works');
+  assert.equal(f.r().stories[0].status, 'planned');
+  f.run('update_requirement', { shared: 'contract version two', reason: 'Evidence must be reassessed' });
+  assert.equal(f.r().stories[0].needsReassessment, true);
+  assert.deepEqual(f.r().changes.at(-1).impactStoryIds, [story.id]);
+});
+
+test('explicit unaffected exemptions keep a Story baseline, but dependent Stories cannot be exempted', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B'), c = f.story('C'); f.shared();
+  for (const story of [a, b, c]) f.run('start_stage', { stageId: f.stage('implementation', story.id).id });
+  const ta = f.task(f.stage('implementation', a.id).id), tb = f.task(f.stage('implementation', b.id).id), tc = f.task(f.stage('implementation', c.id).id);
+  f.run('add_dependency', { kind: 'story', fromId: c.id, toId: a.id, stageKey: 'implementation' });
+  const oldB = f.stage('implementation', b.id);
+  f.run('update_requirement', { shared: 'contract version two', reason: 'Only B is explicitly unaffected',
+    unaffected: [{ storyId: b.id, reason: 'B reads only its unchanged local contract' }] });
+  const r = f.r();
+  assert.equal(r.tasks.find(t => t.id === ta.id).needsReassessment, true);
+  assert.equal(r.tasks.find(t => t.id === tb.id).needsReassessment, false);
+  assert.equal(r.tasks.find(t => t.id === tc.id).needsReassessment, true);
+  assert.equal(f.stage('implementation', b.id).contentVersion, oldB.contentVersion);
+  assert.deepEqual(new Set(r.changes.at(-1).impactStoryIds), new Set([a.id, c.id]));
+  assert.deepEqual(r.changes.at(-1).unaffected, [{ storyId: b.id, reason: 'B reads only its unchanged local contract' }]);
+  assert.throws(() => f.reserve(ta.id), code('STAGE_BLOCKED'));
+  assert.throws(() => f.run('update_requirement', { shared: 'contract version three', reason: 'Invalid dependent exemption',
+    unaffected: [{ storyId: c.id, reason: 'C cannot be exempt while A is invalidated' }] }), code('INVALID_INPUT'));
+  const planned = f.story('Planned only');
+  assert.throws(() => f.run('update_requirement', { shared: 'contract version four', reason: 'Nothing to exempt',
+    unaffected: [{ storyId: planned.id, reason: 'No progress to preserve' }] }), code('INVALID_INPUT'));
+  f.run('acknowledge_task', { taskId: ta.id, reason: 'Updated task against effective contract' });
   f.reserve(tb.id);
 });
 
@@ -384,7 +431,7 @@ test('dispatch context carries full own and adjacent boundaries, global catalog,
   assert.equal(attempt.runtimeEpoch, 'host-pid:monotonic-origin');
   assert.equal(attempt.requestId.startsWith('intent-'), true);
   assert.equal(attempt.inputContext.shared.content, 'contract version one');
-  f.run('update_requirement', { shared: 'new contract', reason: 'Change input', impactStoryIds: [a.id] });
+  f.run('update_requirement', { shared: 'new contract', reason: 'Change input' });
   const saved = f.r().attempts[0];
   assert.equal(saved.inputContext.shared.content, 'contract version one');
   assert.deepEqual(saved.skills, [{ name: 'local-method', version: '2' }]);
@@ -464,7 +511,7 @@ test('running input changes cannot be silently overwritten; obsolete success is 
   const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
   const task = f.task(s.id), attempt = f.reserve(task.id);
   assert.throws(() => f.run('update_task', { taskId: task.id, goal: 'New input', reason: 'Would mutate live work' }), code('WORKSPACE_BUSY'));
-  f.run('update_requirement', { shared: 'changed baseline', reason: 'New agreement', impactStoryIds: [story.id] });
+  f.run('update_requirement', { shared: 'changed baseline', reason: 'New agreement' });
   f.run('_settle_attempt', { attemptId: attempt.id, stopReason: 'completed', output: 'Old input result' }, runtime);
   assert.equal(f.r().attempts[0].status, 'completed');
   assert.equal(f.r().tasks[0].status, 'planned'); assert.equal(f.r().tasks[0].needsReassessment, true);
@@ -813,7 +860,8 @@ for (const field of ['goal', 'shared']) test(`C2: current shared Task must reass
   const independent = f.task(independentStage.id, { readOnly: true, dependencies: [historic.id] }), independentAttempt = f.reserve(independent.id);
   const delivery = f.stage('delivery'); f.run('start_stage', { stageId: delivery.id }); const current = f.task(delivery.id, { readOnly: true }), attempt = f.reserve(current.id);
   const before = f.stage('scope'); const independentBefore = f.stage('implementation', optional.id);
-  f.run('update_requirement', { [field]: `Updated ${field}`, reason: 'Current shared baseline changed', impactStoryIds: [] });
+  f.run('update_requirement', { [field]: `Updated ${field}`, reason: 'Current shared baseline changed',
+    unaffected: [{ storyId: optional.id, reason: 'Independent Story does not use the changed shared field' }] });
   assert.equal(f.r().tasks.find(t => t.id === current.id).needsReassessment, true);
   assert.equal(f.r().tasks.find(t => t.id === historic.id).needsReassessment, false);
   assert.equal(f.stage('scope').contentVersion, before.contentVersion); assert.equal(f.stage('scope').status, 'completed');
@@ -829,7 +877,7 @@ test('C2: a task-free shared checkpoint is invalidated by a new overall baseline
   const f = setup(t, { mode: 'every_stage' });
   f.finish('scope', null, [], false);
   const before = f.stage('scope'), checkpoint = f.r().checkpoints.at(-1);
-  f.run('update_requirement', { shared: 'Incompatible new shared input', impactStoryIds: [], reason: 'Current scope report must be reassessed' });
+  f.run('update_requirement', { shared: 'Incompatible new shared input', reason: 'Current scope report must be reassessed' });
   assert.ok(f.stage('scope').contentVersion > before.contentVersion);
   assert.equal(f.stage('scope').status, 'active');
   assert.throws(() => f.run('checkpoint_decide', { checkpointId: checkpoint.id, reportId: checkpoint.reportId,
@@ -913,6 +961,58 @@ test('C4: a 40-task accepted double-diamond graph stays bounded and rechecks cha
   assert.equal(result.error, undefined, `Task DAG processing exceeded budget: ${result.error?.message}`);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /bounded accepted task DAG/);
+});
+
+test('release delivery requires a current release record and an external-record verification', t => {
+  const f = setup(t, { delivery: { kind: 'release', target: 'release-2026.11' } });
+  f.finish('scope'); f.run('skip_stage', { stageId: f.stage('design').id, reason: 'No shared design' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works', 'passed', undefined, 'agent_report');
+  const delivery = f.stage('delivery'); f.run('start_stage', { stageId: delivery.id });
+  const record = f.artifact(delivery.id, null, 'release-record');
+  f.finish('delivery', null, [overall.id]);
+  const deliveryArtifact = f.r().artifacts.find(artifact => artifact.stageId === delivery.id && artifact.kind === 'delivery-record');
+  assert.throws(() => f.run('deliver_requirement', { summary: 'Release delivered', artifactIds: [deliveryArtifact.id], verificationIds: [overall.id] }), code('MISSING_ARTIFACT'));
+  assert.throws(() => f.run('deliver_requirement', { summary: 'Release delivered', artifactIds: [record.id], verificationIds: [overall.id] }), code('CHECK_FAILED'));
+});
+
+test('release delivery records the external fact without inventing a deployment state', t => {
+  const f = setup(t, { delivery: { kind: 'release', target: 'release-2026.11' } });
+  f.finish('scope'); f.run('skip_stage', { stageId: f.stage('design').id, reason: 'No shared design' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works');
+  const external = f.verify('requirement', f.requirementId, 'Release release-2026.11', 'passed', undefined, 'external_record');
+  const delivery = f.stage('delivery'); f.run('start_stage', { stageId: delivery.id });
+  const record = f.artifact(delivery.id, null, 'release-record');
+  f.finish('delivery', null, [overall.id, external.id]);
+  f.run('deliver_requirement', { summary: 'Release 2026.11 published', artifactIds: [record.id], verificationIds: [overall.id, external.id] });
+  assert.equal(f.r().status, 'delivered');
+  assert.equal(f.r().delivery.kind, 'release');
+  assert.equal(f.r().delivery.target, 'release-2026.11');
+});
+
+test('trace reports current, missing and stale acceptance evidence', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); const task = f.task(s.id);
+  f.verify('story', story.id, 'A works');
+  const trace = () => f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace;
+  const row = (value, scope, targetId, check) => value.rows.find(item => item.scope === scope && item.targetId === targetId && item.check === check);
+  let current = trace();
+  assert.equal(row(current, 'story', story.id, 'A works').result, 'passed');
+  assert.equal(row(current, 'story', story.id, 'A works').basis, 'tool_run');
+  assert.equal(row(current, 'story', story.id, 'A works').current, true);
+  assert.equal(row(current, 'requirement', f.requirementId, 'Requirement works').result, 'missing');
+  assert.equal(row(current, 'task', task.id, 'Task works').result, 'missing');
+  const cancelled = f.task(s.id); f.run('cancel_task', { taskId: cancelled.id, reason: 'Not needed' });
+  current = trace();
+  assert.equal(row(current, 'task', cancelled.id, 'Task works').targetStatus, 'cancelled');
+  assert.equal(row(current, 'task', cancelled.id, 'Task works').current, false);
+  assert.equal(current.summary.cancelled, 1);
+  const sum = value => value.summary.currentPassedChecks + value.summary.currentOther + value.summary.stale + value.summary.missing + value.summary.cancelled;
+  assert.equal(sum(current), current.summary.total);
+  f.run('update_requirement', { shared: 'new contract', reason: 'Invalidate started Story' });
+  current = trace();
+  assert.equal(row(current, 'story', story.id, 'A works').current, false);
+  assert.equal(current.summary.stale, 1);
+  assert.equal(sum(current), current.summary.total);
 });
 
 test('C5: late-stage rework invalidates actual milestone/full-Story consumers, not an attained earlier milestone', t => {

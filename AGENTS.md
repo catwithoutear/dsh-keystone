@@ -4,7 +4,7 @@
 
 `dsh-keystone`（显示名「拱心石」）是 DeepSeek Harness 的工程协作与交付插件：把需求的规划、实施、验收、集成与交付登记为持久事实，界面上看「现在怎样、要做什么、交出了什么、留下了什么记录」。
 
-- 当前版本 **0.4.2**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
+- 当前版本 **1.0.0**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
 - 支持 DSH `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 构建 `0.2.2-rc.1-4e7f363`），Node `>=22.13.0`（使用 `node:sqlite`）。
 - 不修改 DSH 源码：Host 只用公开服务与 Cordis 接缝，Client 只用分配的 Slot。
 
@@ -62,6 +62,15 @@ CHANGELOG.md          版本记录
 - `user_acceptance` 只接受 `actor.kind === 'user'` 且带 `commandId` 的真实命令（`src/engine.js` 的 `appendVerification`）；Agent 代填或无 commandId 会得到 `USER_ONLY`。
 - `review_task` 自动追加的验证来源是 `review`，不接受调用方自报。
 - `tool_run`/`ci_run`/`external_record` 的 `evidence` 不能为空；`agent_report` 也保留证据文本，但内核不核实真假。
+- `delivery.kind = 'release'` 只登记外部事实：`release-record` 必须属于最终交付阶段并出现在其当前汇报；必须有 `check` 恰好为 `Release <target>` 的 `external_record` 验证。不建模部署、环境或回滚。
+- `query view=trace` 是验收条件覆盖的只读投影，支持 `offset`/`limit` 与分桶 summary；`current` 排除已取消对象，仍按 `check` 文本匹配，不是稳定 ID 追踪。
+
+### 需求基线变更默认失效
+
+- `update_requirement` 不再接受调用方枚举 `impactStoryIds`；内核用 `storyHasProgress` 选出已开始的 Story 默认全部失效。
+- 只有 `unaffected: [{ storyId, reason }]` 能保留旧基线；重复、无进展或经 Story/任务依赖被触达的豁免返回 `INVALID_INPUT`。
+- 实际失效集合写入变更记录的 `impactStoryIds`，豁免写入 `unaffected`；不要退回“漏写就不失效”。
+- 仅有 `record_issue` 的 planned Story 不算“已有进展”；`update_story` 的 `impactStoryIds` 仍是调用方补充，内核只保证 Story 依赖闭包与自身，漏写未链接 Story 是已知限制。
 
 ### 阶段合同不是提示词
 
@@ -107,7 +116,7 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 ### 验证与证据纪律
 
 - `node scripts/check.mjs`：13 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 247 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node --test test/*.js`：当前 253 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 
