@@ -37,7 +37,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/errors.js](../src/errors.js) | `KeystoneError`（确定性拒绝，带 `code` 与 `details`）与 `ensure`。 |
 | [client.js](../client.js) | 浏览器端工作台：工程目录、概览/工作/交付/记录四个页签、看板与弹窗、设置页、消息表。仓库内没有生成脚本，直接维护。 |
 
-阶段合同由模板数据与内核共同执行：`requiredArtifacts` 声明该阶段汇报必须引用的成果类型（`scope-brief`、`design`、`test-report`、`delivery-record`），`checks` 声明必须逐项通过的合同检查。`assertStageExit` 在推进时核对合同成果、当前验证与阻塞问题；合同检查按验收条件处理，`not_applicable` 不满足检查，整段不适用只能通过 `skip_stage` 留下 N/A 汇报。实施阶段不额外要求阶段文档，改由已验收任务及其当前提交成果承担。自定义模板的每个 requirement 作用域阶段也必须至少声明一项成果或检查，内置 id 始终解析为内置 v2 合同。默认模板的合同由 `scripts/check.mjs` 断言，防止被静默清空；`report_stage` 在保存汇报时就拒绝缺少合同成果的产物清单，不等到推进。
+阶段合同由模板数据与内核共同执行：`requiredArtifacts` 声明该阶段汇报必须引用的成果类型（`scope-brief`、`design`、`test-report`、`delivery-record`），`checks` 声明必须逐项通过的合同检查。`assertStageExit` 在推进时核对合同成果、当前验证与阻塞问题；合同检查按验收条件处理，`not_applicable` 不满足检查，整段不适用只能通过 `skip_stage` 留下 N/A 汇报。实施阶段不额外要求阶段文档，改由已验收任务及其当前提交成果承担。自定义模板的每个 requirement 作用域阶段也必须至少声明一项成果或检查，内置 id 始终解析为内置 v2 合同。默认模板的合同由 `scripts/check.mjs` 断言，防止被静默清空；`report_stage` 在保存汇报时就拒绝缺少合同成果的产物清单，不等到推进。每条验证记录带 `basis`（来源），内核保存并展示它，但不把它当作独立核实；`user_acceptance` 只接受真实用户命令。
 
 ## 四、数据布局
 

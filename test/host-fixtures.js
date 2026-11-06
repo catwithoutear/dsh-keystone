@@ -150,7 +150,7 @@ export async function fixture(t, options = {}) {
       if (!requirement.verifications.some(verification => verification.targetType === 'stage' && verification.targetId === stageId
         && verification.targetVersion === stage.contentVersion && verification.check === check && verification.result === 'passed')) {
         const verification = await f.mutate('record_verification', { targetType: 'stage', targetId: stageId,
-          targetVersion: stage.contentVersion, check, result: 'passed', evidence: '已按当前成果核对阶段合同检查' });
+          targetVersion: stage.contentVersion, check, result: 'passed', basis: 'review', evidence: '已按当前成果核对阶段合同检查' });
         currentVerifications.push(verification.result.entity.id);
         requirement = await f.read(); stage = requirement.stages.find(item => item.id === stageId);
       }

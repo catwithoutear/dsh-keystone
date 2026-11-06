@@ -45,10 +45,20 @@ test('required fields, types, empty criteria and semantic verification N/A are v
     assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
   }
   assert.throws(() => validateExecute({ ...base(), expectedRevision: 1.5 }), code('INVALID_INPUT'));
-  const request = { ...base(), action: 'record_verification', data: { targetType: 'stage', targetId: 's', targetVersion: 1, check: 'check', result: 'not_applicable', evidence: '' } };
+  const request = { ...base(), action: 'record_verification', data: { targetType: 'stage', targetId: 's', targetVersion: 1, check: 'check', result: 'not_applicable', basis: 'agent_report', evidence: '' } };
   assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
   request.data.reason = 'No executable code in this document'; validateExecute(request);
   request.data.result = 'success'; assert.throws(() => validateExecute(request), code('INVALID_INPUT'));
+});
+
+test('verification requires an explicit evidence basis and rejects unknown values', () => {
+  const request = () => ({ ...base(), action: 'record_verification', data: { targetType: 'stage', targetId: 's',
+    targetVersion: 1, check: 'check', result: 'passed', basis: 'tool_run', evidence: 'exit code 0' } });
+  const missing = request(); delete missing.data.basis;
+  assert.throws(() => validateExecute(missing), code('INVALID_INPUT'));
+  const unknown = request(); unknown.data.basis = 'hearsay';
+  assert.throws(() => validateExecute(unknown), code('INVALID_INPUT'));
+  validateExecute(request());
 });
 
 test('byte limits reject multibyte fields and large JSON without truncating input', () => {

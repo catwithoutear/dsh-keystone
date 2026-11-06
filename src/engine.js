@@ -331,9 +331,12 @@ function pathsOverlap(a, b) {
   return inside(a, b) || inside(b, a);
 }
 function appendVerification(r, data, actor) {
+  ensure(data.basis, 'INVALID_INPUT', 'Verification needs an explicit evidence basis.');
   const target = entity(r, data.targetType, data.targetId);
   ensure(data.targetVersion === stableVersion(data.targetType, target), 'STALE_EVIDENCE', 'Verification targets a different content version.', { targetType: data.targetType, targetId: data.targetId, currentVersion: stableVersion(data.targetType, target) });
   ensure(data.result !== 'not_applicable' || data.reason?.trim(), 'INVALID_INPUT', 'N/A needs a reason.');
+  ensure(data.basis !== 'user_acceptance' || (actor.kind === 'user' && actor.commandId), 'USER_ONLY', 'User acceptance must come from a real user command.');
+  if (['tool_run', 'ci_run', 'external_record'].includes(data.basis)) ensure(data.evidence?.trim(), 'INVALID_INPUT', 'This evidence basis needs a concrete reference in evidence.');
   const v = { ...structuredClone(data), id: id('verification'), author: structuredClone(actor), createdAt: now() };
   r.verifications.push(v);
   touchEvidence(r, data.targetType, target);
@@ -742,7 +745,7 @@ export class KeystoneEngine {
       assertIssues(r, { task, stage: stageOf(r, task) });
     }
     for (const check of data.checks) appendVerification(r, { targetType: 'task', targetId: task.id, targetVersion: task.version,
-      check: check.criterion, result: check.result, evidence: check.evidence, ...(check.reason ? { reason: check.reason } : {}) }, actor);
+      check: check.criterion, result: check.result, basis: 'review', evidence: check.evidence, ...(check.reason ? { reason: check.reason } : {}) }, actor);
     task.review = { ...structuredClone(data), author: structuredClone(actor), createdAt: now(), inputVersion: structuredClone(task.submittedInputVersion) };
     task.status = data.decision === 'accepted' ? 'accepted' : 'planned';
     if (data.decision === 'accepted') assertCriteria(r, 'task', task);

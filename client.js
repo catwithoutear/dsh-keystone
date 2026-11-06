@@ -144,6 +144,12 @@ window.__ModuleLoader__.load({
       "enum.failed": ["Failed","失败"],
       "enum.not_run": ["Not run","未运行"],
       "enum.not_applicable": ["Not applicable (reason required)","不适用（必须说明理由）"],
+      "enum.agent_report": ["Agent report","Agent 自述"],
+      "enum.tool_run": ["Tool run","工具执行"],
+      "enum.ci_run": ["CI run","CI 运行"],
+      "enum.review": ["Review","评审"],
+      "enum.user_acceptance": ["User acceptance","用户验收"],
+      "enum.external_record": ["External record","外部记录"],
       "enum.blocking": ["Blocking","阻塞"],
       "enum.advisory": ["Advisory","建议"],
       "enum.story": ["Planned deliverable","计划交付"],
@@ -244,6 +250,7 @@ window.__ModuleLoader__.load({
       "field.check": ["Check or criterion","检查或条件"],
       "field.result": ["Result","结果"],
       "field.evidence": ["Evidence","证据"],
+      "field.basis": ["Evidence basis","证据来源"],
       "field.summary": ["Summary","摘要"],
       "field.artifactIds": ["Results","成果"],
       "field.attemptId": ["Attempt","执行记录"],
@@ -524,6 +531,7 @@ window.__ModuleLoader__.load({
       "result.intro": ["Registered content and files. Checks are listed below.","已登记的内容与文件；检查依据另列。"],
       "result.history": ["Earlier records ({count})","历史记录（{count}）"],
       "result.verifications": ["Checks and evidence","检查依据"],
+      "result.basisBy": ["Basis: {basis} — {author}","来源：{basis} — {author}"],
       "result.oldVerification": ["This check targets another version.","此检查对应其他版本。"],
       "result.referenceUnavailable": ["Related record is not in this snapshot.","关联记录不在当前快照中。"],
       "browse.heading": ["Viewing this project","你正在查看这个工程"],
@@ -1112,7 +1120,7 @@ window.__ModuleLoader__.load({
     function groupFields(entries) {
       const definitions = [
         ['purpose', ['title', 'goal', 'scope', 'nonGoals', 'summary', 'content']],
-        ['acceptance', ['acceptance', 'qualityChecks', 'checks', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
+        ['acceptance', ['acceptance', 'qualityChecks', 'checks', 'result', 'basis', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
         ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills']],
         ['policy', ['policy', 'delivery', 'template']],
       ];
@@ -2715,10 +2723,11 @@ window.__ModuleLoader__.load({
                 h('div', null, h('h3', null, verification.check), target && h('p', { className: 'ks-help' }, referenceLabel(target, req, t))),
                 h(Status, { value: verification.result, t })),
               typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
+              verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
               verification.evidence && h('p', { className: 'ks-verification-evidence' }, verification.evidence),
               verification.reason && h('p', { className: 'ks-help' }, verification.reason),
               h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', verification.id], ['field.targetType', verification.targetType], ['field.targetId', verification.targetId], ['field.targetVersion', verification.targetVersion],
-                ['field.author', verification.author], ['field.createdAt', verification.createdAt]] })));
+                ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt]] })));
           }) : h('p', { className: 'ks-empty-line' }, t('noRows'))));
     }
     function ReportsView({ req, scope, open, disabled, canDecide, canMutate, onNavigate, t }) {

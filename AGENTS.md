@@ -56,6 +56,13 @@ CHANGELOG.md          版本记录
 
 `scripts/check.mjs:10-21` 与文件末尾的 docs allowlist 断言检查 `name`、`type`、`private`、`engines.dsh`、`engines.node`、schemastery peer、零 runtime 依赖、`exports`、`dsh` manifest 与 `files` 白名单。改版本、engines、exports、files 或依赖前，必须先读它并同步修改；`node scripts/check.mjs` 是唯一快速的合同检查。
 
+### 证据来源是登记事实
+
+- `record_verification` 必填 `basis`（`agent_report`/`tool_run`/`ci_run`/`review`/`user_acceptance`/`external_record`，`src/contracts.js:16`）。内核只记录与展示，不核实内容真假。
+- `user_acceptance` 只接受 `actor.kind === 'user'` 且带 `commandId` 的真实命令（`src/engine.js` 的 `appendVerification`）；Agent 代填或无 commandId 会得到 `USER_ONLY`。
+- `review_task` 自动追加的验证来源是 `review`，不接受调用方自报。
+- `tool_run`/`ci_run`/`external_record` 的 `evidence` 不能为空；`agent_report` 也保留证据文本，但内核不核实真假。
+
 ### 阶段合同不是提示词
 
 - 默认模板 v2（`src/templates.js:17-40`）为 scope/design/validation/delivery 声明 `requiredArtifacts`（`scope-brief`/`design`/`test-report`/`delivery-record`），并为 design/validation/delivery 声明 `checks`。implementation 的成果由已验收任务及其当前提交产物承担，不额外要求阶段文档。
@@ -100,7 +107,7 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 ### 验证与证据纪律
 
 - `node scripts/check.mjs`：13 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 245 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node --test test/*.js`：当前 247 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 

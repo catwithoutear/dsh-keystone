@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_ARTIFACT_KINDS, DEFAULT_TEMPLATE } from '../src/templates.js';
+import { getContract } from '../src/contracts.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFile(path.join(root, file), 'utf8');
@@ -47,6 +48,9 @@ function leaves(value, prefix = '') {
 }
 const locales = await Promise.all(['en', 'zh'].map(async language => JSON.parse(await read(`locale/${language}.json`))));
 const messageTable = JSON.parse(client.match(/\/\* KEYSTONE_MESSAGES_START \*\/\s*([\s\S]*?)\s*\/\* KEYSTONE_MESSAGES_END \*\//)[1]);
+const basisEnum = getContract('record_verification').schema.properties.basis?.enum;
+assert.ok(Array.isArray(basisEnum) && basisEnum.length > 0, 'record_verification declares an evidence basis enum.');
+for (const value of basisEnum) assert.ok(messageTable[`enum.${value}`], `Every verification basis has a client label: ${value}`);
 for (const [index, locale] of locales.entries()) {
   assert.deepEqual(Object.fromEntries(leaves(locale)), Object.fromEntries(Object.entries(messageTable).map(([key, pair]) => [key, pair[index]])), 'Exported locales match the actual client messages.');
 }

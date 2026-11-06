@@ -574,7 +574,7 @@ test('real Engine evidence changes keep stale waiting stages actionable while re
   const f = clientEngine(t), api = renderClient(), fixture = waitingFixture(f);
   assert.equal(api.overviewFacts(f.current()).checkpoints.length, 1);
   assert.equal(api.overviewFacts(f.current()).attentionStages.length, 0);
-  f.run('record_verification', { targetType: 'stage', targetId: fixture.stageId, targetVersion: f.current().stages.find(row => row.id === fixture.stageId).contentVersion, check: 'Additional check', result: 'passed', evidence: 'New evidence after the report' });
+  f.run('record_verification', { targetType: 'stage', targetId: fixture.stageId, targetVersion: f.current().stages.find(row => row.id === fixture.stageId).contentVersion, check: 'Additional check', result: 'passed', basis: 'tool_run', evidence: 'New evidence after the report' });
   const current = f.current(), facts = api.overviewFacts(current), navigation = [];
   assert.equal(current.stages.find(row => row.id === fixture.stageId).status, 'waiting_confirmation');
   assert.equal(facts.checkpoints.length, 0); assert.equal(facts.attentionStages[0].id, fixture.stageId);
@@ -602,7 +602,7 @@ for (const terminal of ['completed', 'skipped']) test(`real Engine ${terminal} s
     f.run('checkpoint_decide', { ...binding(checkpoint), decision: 'approved', reason: 'Reviewed optional scope' }, f.user);
   }
   assert.equal(f.current().stages.find(row => row.id === stageId).status, terminal);
-  f.run('record_verification', { targetType: 'stage', targetId: stageId, targetVersion: f.current().stages.find(row => row.id === stageId).contentVersion, check: 'New negative check', result: 'failed', evidence: 'A recorded counterexample' });
+  f.run('record_verification', { targetType: 'stage', targetId: stageId, targetVersion: f.current().stages.find(row => row.id === stageId).contentVersion, check: 'New negative check', result: 'failed', basis: 'tool_run', evidence: 'A recorded counterexample' });
   const req = f.current(), facts = api.overviewFacts(req), navigation = [];
   assert.equal(req.stages.find(row => row.id === stageId).needsReassessment, true);
   assert.equal(facts.activeStages.some(row => row.id === stageId), false);

@@ -20,6 +20,12 @@ there is no npm publication.
 - `scripts/check.mjs` now fails when the default stage contracts are emptied or
   use an undocumented result kind. The client recognizes builtin template v2
   titles.
+- Verification records now carry an explicit `basis` (`agent_report`, `tool_run`,
+  `ci_run`, `review`, `user_acceptance`, `external_record`); the kernel records
+  and displays it but does not verify the claim. `user_acceptance` is limited to
+  real user commands; `tool_run`, `ci_run` and `external_record` need a
+  nonempty `evidence` text (its content is still checked by people); task review
+  checks are recorded as `review`.
 - A custom template can no longer redefine the builtin `keystone-default` id or
   leave a requirement-scope stage without a required artifact or check.
   `report_stage` also rejects a missing contract artifact immediately instead of

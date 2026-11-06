@@ -37,12 +37,12 @@ function setup(t, { mode = 'autonomous', checkpoints = [], delivery = { kind: 'd
       kind: kind ?? (taskId ? 'document' : stage.requiredArtifacts[0] ?? 'document'),
       title: 'Discoverable result', uri: 'file:///result.txt', content: 'Verified result' }).result.entity;
   };
-  const verify = (targetType, targetId, check, result = 'passed', reason) => {
+  const verify = (targetType, targetId, check, result = 'passed', reason, basis = 'tool_run') => {
     const current = r();
     const targets = { requirement: [current], story: current.stories, task: current.tasks, stage: current.stages, integration: current.integrations };
     const target = targets[targetType].find(value => value.id === targetId);
     return run('record_verification', { targetType, targetId, targetVersion: targetType === 'stage' ? target.contentVersion : target.version,
-      check, result, evidence: 'independent executable evidence', ...(reason ? { reason } : {}) }).result.entity;
+      check, result, basis, evidence: 'independent executable evidence', ...(reason ? { reason } : {}) }).result.entity;
   };
   const approve = stageId => {
     const current = r(); const s = current.stages.find(s => s.id === stageId);
@@ -123,6 +123,7 @@ for (const policy of [
     { criterion: 'quality check', result: 'not_applicable', evidence: '', reason: 'Document only; no executable runtime' },
   ] });
   const taskVerifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
+  assert.ok(f.r().verifications.filter(v => v.targetId === task.id).every(v => v.basis === 'review'));
   f.finish('implementation', story.id, taskVerifications);
   const storyCheck = f.verify('story', story.id, story.acceptance[0]);
   f.finish('validation', story.id, [storyCheck.id]);
@@ -256,6 +257,21 @@ test('delivery contract rejects a missing delivery record and non-passed checks'
   f.run('report_stage', { ...payload, artifactIds: [record.id], verificationIds: [passed.id] });
   f.run('advance_stage', { stageId: s.id });
   assert.equal(f.stage('delivery').status, 'completed');
+});
+
+test('verification records its basis; user acceptance cannot be claimed by an agent', t => {
+  const f = setup(t);
+  const claimed = f.verify('requirement', f.requirementId, 'Requirement works', 'passed', undefined, 'agent_report');
+  assert.equal(claimed.basis, 'agent_report');
+  const data = { targetType: 'requirement', targetId: f.requirementId, targetVersion: 1,
+    check: 'User accepted the result', result: 'passed', basis: 'user_acceptance', evidence: 'User reviewed the result' };
+  assert.throws(() => f.run('record_verification', data), code('USER_ONLY'));
+  assert.throws(() => f.run('record_verification', data, { kind: 'user', sessionId: 'leader' }), code('USER_ONLY'));
+  const incomplete = { ...data, basis: 'ci_run', check: 'CI passed', evidence: '   ' };
+  assert.throws(() => f.run('record_verification', incomplete), code('INVALID_INPUT'));
+  const accepted = f.run('record_verification', data, user).result.entity;
+  assert.equal(accepted.basis, 'user_acceptance');
+  assert.equal(accepted.author.kind, 'user');
 });
 
 test('verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence', t => {
@@ -435,12 +451,12 @@ test('child tools may write only the latest bound task and cannot plan or approv
   const sa = f.stage('implementation', a.id); f.run('start_stage', { stageId: sa.id });
   const task = f.task(sa.id); const attempt = f.reserve(task.id); const child = { kind: 'agent', sessionId: attempt.childSessionId };
   const artifact = f.run('register_artifact', { stageId: sa.id, taskId: task.id, kind: 'document', title: 'Child result', uri: 'file:///result' }, child).result.entity;
-  f.run('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, check: 'Task works', result: 'passed', evidence: 'Observed expected value' }, child);
+  f.run('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, check: 'Task works', result: 'passed', basis: 'tool_run', evidence: 'Observed expected value' }, child);
   f.run('record_issue', { taskId: task.id, title: 'Adjacent contract', detail: 'Needs leader decision', severity: 'advisory', owner: 'leader' }, child);
   f.run('submit_task', { taskId: task.id, attemptId: attempt.id, summary: 'Submitted', artifactIds: [artifact.id] }, child);
   assert.throws(() => f.run('add_story', boundary('Forbidden'), child), code('NOT_LEADER'));
   assert.throws(() => f.run('register_artifact', { stageId: f.stage('implementation', b.id).id, taskId: task.id, kind: 'document', title: 'Cross boundary', uri: 'file:///bad' }, child), code('FORBIDDEN'));
-  assert.throws(() => f.run('record_verification', { targetType: 'requirement', targetId: f.requirementId, targetVersion: 1, check: 'Requirement works', result: 'passed', evidence: 'Claim' }, child), code('NOT_LEADER'));
+  assert.throws(() => f.run('record_verification', { targetType: 'requirement', targetId: f.requirementId, targetVersion: 1, check: 'Requirement works', result: 'passed', basis: 'agent_report', evidence: 'Claim' }, child), code('NOT_LEADER'));
   assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Self acceptance', checks: [] }, child), code('NOT_LEADER'));
 });
 
@@ -890,7 +906,7 @@ test('C4: a 40-task accepted double-diamond graph stays bounded and rechecks cha
     }previous=next;}
     if(read().tasks.length!==40)throw new Error('missing tasks');
     const consumer=run('add_task',{...base,stageId,inputs:'current',outputs:'result',assignee:'reviewer',readOnly:true,dependencies:previous}).result.entity;
-    run('record_verification',{targetType:'task',targetId:first.id,targetVersion:1,check:'x',result:'failed',evidence:'later failed check'});
+    run('record_verification',{targetType:'task',targetId:first.id,targetVersion:1,check:'x',result:'failed',basis:'tool_run',evidence:'later failed check'});
     let blocked=false;try{engine.execute({action:'_reserve_attempt',requirementId,expectedRevision:read().revision,requestId:String(++serial),data:{taskId:consumer.id,childSessionId:'child',parentSessionId:'leader',provider:'spawn',projectRoot:'/project',cwd:'/project',baseline:{}}},{kind:'runtime',sessionId:'leader'});}catch(error){if(error.code!=='DEPENDENCY_UNMET')throw error;blocked=true;}
     if(!blocked)throw new Error('stale validation proof leaked across operations');store.close();console.log('bounded accepted task DAG');`;
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', timeout: 2500 });

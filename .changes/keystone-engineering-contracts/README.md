@@ -15,7 +15,7 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
   - 发布只登记为“有来源的外部事实”，不建模部署与回滚执行。
   - 需求变更默认使候选 Story 失效，只有显式记录理由的豁免才保留旧基线；自动发现只负责“谁必须被检查”，不负责判定语义影响。
 - Output: 默认模板 v2、阶段硬门禁、证据来源字段、影响候选失效；测试与文档同步。
-- Layout: `legacy_proposal`；本变更为 P0 实施切片，故意省略 `design.md`、`specs/` 与决策/时间线子目录，验证器余下 2 个 warning 是预期。
+- Layout: `legacy_proposal`；本变更为 P0/P1 实施切片，故意省略 `design.md`、`specs/` 与决策/时间线子目录，验证器余下 2 个 warning 是预期。
 - Known gap: 阶段卡片还没有“登记检查”快捷入口；leader 通过 `keystone_mutate` 的 `record_verification` 完成，UI 种子留给下一片。
 
 ## Change Relations
@@ -25,9 +25,10 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
 
 ## Current Phase
 
-- Phase: P0 阶段合同实现与独立复审完成；准备提交 PR。
+- Phase: P0 阶段合同已合并（`e5ff45b`）；P1 证据来源复审闭环通过，准备提交 PR。
+- Next checkpoint: P1 PR 的 CI 通过后 squash 合并；随后 P2 默认失效。
 - Owner: lead。
-- Next checkpoint: PR 的 CI 通过后 squash 合并；随后 P1 证据来源。
+- Next checkpoint: P1 复审处置后提交 PR；随后 P2 默认失效。
 
 ## Task Tag Registry
 
