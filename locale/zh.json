@@ -692,6 +692,6 @@
   "errmsg.emptyText": "此字段不能为空。",
   "errmsg.deliveryVerification": "交付缺少适用的整体验证。",
   "errmsg.acceptedNoResult": "已验收任务没有适用的已提交成果。",
-  "hint.artifactKind": "示例：document、design、test_report、execution_result、review；仍可填写自定义值。",
+  "hint.artifactKind": "示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。",
   "example.artifactKind": "例如 document"
 }

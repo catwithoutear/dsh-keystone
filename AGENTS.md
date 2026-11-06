@@ -62,7 +62,7 @@ CHANGELOG.md          版本记录
 - `user_acceptance` 只接受 `actor.kind === 'user'` 且带 `commandId` 的真实命令（`src/engine.js` 的 `appendVerification`）；Agent 代填或无 commandId 会得到 `USER_ONLY`。
 - `review_task` 自动追加的验证来源是 `review`，不接受调用方自报。
 - `tool_run`/`ci_run`/`external_record` 的 `evidence` 不能为空；`agent_report` 也保留证据文本，但内核不核实真假。
-- `delivery.kind = 'release'` 只登记外部事实：`release-record` 必须属于最终交付阶段并出现在其当前汇报；必须有 `check` 恰好为 `Release <target>` 的 `external_record` 验证。不建模部署、环境或回滚。
+- `delivery.kind = 'release'` 只登记外部事实：`release-record` 必须属于最终交付阶段并出现在其当前汇报；必须有 requirement 上 `check` 恰好为 `Release <target>`、结果为 `passed` 的 `external_record` 验证。不建模部署、环境或回滚。
 - `query view=trace` 是验收条件覆盖的只读投影，支持 `offset`/`limit` 与分桶 summary；`current` 排除已取消对象，仍按 `check` 文本匹配，不是稳定 ID 追踪。
 
 ### 需求基线变更默认失效
@@ -116,7 +116,7 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 ### 验证与证据纪律
 
 - `node scripts/check.mjs`：13 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 253 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node --test test/*.js`：当前 257 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 

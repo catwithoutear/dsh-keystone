@@ -542,6 +542,8 @@ export class KeystoneEngine {
     if (Object.hasOwn(data, 'shared')) r.shared = { version: r.shared.version + 1, content: data.shared };
     r.version++;
     if (r.status === 'delivered') r.status = 'active';
+    const beforeStory = new Map(r.stories.map(story => [story.id, { status: story.status, reassessment: story.needsReassessment }]));
+    const beforeStage = new Map(r.stages.map(stage => [stage.id, stage.contentVersion]));
     invalidateStages(r, r.stages.filter(s => s.storyId === null && !terminalStage(s)));
     const candidates = invalidatableStories(r);
     const exemptions = structuredClone(data.unaffected ?? []);
@@ -552,8 +554,6 @@ export class KeystoneEngine {
       ensure(!exempt.has(story.id), 'INVALID_INPUT', 'A Story can be exempted only once.', { storyId: story.id });
       exempt.add(story.id);
     }
-    const beforeStory = new Map(r.stories.map(story => [story.id, { status: story.status, reassessment: story.needsReassessment }]));
-    const beforeStage = new Map(r.stages.map(stage => [stage.id, stage.contentVersion]));
     const invalidated = candidates.filter(story => !exempt.has(story.id)).map(story => story.id);
     invalidateStories(r, invalidated);
     const touched = new Set();
@@ -1152,8 +1152,9 @@ export class KeystoneEngine {
         const report = stageReport(r, stage);
         return Boolean(report) && report.artifactIds.includes(artifact.id);
       }), 'MISSING_ARTIFACT', 'Release delivery needs a current release-record artifact in the final delivery report.');
-      ensure(final.some(stage => verificationsForStage(r, stage).some(verification => verification.check === releaseCheck && verification.basis === 'external_record')),
-        'CHECK_FAILED', 'Release delivery needs an external-record verification for the exact release target.', { check: releaseCheck });
+      const releaseEvidence = verificationsFor(r, 'requirement', r).filter(verification => verification.check === releaseCheck
+        && verification.basis === 'external_record' && passing(verification, true));
+      ensure(releaseEvidence.length > 0, 'CHECK_FAILED', 'Release delivery needs a passed external-record verification for the exact release target.', { check: releaseCheck });
     }
     if (r.delivery.kind === 'integrated_branch') for (const story of r.stories.filter(s => s.required)) {
       const integration = r.integrations.findLast(i => i.storyId === story.id && i.status !== 'superseded');

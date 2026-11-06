@@ -5,6 +5,10 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [Unreleased]
+
+No unreleased changes yet.
+
 ## [1.0.0] - 2026-11-06
 
 ### Changed
@@ -48,8 +52,8 @@ there is no npm publication.
   `INVALID_INPUT`. Omit `unaffected` to invalidate every started Story, or list
   the Stories that must keep their baseline with a reason.
 - Verification records require `basis`. Release delivery requires a current
-  `release-record` in the final report and an `external_record` verification
-  whose check is exactly `Release <target>`.
+  `release-record` in the final report and a passed `external_record`
+  verification on the requirement whose check is exactly `Release <target>`.
 
 ### Notes
 

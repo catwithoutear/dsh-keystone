@@ -692,6 +692,6 @@
   "errmsg.emptyText": "This text cannot be empty.",
   "errmsg.deliveryVerification": "Delivery omits applicable overall verification.",
   "errmsg.acceptedNoResult": "Accepted task has no applicable submitted result artifact.",
-  "hint.artifactKind": "Examples: document, design, test_report, execution_result, review. Free text stays allowed.",
+  "hint.artifactKind": "Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.",
   "example.artifactKind": "e.g. document"
 }
