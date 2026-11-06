@@ -1123,7 +1123,7 @@ window.__ModuleLoader__.load({
     }
     function displayStageTitle(req, stage, t) {
       const defaults = { scope: 'Scope', design: 'Design', implementation: 'Implementation', validation: 'Validation', delivery: 'Delivery' };
-      return req?.template?.id === 'keystone-default' && req.template.version === '1' && stage && own(defaults, stage.stageKey) && defaults[stage.stageKey] === stage.title
+      return req?.template?.id === 'keystone-default' && ['1', '2'].includes(String(req.template.version)) && stage && own(defaults, stage.stageKey) && defaults[stage.stageKey] === stage.title
         ? t('stageName.' + stage.stageKey) : stage?.title || t('stageNotRecorded');
     }
     function recordInScope(req, row, scope) {

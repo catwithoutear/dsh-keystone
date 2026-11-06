@@ -102,7 +102,7 @@ test('the default five activities are immutable data, with only design optional'
 });
 
 test('custom templates reject duplicates, dangling prerequisites and cycles', () => {
-  const template = structuredClone(DEFAULT_TEMPLATE);
+  const template = { ...structuredClone(DEFAULT_TEMPLATE), id: 'custom-template' };
   template.stages[1].stageKey = 'scope';
   assert.throws(() => normalizeTemplate(template), code('INVALID_INPUT'));
   template.stages[1].stageKey = 'design'; template.stages[0].dependsOn = ['missing'];

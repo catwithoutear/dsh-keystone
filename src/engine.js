@@ -136,6 +136,12 @@ function verificationsForStage(r, s) {
   });
 }
 function passing(v, acceptance = false) { return v?.result === 'passed' || (!acceptance && v?.result === 'not_applicable' && !!v.reason?.trim()); }
+function assertRequiredArtifacts(r, s, artifactIds) {
+  for (const kind of s.requiredArtifacts) ensure(artifactIds.some(key => {
+    const artifact = entity(r, 'artifact', key);
+    return artifact.kind === kind && currentArtifact(r, artifact);
+  }), 'MISSING_ARTIFACT', 'Required artifact kind is missing from the report.', { stageId: s.id, kind });
+}
 function assertCriteria(r, type, target, acceptance = target.acceptance ?? [], quality = target.qualityChecks ?? []) {
   const verifications = verificationsFor(r, type, target);
   for (const check of [...acceptance, ...quality]) {
@@ -764,6 +770,7 @@ export class KeystoneEngine {
         && (!artifact.taskId || submittedArtifact(r, entity(r, 'task', artifact.taskId), artifact)),
       'MISSING_ARTIFACT', 'Report artifact is not a current submitted result of this activity.', { artifactId: key });
     }
+    assertRequiredArtifacts(r, s, data.artifactIds);
     const applicable = verificationsForStage(r, s);
     for (const key of data.verificationIds) ensure(applicable.some(v => v.id === key), 'STALE_EVIDENCE', 'Report verification is stale or belongs to another activity.', { verificationId: key });
     const report = this.saveReport(r, s, data);
@@ -785,11 +792,10 @@ export class KeystoneEngine {
       assertTaskAccepted(r, task);
       ensure(report.artifactIds.some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Report omits a required current submitted task result.', { taskId: task.id });
     }
-    for (const kind of s.requiredArtifacts) ensure(report.artifactIds.some(key => {
-      const artifact = entity(r, 'artifact', key); return artifact.kind === kind && currentArtifact(r, artifact);
-    }), 'MISSING_ARTIFACT', 'Required artifact kind is missing from the report.', { stageId: s.id, kind });
+    assertRequiredArtifacts(r, s, report.artifactIds);
     for (const key of report.artifactIds) ensure(currentArtifact(r, entity(r, 'artifact', key)), 'STALE_REPORT', 'Report references a superseded artifact.', { artifactId: key });
-    assertCriteria(r, 'stage', s, [], s.checks);
+    // Stage checks are contract gates: N/A applies to the whole optional activity via skip_stage, not to a named check.
+    assertCriteria(r, 'stage', s, s.checks, []);
     for (const verification of verificationsForStage(r, s)) {
       ensure(passing(verification), 'CHECK_FAILED', 'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
       ensure(report.verificationIds.includes(verification.id), 'STALE_REPORT', 'Report omits current applicable verification evidence.', { verificationId: verification.id });

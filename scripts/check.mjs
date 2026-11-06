@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_ARTIFACT_KINDS, DEFAULT_TEMPLATE } from '../src/templates.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFile(path.join(root, file), 'utf8');
@@ -61,6 +62,22 @@ assert.match(icon, /<\/svg>\s*$/);
 const shippedDocs = pkg.files.filter(name => name.startsWith('docs/'));
 assert.deepEqual(shippedDocs, ['docs/requirements.md', 'docs/usage.md', 'docs/verification.md'],
   'The distribution allowlist ships exactly the three public docs; repository-only docs stay out.');
+
+const kinds = Object.values(DEFAULT_ARTIFACT_KINDS);
+assert.equal(DEFAULT_TEMPLATE.version, '2');
+assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
+const contracts = Object.fromEntries(DEFAULT_TEMPLATE.stages.map(s => [s.stageKey, s]));
+for (const item of DEFAULT_TEMPLATE.stages) {
+  for (const kind of item.requiredArtifacts) assert.ok(kinds.includes(kind), `Default stage ${item.stageKey} uses the documented artifact kind ${kind}.`);
+  for (const check of item.checks) assert.ok(check.trim().length > 0, `Default stage ${item.stageKey} checks cannot be empty.`);
+}
+for (const key of ['scope', 'design', 'validation', 'delivery']) {
+  assert.ok(contracts[key].requiredArtifacts.length > 0, `Default stage ${key} must declare required artifact kinds.`);
+}
+assert.equal(contracts.implementation.requiredArtifacts.length, 0, 'Implementation relies on accepted task artifacts instead of a duplicate stage document.');
+for (const key of ['design', 'validation', 'delivery']) {
+  assert.ok(contracts[key].checks.length > 0, `Default stage ${key} keeps a contract check.`);
+}
 
 const patch = await read('cordis.patch.yml');
 assert.match(patch, /id:\s*keystone\s*\n\s*name:\s*dsh-keystone/);

@@ -200,11 +200,11 @@ test('metadata detects another HOME owner and rejects stale legacy workspace res
 const prerequisiteFixture = () => ({
   id: 'project', title: 'Project',
   template: { stages: [
-    { stageKey: 'scope', scope: 'requirement', dependsOn: [] },
-    { stageKey: 'design', scope: 'requirement', dependsOn: ['scope'] },
+    { stageKey: 'scope', scope: 'requirement', dependsOn: [], requiredArtifacts: ['document'] },
+    { stageKey: 'design', scope: 'requirement', dependsOn: ['scope'], requiredArtifacts: ['document'] },
     { stageKey: 'build', scope: 'story', dependsOn: ['design'] },
     { stageKey: 'check', scope: 'story', dependsOn: ['build'] },
-    { stageKey: 'deliver', scope: 'requirement', dependsOn: ['check'] },
+    { stageKey: 'deliver', scope: 'requirement', dependsOn: ['check'], requiredArtifacts: ['document'] },
   ] },
   stories: [{ id: 'one', title: 'First', required: true, status: 'planned' }, { id: 'two', title: 'Second', required: true, status: 'planned' },
     { id: 'optional', required: false, status: 'planned' }, { id: 'cancelled', required: true, status: 'cancelled' }],
@@ -283,14 +283,15 @@ test('form groups account for each contract property exactly once including futu
   assert.equal(groups.find(group => group.key === 'other').entries[0][0], 'futureRequired');
 });
 
-test('business stage names apply only to unchanged builtin-v1 titles and never mutate the records', () => {
+test('business stage names apply only to unchanged builtin titles and never mutate the records', () => {
   const req = { template: { id: 'keystone-default', version: '1' } }, stage = { stageKey: 'scope', title: 'Scope' };
   const before = structuredClone({ req, stage });
   const t = key => 'readable:' + key;
   assert.equal(displayStageTitle(req, stage, t), 'readable:stageName.scope');
   assert.equal(displayStageTitle(req, { ...stage, title: 'Our discovery' }, t), 'Our discovery');
   assert.equal(displayStageTitle({ template: { id: 'custom', version: '1' } }, stage, t), 'Scope');
-  assert.equal(displayStageTitle({ template: { id: 'keystone-default', version: '2' } }, stage, t), 'Scope');
+  assert.equal(displayStageTitle({ template: { id: 'keystone-default', version: '2' } }, stage, t), 'readable:stageName.scope');
+  assert.equal(displayStageTitle({ template: { id: 'custom', version: '2' } }, stage, t), 'Scope');
   assert.equal(displayStageTitle(req, null, t), 'readable:stageNotRecorded');
   assert.deepEqual({ req, stage }, before);
 });
@@ -501,7 +502,7 @@ function clientEngine(t) {
 function waitingFixture(f) {
   const stageId = f.current().stages.find(row => row.stageKey === 'scope').id;
   f.run('start_stage', { stageId });
-  const artifact = f.run('register_artifact', { stageId, kind: 'document', title: 'Fixture result', uri: 'file:///fixture.txt', content: 'Recorded result' }).result.entity;
+  const artifact = f.run('register_artifact', { stageId, kind: 'scope-brief', title: 'Fixture result', uri: 'file:///fixture.txt', content: 'Recorded result' }).result.entity;
   const report = () => f.run('report_stage', { stageId, summary: 'Fixture outcome', results: 'Result recorded', artifactIds: [artifact.id], verificationIds: f.current().verifications.map(row => row.id), risks: [], nextSteps: 'Review this report' });
   report();
   const checkpoint = f.run('advance_stage', { stageId }).result.entity;

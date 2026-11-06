@@ -104,7 +104,10 @@ function modelText(value) {
     result: { title: label(requirement.title), status: requirement.status, intentAccepted: value.result.intentAccepted,
       stories: requirement.stories.slice(0, 20).map(({ id, title, status }) => ({ id, title: label(title), status })),
       tasks: requirement.tasks.slice(0, 20).map(({ id, title, status, storyId }) => ({ id, title: label(title), status, storyId })),
-      counts: { stories: requirement.stories.length, tasks: requirement.tasks.length,
+      stages: (requirement.stages ?? []).slice(0, 20).map(({ id, stageKey, title, storyId, status, optional, dependsOn, contentVersion, evidenceVersion, requiredArtifacts, checks }) => ({
+        id, stageKey, title: label(title), storyId, status, optional, dependsOn, contentVersion, evidenceVersion,
+        requiredArtifacts, checks: (checks ?? []).map(label) })),
+      counts: { stories: requirement.stories.length, tasks: requirement.tasks.length, stages: (requirement.stages ?? []).length,
         artifacts: requirement.artifacts.length, attempts: requirement.attempts.length },
       ...(metadata ? { entity: metadata, entityType: value.result.entityType } : {}),
     }, detailQueries: projected.detailQueries,
@@ -136,4 +139,4 @@ export function registerTools(ctx, service) {
   }));
 }
 
-export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality.`;
+export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality.`;
