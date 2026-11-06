@@ -13,6 +13,7 @@ const ids = { ...array(id), uniqueItems: true };
 const enumeration = (...values) => ({ type: 'string', enum: values });
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
+const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record');
 const scope = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
 const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch'), target: text }, ['kind', 'target']);
@@ -56,10 +57,10 @@ define('reopen_stage', 'Reopen an activity while retaining old reports, decision
 define('register_artifact', 'Register an immutable artifact version in an open activity.', {
   stageId: id, taskId: id, kind: id, title: text, uri: text, content: optionalText, supersedes: id,
 }, ['stageId', 'kind', 'title', 'uri']);
-define('record_verification', 'Record a check against a stable content version; N/A needs a reason.', {
+define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason.', {
   targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
-  targetVersion: integer, check: text, result, evidence: optionalText, reason: text,
-}, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'evidence']);
+  targetVersion: integer, check: text, result, basis, evidence: optionalText, reason: text,
+}, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'basis', 'evidence']);
 define('submit_task', 'Submit current task results; submission is not acceptance.', {
   taskId: id, summary: text, artifactIds: ids, attemptId: id,
 }, ['taskId', 'summary', 'artifactIds']);

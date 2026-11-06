@@ -19,9 +19,9 @@ description: "P0-P3 实施清单与验证证据"
 
 ### P1 证据来源
 
-- [ ] `record_verification` 增加 `basis` 与外部引用
-- [ ] 报告与成果视图展示来源
-- [ ] 测试覆盖来源记录与展示
+- [x] `record_verification` 增加 `basis`（外部引用由 `evidence` 承载）
+- [x] 成果/验证视图展示来源，技术详情保留原始值
+- [x] 测试覆盖来源必填、枚举校验、Agent 不得代填用户验收、评审自动记为 `review`（含断言）
 
 ### P2 影响失效
 
@@ -39,7 +39,10 @@ description: "P0-P3 实施清单与验证证据"
 ## 2. Validation
 
 - [x] `node scripts/check.mjs`
-- [x] `node --test test/*.js`（245 项通过）
+- [x] `node --test test/*.js`（247 项通过）
 - [x] 独立复审（agent-1）：NOT SHIP AS-IS，P2-1/P2-2 与 P3 小项
 - [x] 复审 findings 处置：模板收口、prompt 权限、report_stage 提前拒绝、负例、文档
 - [x] 闭环复核（agent-1）：P2-1/P2-2 已关闭，新负例经回退矩阵验证
+- [x] P1 独立复审（agent-1）：NOT SHIP AS-IS，P2-1（内部 basis 缺失）与 4 项 P3
+- [x] P1 复审处置：engine basis 守卫、review 断言、user commandId、作者展示、标签断言、文档措辞
+- [x] P1 闭环复核（agent-1）：ship，无未关闭 P1/P2

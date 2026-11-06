@@ -129,12 +129,12 @@ test('R2: delivered branch receipt replays after later Git drift, while a new in
   await f.mutate('skip_stage', { stageId: (await stage('design')).id, reason: 'Existing baseline suffices' });
   await finish('implementation', story.id);
   const storyCheck = (await f.mutate('record_verification', { targetType: 'story', targetId: story.id,
-    targetVersion: story.version, check: story.acceptance[0], result: 'passed', evidence: 'Inspected current branch output' })).result.entity;
+    targetVersion: story.version, check: story.acceptance[0], result: 'passed', basis: 'tool_run', evidence: 'Inspected current branch output' })).result.entity;
   await finish('validation', story.id, [storyCheck.id]);
   await f.mutate('complete_story', { storyId: story.id, summary: 'Current branch reviewed' });
   const r = await f.read();
   const overall = (await f.mutate('record_verification', { targetType: 'requirement', targetId: r.id,
-    targetVersion: r.version, check: r.acceptance[0], result: 'passed', evidence: 'Overall result verified' })).result.entity;
+    targetVersion: r.version, check: r.acceptance[0], result: 'passed', basis: 'tool_run', evidence: 'Overall result verified' })).result.entity;
   await finish('delivery', null, [overall.id]);
   const before = await f.read(), delivery = await stage('delivery');
   const artifact = before.artifacts.findLast(a => a.stageId === delivery.id);
