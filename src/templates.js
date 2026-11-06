@@ -5,6 +5,7 @@ export const DEFAULT_ARTIFACT_KINDS = Object.freeze({
   design: 'design',
   testReport: 'test-report',
   deliveryRecord: 'delivery-record',
+  releaseRecord: 'release-record',
 });
 
 const stage = (stageKey, scope, title, {

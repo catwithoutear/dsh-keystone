@@ -133,7 +133,7 @@ test('directory counts distinguish active, ready for review, accepted, and inval
   await f.mutate('review_task', { taskId: task.id, decision: 'accepted', summary: '已核对测试产物',
     checks: task.acceptance.map(criterion => ({ criterion, result: 'passed', evidence: '真实临时文件已保存控制边界测试输出' })) });
   assert.equal((await overview(f))[0].counts.acceptedTasks, 1);
-  await f.mutate('update_requirement', { goal: '输入已更新，需要重新核对', reason: '验证目录不会沿用失效验收', impactStoryIds: [task.storyId] });
+  await f.mutate('update_requirement', { goal: '输入已更新，需要重新核对', reason: '验证目录不会沿用失效验收' });
   record = (await overview(f))[0];
   assert.equal(record.counts.acceptedTasks, 0);
   assert.equal(record.counts.reassessmentTasks, 1);

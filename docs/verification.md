@@ -1,4 +1,26 @@
-# Keystone 0.4.2 desktop 兼容与崩溃定位验证记录
+# Keystone 验证记录
+
+本文先记录 1.0.0 的工程方法实现与 Docker 门禁，再保留 0.4.2 的 desktop 兼容与崩溃定位证据。
+
+## 1.0.0 工程方法验证（2026-11-06）
+
+| 项 | 值 |
+|---|---|
+| 版本 | 1.0.0（`package.json`） |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **253 项通过，0 失败/取消/跳过** |
+| 阶段合同 | 默认模板 v2；scope/design/validation/delivery 的必需成果与 design/validation/delivery 的合同检查；缺成果、N/A 检查、自定义模板空合同均有负例 |
+| 证据来源 | `record_verification.basis` 六类；`user_acceptance` 需真实用户 `commandId`；`review_task` 自动记 `review`；`tool_run`/`ci_run`/`external_record` 需非空证据 |
+| 影响失效 | `update_requirement` 默认失效所有已开始 Story，`unaffected` 逐条留理由；重复、无进展、依赖已失效 Story/任务的豁免被拒 |
+| 发布与追踪 | `delivery.kind=release` 需最终交付阶段汇报中的 `release-record` 与 `Release <target>` 的 `external_record` 验证；`query view=trace` 分页汇总验收覆盖，不冒充稳定 ID |
+| 受测归档 | `.cache/compat/1.0.0-bundle/keystone.tgz`，22 成员；SHA-256 见 `1.0.0-out/bundle.sha256`，最终归档 SHA 记录在 `.changes/keystone-engineering-contracts/README.md`（避免文档自指） |
+| 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 `/opt/DeepSeek Harness/resources/app.asar` 的 `dsh/` 子树；`--network=none --read-only --user 1000:1000 --cap-drop=ALL`；离线安装无 exemption，1.0.0 被接受；Keystone 面板与设置页实际渲染 |
+| Docker 证据 | `.cache/compat/1.0.0-out/result.json`、`manifest.json`、`bundle.sha256`、`keystone-list.png`、`keystone-settings.png` |
+
+Docker 结果：`installWithoutExemption=true`、`bundleSelected=true`、`panelOpened=true`、`settingsRendered=true`、`desktopBuildHashMatch=true`。该门禁验证的是**同源 desktop 运行时下的安装、启用与渲染**；容器内没有可用的模型凭据，工程列表为空，未验证真实工程查询或模型执行。
+
+未覆盖：真实模型端到端、部署/回滚、验收条件的稳定 ID 与类型化追踪；`trace` 当前按验收文本匹配。
+
+## 0.4.2 版本与身份
 
 0.4.2 处理 0.4.1 在 dsh desktop 上的两件事：一是 `engines.dsh` 精确钉在 `0.2.2-alpha.2`，desktop 升级到 `0.2.2-rc.1` 后安装被兼容门禁拒绝；二是 desktop 0.2.2-rc.1 的实际构建缺少插件依赖的两个宿主 API，导致 Keystone 面板只能返回 `INFRASTRUCTURE_ERROR`。本文同时给出 2026-11-05 崩溃日志的定位证据：**现有证据不支持“插件安装导致 desktop 崩溃”的因果归因**，崩溃发生在 Keystone 已打开并返回工程约 12 分钟后的一次宿主 CDP 探测期间。
 
@@ -95,7 +117,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 247 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 251 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

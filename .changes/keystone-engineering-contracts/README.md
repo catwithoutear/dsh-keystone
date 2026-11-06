@@ -25,8 +25,8 @@ description: "阶段合同、证据来源与影响失效：把工程方法的可
 
 ## Current Phase
 
-- Phase: P0 阶段合同已合并（`e5ff45b`）；P1 证据来源复审闭环通过，准备提交 PR。
-- Next checkpoint: P1 PR 的 CI 通过后 squash 合并；随后 P2 默认失效。
+- Phase: P0（`e5ff45b`）与 P1（`8b96a1c`）已合并；P2 默认失效、P3 发布事实/trace/UI 种子已实现，等待复审与 Docker 门禁。
+- Next checkpoint: Docker 同版本启用通过 + 独立复审后提交 PR；稳定 ID 追踪留下一切片。
 - Owner: lead。
 - Next checkpoint: P1 复审处置后提交 PR；随后 P2 默认失效。
 
