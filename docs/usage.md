@@ -23,7 +23,7 @@
 
 需求基线变更（目标、范围、验收、质量检查或共享约定）会让所有已有进展的 Story 默认失效；确实不受影响的 Story 要在 `unaffected` 里逐条写明理由，理由随变更记录保存。依赖已失效 Story 或任务的对象不能豁免。
 
-自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（实际执行的命令/测试）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，不是内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
+自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收。`events` 视图读取领域事件；事件列表只给摘要，before/after 不作为列表展开。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（实际执行的命令/测试）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，不是内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
 
 交付类型也包含**发布记录**：登记时必须提供最终交付阶段当前汇报中的 `release-record` 成果，并有一条 requirement 上 `check` 恰为 `Release <target>`、结果为 `passed`、来源为 `external_record` 的验证；这条验证也要出现在交付验证列表中。它表示“外部发布事实已被登记”，不代表内核核实了生产状态，也不提供部署或回滚操作。
 
@@ -77,7 +77,7 @@ Story 说明可观察目标、范围、非目标、验收和依赖。**交付 > 
 
 ## HOME 存储与旧版导入
 
-统一数据库为 `<数据根>/keystone.sqlite`（schema2）。每工程用现有 `requirementId` 作为 ID，文件目录 `<数据根>/projects/<ID>`，原生全文在 `outputs`。数据库保存 ID 与工作目录的可信关联；当前会话换目录不会重设已有工程的执行位置。共享一个工作目录的两个工程仍有不同文件目录，受管写入互斥由同一事务库检查。
+统一数据库为 `<数据根>/keystone.sqlite`（schema3），同时保存领域事件与审计历史。每工程用现有 `requirementId` 作为 ID，文件目录 `<数据根>/projects/<ID>`，原生全文在 `outputs`。数据库保存 ID 与工作目录的可信关联；当前会话换目录不会重设已有工程的执行位置。共享一个工作目录的两个工程仍有不同文件目录，受管写入互斥由同一事务库检查。
 
 旧版工作目录下的 `.keystone/keystone.sqlite` 不自动删除或搬走。在该工作目录的实际主会话中检查旧数据，读取工程数、活跃执行和冲突信息，再明确导入所选指纹；Agent 对应 `keystone_storage` 的 `inspect`/`import`。来源由可信会话工作目录决定，不能传任意 `sourcePath`。
 

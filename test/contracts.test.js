@@ -99,6 +99,8 @@ test('actors and paginated/detail queries reject ambiguous or unbounded inputs',
   assert.throws(() => validateQuery({ view: 'history', requirementId: 'r', offset: -1 }), code('INVALID_INPUT'));
   assert.throws(() => validateQuery({ view: 'artifact', requirementId: 'r' }), code('INVALID_INPUT'));
   validateQuery({ view: 'artifact', requirementId: 'r', artifactId: 'a' });
+  validateQuery({ view: 'events', requirementId: 'r' });
+  assert.throws(() => validateQuery({ view: 'events' }), code('INVALID_INPUT'));
 });
 
 test('the default five activities are immutable data, with only design optional', () => {

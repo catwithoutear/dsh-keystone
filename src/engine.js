@@ -369,6 +369,7 @@ export class KeystoneEngine {
     ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId });
     let result;
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
+    else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'context') result = { context: this.context(r, request.taskId, request.storyId) };
     else if (view === 'trace') result = { trace: this.trace(r, { offset, limit }) };
     else if (['artifact', 'attempt', 'report'].includes(view)) result = { [view]: entity(r, view, request[`${view}Id`]) };

@@ -88,7 +88,7 @@ function legacy(f, { name = 'workspace', ids = ['r_old'], mutate = () => {}, shi
     // Whitespace is deliberate evidence that raw JSON strings survive import unchanged.
     current.db.exec(`UPDATE history SET data = char(10) || data || '  '; UPDATE requests SET response = ' ' || response || char(10);
       UPDATE requirements SET data = ' ' || data || char(10);
-      DROP TABLE projects; DROP TABLE imports; PRAGMA user_version = 1;`);
+      DROP TABLE projects; DROP TABLE imports; DROP TABLE events; PRAGMA user_version = 1;`);
     if (shiftSeq) current.db.prepare('UPDATE history SET seq = seq + ?').run(shiftSeq);
   } finally { current.close(); }
   const db = new DatabaseSync(filename);
@@ -226,6 +226,11 @@ test('schema1 import preserves IDs/version/revision/raw history/raw receipts and
   const importedHistory = store.db.prepare("SELECT seq, requirement_id, revision, data FROM history WHERE requirement_id <> 'home_project' ORDER BY seq").all();
   assert.deepEqual(importedHistory.map(row => row.seq), [2, 3, 4, 5]);
   assert.deepEqual(importedHistory.map(({ seq, ...row }) => ({ ...row })), original.history.map(({ seq, ...row }) => row));
+  const importedEvents = store.db.prepare("SELECT requirement_id, revision, type, payload, actor, schema_version FROM events WHERE requirement_id <> 'home_project' ORDER BY seq").all();
+  assert.equal(importedEvents.length, original.history.length);
+  assert.ok(importedEvents.every(event => event.type === 'legacy.history' && event.schema_version === 0));
+  assert.deepEqual(importedEvents.map(event => event.payload), original.history.map(row => row.data));
+  assert.equal(store.events('a_old').total, 2);
   const importedRequests = store.db.prepare("SELECT session_id, request_id, hash, response, requirement_id, created_at FROM requests WHERE session_id = 'legacy-session' ORDER BY session_id, request_id").all();
   assert.deepEqual(importedRequests.map(row => ({ ...row })), original.requests);
   assert.deepEqual(store.importReceipt(source.root).data.historySeq, [[41, 2], [42, 3], [43, 4], [44, 5]]);

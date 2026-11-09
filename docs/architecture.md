@@ -1,6 +1,6 @@
 # Keystone 架构
 
-本文说明 Keystone 在 DSH 中的位置、Host 与 Client 的分工、数据落点、写入事务、原生执行路径与兼容探测。它只描述当前源码（0.4.2）的事实；能力矩阵与验证边界见[兼容性](compatibility.md)与[验证记录](verification.md)。
+本文说明 Keystone 在 DSH 中的位置、Host 与 Client 的分工、数据落点、写入事务、原生执行路径与兼容探测。它只描述当前源码（Phase A1）的事实；能力矩阵与验证边界见[兼容性](compatibility.md)与[验证记录](verification.md)。
 
 ## 一、插件在 DSH 中的位置
 
@@ -27,7 +27,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [index.js](../index.js) | 导出 `Config`、`inject` 与 `apply`；注册 `keystone` 命令、四个工具与 prompt 片段；卸载时反序 dispose 并关闭服务。 |
 | [src/service.js](../src/service.js) | `KeystoneService`：会话到工程入口的解析（`entryFor`）、actor 与权限（`assertRoot`/`isRootAgent`/`assertChildWrite`）、写入编排（`mutate`）、revision 等待（`wait`）、`command`。 |
 | [src/engine.js](../src/engine.js) | 业务事务内核：阶段、任务、尝试、成果、验证、汇报、检查点、问题、决定、工作区与集成的状态与准入规则；`mutate` 保持同步，便于在单个事务内完成。 |
-| [src/store.js](../src/store.js) | `SqliteStore`：schema 2 统一数据库、`transact`（CAS + 回执 + history）、目录索引、旧库快照导入的落库侧。 |
+| [src/store.js](../src/store.js) | `SqliteStore`：schema 3 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
 | [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：`spawn` 派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
 | [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
@@ -42,7 +42,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 ## 四、数据布局
 
 - 默认根目录 `<DSH_HOME>/keystone`；未设置 `DSH_HOME` 时 `~/.dsh/keystone`（[src/config.js](../src/config.js)）。
-- 统一数据库 `keystone.sqlite`（schema 2）保存全部工程事实、历史、回执与可信目录关联。
+- 统一数据库 `keystone.sqlite`（schema 3）保存全部工程事实、领域事件、历史、回执与可信目录关联。
 - 每个工程使用 `requirementId` 作为稳定 ID，文件目录为 `projects/<工程ID>`，原生执行全文写在该目录的 `outputs`。
 - 工程信息中分别显示工程 ID、执行工作目录、工程数据目录与统一数据库。**工作目录用于代码/Git/原生执行，不决定数据存储位置**；设置中的 HOME 路径为只读。
 - 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）保留原样，只能通过「检查旧数据」查看快照再显式导入；导入是快照副本，不是持续合并。源有受管执行、指纹已变化或目标 ID/请求冲突时整批拒绝。
@@ -55,8 +55,10 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 2. 读当前聚合体，执行授权检查（actor 类型、工程归属、Host 专属动作）。
 3. 若 `(session_id, request_id)` 已有回执且意图哈希相同，直接返回原回执；哈希不同返回 `IDEMPOTENCY_CONFLICT`。
 4. 校验 `expectedRevision`，不匹配返回 `STALE_REVISION`，不覆盖新版本。
-5. 同步执行 mutate，聚合体 `revision + 1` 后写回，并追加一条带 before/after 的 history。
+5. 同步执行 mutate，聚合体 `revision + 1` 后写回，并追加一条带 before/after 的 history 与一条领域事件。
 6. 保存回执，`COMMIT`；任何异常回滚。
+
+事件日志与 history 同事务写入；事件是后续洞察投影的事实来源，history 保留为迁移期审计投影。
 
 限制：请求 1 MiB、单段文本 64 KiB、聚合体总量 16 MiB、上下文 1 MiB、内联输出 32 KiB（[src/contracts.js](../src/contracts.js)）。因此 Agent 的正确用法是：先读当前 `revision`，写入时带 `expectedRevision` 与唯一 `requestId`；结果不明或重试沿用同一意图标识。
 
