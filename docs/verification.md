@@ -1,6 +1,6 @@
 # Keystone 验证记录
 
-本文先记录未发布的 Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
 
 ## Phase A1 事件日志（未发布）
 
@@ -15,6 +15,22 @@
 | 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
 | Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
 | 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
+
+## Phase B Insight UI（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | Phase A4 + 客户端构建管线 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **280 项通过，0 失败/取消/跳过**；`node scripts/build-client.mjs --check` 通过 |
+| 构建 | `client.src.js` + `@antv/g6 5.1.1` 经 esbuild 生成 `client.js`；运行时依赖 0，构建依赖只在 devDependencies |
+| 导航 | 新增 Insight 顶级页签：Dependencies / Traceability / Timeline |
+| 依赖图 | AntV G6 渲染 nodes/edges，拖动/缩放；渲染失败时保留边表回退 |
+| 追踪 | 表格显示 criterion、scope、coveredBy、current/result；覆盖来自 A3 relations |
+| 时间线 | DOM 列表显示当前 events 页，不含 before/after |
+| 受测归档 | `.cache/compat/1.0.0-b-bundle/keystone.tgz`，27 成员；SHA-256 见 `1.0.0-b-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md` |
+| Docker 门禁 | 同源 desktop 镜像；植入一个带 story/relation/criterion 的工程；Insight 页签、G6 canvas、追踪表、时间线实际渲染；exit 0 |
+| Docker 证据 | `.cache/compat/1.0.0-b-out/result.json`、`manifest.json`、`keystone-insight-dependencies.png`、`keystone-insight-traceability.png`、`keystone-insight-timeline.png` |
+| 未覆盖 | Mermaid 设计图（C）、CFD/燃尽/甘特、C4/UML/BPMN、对象级 ACL、真实模型端到端、窄屏/键盘完整走查 |
 
 ## Phase A4 insight 投影（未发布）
 

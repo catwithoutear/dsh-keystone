@@ -7,7 +7,7 @@
 | 项 | 要求 | 说明 |
 |---|---|---|
 | Node | `>=22.13.0` | 依赖内置 `node:sqlite`（`DatabaseSync`），更低版本会直接失败 |
-| 依赖安装 | 不需要 | 包无 runtime/dev 依赖；克隆后直接跑命令，不要新增依赖 |
+| 依赖安装 | 仅重建客户端 | 运行时零依赖；`npm install` 只为 `build:client` 安装 devDependencies（esbuild/G6） |
 | Docker | 可选 | 只有精确 desktop / 真实渲染验证需要；没有 Docker 时明确记录未验证 |
 | DSH profile | 可选 | 只有安装启用验证需要；安装会改动当前 profile 的全部会话 |
 | desktop app.asar | 可选 | 精确 desktop 门禁需要 `/opt/DeepSeek Harness/resources/app.asar` |
@@ -15,14 +15,15 @@
 ## 二、命令
 
 ```sh
-node scripts/check.mjs                 # 静态合同：17 入口/模块、双语键、颜色、icon、manifest
+node scripts/check.mjs                 # 静态合同：入口/模块、双语键、颜色、icon、manifest
+npm run build:client                   # 改 client.src.js 后重新生成 client.js
 node --test test/*.js                  # 全量测试（当前 280 项）
 npm run verify                         # check + test
 npm pack --dry-run --ignore-scripts    # 核对发行成员与 files 白名单
 ```
 
-- 没有构建步骤，也没有 `build`/`prepack` 脚本。`scripts/check.mjs` 明确断言这些钩子不存在（`:17`）；新增脚本前先读它。
-- `client.js` 是直接维护的浏览器产物：改它就要同步 `locale/en.json`、`locale/zh.json` 与内联消息表（`KEYSTONE_MESSAGES_START/END`）。check 会逐键比对三处，不一致直接失败。
+- 客户端有 `build:client` 构建步骤；不要新增 `prepack`/`prepare` 安装钩子。`scripts/check.mjs` 明确断言这些钩子不存在（`:17`）。
+- `client.js` 是生成物：改 `client.src.js`，同步 `locale/en.json`、`locale/zh.json` 与内联消息表（`KEYSTONE_MESSAGES_START/END`），再运行 `npm run build:client`。check 会校验 source hash 与逐键三处消息，不一致直接失败。
 - 界面颜色只能引用宿主主题变量，禁止颜色字面量（check `:41`）；禁止 import 私有 Harness UI 包（`:39`）；禁止 `document.body` 注入或 iframe 兜底（`:40`）。
 
 ## 三、测试布局
