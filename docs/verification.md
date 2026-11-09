@@ -1,6 +1,6 @@
 # Keystone 验证记录
 
-本文先记录未发布的 Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
 
 ## Phase A1 事件日志（未发布）
 
@@ -15,6 +15,21 @@
 | 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
 | Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
 | 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
+
+## Phase A4 insight 投影（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | Phase A3 + schema 5 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **280 项通过，0 失败/取消/跳过** |
+| 视图 | `query view=insight` 返回 `schemaVersion`、summary、status、graph、coverage、timeline；`limit/offset` 控制时间线页 |
+| 图 | 节点 requirement/story/stage/task/criterion；边为 active relations 加派生 `contains` |
+| 覆盖 | coverage 来自 `trace`；时间线来自 `events`，不读 before/after |
+| 只读 | 查询前后 requirement revision 不变，不写事件/history；工具输出截断 graph/coverage；timeline 保持当前页 |
+| 受测归档 | `.cache/compat/1.0.0-a4-bundle/keystone.tgz`，26 成员；SHA-256 见 `1.0.0-a4-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md` |
+| 精确 desktop Docker 门禁 | 同源镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`；离线安装无 exemption，面板/设置渲染，exit 0 |
+| Docker 证据 | `.cache/compat/1.0.0-a4-out/result.json`、`manifest.json`、`bundle.sha256`、截图 |
+| 未覆盖 | Insight UI/G6/时间线渲染（B）、设计图（C）、统计/权限（D）、真实模型端到端 |
 
 ## Phase A3 语义关系（未发布）
 
@@ -165,7 +180,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 278 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 280 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

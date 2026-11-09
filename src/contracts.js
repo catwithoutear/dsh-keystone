@@ -225,11 +225,11 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
 }

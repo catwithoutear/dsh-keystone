@@ -472,6 +472,32 @@ test('semantic relations are first-class and implements coverage appears in trac
   assert.deepEqual(after.coveredBy, []);
 });
 
+test('read-only insight projection exposes graph, coverage, status and timeline without state changes', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const criterion = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance');
+  f.run('add_relation', { kind: 'implements', fromType: 'story', fromId: story.id, toType: 'criterion',
+    toId: criterion.id, reason: 'Story covers criterion' });
+  const before = f.r().revision; const historyBefore = f.store.history(f.requirementId).total;
+  const eventsBefore = f.store.events(f.requirementId).total;
+  const insight = f.engine.query({ view: 'insight', requirementId: f.requirementId, limit: 2 }).result;
+  assert.equal(insight.schemaVersion, 1); assert.equal(insight.requirementId, f.requirementId);
+  assert.equal(insight.requirementRevision, before); assert.equal(typeof insight.generatedAt, 'string');
+  assert.ok(insight.graph.nodes.some(item => item.id === story.id && item.type === 'story'));
+  assert.ok(insight.graph.nodes.some(item => item.id === criterion.id && item.type === 'criterion'));
+  assert.ok(insight.graph.edges.some(edge => edge.kind === 'implements' && edge.from === story.id && edge.to === criterion.id));
+  assert.ok(insight.graph.edges.some(edge => edge.kind === 'contains'));
+  const covered = insight.coverage.find(row => row.criterionId === criterion.id);
+  assert.deepEqual(covered.coveredBy.map(item => item.id), [story.id]);
+  assert.equal(insight.timeline.length, 2); assert.equal(insight.summary.events.returned, 2);
+  assert.equal(insight.summary.events.hasMore, true); assert.equal(insight.summary.events.offset, 0);
+  assert.equal(insight.summary.events.limit, 2); assert.equal(insight.timeline[0].payload, undefined);
+  const next = f.engine.query({ view: 'insight', requirementId: f.requirementId, limit: 2, offset: 2 }).result;
+  assert.equal(next.summary.events.offset, 2); assert.notDeepEqual(next.timeline.map(event => event.seq), insight.timeline.map(event => event.seq));
+  assert.equal(insight.status.evidence.missing, insight.summary.criteria.total);
+  assert.equal(f.r().revision, before); assert.equal(f.store.history(f.requirementId).total, historyBefore);
+  assert.equal(f.store.events(f.requirementId).total, eventsBefore);
+});
+
 test('cancelled sources and removed criteria retire coverage relations', t => {
   const f = setup(t); const story = f.story('A'); f.shared(); const stage = f.stage('implementation', story.id); f.run('start_stage', { stageId: stage.id });
   const task = f.task(stage.id);

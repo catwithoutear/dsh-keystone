@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve } from 'node:path';
 import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
 import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
+import { buildInsight } from './insight.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
@@ -421,6 +422,12 @@ export class KeystoneEngine {
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
+    else if (view === 'insight') {
+      const requirement = this.store.get(requirementId);
+      const events = this.store.events(requirementId, { offset, limit });
+      result = buildInsight({ requirement, events, trace: this.trace(requirement, { offset: 0, limit: 100000 }),
+        relations: this.relations(requirement, { offset: 0, limit: 100000 }) });
+    }
     else if (view === 'context') result = { context: this.context(r, request.taskId, request.storyId) };
     else if (view === 'trace') result = { trace: this.trace(r, { offset, limit }) };
     else if (['artifact', 'attempt', 'report'].includes(view)) result = { [view]: entity(r, view, request[`${view}Id`]) };

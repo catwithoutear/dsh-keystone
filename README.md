@@ -51,7 +51,7 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 
 | 工具 | 职责 |
 |---|---|
-| `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件和可续页历史。 |
+| `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件、语义关系、只读 insight 投影和可续页历史。 |
 | `keystone_mutate` | 规划、登记成果和验证、验收任务、保存汇报与确定性推进。 |
 | `keystone_run` | 原生 `spawn` 派发、停止请求、实际运行核对和 revision 等待。 |
 | `keystone_storage` | 检查当前主会话工作目录的旧库，或按固定指纹显式导入 HOME，保留原件。 |
@@ -77,7 +77,7 @@ node scripts/check.mjs
 node --test test/*.js
 ```
 
-发行包包含 25 个成员，不包含测试、脚本、缓存或 `.changes`。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
+发行包包含 26 个成员，不包含测试、脚本、缓存或 `.changes`。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
 
 ## 仓库与流程
 

@@ -28,6 +28,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/service.js](../src/service.js) | `KeystoneService`：会话到工程入口的解析（`entryFor`）、actor 与权限（`assertRoot`/`isRootAgent`/`assertChildWrite`）、写入编排（`mutate`）、revision 等待（`wait`）、`command`。 |
 | [src/engine.js](../src/engine.js) | 业务事务内核：阶段、任务、尝试、成果、验证、汇报、检查点、问题、决定、工作区与集成的状态与准入规则；`mutate` 保持同步，便于在单个事务内完成。 |
 | [src/criteria.js](../src/criteria.js) | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
+| [src/insight.js](../src/insight.js) | 只读 insight view model：summary/status/graph/coverage/timeline。 |
 | [src/relations.js](../src/relations.js) | 语义关系、依赖投影迁移、覆盖关系与关系查询。 |
 | [src/store.js](../src/store.js) | `SqliteStore`：schema 5 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
@@ -61,6 +62,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 6. 保存回执，`COMMIT`；任何异常回滚。
 
 事件日志与 history 同事务写入；事件是后续洞察投影的事实来源，history 保留为迁移期审计投影。
+
+只读 `query view=insight` 在 requirement 上组装 summary/status/graph/coverage/timeline：图节点来自 requirement/story/stage/task/criterion，边来自 active relations 加派生 contains；coverage 来自 trace，timeline 来自 events 当前页。它不写状态、不产生事件。
 
 语义关系保存在 `relations`：`depends_on` 由 `add_dependency`、`add_task`、`update_task` 写入，Story/Task 的 `dependencies` 保留为读取投影；`implements` 表示 Story/Task 覆盖 requirement criterion；`references`/`contract_with`/`blocks`/`supersedes` 是通用语义边。关系只追加或退役，不物理删除。`trace` 在 criterion 行返回 `coveredBy`。
 

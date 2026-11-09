@@ -13,6 +13,10 @@ there is no npm publication.
   as the aggregate update. `keystone_query view=events` pages through events; the
   tool projection returns summaries instead of full before/after entities. The
   legacy `history` table remains as a migration-period audit projection.
+- A4 adds a read-only `query view=insight` projection: summary/status,
+  graph nodes/edges, coverage from `trace`, and a timeline page from `events`.
+  It does not write state or emit events; the tool projection byte-bounds graph and coverage and
+  keeps the current timeline page with clipped fields.
 - Schema 5 adds first-class semantic relations (`depends_on`, `implements`,
   `references`, `contract_with`, `blocks`, `supersedes`) with add/remove actions,
   relation queries, and Story/Task `implements` coverage surfaced in `trace`.

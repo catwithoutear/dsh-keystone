@@ -100,6 +100,7 @@ test('actors and paginated/detail queries reject ambiguous or unbounded inputs',
   assert.throws(() => validateQuery({ view: 'artifact', requirementId: 'r' }), code('INVALID_INPUT'));
   validateQuery({ view: 'artifact', requirementId: 'r', artifactId: 'a' });
   validateQuery({ view: 'events', requirementId: 'r' });
+  validateQuery({ view: 'insight', requirementId: 'r', limit: 10 });
   assert.throws(() => validateQuery({ view: 'events' }), code('INVALID_INPUT'));
 });
 

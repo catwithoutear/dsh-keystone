@@ -32,6 +32,7 @@ CHANGELOG.md          版本记录
 | `index.js` | `inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`；注册 `keystone` 命令、四个工具与 system prompt 片段（order 76）。 |
 | `src/service.js` | `KeystoneService`：会话→工程入口解析、actor 与权限、写入编排、revision 等待、`command`。 |
 | `src/engine.js` | 业务事务内核：阶段/任务/验收/交付状态机与准入规则，同步 mutate。 |
+| `src/insight.js` | 只读 insight view model（summary/status/graph/coverage/timeline）。 |
 | `src/relations.js` | 语义关系、依赖迁移、覆盖关系与关系查询支持。 |
 | `src/criteria.js` | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
 | `src/store.js` | `SqliteStore`：schema 5 统一数据库、CAS、回执、历史、领域事件、验收项与语义关系迁移。 |
@@ -64,6 +65,13 @@ CHANGELOG.md          版本记录
 - `history` 在迁移期保留为审计投影；新视图应读 `events`，不要继续把 before/after 当领域事件。
 - `query view=events` 分页读取事件；工具投影只返回摘要，不把 before/after 实体带进上下文。
 - 事件类型由 `src/events.js` 映射；A1 按命令映射；A3 已为 relation 增加 added/removed 事件，criterion 仍按命令映射。
+
+### Insight 是只读投影
+
+- `query view=insight` 返回 `schemaVersion`、summary、status、graph、coverage、timeline；不写状态、不产生事件。
+- `graph` 节点来自 requirement/story/stage/task/criterion；边来自 active relations 加派生的 `contains`。
+- `coverage` 来自 `trace`，`timeline` 来自 `events` 的当前页；`limit/offset` 只控制时间线页。
+- 工具输出会截断 graph/coverage，timeline 保持当前页并逐字段裁剪，并指向 requirement/relations/trace/events 详情查询。
 
 ### 语义关系是一等事实
 
@@ -139,8 +147,8 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 
 ### 验证与证据纪律
 
-- `node scripts/check.mjs`：16 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 278 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node scripts/check.mjs`：17 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
+- `node --test test/*.js`：当前 280 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 
