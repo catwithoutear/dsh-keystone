@@ -4,8 +4,9 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { ensure, KeystoneError } from './errors.js';
 import { LIMITS } from './contracts.js';
+import { EVENT_SCHEMA_VERSION, LEGACY_EVENT_SCHEMA_VERSION, eventPayload, eventType } from './events.js';
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts',
   artifact: 'artifacts', verification: 'verifications', report: 'reports', checkpoint: 'checkpoints',
   issue: 'issues', decision: 'decisions', workspace: 'workspaces', integration: 'integrations' };
@@ -100,6 +101,42 @@ export class SqliteStore {
         const actual = this.db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
         ensure(columns.length === actual.length && columns.every(c => actual.includes(c)), 'STORAGE_CORRUPT', 'Database tables do not match schema 2.', { table });
       }
+      if (version < 3) {
+        this.db.exec(`BEGIN IMMEDIATE;
+          CREATE TABLE events (seq INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT NOT NULL UNIQUE,
+            requirement_id TEXT NOT NULL REFERENCES requirements(id), revision INTEGER NOT NULL,
+            type TEXT NOT NULL, payload TEXT NOT NULL, actor TEXT NOT NULL,
+            occurred_at TEXT NOT NULL, recorded_at TEXT NOT NULL,
+            correlation_id TEXT, causation_id TEXT, idempotency_key TEXT, schema_version INTEGER NOT NULL);
+          CREATE INDEX events_requirement ON events(requirement_id, seq);
+          CREATE INDEX events_type ON events(type);
+          CREATE TRIGGER events_no_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;
+          CREATE TRIGGER events_no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;`);
+        try {
+          const insert = this.db.prepare(`INSERT INTO events (event_id, requirement_id, revision, type, payload, actor,
+            occurred_at, recorded_at, correlation_id, causation_id, idempotency_key, schema_version)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+          const recordedAt = new Date().toISOString();
+          for (const row of this.db.prepare('SELECT requirement_id, revision, data FROM history ORDER BY seq').iterate()) {
+            const data = parse(row.data, 'history event');
+            const history = data && typeof data === 'object' ? data : {};
+            insert.run(randomUUID(), row.requirement_id, row.revision, 'legacy.history', row.data,
+              JSON.stringify(history.actor ?? { kind: 'runtime', sessionId: 'legacy' }),
+              typeof history.at === 'string' ? history.at : recordedAt, recordedAt, null, null, null, LEGACY_EVENT_SCHEMA_VERSION);
+          }
+          this.db.exec('PRAGMA user_version = 3; COMMIT;');
+        } catch (cause) {
+          try { this.db.exec('ROLLBACK'); } catch { /* Preserve the migration failure. */ }
+          throw cause;
+        }
+      }
+      for (const [table, columns] of Object.entries({ events: ['seq', 'event_id', 'requirement_id', 'revision', 'type',
+        'payload', 'actor', 'occurred_at', 'recorded_at', 'correlation_id', 'causation_id', 'idempotency_key', 'schema_version'] })) {
+        const actual = this.db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+        ensure(columns.length === actual.length && columns.every(c => actual.includes(c)), 'STORAGE_CORRUPT', 'Database tables do not match schema 3.', { table });
+      }
+      this.db.exec(`CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;
+        CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;`);
       this.db.exec('PRAGMA journal_mode = WAL;');
     } catch (cause) {
       try { this.db?.close(); } catch { /* The original failure remains authoritative. */ }
@@ -227,9 +264,18 @@ export class SqliteStore {
       }
       const historySeq = [];
       const history = this.db.prepare('INSERT INTO history (requirement_id, revision, data) VALUES (?, ?, ?)');
+      const legacyEvent = this.db.prepare(`INSERT INTO events (event_id, requirement_id, revision, type, payload, actor,
+        occurred_at, recorded_at, correlation_id, causation_id, idempotency_key, schema_version)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      const importedAt = new Date().toISOString();
       for (const row of snapshot.history) {
         const result = history.run(row.requirement_id, row.revision, row.data);
         historySeq.push([row.seq, Number(result.lastInsertRowid)]);
+        const data = parse(row.data, 'history event');
+        const historyData = data && typeof data === 'object' ? data : {};
+        legacyEvent.run(randomUUID(), row.requirement_id, row.revision, 'legacy.history', row.data,
+          JSON.stringify(historyData.actor ?? { kind: 'runtime', sessionId: 'legacy' }),
+          typeof historyData.at === 'string' ? historyData.at : importedAt, importedAt, null, null, null, LEGACY_EVENT_SCHEMA_VERSION);
       }
       const request = this.db.prepare('INSERT INTO requests (session_id, request_id, hash, response, requirement_id, created_at) VALUES (?, ?, ?, ?, ?, ?)');
       for (const row of snapshot.requests) request.run(row.session_id, row.request_id, row.hash, row.response, row.requirement_id, row.created_at);
@@ -268,6 +314,20 @@ export class SqliteStore {
       .all(requirementId, limit, offset).map(row => ({ ...parse(row.data, 'history event'), seq: row.seq }));
     const hasMore = offset + history.length < total;
     return { history, total, hasMore, nextOffset: hasMore ? offset + history.length : null };
+  }
+
+  events(requirementId, { offset = 0, limit = 50 } = {}) {
+    this.assertOpen();
+    const total = this.db.prepare('SELECT count(*) AS count FROM events WHERE requirement_id = ?').get(requirementId).count;
+    const events = this.db.prepare(`SELECT seq, event_id, revision, type, payload, actor, occurred_at, recorded_at,
+      correlation_id, causation_id, idempotency_key, schema_version FROM events WHERE requirement_id = ? ORDER BY seq LIMIT ? OFFSET ?`)
+      .all(requirementId, limit, offset).map(row => ({ seq: row.seq, eventId: row.event_id, requirementId,
+        revision: row.revision, type: row.type, payload: parse(row.payload, 'event payload'),
+        actor: parse(row.actor, 'event actor'), occurredAt: row.occurred_at, recordedAt: row.recorded_at,
+        correlationId: row.correlation_id, causationId: row.causation_id, idempotencyKey: row.idempotency_key,
+        schemaVersion: row.schema_version }));
+    const hasMore = offset + events.length < total;
+    return { events, total, hasMore, nextOffset: hasMore ? offset + events.length : null };
   }
 
   /** Authorization always runs on CURRENT facts, including for a replay. */
@@ -315,6 +375,12 @@ export class SqliteStore {
         actor: structuredClone(actor), at: r.updatedAt, reason: request.data.reason ?? request.data.summary ?? null,
         entityType, entityId: entity.id, before: findEntity(before, entityType, entity.id), after: entity };
       this.db.prepare('INSERT INTO history (requirement_id, revision, data) VALUES (?, ?, ?)').run(r.id, r.revision, JSON.stringify(event));
+      const payload = eventPayload(request, entityType, entity, event.before);
+      this.db.prepare(`INSERT INTO events (event_id, requirement_id, revision, type, payload, actor,
+        occurred_at, recorded_at, correlation_id, causation_id, idempotency_key, schema_version)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(randomUUID(), r.id, r.revision, eventType(request.action, request.data),
+        JSON.stringify(payload), JSON.stringify(actor), r.updatedAt, new Date().toISOString(),
+        `${actor.sessionId}:${request.requestId}`, null, `${actor.sessionId}:${request.requestId}`, EVENT_SCHEMA_VERSION);
       const response = JSON.stringify(receipt);
       this.db.prepare('INSERT INTO requests (session_id, request_id, hash, response, requirement_id, created_at) VALUES (?, ?, ?, ?, ?, ?)')
         .run(actor.sessionId, request.requestId, hash, response, r.id, r.updatedAt);

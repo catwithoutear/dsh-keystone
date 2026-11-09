@@ -202,6 +202,27 @@ test('bounded tool output never reintroduces an Attempt input snapshot through e
   assert.equal(value.result.entity.inputContext.storyDirectory.length, 40, 'projection does not mutate stored facts');
 });
 
+test('event tool output stays bounded and omits full before/after payloads', async t => {
+  const f = await fixture(t);
+  const definitions = [];
+  registerTools({ tools: { register(value) { definitions.push(value); return () => {}; } } }, f.service);
+  const huge = 'x'.repeat(200000);
+  const value = { ok: true, requirementId: 'requirement-fixture', revision: 3,
+    result: { total: 1, hasMore: false, nextOffset: null, events: [{ seq: 1, eventId: 'event-1', revision: 3,
+      type: 'verification.recorded', actor: { kind: 'agent', sessionId: 'leader' },
+      occurredAt: '2026-01-01T00:00:00.000Z', recordedAt: '2026-01-01T00:00:00.000Z', correlationId: 'request-1',
+      payload: { action: 'record_verification', entityType: 'verification', entityId: 'verification-1',
+        reason: 'r'.repeat(200000), before: null, after: huge } }] } };
+  const text = definitions.find(item => item.name === 'keystone_query').output.render({ view: 'events' }, value)[0].text;
+  const rendered = JSON.parse(text);
+  assert.equal(rendered.bounded, true);
+  assert.ok(Buffer.byteLength(text) < 1024 * 32);
+  assert.equal(rendered.result.events[0].payload.reason.length, 256);
+  assert.equal(rendered.result.events[0].payload.reasonTruncated, true);
+  assert.equal(rendered.result.events[0].payload.hasAfter, true);
+  assert.equal(rendered.result.events[0].payload.after, undefined);
+});
+
 test('Service unload drains an already-admitted asynchronous mutation before closing SQLite', async t => {
   const f = await fixture(t);
   await f.create();

@@ -3,7 +3,7 @@ import { PUBLIC_ACTIONS } from './contracts.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，trace 查看验收覆盖（current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，trace 查看验收覆盖（current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
@@ -68,6 +68,25 @@ function toolRequest(type, args) {
 }
 
 function modelText(value) {
+  if (value.ok && Array.isArray(value.result?.events)) {
+    const page = value.result;
+    const clip = text => { const value = String(text ?? ''); return { text: value.slice(0, 256), truncated: value.length > 256 }; };
+    const short = (text, max = 256) => text == null ? null : String(text).slice(0, max);
+    const compact = page.events.map(event => {
+      const reason = event.payload?.reason;
+      const clipped = reason == null ? null : clip(reason);
+      return { seq: event.seq, eventId: short(event.eventId, 128), revision: event.revision,
+        type: short(event.type, 128), actor: { kind: event.actor?.kind, sessionId: short(event.actor?.sessionId) },
+        occurredAt: short(event.occurredAt, 64), recordedAt: short(event.recordedAt, 64), correlationId: short(event.correlationId),
+        causationId: short(event.causationId), idempotencyKey: short(event.idempotencyKey), schemaVersion: event.schemaVersion,
+        payload: { action: short(event.payload?.action, 128), entityType: short(event.payload?.entityType, 64), entityId: short(event.payload?.entityId),
+          reason: clipped?.text ?? null, reasonTruncated: clipped?.truncated ?? false,
+          hasBefore: Boolean(event.payload?.before), hasAfter: Boolean(event.payload?.after) } };
+    });
+    return JSON.stringify({ ok: true, requirementId: value.requirementId, revision: value.revision,
+      result: { ...page, events: compact },
+      bounded: true, note: '事件时间线只返回摘要；before/after 实体与超长 reason 不展开，避免把执行快照带进上下文。' }, null, 2);
+  }
   if (!value.ok || !value.result?.requirement) {
     const text = JSON.stringify(value, null, 2);
     if (!value.result?.requirements || Buffer.byteLength(text) <= 128 * 1024) return text;

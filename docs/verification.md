@@ -1,6 +1,20 @@
 # Keystone 验证记录
 
-本文先记录 1.0.0 的工程方法实现与 Docker 门禁，再保留 0.4.2 的 desktop 兼容与崩溃定位证据。
+本文先记录未发布的 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+
+## Phase A1 事件日志（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | 1.0.0 工作树，schema 3 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **265 项通过，0 失败/取消/跳过** |
+| 事件日志 | 每次事务在同事务写入 `events`；字段含 eventId/revision/type/payload/actor/occurredAt/recordedAt/correlationId/idempotencyKey/schemaVersion |
+| 查询 | `keystone_query view=events` 分页；工具输出只返回摘要，不带 before/after 实体 |
+| 迁移 | schema 2 → 3 从 history 回填 `legacy.history` 事件；schema 1 旧库仍只走显式导入 |
+| 受测归档 | `.cache/compat/1.0.0-a1-bundle/keystone.tgz`，23 成员；SHA-256 见 `1.0.0-a1-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md`（避免文档自指） |
+| 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
+| Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
+| 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
 
 ## 1.0.0 工程方法验证（2026-11-06）
 
@@ -118,7 +132,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 257 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 265 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

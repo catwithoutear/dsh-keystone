@@ -7,7 +7,12 @@ there is no npm publication.
 
 ## [Unreleased]
 
-No unreleased changes yet.
+### Added
+
+- Schema 3 adds an append-only domain event journal written in the same transaction
+  as the aggregate update. `keystone_query view=events` pages through events; the
+  tool projection returns summaries instead of full before/after entities. The
+  legacy `history` table remains as a migration-period audit projection.
 
 ## [1.0.0] - 2026-11-06
 

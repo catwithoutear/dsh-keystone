@@ -50,7 +50,7 @@ desktop 的 `@deepseek-ai/dsh-desktop-runtime` 版本号是 0.2.2-rc.1，但 `ds
 
 - 隔离 Docker 中，容器内 dsh 与 desktop 同源：离线安装 0.4.2 无 exemption 成功，门禁接受 0.2.2-rc.1，面板与设置页可渲染，无 `TypeError` 或 `INFRASTRUCTURE_ERROR`。
 - 精确 desktop 运行时（Electron-as-Node + 独立 `DSH_HOME` + 既有 UI 夹具数据库）：工程列表、概览、工作、交付、记录、设置页均打开过；截图保存列表、概览、记录、设置四个页面（工作/交付页未截图）。
-- 静态检查与单元测试：13 个入口/模块、双语键、locale 与消息表一致、无颜色字面量、manifest/图标；257 项测试通过。
+- 静态检查与单元测试：14 个入口/模块、双语键、locale 与消息表一致、无颜色字面量、manifest/图标；265 项测试通过。
 
 **未验证或有限**：
 

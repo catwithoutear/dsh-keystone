@@ -274,6 +274,14 @@ test('verification records its basis; user acceptance cannot be claimed by an ag
   assert.equal(accepted.author.kind, 'user');
 });
 
+test('query view=events exposes the domain event journal', t => {
+  const f = setup(t); f.story('A');
+  const page = f.engine.query({ view: 'events', requirementId: f.requirementId }).result;
+  assert.equal(page.total, 2); assert.equal(page.events[0].type, 'requirement.created');
+  assert.equal(page.events[1].type, 'story.added'); assert.equal(page.events[1].payload.after.title, 'A');
+  assert.ok(page.events.every(event => event.actor.sessionId === 'leader'));
+});
+
 test('verification changes evidenceVersion, not contentVersion, and stale confirmation cannot unlock new evidence', t => {
   const f = setup(t, { mode: 'every_stage' }); const story = f.story('A'); f.shared();
   const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id }); f.artifact(s.id);

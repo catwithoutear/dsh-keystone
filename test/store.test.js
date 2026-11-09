@@ -27,7 +27,7 @@ function fixture(t) {
   return join(directory, 'facts.sqlite');
 }
 
-test('SQLite schema 2 facts, original receipts and append-only history survive close/reopen', t => {
+test('SQLite schema 3 facts, original receipts, history and events survive close/reopen', t => {
   const filename = fixture(t);
   let store = new SqliteStore(filename);
   const created = create(store);
@@ -41,8 +41,85 @@ test('SQLite schema 2 facts, original receipts and append-only history survive c
   const replay = store.transact({ action: 'create_requirement', requestId: 'create', data: {} }, actor, () => {}, () => { throw new Error('must not repeat'); });
   assert.deepEqual(replay, created);
   assert.equal(store.get('r').revision, 2);
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 2);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 3);
   assert.equal(store.db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
+});
+
+test('domain events capture revision, actor, correlation and payload without replay duplication', t => {
+  const filename = fixture(t);
+  let store = new SqliteStore(filename);
+  const created = create(store);
+  const updated = store.transact(request({ reason: 'Saved intentionally' }), actor, () => {}, r => { r.title = 'Saved'; return { requirement: r }; });
+  const page = store.events('r');
+  assert.equal(page.total, 2); assert.equal(page.events.length, 2); assert.equal(page.hasMore, false);
+  const first = page.events[0], second = page.events[1];
+  assert.equal(first.type, 'requirement.created'); assert.equal(first.revision, created.revision);
+  assert.equal(first.payload.entityType, 'requirement'); assert.equal(first.payload.before, null);
+  assert.equal(first.payload.after.id, 'r'); assert.equal(first.correlationId, 'leader:create');
+  assert.equal(first.idempotencyKey, 'leader:create'); assert.equal(first.schemaVersion, 1);
+  assert.deepEqual(first.actor, actor); assert.equal(typeof first.occurredAt, 'string'); assert.equal(typeof first.recordedAt, 'string');
+  assert.equal(second.type, 'requirement.updated'); assert.equal(second.revision, updated.revision);
+  assert.equal(second.payload.reason, 'Saved intentionally'); assert.equal(second.payload.after.title, 'Saved');
+  const replay = store.transact({ action: 'create_requirement', requestId: 'create', data: {} }, actor, () => {}, () => { throw new Error('must not repeat'); });
+  assert.deepEqual(replay, created); assert.equal(store.events('r').total, 2);
+  store.close();
+  store = new SqliteStore(filename); t.after(() => store.close());
+  assert.equal(store.events('r').total, 2); assert.equal(store.events('r', { limit: 1 }).hasMore, true);
+});
+
+test('schema 2 migrates history into legacy events without losing raw history', t => {
+  const filename = fixture(t);
+  let store = new SqliteStore(filename);
+  create(store);
+  store.transact(request(), actor, () => {}, r => ({ requirement: r }));
+  const originalHistory = store.history('r').history;
+  store.close();
+  let raw = new DatabaseSync(filename);
+  raw.exec('DROP TABLE events; PRAGMA user_version = 2;');
+  raw.close();
+  store = new SqliteStore(filename); t.after(() => store.close());
+  const page = store.events('r');
+  assert.equal(store.history('r').total, 2); assert.equal(page.total, 2);
+  assert.ok(page.events.every(event => event.type === 'legacy.history' && event.schemaVersion === 0));
+  assert.equal(page.events[0].payload.action, 'create_requirement');
+  assert.deepEqual(page.events.map(event => event.payload), originalHistory.map(({ seq, ...event }) => event));
+  assert.deepEqual(page.events.map(event => event.occurredAt), originalHistory.map(event => event.at));
+  assert.deepEqual(page.events[0].actor, actor);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 3);
+  store.close(); store = new SqliteStore(filename); t.after(() => store.close());
+  assert.equal(store.events('r').total, 2, 'reopening does not duplicate legacy events');
+  assert.throws(() => store.db.exec("UPDATE events SET type = 'changed'"), /append-only/);
+  assert.throws(() => store.db.exec('DELETE FROM events'), /append-only/);
+});
+
+test('event insertion failure rolls back aggregate, history and receipt atomically', t => {
+  const store = new SqliteStore(':memory:'); t.after(() => store.close()); create(store);
+  store.db.exec("CREATE TEMP TRIGGER fail_event BEFORE INSERT ON events BEGIN SELECT RAISE(ROLLBACK, 'event insertion failed'); END;");
+  assert.throws(() => store.transact(request(), actor, () => {}, r => ({ requirement: r })), /event insertion failed/);
+  assert.equal(store.get('r').revision, 1); assert.equal(store.history('r').total, 1);
+  assert.equal(store.events('r').total, 1); assert.equal(store.db.prepare('SELECT count(*) AS n FROM requests').get().n, 1);
+});
+
+test('replay, CAS and probeOnly never append events', t => {
+  const store = new SqliteStore(':memory:'); t.after(() => store.close()); create(store);
+  store.transact(request(), actor, () => {}, r => ({ requirement: r }));
+  const replay = store.transact({ action: 'create_requirement', requestId: 'create', data: {} }, actor, () => {}, () => { throw new Error('must not repeat'); });
+  assert.equal(replay.revision, 1); assert.equal(store.events('r').total, 2);
+  assert.throws(() => store.transact(request({}, { expectedRevision: 1, requestId: 'stale' }), actor, () => {}, r => ({ requirement: r })), code('STALE_REVISION'));
+  assert.equal(store.events('r').total, 2);
+  assert.equal(store.transact(request({}, { requestId: 'probe', expectedRevision: 2 }), actor, () => {}, () => {}, { probeOnly: true }), null);
+  assert.equal(store.events('r').total, 2);
+});
+
+test('a null legacy history row migrates with the legacy actor fallback', t => {
+  const filename = fixture(t);
+  let store = new SqliteStore(filename); create(store); store.close();
+  let raw = new DatabaseSync(filename);
+  raw.exec("UPDATE history SET data = 'null' WHERE seq = 1; DROP TABLE events; PRAGMA user_version = 2;");
+  raw.close();
+  store = new SqliteStore(filename); t.after(() => store.close());
+  assert.equal(store.events('r').total, 1);
+  assert.deepEqual(store.events('r').events[0].actor, { kind: 'runtime', sessionId: 'legacy' });
 });
 
 test('CAS rejects a second connection without silent overwrite or a failure receipt', t => {
@@ -105,9 +182,9 @@ test('overview and history pagination declare total, continuation and end of dat
 
 test('newer schemas, unversioned nonempty databases and malformed stored facts are never reset', t => {
   const filename = fixture(t);
-  let db = new DatabaseSync(filename); db.exec('PRAGMA user_version=3'); db.close();
+  let db = new DatabaseSync(filename); db.exec('PRAGMA user_version=4'); db.close();
   assert.throws(() => new SqliteStore(filename), code('STORAGE_VERSION'));
-  db = new DatabaseSync(filename); assert.equal(db.prepare('PRAGMA user_version').get().user_version, 3); db.exec('PRAGMA user_version=0; CREATE TABLE foreign_data(value TEXT)'); db.close();
+  db = new DatabaseSync(filename); assert.equal(db.prepare('PRAGMA user_version').get().user_version, 4); db.exec('PRAGMA user_version=0; CREATE TABLE foreign_data(value TEXT)'); db.close();
   assert.throws(() => new SqliteStore(filename), code('STORAGE_CORRUPT'));
   const other = join(resolve(filename, '..'), 'invalid.sqlite');
   const store = new SqliteStore(other); create(store); store.db.prepare('UPDATE requirements SET data = ? WHERE id = ?').run('{bad json', 'r'); store.close();
