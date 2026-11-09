@@ -11,6 +11,9 @@ const array = (items, minItems = 0) => ({ type: 'array', items, minItems });
 const texts = array(text);
 const ids = { ...array(id), uniqueItems: true };
 const enumeration = (...values) => ({ type: 'string', enum: values });
+const relationKinds = enumeration('implements', 'references', 'contract_with', 'blocks', 'supersedes');
+const relationTypes = enumeration('requirement', 'story', 'task', 'criterion', 'verification');
+const relationQueryKinds = enumeration('depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes');
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
 const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record');
@@ -48,6 +51,10 @@ define('update_story', 'Change a Story baseline with a reason; actual dependents
 define('add_dependency', 'Add an acyclic Story milestone or accepted-task prerequisite.', {
   kind: enumeration('story', 'task'), fromId: id, toId: id, stageKey: id,
 }, ['kind', 'fromId', 'toId']);
+define('add_relation', 'Add a typed semantic relation; coverage uses implements from Story/Task to a requirement criterion.', {
+  kind: relationKinds, fromType: relationTypes, fromId: id, toType: relationTypes, toId: id, reason: text,
+}, ['kind', 'fromType', 'fromId', 'toType', 'toId', 'reason']);
+define('remove_relation', 'Retire a semantic relation without deleting its record.', { relationId: id, reason: text }, ['relationId', 'reason']);
 define('add_task', 'Plan a single-owner task with explicit inputs, outputs and boundaries.', {
   ...taskFieldsCore, stageId: id, storyId: id,
 }, [...scopeRequired, 'stageId', 'inputs', 'outputs', 'assignee']);
@@ -218,10 +225,11 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
+    kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
 }

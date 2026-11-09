@@ -20,9 +20,9 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 
 ## Current Phase
 
-- Phase: A2 验收项身份完成；独立复审 SHIP，Docker 同源门禁通过。
+- Phase: A3 语义关系完成；独立复审 SHIP，Docker 同源门禁通过。
 - Owner: lead。
-- Next checkpoint: A2 合入后做 A3 语义关系与覆盖。
+- Next checkpoint: A3 合入后做 A4 insight 只读投影。
 
 ## Roadmap
 
@@ -30,11 +30,17 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 |---|---|---|
 | A1 | 领域事件日志、schema 3、事件查询、历史兼容投影 | 完成待复审 |
 | A2 | Criterion/Check/StageRun 稳定身份与覆盖关系 | 复审 SHIP（覆盖关系归 A3） |
-| A3 | 语义关系一等记录，依赖迁移 | 待开始 |
+| A3 | 语义关系一等记录，依赖迁移 | 复审 SHIP |
 | A4 | `insight` 只读投影与 view model | 待开始 |
 | B | 构建管线、G6 依赖图、追踪、时间线、Insight 页签 | 待开始 |
 | C | Delivery > Design：Mermaid 源 + 预渲染 + 评审/基线 | 待开始 |
 | D | CFD/燃尽/甘特、C4/UML/BPMN、对象级权限、外部同步 | 待开始 |
+
+## A3 Evidence
+
+- 归档：`dist/dsh-keystone-1.0.0.tgz`，25 成员，SHA-256 `91b9cad98025e0d1fbadf9108a1504eb63a3b4b2c6f0fef15eec3d11be5ced11`。
+- Docker：`dsh-keystone-verify:0.2.2-rc.1-desktop`，exit 0；`installWithoutExemption`/`bundleSelected`/`panelOpened`/`settingsRendered` 通过；证据 `.cache/compat/1.0.0-a3-out/`。
+- 复审：2 轮；最终 SHIP，遗留 P3 已尽量收口。
 
 ## A2 Evidence
 

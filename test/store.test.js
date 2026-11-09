@@ -28,7 +28,7 @@ function fixture(t) {
   return join(directory, 'facts.sqlite');
 }
 
-test('SQLite schema 4 facts, original receipts, history and events survive close/reopen', t => {
+test('SQLite schema 5 facts, original receipts, history and events survive close/reopen', t => {
   const filename = fixture(t);
   let store = new SqliteStore(filename);
   const created = create(store);
@@ -42,7 +42,7 @@ test('SQLite schema 4 facts, original receipts, history and events survive close
   const replay = store.transact({ action: 'create_requirement', requestId: 'create', data: {} }, actor, () => {}, () => { throw new Error('must not repeat'); });
   assert.deepEqual(replay, created);
   assert.equal(store.get('r').revision, 2);
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 4);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 5);
   assert.equal(store.db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
 });
 
@@ -86,7 +86,7 @@ test('schema 2 migrates history into legacy events without losing raw history', 
   assert.deepEqual(page.events.map(event => event.payload), originalHistory.map(({ seq, ...event }) => event));
   assert.deepEqual(page.events.map(event => event.occurredAt), originalHistory.map(event => event.at));
   assert.deepEqual(page.events[0].actor, actor);
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 4);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 5);
   store.close(); store = new SqliteStore(filename); t.after(() => store.close());
   assert.equal(store.events('r').total, 2, 'reopening does not duplicate legacy events');
   assert.throws(() => store.db.exec("UPDATE events SET type = 'changed'"), /append-only/);
@@ -123,7 +123,7 @@ test('a null legacy history row migrates with the legacy actor fallback', t => {
   assert.deepEqual(store.events('r').events[0].actor, { kind: 'runtime', sessionId: 'legacy' });
 });
 
-test('schema 3 aggregates gain stable criteria when schema 4 migrates', t => {
+test('schema 3 aggregates gain stable criteria when schema 5 migrates', t => {
   const filename = fixture(t);
   let store = new SqliteStore(filename); create(store); store.close();
   let raw = new DatabaseSync(filename);
@@ -134,7 +134,7 @@ test('schema 3 aggregates gain stable criteria when schema 4 migrates', t => {
   assert.equal(requirement.criteria.length, 1);
   assert.equal(requirement.criteria[0].text, 'baseline');
   assert.equal(requirement.criteria[0].ownerType, 'requirement');
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 4);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 5);
 });
 
 test('schema 3 migration backfills criteria and StageRun metadata from engine-created facts', t => {
@@ -162,6 +162,33 @@ test('schema 3 migration backfills criteria and StageRun metadata from engine-cr
     && Array.isArray(stage.checkDefinitions)));
 });
 
+test('schema 4 dependency projections migrate into first-class relations', t => {
+  const filename = fixture(t);
+  let store = new SqliteStore(filename);
+  const engine = new KeystoneEngine(store);
+  const created = engine.execute({ action: 'create_requirement', requestId: 'create-rel', data: { title: 'Relations', goal: 'Goal',
+    scope: 'Scope', nonGoals: [], acceptance: ['Relations work'], qualityChecks: [],
+    policy: { mode: 'autonomous', checkpoints: [] }, delivery: { kind: 'documents', target: 'Relations' } } }, actor);
+  const story = (title, requestId) => engine.execute({ action: 'add_story', requirementId: created.requirementId, requestId,
+    expectedRevision: engine.query({ view: 'requirement', requirementId: created.requirementId }).result.requirement.revision,
+    data: { title, goal: 'Goal', scope: 'Scope', nonGoals: [], acceptance: [`${title} works`], qualityChecks: [], required: true } }, actor).result.entity;
+  const a = story('A', 'story-a'), b = story('B', 'story-b');
+  engine.execute({ action: 'add_dependency', requirementId: created.requirementId, requestId: 'dep',
+    expectedRevision: engine.query({ view: 'requirement', requirementId: created.requirementId }).result.requirement.revision,
+    data: { kind: 'story', fromId: b.id, toId: a.id } }, actor);
+  store.close();
+  let raw = new DatabaseSync(filename);
+  const row = raw.prepare('SELECT data FROM requirements WHERE id = ?').get(created.requirementId);
+  const requirement = JSON.parse(row.data); delete requirement.relations;
+  raw.prepare('UPDATE requirements SET data = ? WHERE id = ?').run(JSON.stringify(requirement), created.requirementId);
+  raw.exec('PRAGMA user_version = 4;'); raw.close();
+  store = new SqliteStore(filename); t.after(() => store.close());
+  const migrated = store.get(created.requirementId);
+  assert.equal(migrated.relations.length, 1);
+  assert.equal(migrated.relations[0].kind, 'depends_on'); assert.equal(migrated.relations[0].fromId, b.id);
+  assert.equal(migrated.relations[0].toId, a.id); assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 5);
+});
+
 test('schema 3 duplicate legacy criterion text migrates without bricking the database', t => {
   const filename = fixture(t);
   let store = new SqliteStore(filename);
@@ -180,7 +207,7 @@ test('schema 3 duplicate legacy criterion text migrates without bricking the dat
   const criteria = store.get('r').criteria.filter(item => item.ownerType === 'requirement' && item.kind === 'acceptance');
   assert.equal(criteria.length, 2); assert.deepEqual(criteria.map(item => item.text), ['duplicate', 'duplicate']);
   assert.equal(store.get('r').verifications[0].criterionId, criteria[0].id);
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 4);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 5);
 });
 
 test('CAS rejects a second connection without silent overwrite or a failure receipt', t => {
@@ -243,9 +270,9 @@ test('overview and history pagination declare total, continuation and end of dat
 
 test('newer schemas, unversioned nonempty databases and malformed stored facts are never reset', t => {
   const filename = fixture(t);
-  let db = new DatabaseSync(filename); db.exec('PRAGMA user_version=5'); db.close();
+  let db = new DatabaseSync(filename); db.exec('PRAGMA user_version=6'); db.close();
   assert.throws(() => new SqliteStore(filename), code('STORAGE_VERSION'));
-  db = new DatabaseSync(filename); assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5); db.exec('PRAGMA user_version=0; CREATE TABLE foreign_data(value TEXT)'); db.close();
+  db = new DatabaseSync(filename); assert.equal(db.prepare('PRAGMA user_version').get().user_version, 6); db.exec('PRAGMA user_version=0; CREATE TABLE foreign_data(value TEXT)'); db.close();
   assert.throws(() => new SqliteStore(filename), code('STORAGE_CORRUPT'));
   const other = join(resolve(filename, '..'), 'invalid.sqlite');
   const store = new SqliteStore(other); create(store); store.db.prepare('UPDATE requirements SET data = ? WHERE id = ?').run('{bad json', 'r'); store.close();

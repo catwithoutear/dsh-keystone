@@ -15,8 +15,8 @@
 ## 二、命令
 
 ```sh
-node scripts/check.mjs                 # 静态合同：15 入口/模块、双语键、颜色、icon、manifest
-node --test test/*.js                  # 全量测试（当前 273 项）
+node scripts/check.mjs                 # 静态合同：16 入口/模块、双语键、颜色、icon、manifest
+node --test test/*.js                  # 全量测试（当前 278 项）
 npm run verify                         # check + test
 npm pack --dry-run --ignore-scripts    # 核对发行成员与 files 白名单
 ```

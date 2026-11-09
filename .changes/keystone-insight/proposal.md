@@ -14,7 +14,7 @@ description: "以事件日志为事实层，分阶段接入身份、关系与只
 
 - A1：schema 3 增加 `events` 表；每次事务写领域事件；`query view=events` 分页读取；history 保留为迁移期投影。
 - A2：Criterion/Check/StageRun 稳定身份；验收项对象化；覆盖关系。
-- A3：语义关系记录（depends_on/verifies/implements/supersedes/contract_with/references/blocks）；包含关系保留所有权。
+- A3：语义关系记录（depends_on/implements/references/contract_with/blocks/supersedes）；包含关系保留所有权。
 - A4：只读 `insight` 投影与 view model。
 - B：构建管线 + G6 + 三个视图；C：设计图中心；D：统计/权限。
 

@@ -122,3 +122,11 @@ test('custom templates reject duplicates, dangling prerequisites and cycles', ()
   template.stages[0].dependsOn = ['delivery'];
   assert.throws(() => normalizeTemplate(template), code('CYCLE'));
 });
+
+test('relation actions and relation query filters are accepted', () => {
+  validateExecute({ ...base(), action: 'add_relation', data: { kind: 'implements', fromType: 'story', fromId: 's',
+    toType: 'criterion', toId: 'c', reason: 'Covers the requirement criterion' } });
+  validateExecute({ ...base(), action: 'remove_relation', data: { relationId: 'relation-1', reason: 'Coverage moved' } });
+  validateQuery({ view: 'relations', requirementId: 'req', kind: 'implements', fromType: 'story', toType: 'criterion' });
+  validateQuery({ view: 'relations', requirementId: 'req', kind: 'depends_on' });
+});

@@ -23,17 +23,19 @@ description: "Phase A1 事件日志任务清单"
 - [x] schema 4 回填 criteria，StageRun 定义元数据
 - [ ] 覆盖关系（归 A3 语义关系）
 
-### A3 关系（后续）
+### A3 关系
 
-- [ ] 语义边记录
-- [ ] 依赖迁移与环校验
-- [ ] 图投影
+- [x] 语义边记录（depends_on/implements/references/contract_with/blocks/supersedes）
+- [x] 依赖迁移与环校验（关系为图算法来源，字段为投影）
+- [x] 覆盖关系与 trace coveredBy
+- [x] relation 查询/添加/退役
 
 ## 2. Validation
 
 - [x] `node scripts/check.mjs`
-- [x] `node --test test/*.js`（273 项）
+- [x] `node --test test/*.js`（278 项）
 - [x] 事件/迁移/幂等测试
 - [x] A1 独立复审（r02 SHIP，P3 已处置）
-- [x] A2 独立复审（4 轮；最终 SHIP，遗留 P3 已尽量收口）
+- [x] A2 独立复审（4 轮；最终 SHIP）
+- [x] A3 独立复审（2 轮；最终 SHIP）
 - [x] 最终归档 Docker 门禁（23 成员，SHA `4c77ddd8f3438ff093e3d4a89715a677964d94ca000e3db177aea5c13f9755e2`）

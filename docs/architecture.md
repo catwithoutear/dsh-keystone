@@ -28,7 +28,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/service.js](../src/service.js) | `KeystoneService`：会话到工程入口的解析（`entryFor`）、actor 与权限（`assertRoot`/`isRootAgent`/`assertChildWrite`）、写入编排（`mutate`）、revision 等待（`wait`）、`command`。 |
 | [src/engine.js](../src/engine.js) | 业务事务内核：阶段、任务、尝试、成果、验证、汇报、检查点、问题、决定、工作区与集成的状态与准入规则；`mutate` 保持同步，便于在单个事务内完成。 |
 | [src/criteria.js](../src/criteria.js) | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
-| [src/store.js](../src/store.js) | `SqliteStore`：schema 4 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
+| [src/relations.js](../src/relations.js) | 语义关系、依赖投影迁移、覆盖关系与关系查询。 |
+| [src/store.js](../src/store.js) | `SqliteStore`：schema 5 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
 | [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：`spawn` 派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
 | [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
@@ -43,7 +44,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 ## 四、数据布局
 
 - 默认根目录 `<DSH_HOME>/keystone`；未设置 `DSH_HOME` 时 `~/.dsh/keystone`（[src/config.js](../src/config.js)）。
-- 统一数据库 `keystone.sqlite`（schema 4）保存全部工程事实、领域事件、历史、回执、可信目录关联与验收项。
+- 统一数据库 `keystone.sqlite`（schema 5）保存全部工程事实、领域事件、历史、回执、可信目录关联、验收项与语义关系。
 - 每个工程使用 `requirementId` 作为稳定 ID，文件目录为 `projects/<工程ID>`，原生执行全文写在该目录的 `outputs`。
 - 工程信息中分别显示工程 ID、执行工作目录、工程数据目录与统一数据库。**工作目录用于代码/Git/原生执行，不决定数据存储位置**；设置中的 HOME 路径为只读。
 - 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）保留原样，只能通过「检查旧数据」查看快照再显式导入；导入是快照副本，不是持续合并。源有受管执行、指纹已变化或目标 ID/请求冲突时整批拒绝。
@@ -60,6 +61,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 6. 保存回执，`COMMIT`；任何异常回滚。
 
 事件日志与 history 同事务写入；事件是后续洞察投影的事实来源，history 保留为迁移期审计投影。
+
+语义关系保存在 `relations`：`depends_on` 由 `add_dependency`、`add_task`、`update_task` 写入，Story/Task 的 `dependencies` 保留为读取投影；`implements` 表示 Story/Task 覆盖 requirement criterion；`references`/`contract_with`/`blocks`/`supersedes` 是通用语义边。关系只追加或退役，不物理删除。`trace` 在 criterion 行返回 `coveredBy`。
 
 验收项（Criterion）保存在聚合的 `criteria` 中，归属 requirement/story/task，带独立 id、revision 和 active/removed 状态。文本数组是编辑投影；改名时由 `acceptanceIds`/`qualityCheckIds` 保留 id 并递增 revision。验证与 `trace` 使用 criterion id + revision，不再按文本匹配。阶段记录同时保存 `definitionKey`/`templateVersion`/`checkDefinitions`，区分 StageDefinition 与一次 StageRun。
 
