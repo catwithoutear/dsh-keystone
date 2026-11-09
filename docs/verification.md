@@ -1,6 +1,6 @@
 # Keystone 验证记录
 
-本文先记录未发布的 Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
 
 ## Phase A1 事件日志（未发布）
 
@@ -15,6 +15,21 @@
 | 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
 | Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
 | 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
+
+## Phase A3 语义关系（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | Phase A2 + schema 5 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **278 项通过，0 失败/取消/跳过** |
+| 关系 | `depends_on`/`implements`/`references`/`contract_with`/`blocks`/`supersedes`，带 id、from/to、condition、status、revision |
+| 依赖 | `add_dependency` 写关系并同步 Story/Task `dependencies` 投影；图算法读关系；schema 4 旧数据迁移出 `depends_on` |
+| 覆盖 | `implements` 从 Story/Task 指向 requirement criterion；`trace` 行返回 `coveredBy`；`remove_relation` 只退役 |
+| 查询 | `query view=relations` 分页并按 kind/fromType/toType 过滤 |
+| 受测归档 | `.cache/compat/1.0.0-a3-bundle/keystone.tgz`，25 成员；SHA-256 见 `1.0.0-a3-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md` |
+| 精确 desktop Docker 门禁 | 同源镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`；离线安装无 exemption，面板/设置渲染，exit 0 |
+| Docker 证据 | `.cache/compat/1.0.0-a3-out/result.json`、`manifest.json`、`bundle.sha256`、截图 |
+| 未覆盖 | Insight UI/G6（B）、设计图（C）、统计/权限（D）、真实模型端到端 |
 
 ## Phase A2 验收项身份（未发布）
 
@@ -150,7 +165,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 273 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 278 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

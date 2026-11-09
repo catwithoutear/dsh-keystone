@@ -3,9 +3,12 @@ import { PUBLIC_ACTIONS } from './contracts.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
+    kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
+    fromType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
+    toType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
     offset: { type: 'integer', minimum: 0, description: '续页偏移，从上次 nextOffset 继续。' },
     limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
@@ -53,7 +56,7 @@ export const RUN_PARAMETERS = {
 function toolRequest(type, args) {
   const request = { ...args, type };
   if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
-  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action']
+  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType']
     : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId'] : type === 'run' && args.action === 'wait' ? ['requestId'] : [];
   for (const key of optionalIds) if (request[key] === '') delete request[key];
   if (type === 'mutate' && args.action === 'create_requirement' && request.expectedRevision === 1) delete request.expectedRevision;
@@ -68,6 +71,17 @@ function toolRequest(type, args) {
 }
 
 function modelText(value) {
+  if (value.ok && Array.isArray(value.result?.relations)) {
+    const page = value.result;
+    const short = (text, max = 256) => text == null ? null : String(text).slice(0, max);
+    const compact = page.relations.slice(0, 100).map(relation => ({ id: relation.id, kind: relation.kind,
+      from: { type: relation.from?.type, id: short(relation.from?.id), title: short(relation.from?.title) },
+      to: { type: relation.to?.type, id: short(relation.to?.id), title: short(relation.to?.title) },
+      status: relation.status, revision: relation.revision, condition: relation.condition, reason: short(relation.reason) }));
+    return JSON.stringify({ ok: true, requirementId: value.requirementId, revision: value.revision,
+      result: { ...page, relations: compact }, bounded: true,
+      note: '关系只返回摘要；from/to 标题用于定位，完整对象用 requirement 查询。' }, null, 2);
+  }
   if (value.ok && Array.isArray(value.result?.events)) {
     const page = value.result;
     const clip = text => { const value = String(text ?? ''); return { text: value.slice(0, 256), truncated: value.length > 256 }; };
@@ -158,4 +172,4 @@ export function registerTools(ctx, service) {
   }));
 }
 
-export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality.`;
+export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Semantic relations are first-class: use add_relation for implements coverage from a Story/Task to a requirement criterion, references/contract_with/blocks/supersedes; use add_dependency only for structural depends_on. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality.`;

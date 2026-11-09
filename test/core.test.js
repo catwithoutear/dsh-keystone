@@ -367,6 +367,18 @@ test('Story milestone dependencies wait for the named stage, not entire Story, a
   assert.equal(f.stage('implementation', a.id).status, 'active');
 });
 
+test('dependency mutations materialize depends_on relations without changing graph behavior', t => {
+  const f = setup(t); const a = f.story('A'), b = f.story('B');
+  f.run('add_dependency', { kind: 'story', fromId: b.id, toId: a.id });
+  const relation = f.r().relations.find(item => item.kind === 'depends_on' && item.fromId === b.id);
+  assert.equal(relation.toId, a.id); assert.equal(relation.status, 'active');
+  assert.deepEqual(f.r().stories.find(item => item.id === b.id).dependencies.map(item => item.storyId), [a.id]);
+  const page = f.engine.query({ view: 'relations', requirementId: f.requirementId, kind: 'depends_on' }).result;
+  assert.equal(page.total, 1); assert.equal(page.relations[0].id, relation.id);
+  assert.throws(() => f.run('remove_relation', { relationId: relation.id, reason: 'Structural relation' }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('add_dependency', { kind: 'story', fromId: a.id, toId: b.id }), code('CYCLE'));
+});
+
 test('task dependency requires acceptance, and task graph cycles are rejected', t => {
   const f = setup(t); const story = f.story('A'); f.shared(); const stage = f.stage('implementation', story.id);
   f.run('start_stage', { stageId: stage.id });
@@ -438,6 +450,46 @@ test('legacy text verification links to criteria so newer passed evidence supers
   f.finish('implementation', story.id); f.finish('validation', story.id, [proof.id]);
   f.run('complete_story', { storyId: story.id, summary: 'Superseded legacy failure' });
   assert.equal(f.r().stories.find(item => item.id === story.id).status, 'completed');
+});
+
+test('semantic relations are first-class and implements coverage appears in trace', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const criterion = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance' && item.status === 'active');
+  const relation = f.run('add_relation', { kind: 'implements', fromType: 'story', fromId: story.id,
+    toType: 'criterion', toId: criterion.id, reason: 'Story delivers this requirement condition' }).result.entity;
+  assert.equal(relation.kind, 'implements'); assert.equal(relation.status, 'active');
+  assert.equal(f.r().relations.some(item => item.id === relation.id), true);
+  const page = f.engine.query({ view: 'relations', requirementId: f.requirementId, kind: 'implements' }).result;
+  assert.equal(page.total, 1); assert.equal(page.relations[0].from.id, story.id); assert.equal(page.relations[0].to.id, criterion.id);
+  const row = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
+    .find(item => item.criterionId === criterion.id);
+  assert.deepEqual(row.coveredBy.map(item => item.id), [story.id]);
+  assert.throws(() => f.run('add_relation', { kind: 'implements', fromType: 'story', fromId: story.id,
+    toType: 'criterion', toId: criterion.id, reason: 'duplicate' }), code('INVALID_INPUT'));
+  f.run('remove_relation', { relationId: relation.id, reason: 'Coverage moved' });
+  const after = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
+    .find(item => item.criterionId === criterion.id);
+  assert.deepEqual(after.coveredBy, []);
+});
+
+test('cancelled sources and removed criteria retire coverage relations', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const stage = f.stage('implementation', story.id); f.run('start_stage', { stageId: stage.id });
+  const task = f.task(stage.id);
+  const criterion = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance' && item.status === 'active');
+  const relation = f.run('add_relation', { kind: 'implements', fromType: 'task', fromId: task.id,
+    toType: 'criterion', toId: criterion.id, reason: 'Task covers requirement condition' }).result.entity;
+  f.run('cancel_task', { taskId: task.id, reason: 'Not needed' });
+  assert.equal(f.r().relations.find(item => item.id === relation.id).status, 'removed');
+  const row = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
+    .find(item => item.criterionId === criterion.id);
+  assert.deepEqual(row.coveredBy, []);
+  const replacement = f.run('add_relation', { kind: 'implements', fromType: 'story', fromId: story.id,
+    toType: 'criterion', toId: criterion.id, reason: 'Story covers requirement condition' }).result.entity;
+  assert.equal(replacement.status, 'active');
+  f.run('update_requirement', { acceptance: ['Replacement requirement'], reason: 'Criterion replaced' });
+  assert.equal(f.r().relations.find(item => item.id === replacement.id).status, 'removed');
+  assert.throws(() => f.run('add_relation', { kind: 'references', fromType: 'story', fromId: story.id,
+    toType: 'story', toId: story.id, reason: 'Self reference' }), code('INVALID_INPUT'));
 });
 
 test('criterion evidence must match the target content version, not only the criterion revision', t => {

@@ -6,8 +6,9 @@ import { ensure, KeystoneError } from './errors.js';
 import { LIMITS } from './contracts.js';
 import { EVENT_SCHEMA_VERSION, LEGACY_EVENT_SCHEMA_VERSION, eventPayload, eventType } from './events.js';
 import { normalizeAggregateCriteria, normalizeAggregateVerifications, normalizeStageMetadata } from './criteria.js';
+import { RELATION_KINDS, normalizeAggregateRelations } from './relations.js';
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts',
   artifact: 'artifacts', verification: 'verifications', report: 'reports', checkpoint: 'checkpoints',
   issue: 'issues', decision: 'decisions', workspace: 'workspaces', integration: 'integrations' };
@@ -60,11 +61,23 @@ export function checkRequirement(row) {
         && Number.isSafeInteger(criterion.position) && criterion.position >= 0),
     'STORAGE_CORRUPT', 'Stored criteria are invalid.', { requirementId: row.id });
   }
+  if (r.relations !== undefined) {
+    ensure(Array.isArray(r.relations) && new Set(r.relations.map(relation => relation?.id)).size === r.relations.length
+      && r.relations.every(relation => typeof relation.id === 'string' && ['active', 'removed'].includes(relation.status)
+        && RELATION_KINDS.includes(relation.kind)
+        && ['requirement', 'story', 'task', 'criterion', 'verification'].includes(relation.fromType)
+        && typeof relation.fromId === 'string'
+        && ['requirement', 'story', 'task', 'criterion', 'verification'].includes(relation.toType)
+        && typeof relation.toId === 'string'
+        && Number.isSafeInteger(relation.revision) && relation.revision >= 1),
+    'STORAGE_CORRUPT', 'Stored relations are invalid.', { requirementId: row.id });
+  }
   return r;
 }
 
 function findEntity(r, type, id) {
-  return !r ? null : type === 'requirement' ? r : r[collections[type]]?.find(e => e.id === id) ?? null;
+  return !r ? null : type === 'requirement' ? r : type === 'relation' ? (r.relations ?? []).find(e => e.id === id) ?? null
+    : r[collections[type]]?.find(e => e.id === id) ?? null;
 }
 
 /** One synchronous SQLite authority; ordinary mutations contain no I/O or await. */
@@ -161,6 +174,20 @@ export class SqliteStore {
             if (normalizeStageMetadata(requirement) || criteriaChanged || verificationChanged) update.run(JSON.stringify(requirement), row.id, row.revision);
           }
           this.db.exec('PRAGMA user_version = 4; COMMIT;');
+        } catch (cause) {
+          try { this.db.exec('ROLLBACK'); } catch { /* Preserve the migration failure. */ }
+          throw cause;
+        }
+      }
+      if (version < 5) {
+        this.db.exec('BEGIN IMMEDIATE;');
+        try {
+          const update = this.db.prepare('UPDATE requirements SET data = ? WHERE id = ? AND revision = ?');
+          for (const row of this.db.prepare('SELECT id, revision, data FROM requirements ORDER BY id').iterate()) {
+            const requirement = parse(row.data, 'requirement');
+            if (normalizeAggregateRelations(requirement)) update.run(JSON.stringify(requirement), row.id, row.revision);
+          }
+          this.db.exec('PRAGMA user_version = 5; COMMIT;');
         } catch (cause) {
           try { this.db.exec('ROLLBACK'); } catch { /* Preserve the migration failure. */ }
           throw cause;
@@ -291,6 +318,7 @@ export class SqliteStore {
         if (normalizeAggregateCriteria(requirement)) changed = true;
         if (normalizeAggregateVerifications(requirement)) changed = true;
         if (normalizeStageMetadata(requirement)) changed = true;
+        if (normalizeAggregateRelations(requirement)) changed = true;
         put.run(row.id, row.revision, changed ? JSON.stringify(requirement) : row.data, row.updated_at);
         this.bindProject(row.id, { workspaceRoot: sourceRoot, projectsRoot });
       }

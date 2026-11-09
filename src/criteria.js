@@ -39,6 +39,12 @@ export function syncOwnerCriteria(r, ownerType, owner, kind, ids = []) {
   for (const criterion of existing) {
     if (used.has(criterion.id)) continue;
     criterion.status = 'removed'; criterion.revision++; criterion.updatedAt = now();
+    for (const relation of r.relations ?? []) {
+      if (relation.kind === 'implements' && relation.toType === 'criterion' && relation.toId === criterion.id
+        && relation.status === 'active') {
+        relation.status = 'removed'; relation.revision++; relation.updatedAt = now(); relation.removedReason = 'Criterion removed';
+      }
+    }
   }
 }
 

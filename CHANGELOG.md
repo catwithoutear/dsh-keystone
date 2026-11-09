@@ -13,6 +13,11 @@ there is no npm publication.
   as the aggregate update. `keystone_query view=events` pages through events; the
   tool projection returns summaries instead of full before/after entities. The
   legacy `history` table remains as a migration-period audit projection.
+- Schema 5 adds first-class semantic relations (`depends_on`, `implements`,
+  `references`, `contract_with`, `blocks`, `supersedes`) with add/remove actions,
+  relation queries, and Story/Task `implements` coverage surfaced in `trace`.
+  Existing Story/Task dependency fields stay as read projections while graph
+  logic reads relations; schema 4 data migrates dependencies into relations.
 - Schema 4 gives requirement/story/task acceptance and quality checks stable
   criterion identities with revisions, links verification to criterion id +
   revision, and moves `trace` off text matching. Stage records carry

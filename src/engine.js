@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
+import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
@@ -20,6 +21,7 @@ const hostActions = ['bind_workspace', 'queue_integration', 'record_integration'
 function entity(r, type, identity) {
   const value = type === 'requirement' ? (r.id === identity ? r : null)
     : type === 'criterion' ? criterionById(r, identity)
+    : type === 'relation' ? (r.relations ?? []).find(relation => relation.id === identity) ?? null
     : r[collections[type]]?.find(e => e.id === identity);
   ensure(value, 'NOT_FOUND', `${type} does not exist in this requirement.`, { type, id: identity });
   return value;
@@ -41,14 +43,14 @@ function noActiveAttempt(r, t) {
   ensure(attempts.length === 0, 'WORKSPACE_BUSY', 'An execution still owns task responsibility; reconcile it before retrying or changing inputs.', { taskId: t.id, attemptIds: attempts.map(a => a.id) });
 }
 function dependencyVersions(r, t) {
-  return t.dependencies.map(key => {
+  return taskDependencies(r, t).map(key => {
     const dependency = entity(r, 'task', key);
     return { taskId: key, version: dependency.version,
       artifactIds: dependency.artifactIds.filter(key => currentArtifact(r, entity(r, 'artifact', key))).sort() };
   });
 }
 function storyDependencyVersions(r, t) {
-  return (storyOf(r, t)?.dependencies ?? []).map(dependency => {
+  return storyDependencies(r, storyOf(r, t)).map(dependency => {
     const source = entity(r, 'story', dependency.storyId);
     const stages = stagesForScope(r, source.id).filter(s => !dependency.stageKey || s.stageKey === dependency.stageKey);
     return { storyId: source.id, version: source.version, stageKey: dependency.stageKey ?? null,
@@ -68,7 +70,7 @@ function currentTaskInput(r, t, input, checked = validationPass()) {
   if (JSON.stringify(input.dependencyVersions) !== JSON.stringify(dependencyVersions(r, t))
     || JSON.stringify(input.storyDependencyVersions) !== JSON.stringify(storyDependencyVersions(r, t))) return false;
   try {
-    for (const key of t.dependencies) assertTaskAccepted(r, entity(r, 'task', key), checked);
+    for (const key of taskDependencies(r, t)) assertTaskAccepted(r, entity(r, 'task', key), checked);
     assertStoryDependencies(r, storyOf(r, t), checked);
     return true;
   } catch (error) {
@@ -232,7 +234,7 @@ function validStoryCompletion(r, story, checked = validationPass()) {
   }
 }
 function assertStoryDependencies(r, story, checked = validationPass()) {
-  for (const dependency of story?.dependencies ?? []) {
+  for (const dependency of storyDependencies(r, story)) {
     const source = entity(r, 'story', dependency.storyId);
     const satisfied = dependency.stageKey
       ? r.stages.some(s => s.storyId === source.id && s.stageKey === dependency.stageKey && stageSatisfied(r, s))
@@ -270,7 +272,7 @@ function assertTaskReady(r, t) {
   assertStagePrerequisites(r, s);
   ensure(t.status === 'planned' && !t.needsReassessment, 'STAGE_BLOCKED', 'Task is not ready for a new execution.', { taskId: t.id, status: t.status, needsReassessment: t.needsReassessment });
   noActiveAttempt(r, t);
-  for (const key of t.dependencies) assertTaskAccepted(r, entity(r, 'task', key));
+  for (const key of taskDependencies(r, t)) assertTaskAccepted(r, entity(r, 'task', key));
   assertIssues(r, { task: t, stage: s });
 }
 function assertAcyclic(nodes, edges, root) {
@@ -288,17 +290,17 @@ function assertAcyclic(nodes, edges, root) {
   visit(root, []);
 }
 function assertTaskGraph(r, task) {
-  assertAcyclic(r.tasks, key => entity(r, 'task', key).dependencies, task.id);
+  assertAcyclic(r.tasks, key => taskDependencies(r, entity(r, 'task', key)), task.id);
   const blockedStage = stageOf(r, task);
   function prerequisites(s, seen = new Set()) {
     if (seen.has(s.id)) return false;
     seen.add(s.id);
     const story = s.storyId ? entity(r, 'story', s.storyId) : null;
-    const milestones = (story?.dependencies ?? []).flatMap(dependency => stagesForScope(r, dependency.storyId)
+    const milestones = storyDependencies(r, story).flatMap(dependency => stagesForScope(r, dependency.storyId)
       .filter(stage => !dependency.stageKey || stage.stageKey === dependency.stageKey));
     return [...prerequisiteStages(r, s), ...milestones].some(previous => previous.id === blockedStage.id || prerequisites(previous, seen));
   }
-  for (const key of task.dependencies) {
+  for (const key of taskDependencies(r, task)) {
     const target = stageOf(r, entity(r, 'task', key));
     ensure(target.id === blockedStage.id || !prerequisites(target), 'DEPENDENCY_UNMET', 'Task prerequisite is in an activity that itself waits for the blocked activity.', { taskId: task.id, prerequisiteTaskId: key, stageId: blockedStage.id, prerequisiteStageId: target.id });
   }
@@ -309,7 +311,7 @@ function invalidateTaskDependents(r, identities) {
   let changed;
   do {
     changed = false;
-    for (const task of r.tasks) if (!affected.has(task.id) && task.status !== 'cancelled' && task.dependencies.some(key => affected.has(key))) {
+    for (const task of r.tasks) if (!affected.has(task.id) && task.status !== 'cancelled' && taskDependencies(r, task).some(key => affected.has(key))) {
       affected.add(task.id); changed = true; task.needsReassessment = true;
       const s = stageOf(r, task);
       if (!stages.has(s.id)) { touchContent(s); s.needsReassessment = terminalStage(s); stages.add(s.id); }
@@ -338,7 +340,7 @@ function affectedStories(r, identities) {
   let changed;
   do {
     changed = false;
-    for (const story of r.stories) if (!affected.has(story.id) && story.dependencies.some(d => affected.has(d.storyId))) { affected.add(story.id); changed = true; }
+    for (const story of r.stories) if (!affected.has(story.id) && storyDependencies(r, story).some(d => affected.has(d.storyId))) { affected.add(story.id); changed = true; }
   } while (changed);
   return affected;
 }
@@ -409,7 +411,7 @@ export class KeystoneEngine {
 
   query(request) {
     validateQuery(request);
-    const { view, requirementId, offset = 0, limit = 50 } = request;
+    const { view, requirementId, offset = 0, limit = 50, kind, fromType, toType } = request;
     if (view === 'overview') return { ok: true, result: { ...this.store.list({ offset, limit }), templates: getTemplates() } };
     if (view === 'templates') return { ok: true, result: { templates: getTemplates() } };
     if (view === 'contract') return { ok: true, result: request.action ? getContract(request.action) : { contracts: [...PUBLIC_ACTIONS, ...USER_ACTIONS].map(getContract) } };
@@ -418,11 +420,25 @@ export class KeystoneEngine {
     let result;
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
+    else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
     else if (view === 'context') result = { context: this.context(r, request.taskId, request.storyId) };
     else if (view === 'trace') result = { trace: this.trace(r, { offset, limit }) };
     else if (['artifact', 'attempt', 'report'].includes(view)) result = { [view]: entity(r, view, request[`${view}Id`]) };
     else result = { requirement: r };
     return { ok: true, result, requirementId: r.id, revision: r.revision };
+  }
+
+  relations(r, { offset = 0, limit = 50, kind, fromType, toType } = {}) {
+    const all = (r.relations ?? []).filter(relation => (!kind || relation.kind === kind)
+      && (!fromType || relation.fromType === fromType) && (!toType || relation.toType === toType));
+    const page = all.slice(offset, offset + limit).map(relation => {
+      const from = entity(r, relation.fromType, relation.fromId);
+      const to = entity(r, relation.toType, relation.toId);
+      return { ...relation, from: { type: relation.fromType, id: relation.fromId, title: from?.title ?? null },
+        to: { type: relation.toType, id: relation.toId, title: to?.title ?? to?.text ?? null } };
+    });
+    return { relations: page, total: all.length, offset, limit, hasMore: offset + page.length < all.length,
+      nextOffset: offset + page.length < all.length ? offset + page.length : null };
   }
 
   trace(r, { offset = 0, limit = 50 } = {}) {
@@ -441,6 +457,10 @@ export class KeystoneEngine {
             check: criterion.text.slice(0, 512), checkTruncated: criterion.text.length > 512,
             result: latest?.result ?? 'missing', basis: latest?.basis ?? null, verificationId: latest?.id ?? null,
             verifiedVersion: latest?.targetVersion ?? null, currentVersion,
+            coveredBy: activeRelations(r, { kind: 'implements', toType: 'criterion', toId: criterion.id }).flatMap(relation => {
+              const source = entity(r, relation.fromType, relation.fromId);
+              return source && source.status !== 'cancelled' ? [{ type: relation.fromType, id: source.id, title: source.title ?? null, status: source.status ?? null }] : [];
+            }),
             current: Boolean(exact) && !cancelled && exact.targetVersion === currentVersion && !target.needsReassessment });
         }
         return;
@@ -595,6 +615,7 @@ export class KeystoneEngine {
       leaderSessionId: actor.sessionId, template, shared: { version: 1, content: data.shared ?? '' },
       createdAt: now(), updatedAt: now(), changes: [] };
     for (const key of Object.values(collections)) r[key] = [];
+    r.relations = [];
     syncOwner(r, 'requirement', r, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
     delete r.acceptanceIds; delete r.qualityCheckIds;
     createStages(r, null);
@@ -667,9 +688,12 @@ export class KeystoneEngine {
       const from = entity(r, 'story', fromId);
       entity(r, 'story', toId);
       if (stageKey) ensure(r.template.stages.some(s => s.stageKey === stageKey && s.scope === 'story'), 'INVALID_INPUT', 'Story milestone must name a Story activity.', { stageKey });
-      ensure(!from.dependencies.some(d => d.storyId === toId && d.stageKey === stageKey), 'INVALID_INPUT', 'Dependency already exists.');
+      ensure(!activeRelations(r, { kind: 'depends_on', fromType: 'story', fromId, toType: 'story', toId })
+        .some(relation => (relation.condition?.stageKey ?? null) === (stageKey ?? null)), 'INVALID_INPUT', 'Dependency already exists.');
+      r.relations.push(relationRecord({ kind: 'depends_on', fromType: 'story', fromId, toType: 'story', toId,
+        condition: stageKey ? { stageKey } : null, reason: 'Story dependency' }));
       from.dependencies.push({ storyId: toId, ...(stageKey ? { stageKey } : {}) });
-      assertAcyclic(r.stories, key => entity(r, 'story', key).dependencies.map(d => d.storyId), fromId);
+      assertAcyclic(r.stories, key => storyDependencies(r, entity(r, 'story', key)).map(d => d.storyId), fromId);
       for (const task of r.tasks) assertTaskGraph(r, task);
       from.version++;
       invalidateStories(r, [fromId]);
@@ -680,12 +704,44 @@ export class KeystoneEngine {
     entity(r, 'task', toId);
     editableStage(stageOf(r, from));
     noActiveAttempt(r, from);
-    ensure(!from.dependencies.includes(toId), 'INVALID_INPUT', 'Dependency already exists.');
+    ensure(!activeRelations(r, { kind: 'depends_on', fromType: 'task', fromId, toType: 'task', toId }).length,
+      'INVALID_INPUT', 'Dependency already exists.');
+    r.relations.push(relationRecord({ kind: 'depends_on', fromType: 'task', fromId, toType: 'task', toId, reason: 'Task dependency' }));
     from.dependencies.push(toId);
     assertTaskGraph(r, from);
     this.resetTask(r, from);
     touchContent(stageOf(r, from));
     return outcome(r, from, 'task');
+  }
+
+  add_relation(r, data) {
+    const from = entity(r, data.fromType, data.fromId);
+    const to = entity(r, data.toType, data.toId);
+    ensure(data.kind !== 'depends_on', 'INVALID_INPUT', 'Use add_dependency for depends_on.');
+    if (data.kind === 'implements') {
+      ensure(['story', 'task'].includes(data.fromType) && data.toType === 'criterion', 'INVALID_INPUT',
+        'Coverage implements relations go from a Story or Task to a criterion.');
+      ensure(to.status === 'active' && to.ownerType === 'requirement', 'INVALID_INPUT', 'Coverage criterion must be active on the requirement.');
+      ensure(from.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled source cannot cover a criterion.');
+    }
+    if (data.kind === 'contract_with') {
+      ensure(['story', 'task'].includes(data.fromType) && ['story', 'task'].includes(data.toType), 'INVALID_INPUT',
+        'contract_with links two Story/Task objects.');
+    }
+    ensure(data.fromId !== data.toId, 'INVALID_INPUT', 'A relation cannot point to itself.');
+    ensure(!activeRelations(r, { kind: data.kind, fromType: data.fromType, fromId: data.fromId, toType: data.toType, toId: data.toId }).length,
+      'INVALID_INPUT', 'Relation already exists.');
+    const relation = relationRecord(data);
+    r.relations.push(relation);
+    return outcome(r, relation, 'relation');
+  }
+
+  remove_relation(r, data) {
+    const relation = entity(r, 'relation', data.relationId);
+    ensure(relation.kind !== 'depends_on', 'INVALID_INPUT', 'Structural depends_on relations are changed through Story/Task dependencies.');
+    ensure(relation.status === 'active', 'INVALID_INPUT', 'Relation is already removed.');
+    relation.status = 'removed'; relation.revision++; relation.updatedAt = now(); relation.removedReason = 'Task dependency removed'; relation.removedReason = data.reason;
+    return outcome(r, relation, 'relation');
   }
 
   add_task(r, data) {
@@ -696,8 +752,10 @@ export class KeystoneEngine {
     const task = { ...structuredClone(data), id: id('task'), storyId: s.storyId, version: 1, status: 'planned',
       readOnly: data.readOnly ?? false, skills: data.skills ?? [], dependencies: data.dependencies ?? [],
       needsReassessment: false, attemptIds: [], artifactIds: [], review: null, submittedInputVersion: null, createdAt: now() };
+    ensure(new Set(task.dependencies).size === task.dependencies.length, 'INVALID_INPUT', 'Task dependencies must be unique.');
     for (const key of task.dependencies) entity(r, 'task', key);
     r.tasks.push(task);
+    for (const key of task.dependencies) r.relations.push(relationRecord({ kind: 'depends_on', fromType: 'task', fromId: task.id, toType: 'task', toId: key, reason: 'Task dependency' }));
     syncOwner(r, 'task', task, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
     delete task.acceptanceIds; delete task.qualityCheckIds;
     assertTaskGraph(r, task);
@@ -723,6 +781,19 @@ export class KeystoneEngine {
     assignFields(task, data, taskFields);
     if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'task', task, criterionIdsFor(data));
     if (data.dependencies) {
+      ensure(new Set(data.dependencies).size === data.dependencies.length, 'INVALID_INPUT', 'Task dependencies must be unique.');
+      const desired = new Set(data.dependencies);
+      const existing = new Map(activeRelations(r, { kind: 'depends_on', fromType: 'task', fromId: task.id })
+        .map(relation => [relation.toId, relation]));
+      for (const key of desired) {
+        entity(r, 'task', key);
+        if (existing.has(key)) continue;
+        r.relations.push(relationRecord({ kind: 'depends_on', fromType: 'task', fromId: task.id, toType: 'task', toId: key, reason: 'Task dependency' }));
+      }
+      for (const [key, relation] of existing) {
+        if (desired.has(key)) continue;
+        relation.status = 'removed'; relation.revision++; relation.updatedAt = now(); relation.removedReason = 'Task dependency removed';
+      }
       task.dependencies = [...data.dependencies];
       assertTaskGraph(r, task);
     }
@@ -763,11 +834,11 @@ export class KeystoneEngine {
       changed = false;
       for (const candidate of r.stages) {
         if (affected.has(candidate.id)) continue;
-        const dependencies = candidate.storyId ? entity(r, 'story', candidate.storyId).dependencies : [];
+        const dependencies = candidate.storyId ? storyDependencies(r, entity(r, 'story', candidate.storyId)) : [];
         const milestoneChanged = dependencies.some(dependency => r.stages.some(source => affected.has(source.id)
           && source.storyId === dependency.storyId && (!dependency.stageKey || source.stageKey === dependency.stageKey)));
         const taskInputChanged = r.tasks.some(task => task.stageId === candidate.id && task.status !== 'cancelled'
-          && task.dependencies.some(key => affected.has(entity(r, 'task', key).stageId)));
+          && taskDependencies(r, task).some(key => affected.has(entity(r, 'task', key).stageId)));
         if (milestoneChanged || taskInputChanged || prerequisiteStages(r, candidate).some(previous => affected.has(previous.id))) {
           affected.add(candidate.id); changed = true;
         }
@@ -1259,6 +1330,9 @@ export class KeystoneEngine {
     editableStage(stageOf(r, task));
     noActiveAttempt(r, task);
     task.status = 'cancelled'; task.cancelReason = data.reason; task.cancelledAt = now();
+    for (const relation of activeRelations(r, { kind: 'implements', fromType: 'task', fromId: task.id })) {
+      relation.status = 'removed'; relation.revision++; relation.updatedAt = now(); relation.removedReason = 'Task dependency removed'; relation.removedReason = 'Source task cancelled';
+    }
     invalidateTaskDependents(r, [task.id]);
     touchContent(stageOf(r, task));
     return outcome(r, task, 'task');

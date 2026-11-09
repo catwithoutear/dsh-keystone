@@ -222,7 +222,7 @@ test('schema1 import preserves IDs/version/revision/raw history/raw receipts and
     const stored = store.db.prepare('SELECT * FROM requirements WHERE id = ?').get(row.id);
     const storedData = JSON.parse(stored.data); const sourceData = JSON.parse(row.data);
     assert.ok(Array.isArray(storedData.criteria));
-    delete storedData.criteria;
+    delete storedData.criteria; delete storedData.relations;
     for (const key of ['acceptance', 'qualityChecks']) if (!(key in sourceData)) delete storedData[key];
     assert.deepEqual(storedData, sourceData);
     assert.deepEqual({ id: stored.id, revision: stored.revision, updated_at: stored.updated_at }, { id: row.id, revision: row.revision, updated_at: row.updated_at });
