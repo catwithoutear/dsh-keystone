@@ -4,6 +4,7 @@ import { SqliteStore } from '../src/store.js';
 import { KeystoneEngine } from '../src/engine.js';
 import { KeystoneError } from '../src/errors.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate } from '../src/templates.js';
+import { normalizeAggregateVerifications } from '../src/criteria.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -274,6 +275,43 @@ test('verification records its basis; user acceptance cannot be claimed by an ag
   assert.equal(accepted.author.kind, 'user');
 });
 
+test('criteria keep stable ids for unchanged text, rotate on rename, and drive trace/assertions', t => {
+  const f = setup(t);
+  const criterion = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance' && item.text === 'Requirement works');
+  assert.ok(criterion?.id); assert.equal(criterion.status, 'active');
+  const verification = f.verify('requirement', f.requirementId, 'Requirement works');
+  assert.equal(verification.criterionId, criterion.id); assert.equal(verification.criterionRevision, criterion.revision);
+  const explicit = f.run('record_verification', { targetType: 'requirement', targetId: f.requirementId,
+    targetVersion: f.r().version, check: criterion.text, criterionId: criterion.id,
+    result: 'passed', basis: 'tool_run', evidence: 'Explicit criterion id' }).result.entity;
+  assert.equal(explicit.criterionId, criterion.id);
+  assert.throws(() => f.run('record_verification', { targetType: 'requirement', targetId: f.requirementId,
+    targetVersion: f.r().version, check: criterion.text, criterionId: 'criterion-other',
+    result: 'passed', basis: 'tool_run', evidence: 'Unknown criterion' }), code('NOT_FOUND'));
+  const row = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
+    .find(item => item.scope === 'requirement' && item.criterionId === criterion.id);
+  assert.equal(row.check, 'Requirement works');
+  f.run('update_requirement', { acceptance: ['Requirement works'], reason: 'Same criterion text' });
+  assert.equal(f.r().criteria.find(item => item.id === criterion.id).revision, criterion.revision);
+  f.run('update_requirement', { acceptance: ['Renamed requirement'], reason: 'Criterion renamed' });
+  assert.equal(f.r().criteria.find(item => item.id === criterion.id).status, 'removed');
+  const renamed = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance' && item.status === 'active');
+  assert.notEqual(renamed.id, criterion.id); assert.equal(renamed.text, 'Renamed requirement');
+  f.run('update_requirement', { acceptance: ['Renamed again'], acceptanceIds: [renamed.id], reason: 'Identity-aware rename' });
+  const retained = f.r().criteria.find(item => item.id === renamed.id);
+  assert.equal(retained.text, 'Renamed again'); assert.equal(retained.revision, renamed.revision + 1);
+  f.run('update_requirement', { qualityChecks: ['Q1', 'Q2'], reason: 'Add quality checks' });
+  const quality = f.r().criteria.filter(item => item.ownerType === 'requirement' && item.kind === 'qualityChecks' && item.status === 'active');
+  assert.equal(quality.length, 2);
+  assert.throws(() => f.run('add_story', { ...boundary('Rejected ids'), acceptanceIds: [criterion.id] }), code('INVALID_INPUT'));
+  f.run('update_requirement', { acceptance: ['Requirement works'], qualityCheckIds: [quality[1].id, quality[0].id], reason: 'Ids without quality text are ignored' });
+  const qualityAfter = f.r().criteria.filter(item => item.ownerType === 'requirement' && item.kind === 'qualityChecks' && item.status === 'active');
+  assert.deepEqual(qualityAfter.map(item => [item.id, item.revision]), quality.map(item => [item.id, item.revision]));
+  const stage = f.stage('scope');
+  assert.equal(stage.definitionKey, 'scope'); assert.equal(stage.templateVersion, '2');
+  assert.ok(Array.isArray(stage.checkDefinitions));
+});
+
 test('query view=events exposes the domain event journal', t => {
   const f = setup(t); f.story('A');
   const page = f.engine.query({ view: 'events', requirementId: f.requirementId }).result;
@@ -355,6 +393,61 @@ test('task reviews require complete checks and artifacts, preserve changes reque
   assert.equal(f.r().tasks[0].status, 'planned'); assert.equal(f.r().tasks[0].version, 2);
   assert.equal(f.r().verifications[0].result, 'failed');
   assert.throws(() => f.run('submit_task', { taskId: task.id, summary: 'reuse obsolete artifact', artifactIds: [a.id] }), code('MISSING_ARTIFACT'));
+});
+
+test('duplicate criterion text across acceptance and quality remains verifiable by criterion id', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Same check'], qualityChecks: ['Same check'] });
+  const criteria = f.r().criteria.filter(item => item.ownerType === 'task' && item.ownerId === task.id && item.status === 'active');
+  assert.equal(criteria.length, 2); assert.deepEqual(new Set(criteria.map(item => item.text)), new Set(['Same check']));
+  const artifact = f.artifact(s.id, task.id); f.run('submit_task', { taskId: task.id, summary: 'result', artifactIds: [artifact.id] });
+  const legacyRequest = f.request('record_verification', {});
+  f.engine.store.transact(legacyRequest, leader, () => {}, r => {
+    const legacy = { id: 'verification-legacy-duplicate', targetType: 'task', targetId: task.id,
+      targetVersion: f.r().tasks.find(item => item.id === task.id).version, check: 'Same check', result: 'failed',
+      basis: 'agent_report', evidence: 'ambiguous legacy text', author: leader, createdAt: new Date().toISOString() };
+    r.verifications.push(legacy); normalizeAggregateVerifications(r);
+    return { requirement: r, entity: legacy, entityType: 'verification' };
+  });
+  assert.throws(() => f.run('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version,
+    check: 'Same check', result: 'passed', basis: 'tool_run', evidence: 'ambiguous text' }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'ambiguous', checks: [
+    { criterion: 'Same check', result: 'passed', evidence: 'ambiguous text' }] }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'foreign id', checks: [
+    { criterion: 'Same check', criterionId: f.r().criteria.find(item => item.ownerType === 'requirement').id, result: 'passed', evidence: 'foreign' }] }), code('INVALID_INPUT'));
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'both checks', checks: criteria.map(criterion => ({
+    criterion: 'Same check', criterionId: criterion.id, result: 'passed', evidence: 'same text, explicit identity' })) });
+  assert.equal(f.r().tasks[0].status, 'accepted');
+  assert.deepEqual(new Set(f.r().verifications.filter(v => v.targetType === 'task' && v.targetId === task.id).map(v => v.criterionId)), new Set(criteria.map(c => c.id)));
+  const rows = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
+    .filter(row => row.scope === 'task' && row.targetId === task.id);
+  assert.equal(rows.length, 2); assert.ok(rows.every(row => row.current && row.result === 'passed'));
+});
+
+test('legacy text verification links to criteria so newer passed evidence supersedes an old failure', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const request = f.request('record_verification', {});
+  f.engine.store.transact(request, leader, () => {}, r => {
+    const legacy = { id: 'verification-legacy', targetType: 'story', targetId: story.id, targetVersion: story.version,
+      check: 'A works', result: 'failed', basis: 'agent_report', evidence: 'legacy text-only evidence', author: leader, createdAt: new Date().toISOString() };
+    r.verifications.push(legacy);
+    normalizeAggregateVerifications(r);
+    return { requirement: r, entity: legacy, entityType: 'verification' };
+  });
+  const proof = f.verify('story', story.id, 'A works');
+  f.finish('implementation', story.id); f.finish('validation', story.id, [proof.id]);
+  f.run('complete_story', { storyId: story.id, summary: 'Superseded legacy failure' });
+  assert.equal(f.r().stories.find(item => item.id === story.id).status, 'completed');
+});
+
+test('criterion evidence must match the target content version, not only the criterion revision', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const proof = f.verify('story', story.id, 'A works');
+  assert.equal(proof.targetVersion, 1);
+  f.run('update_story', { storyId: story.id, goal: 'Same criteria, changed goal', reason: 'Goal-only baseline change' });
+  assert.equal(f.r().stories.find(item => item.id === story.id).version, 2);
+  f.finish('implementation', story.id); f.finish('validation', story.id);
+  assert.throws(() => f.run('complete_story', { storyId: story.id, summary: 'Must not reuse v1 evidence' }), code('CHECK_FAILED'));
 });
 
 test('requirement baseline changes invalidate every started Story by default', t => {

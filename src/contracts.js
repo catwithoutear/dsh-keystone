@@ -14,31 +14,34 @@ const enumeration = (...values) => ({ type: 'string', enum: values });
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
 const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record');
-const scope = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
+const scopeCore = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
+const scope = { ...scopeCore, acceptanceIds: ids, qualityCheckIds: ids };
+const scopeRequired = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
 const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch', 'release'), target: text }, ['kind', 'target']);
 const template = object({ id, version: { oneOf: [id, integer] }, title: text,
   stages: array(object({ stageKey: id, scope: enumeration('requirement', 'story'), title: text,
     optional: boolean, requiresStoriesCompleted: boolean, dependsOn: ids, requiredArtifacts: texts, checks: texts }, ['stageKey', 'scope', 'title']), 1) }, ['id', 'version', 'stages']);
 const skill = object({ name: id, version: id }, ['name', 'version']);
-const taskFields = { ...scope, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
+const taskFieldsCore = { ...scopeCore, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
   dependencies: ids, skills: array(skill) };
+const taskFields = { ...scope, ...taskFieldsCore };
 const gitFacts = { path: text, commonDir: text, repository: text, branch: text, head: text, verifiedAt: text };
 const workspace = object(gitFacts, Object.keys(gitFacts));
-const checks = array(object({ criterion: text, result, evidence: optionalText, reason: text }, ['criterion', 'result', 'evidence']));
+const checks = array(object({ criterion: text, criterionId: id, result, evidence: optionalText, reason: text }, ['criterion', 'result', 'evidence']));
 const definitions = {};
 function define(action, description, properties, required = []) {
   definitions[action] = { action, description, schema: object(properties, required) };
 }
 
 define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy.', {
-  ...scope, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },
-}, [...Object.keys(scope), 'policy', 'delivery']);
+  ...scopeCore, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },
+}, [...scopeRequired, 'policy', 'delivery']);
 define('update_requirement', 'Version the requirement baseline; started Stories are invalidated unless explicitly exempted with a reason.', {
   ...scope, shared: optionalText, reason: text,
   unaffected: array(object({ storyId: id, reason: text }, ['storyId', 'reason'])),
 }, ['reason']);
-define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scope, required: boolean }, Object.keys(scope));
+define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scopeCore, required: boolean }, scopeRequired);
 define('update_story', 'Change a Story baseline with a reason; actual dependents are reassessed.', {
   ...scope, storyId: id, required: boolean, reason: text, impactStoryIds: ids,
 }, ['storyId', 'reason']);
@@ -46,8 +49,8 @@ define('add_dependency', 'Add an acyclic Story milestone or accepted-task prereq
   kind: enumeration('story', 'task'), fromId: id, toId: id, stageKey: id,
 }, ['kind', 'fromId', 'toId']);
 define('add_task', 'Plan a single-owner task with explicit inputs, outputs and boundaries.', {
-  ...taskFields, stageId: id, storyId: id,
-}, [...Object.keys(scope), 'stageId', 'inputs', 'outputs', 'assignee']);
+  ...taskFieldsCore, stageId: id, storyId: id,
+}, [...scopeRequired, 'stageId', 'inputs', 'outputs', 'assignee']);
 define('update_task', 'Change non-running task inputs without overwriting previous attempts.', {
   ...taskFields, taskId: id, reason: text,
 }, ['taskId', 'reason']);
@@ -60,7 +63,7 @@ define('register_artifact', 'Register an immutable artifact version in an open a
 }, ['stageId', 'kind', 'title', 'uri']);
 define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason.', {
   targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
-  targetVersion: integer, check: text, result, basis, evidence: optionalText, reason: text,
+  targetVersion: integer, check: text, criterionId: id, result, basis, evidence: optionalText, reason: text,
 }, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'basis', 'evidence']);
 define('submit_task', 'Submit current task results; submission is not acceptance.', {
   taskId: id, summary: text, artifactIds: ids, attemptId: id,

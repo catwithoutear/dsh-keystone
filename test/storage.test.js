@@ -219,7 +219,13 @@ test('schema1 import preserves IDs/version/revision/raw history/raw receipts and
   assert.deepEqual(result, { imported: 2, projectIds: ['a_old', 'z_old'], replayed: false });
   for (const row of original.requirements) {
     assert.equal(store.get(row.id).version, 7); assert.equal(store.get(row.id).revision, 2);
-    assert.deepEqual({ ...store.db.prepare('SELECT * FROM requirements WHERE id = ?').get(row.id) }, row);
+    const stored = store.db.prepare('SELECT * FROM requirements WHERE id = ?').get(row.id);
+    const storedData = JSON.parse(stored.data); const sourceData = JSON.parse(row.data);
+    assert.ok(Array.isArray(storedData.criteria));
+    delete storedData.criteria;
+    for (const key of ['acceptance', 'qualityChecks']) if (!(key in sourceData)) delete storedData[key];
+    assert.deepEqual(storedData, sourceData);
+    assert.deepEqual({ id: stored.id, revision: stored.revision, updated_at: stored.updated_at }, { id: row.id, revision: row.revision, updated_at: row.updated_at });
     assert.deepEqual(storage.project(store, row.id), { id: row.id, workspaceRoot: source.root,
       dataPath: join(storage.projectsRoot, row.id), databasePath: storage.databasePath, mode: 'home' });
   }
@@ -242,6 +248,22 @@ test('schema1 import preserves IDs/version/revision/raw history/raw receipts and
   assert.deepEqual(rows(source.db), original, 'source SQL facts must remain untouched');
   assert.equal(source.db.prepare('PRAGMA user_version').get().user_version, 1);
   assert.deepEqual(stageNames(storage), []);
+});
+
+test('schema1 import links legacy text verification to the migrated criterion', async t => {
+  const f = fixture(t), { storage, store } = await target(f);
+  const source = legacy(f, { ids: ['r_legacy'] });
+  const row = source.db.prepare("SELECT id, data FROM requirements WHERE id = 'r_legacy'").get();
+  const data = JSON.parse(row.data); data.acceptance = ['Legacy works', 'Legacy works']; data.qualityChecks = [];
+  data.verifications = [{ id: 'verification-legacy', targetType: 'requirement', targetId: data.id,
+    targetVersion: 1, check: 'Legacy works', result: 'failed', basis: 'agent_report', evidence: 'legacy', author: actor, createdAt: '2026-01-01T00:00:00.000Z' }];
+  source.db.prepare('UPDATE requirements SET data = ? WHERE id = ?').run(JSON.stringify(data), row.id);
+  const info = await inspected(storage, store, source);
+  await storage.importLegacy(store, source.root, info.fingerprint);
+  const imported = store.get('r_legacy');
+  assert.equal(imported.criteria.length, 2);
+  assert.equal(imported.verifications[0].criterionId, imported.criteria[0].id);
+  assert.deepEqual(imported.criteria.map(item => item.text), ['Legacy works', 'Legacy works']);
 });
 
 test('two nonconflicting schema1 sources share one global history sequence without changing event JSON', async t => {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { ensure, KeystoneError } from './errors.js';
+import { activeCriteria, criterionById, syncOwner } from './criteria.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
@@ -17,7 +18,9 @@ const childActions = ['submit_task', 'register_artifact', 'record_verification',
 const hostActions = ['bind_workspace', 'queue_integration', 'record_integration'];
 
 function entity(r, type, identity) {
-  const value = type === 'requirement' ? (r.id === identity ? r : null) : r[collections[type]]?.find(e => e.id === identity);
+  const value = type === 'requirement' ? (r.id === identity ? r : null)
+    : type === 'criterion' ? criterionById(r, identity)
+    : r[collections[type]]?.find(e => e.id === identity);
   ensure(value, 'NOT_FOUND', `${type} does not exist in this requirement.`, { type, id: identity });
   return value;
 }
@@ -122,9 +125,13 @@ function touchEvidence(r, type, target) { for (const s of evidenceStages(r, type
 function latestVerifications(r, predicate) {
   const latest = new Map();
   for (const v of r.verifications) {
-    if (predicate(v)) latest.set(`${v.targetType}:${v.targetId}:${v.check}`, v);
+    if (predicate(v)) latest.set(v.criterionId ? `${v.targetType}:${v.targetId}:criterion:${v.criterionId}:${v.criterionRevision}` : `${v.targetType}:${v.targetId}:check:${v.check}`, v);
   }
   return [...latest.values()];
+}
+function latestCriterionVerification(r, type, target, criterion, exact = true) {
+  return r.verifications.filter(v => v.targetType === type && v.targetId === target.id && v.criterionId === criterion.id
+    && (!exact || (v.criterionRevision === criterion.revision && v.targetVersion === stableVersion(type, target)))).at(-1) ?? null;
 }
 function verificationsFor(r, type, target) {
   return latestVerifications(r, v => v.targetType === type && v.targetId === target.id && v.targetVersion === stableVersion(type, target));
@@ -135,6 +142,8 @@ function verificationsForStage(r, s) {
     return v.targetVersion === stableVersion(v.targetType, target) && evidenceStages(r, v.targetType, target).some(stage => stage.id === s.id);
   });
 }
+const criterionIdsFor = data => ({ acceptance: Object.hasOwn(data, 'acceptance') ? data.acceptanceIds : undefined,
+  quality: Object.hasOwn(data, 'qualityChecks') ? data.qualityCheckIds : undefined });
 function passing(v, acceptance = false) { return v?.result === 'passed' || (!acceptance && v?.result === 'not_applicable' && !!v.reason?.trim()); }
 function assertRequiredArtifacts(r, s, artifactIds) {
   for (const kind of s.requiredArtifacts) ensure(artifactIds.some(key => {
@@ -144,6 +153,29 @@ function assertRequiredArtifacts(r, s, artifactIds) {
 }
 function assertCriteria(r, type, target, acceptance = target.acceptance ?? [], quality = target.qualityChecks ?? []) {
   const verifications = verificationsFor(r, type, target);
+  const criteria = ['requirement', 'story', 'task'].includes(type) ? activeCriteria(r, type, target.id) : [];
+  if (criteria.length > 0) {
+    for (const criterion of criteria) {
+      const verification = latestCriterionVerification(r, type, target, criterion);
+      ensure(passing(verification, criterion.kind === 'acceptance'), 'CHECK_FAILED', 'A required criterion has not passed for the current content version.',
+        { targetType: type, targetId: target.id, targetVersion: stableVersion(type, target), criterionId: criterion.id, check: criterion.text, result: verification?.result ?? 'missing' });
+    }
+    const active = new Map(criteria.map(criterion => [criterion.id, criterion]));
+    const latest = new Map();
+    for (const verification of r.verifications) {
+      if (verification.targetType !== type || verification.targetId !== target.id || verification.targetVersion !== stableVersion(type, target)) continue;
+      if (verification.criterionId) {
+        const criterion = active.get(verification.criterionId);
+        if (!criterion || verification.criterionRevision !== criterion.revision) continue;
+        latest.set(`criterion:${criterion.id}`, verification);
+      } else {
+        latest.set(`check:${verification.check}`, verification);
+      }
+    }
+    const failed = [...latest.values()].filter(verification => !passing(verification));
+    ensure(failed.length === 0, 'CHECK_FAILED', 'Current failed or unrun checks block completion.', { verificationIds: failed.map(v => v.id) });
+    return verifications;
+  }
   for (const check of [...acceptance, ...quality]) {
     const v = verifications.find(v => v.check === check);
     ensure(passing(v, acceptance.includes(check)), 'CHECK_FAILED', 'A required check has not passed for the current content version.', { targetType: type, targetId: target.id, targetVersion: stableVersion(type, target), check, result: v?.result ?? 'missing' });
@@ -334,6 +366,8 @@ function invalidateStories(r, identities) {
 function createStages(r, storyId) {
   for (const definition of r.template.stages.filter(s => s.scope === (storyId ? 'story' : 'requirement'))) r.stages.push({
     ...structuredClone(definition), id: id('stage'), storyId: storyId ?? null, status: 'pending',
+    definitionKey: definition.stageKey, templateId: r.template.id, templateVersion: r.template.version,
+    checkDefinitions: (definition.checks ?? []).map((text, position) => ({ id: `${r.template.id}:${r.template.version}:${definition.stageKey}:${position}`, text, position })),
     contentVersion: 1, evidenceVersion: 1, iteration: 1, reportId: null, completionBasis: null, needsReassessment: false,
   });
 }
@@ -349,7 +383,21 @@ function appendVerification(r, data, actor) {
   ensure(data.result !== 'not_applicable' || data.reason?.trim(), 'INVALID_INPUT', 'N/A needs a reason.');
   ensure(data.basis !== 'user_acceptance' || (actor.kind === 'user' && actor.commandId), 'USER_ONLY', 'User acceptance must come from a real user command.');
   if (['tool_run', 'ci_run', 'external_record'].includes(data.basis)) ensure(data.evidence?.trim(), 'INVALID_INPUT', 'This evidence basis needs a concrete reference in evidence.');
-  const v = { ...structuredClone(data), id: id('verification'), author: structuredClone(actor), createdAt: now() };
+  let check = data.check;
+  let criterionId = data.criterionId ?? null;
+  let criterionRevision = null;
+  if (['requirement', 'story', 'task'].includes(data.targetType)) {
+    const criteria = activeCriteria(r, data.targetType, data.targetId);
+    const candidates = criterionId ? criteria.filter(item => item.id === criterionId) : criteria.filter(item => item.text === check);
+    ensure(!criterionId || candidates.length === 1, 'NOT_FOUND', 'Criterion does not belong to this target or is removed.', { criterionId });
+    ensure(criterionId || candidates.length <= 1, 'INVALID_INPUT', 'Criterion text is ambiguous; pass criterionId.', { targetType: data.targetType, targetId: data.targetId, check });
+    const criterion = candidates[0] ?? null;
+    if (criterion) { check = criterion.text; criterionId = criterion.id; criterionRevision = criterion.revision; }
+  } else {
+    ensure(!criterionId, 'INVALID_INPUT', 'Only acceptance or quality criteria take criterionId.', { targetType: data.targetType });
+  }
+  const v = { ...structuredClone(data), check, ...(criterionId ? { criterionId, criterionRevision } : {}),
+    id: id('verification'), author: structuredClone(actor), createdAt: now() };
   r.verifications.push(v);
   touchEvidence(r, data.targetType, target);
   return v;
@@ -382,6 +430,21 @@ export class KeystoneEngine {
     const collect = (scope, target, storyId, taskId) => {
       const currentVersion = stableVersion(scope, target);
       const cancelled = target.status === 'cancelled';
+      const verifications = verificationsFor(r, scope, target);
+      const criteria = activeCriteria(r, scope, target.id);
+      if (criteria.length > 0) {
+        for (const criterion of criteria) {
+          const exact = latestCriterionVerification(r, scope, target, criterion);
+          const latest = exact ?? latestCriterionVerification(r, scope, target, criterion, false);
+          rows.push({ scope, targetId: target.id, storyId, taskId, targetStatus: target.status ?? null,
+            criterionId: criterion.id, criterionRevision: criterion.revision,
+            check: criterion.text.slice(0, 512), checkTruncated: criterion.text.length > 512,
+            result: latest?.result ?? 'missing', basis: latest?.basis ?? null, verificationId: latest?.id ?? null,
+            verifiedVersion: latest?.targetVersion ?? null, currentVersion,
+            current: Boolean(exact) && !cancelled && exact.targetVersion === currentVersion && !target.needsReassessment });
+        }
+        return;
+      }
       for (const check of [...new Set([...target.acceptance, ...target.qualityChecks])]) {
         const latest = latestVerifications(r, v => v.targetType === scope && v.targetId === target.id && v.check === check)[0];
         rows.push({ scope, targetId: target.id, storyId, taskId, targetStatus: target.status ?? null, check: check.slice(0, 512), checkTruncated: check.length > 512,
@@ -523,6 +586,7 @@ export class KeystoneEngine {
   }
 
   create_requirement(_r, data, actor) {
+    ensure(!data.acceptanceIds?.length && !data.qualityCheckIds?.length, 'INVALID_INPUT', 'Criterion ids are only accepted on updates.');
     const template = normalizeTemplate(data.template);
     const keys = new Set(template.stages.map(s => s.stageKey));
     for (const key of data.policy.checkpoints) ensure(keys.has(key), 'INVALID_INPUT', 'Unknown checkpoint stage key.', { stageKey: key });
@@ -531,6 +595,8 @@ export class KeystoneEngine {
       leaderSessionId: actor.sessionId, template, shared: { version: 1, content: data.shared ?? '' },
       createdAt: now(), updatedAt: now(), changes: [] };
     for (const key of Object.values(collections)) r[key] = [];
+    syncOwner(r, 'requirement', r, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
+    delete r.acceptanceIds; delete r.qualityCheckIds;
     createStages(r, null);
     return outcome(r);
   }
@@ -540,6 +606,7 @@ export class KeystoneEngine {
     const previous = { version: r.version, shared: structuredClone(r.shared) };
     for (const key of baselineFields) previous[key] = structuredClone(r[key]);
     assignFields(r, data, baselineFields);
+    if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'requirement', r, criterionIdsFor(data));
     if (Object.hasOwn(data, 'shared')) r.shared = { version: r.shared.version + 1, content: data.shared };
     r.version++;
     if (r.status === 'delivered') r.status = 'active';
@@ -570,9 +637,12 @@ export class KeystoneEngine {
   }
 
   add_story(r, data) {
+    ensure(!data.acceptanceIds?.length && !data.qualityCheckIds?.length, 'INVALID_INPUT', 'Criterion ids are only accepted on updates.');
     const story = { ...structuredClone(data), id: id('story'), version: 1, status: 'planned', required: data.required ?? true,
       dependencies: [], workspaceId: null, needsReassessment: false, createdAt: now() };
     r.stories.push(story);
+    syncOwner(r, 'story', story, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
+    delete story.acceptanceIds; delete story.qualityCheckIds;
     createStages(r, story.id);
     for (const s of finalStages(r, null)) touchContent(s);
     return outcome(r, story, 'story');
@@ -583,6 +653,7 @@ export class KeystoneEngine {
     ensure(story.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled Story cannot be changed.');
     ensure([...baselineFields, 'required'].some(key => Object.hasOwn(data, key)), 'INVALID_INPUT', 'A Story change is required.');
     assignFields(story, data, [...baselineFields, 'required']);
+    if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'story', story, criterionIdsFor(data));
     story.version++;
     const impactStoryIds = invalidateStories(r, [story.id, ...(data.impactStoryIds ?? [])]);
     r.changes.push({ id: id('change'), action: 'update_story', reason: data.reason, impactStoryIds, createdAt: now() });
@@ -618,6 +689,7 @@ export class KeystoneEngine {
   }
 
   add_task(r, data) {
+    ensure(!data.acceptanceIds?.length && !data.qualityCheckIds?.length, 'INVALID_INPUT', 'Criterion ids are only accepted on updates.');
     const s = entity(r, 'stage', data.stageId);
     editableStage(s);
     if (data.storyId) ensure(data.storyId === s.storyId, 'INVALID_INPUT', 'Task Story does not match its activity.');
@@ -626,6 +698,8 @@ export class KeystoneEngine {
       needsReassessment: false, attemptIds: [], artifactIds: [], review: null, submittedInputVersion: null, createdAt: now() };
     for (const key of task.dependencies) entity(r, 'task', key);
     r.tasks.push(task);
+    syncOwner(r, 'task', task, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
+    delete task.acceptanceIds; delete task.qualityCheckIds;
     assertTaskGraph(r, task);
     touchContent(s);
     return outcome(r, task, 'task');
@@ -647,6 +721,7 @@ export class KeystoneEngine {
     ensure(task.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled task cannot be silently revived.');
     ensure([...taskFields, 'dependencies'].some(key => Object.hasOwn(data, key)), 'INVALID_INPUT', 'A task change is required.');
     assignFields(task, data, taskFields);
+    if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'task', task, criterionIdsFor(data));
     if (data.dependencies) {
       task.dependencies = [...data.dependencies];
       assertTaskGraph(r, task);
@@ -797,18 +872,24 @@ export class KeystoneEngine {
     editableStage(stageOf(r, task), true);
     noActiveAttempt(r, task);
     ensure(task.status === 'submitted' && currentTaskInput(r, task, task.submittedInputVersion), 'STAGE_BLOCKED', 'Only a current submitted result can be reviewed.');
-    const criteria = [...new Set([...task.acceptance, ...task.qualityChecks])];
-    ensure(new Set(data.checks.map(c => c.criterion)).size === data.checks.length && data.checks.every(c => criteria.includes(c.criterion)), 'INVALID_INPUT', 'Review checks must uniquely name declared criteria.');
+    const criteria = activeCriteria(r, 'task', task.id);
+    const resolved = data.checks.map(check => {
+      const candidates = check.criterionId ? criteria.filter(item => item.id === check.criterionId)
+        : criteria.filter(item => item.text === check.criterion);
+      ensure(candidates.length === 1, 'INVALID_INPUT', 'Review check must uniquely name a current task criterion.', { criterion: check.criterion, criterionId: check.criterionId });
+      return { check, criterion: candidates[0] };
+    });
+    ensure(new Set(resolved.map(item => item.criterion.id)).size === resolved.length, 'INVALID_INPUT', 'Review checks must uniquely name declared criteria.');
     if (data.decision === 'accepted') {
       ensure((task.submittedArtifactIds ?? []).some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Review requires a current submitted task artifact.');
       for (const criterion of criteria) {
-        const check = data.checks.find(c => c.criterion === criterion);
-        ensure(passing(check, task.acceptance.includes(criterion)), 'CHECK_FAILED', 'Review does not pass every acceptance/quality criterion.', { taskId: task.id, criterion });
+        const item = resolved.find(entry => entry.criterion.id === criterion.id);
+        ensure(passing(item?.check, criterion.kind === 'acceptance'), 'CHECK_FAILED', 'Review does not pass every acceptance/quality criterion.', { taskId: task.id, criterion: criterion.text, criterionId: criterion.id });
       }
       assertIssues(r, { task, stage: stageOf(r, task) });
     }
-    for (const check of data.checks) appendVerification(r, { targetType: 'task', targetId: task.id, targetVersion: task.version,
-      check: check.criterion, result: check.result, basis: 'review', evidence: check.evidence, ...(check.reason ? { reason: check.reason } : {}) }, actor);
+    for (const { check, criterion } of resolved) appendVerification(r, { targetType: 'task', targetId: task.id, targetVersion: task.version,
+      check: criterion.text, criterionId: criterion.id, result: check.result, basis: 'review', evidence: check.evidence, ...(check.reason ? { reason: check.reason } : {}) }, actor);
     task.review = { ...structuredClone(data), author: structuredClone(actor), createdAt: now(), inputVersion: structuredClone(task.submittedInputVersion) };
     task.status = data.decision === 'accepted' ? 'accepted' : 'planned';
     if (data.decision === 'accepted') assertCriteria(r, 'task', task);
