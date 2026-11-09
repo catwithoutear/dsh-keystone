@@ -13,6 +13,11 @@ there is no npm publication.
   as the aggregate update. `keystone_query view=events` pages through events; the
   tool projection returns summaries instead of full before/after entities. The
   legacy `history` table remains as a migration-period audit projection.
+- Phase B adds an Insight top-level tab with Dependencies, Traceability, and
+  Timeline subviews. Dependencies render through a pinned AntV G6 bundle with
+  an edge-table fallback; traceability shows criteria coverage and evidence;
+  timeline uses DOM. The client now has a reproducible esbuild build from
+  `client.src.js` into `client.js`; runtime dependencies remain zero.
 - A4 adds a read-only `query view=insight` projection: summary/status,
   graph nodes/edges, coverage from `trace`, and a timeline page from `events`.
   It does not write state or emit events; the tool projection byte-bounds graph and coverage and

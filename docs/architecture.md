@@ -1,6 +1,6 @@
 # Keystone 架构
 
-本文说明 Keystone 在 DSH 中的位置、Host 与 Client 的分工、数据落点、写入事务、原生执行路径与兼容探测。它只描述当前源码（Phase A1）的事实；能力矩阵与验证边界见[兼容性](compatibility.md)与[验证记录](verification.md)。
+本文说明 Keystone 在 DSH 中的位置、Host 与 Client 的分工、数据落点、写入事务、原生执行路径与兼容探测。它描述当前源码（Phase A1–A4 + B）的事实；能力矩阵与验证边界见[兼容性](compatibility.md)与[验证记录](verification.md)。
 
 ## 一、插件在 DSH 中的位置
 
@@ -16,7 +16,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | 侧 | 负责 | 不负责 |
 |---|---|---|
 | Host（Node） | 业务状态机、持久化、权限与 actor 校验、revision/CAS、原生派发与停止、Git 核对、文件预览授权 | 界面布局、颜色、文案排版 |
-| Client（浏览器） | 工程目录与四个页签、看板/列表、弹窗表单、预览与下载入口、设置页 | 直接读写数据库、决定业务状态、替用户做验收 |
+| Client（浏览器） | 工程目录与五个页签、看板/列表、弹窗表单、预览与下载入口、设置页 | 直接读写数据库、决定业务状态、替用户做验收 |
 
 界面只显示已登记事实：目录卡片给状态、计数与目标，不用任务验收比冒充工程完成率；「需要你处理」只列待确认汇报、待验收任务、需注意任务与已登记问题（[README](../README.md)）。
 
@@ -38,7 +38,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/config.js](../src/config.js) | HOME 根解析（`DSH_HOME` 或 `~/.dsh`）与 Schemastery `Config`（含默认看板/密度等外观字段）。 |
 | [src/templates.js](../src/templates.js) | 内置流程模板与规范化：阶段、依赖、可选阶段、必需成果类型与合同检查（默认模板 v2）。 |
 | [src/errors.js](../src/errors.js) | `KeystoneError`（确定性拒绝，带 `code` 与 `details`）与 `ensure`。 |
-| [client.js](../client.js) | 浏览器端工作台：工程目录、概览/工作/交付/记录四个页签、看板与弹窗、设置页、消息表。仓库内没有生成脚本，直接维护。 |
+| [client.js](../client.js) | 浏览器端工作台：工程目录、概览/工作/交付/记录/洞察五个页签、看板与弹窗、设置页、消息表。生成物由 `client.src.js` + 固定版本 G6 构建。 |
 
 阶段合同由模板数据与内核共同执行：`requiredArtifacts` 声明该阶段汇报必须引用的成果类型（`scope-brief`、`design`、`test-report`、`delivery-record`），`checks` 声明必须逐项通过的合同检查。`assertStageExit` 在推进时核对合同成果、当前验证与阻塞问题；合同检查按验收条件处理，`not_applicable` 不满足检查，整段不适用只能通过 `skip_stage` 留下 N/A 汇报。实施阶段不额外要求阶段文档，改由已验收任务及其当前提交成果承担。自定义模板的每个 requirement 作用域阶段也必须至少声明一项成果或检查，内置 id 始终解析为内置 v2 合同。默认模板的合同由 `scripts/check.mjs` 断言，防止被静默清空；`report_stage` 在保存汇报时就拒绝缺少合同成果的产物清单，不等到推进。每条验证记录带 `basis`（来源），内核保存并展示它，但不把它当作独立核实；`user_acceptance` 只接受真实用户命令。需求基线变更时，`update_requirement` 把已有进展的 Story 作为候选集默认失效；`unaffected` 逐条记录豁免理由，依赖已失效 Story 或任务的对象不能豁免。查询的 `trace` 视图按 `criterionId` + `criterionRevision` 汇总每条条件的当前验证结果、来源和是否失效，支持 `offset`/`limit` 与分桶 summary；文本只作展示。阶段与集成检查仍按阶段合同文本匹配，因为它们不是 requirement/story/task 的验收项。发布交付只登记外部事实：`release-record` 属于最终交付阶段并出现在其当前汇报，且存在 requirement 上 `Release <target>` 且 `passed` 的 `external_record` 验证；不建模部署或回滚。
 
@@ -103,7 +103,7 @@ desktop 0.2.2-rc.1 与 npm 同版本的构建不同：`AgentRegistry` 没有 `ro
 
 ## 九、有意不做的事
 
-- 不做第二套 UI 运行栈、构建步骤或安装脚本；`npm run` 只有 `test`/`check`/`verify`。
+- 不做第二套 UI 运行栈或安装脚本；Insight 的 G6 由固定版本预构建进 `client.js`，`npm run` 含 `build:client`。
 - 不做全局 DOM 注入、固定定位浮层或额外 iframe。
 - 不新增 runtime 依赖（静态检查强制为 0）。
 - 不把未确认的执行记为完成，也不把"请求停止"渲染成"已停止"。

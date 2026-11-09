@@ -2,7 +2,7 @@
 artifact: tasks
 status: draft
 tags: [implementation, validation]
-description: "Phase A1 事件日志任务清单"
+description: "Keystone Insight A1–B 任务清单"
 ---
 # Tasks
 
@@ -38,5 +38,6 @@ description: "Phase A1 事件日志任务清单"
 - [x] A1 独立复审（r02 SHIP，P3 已处置）
 - [x] A2 独立复审（4 轮；最终 SHIP）
 - [x] A3 独立复审（2 轮；最终 SHIP）
-- [x] A4 独立复审（3 轮；最终 SHIP）
-- [x] 最终归档 Docker 门禁（23 成员，SHA `4c77ddd8f3438ff093e3d4a89715a677964d94ca000e3db177aea5c13f9755e2`）
+- [x] A4 独立复审（多轮；最终 SHIP）
+- [x] B 独立复审（NOT SHIP → 修复 → SHIP）
+- [x] 最终归档 Docker 门禁（27 成员，SHA `57898a3d2175a5212000c312e31c89a93ba02ccd7fae3a1cb007fd9eff06956c`）

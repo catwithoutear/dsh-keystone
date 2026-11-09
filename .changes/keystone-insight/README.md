@@ -20,9 +20,9 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 
 ## Current Phase
 
-- Phase: A4 insight 投影完成；独立复审 SHIP，Docker 同源门禁通过。
+- Phase: B Insight UI 完成；独立复审 SHIP，Docker 同源门禁通过。
 - Owner: lead。
-- Next checkpoint: Phase A 完成，进入 B（Insight UI/G6/时间线）。
+- Next checkpoint: 进入 C（设计图中心）；A/B 已完成。
 
 ## Roadmap
 
@@ -32,9 +32,15 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 | A2 | Criterion/Check/StageRun 稳定身份与覆盖关系 | 复审 SHIP（覆盖关系归 A3） |
 | A3 | 语义关系一等记录，依赖迁移 | 复审 SHIP |
 | A4 | `insight` 只读投影与 view model | 复审 SHIP |
-| B | 构建管线、G6 依赖图、追踪、时间线、Insight 页签 | 待开始 |
+| B | 构建管线、G6 依赖图、追踪、时间线、Insight 页签 | 复审 SHIP |
 | C | Delivery > Design：Mermaid 源 + 预渲染 + 评审/基线 | 待开始 |
 | D | CFD/燃尽/甘特、C4/UML/BPMN、对象级权限、外部同步 | 待开始 |
+
+## B Evidence
+
+- 归档：`dist/dsh-keystone-1.0.0.tgz`，27 成员，SHA-256 `57898a3d2175a5212000c312e31c89a93ba02ccd7fae3a1cb007fd9eff06956c`。
+- Docker：`dsh-keystone-verify:0.2.2-rc.1-desktop`，exit 0；`installWithoutExemption`/`bundleSelected`/`panelOpened`/`hostQueryRendered`/`insightRendered`/`settingsRendered` 通过；证据 `.cache/compat/1.0.0-b-out/`。
+- 复审：NOT SHIP（timeline 首屏、docs、vendor notices）→ 修复；最终复审 SHIP。
 
 ## A4 Evidence
 

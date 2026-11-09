@@ -1,0 +1,3463 @@
+window.__ModuleLoader__.load({
+  id: 'dsh-keystone',
+  factory(require) {
+    'use strict';
+    const React = require('react');
+    const h = React.createElement;
+    const g6 = () => globalThis.__KEYSTONE_G6__?.Graph;
+    const NS = 'keystone';
+
+    // This JSON-only table also owns the exported locale resources. No runtime fetch is needed.
+    const MESSAGES = /* KEYSTONE_MESSAGES_START */ {
+      "meta.title": ["DSH Keystone","DSH Keystone"],
+      "meta.description": ["Engineering collaboration and delivery workbench.","拱心石·工程协作与交付工作台"],
+      "title": ["Keystone","拱心石"],
+      "subtitle": ["Engineering records, evidence and checkpoints","工程有记录，推进有依据"],
+      "back": ["Back to conversation","返回会话"],
+      "refresh": ["Refresh","刷新"],
+      "loading": ["Loading saved records…","正在读取工程记录…"],
+      "busy": ["An operation is in progress","操作进行中"],
+      "saving": ["Submitting…","正在提交…"],
+      "saved": ["Operation recorded. Completion still depends on the applicable checks.","操作已记录；是否完成仍以适用检查为准。"],
+      "dispatched": ["Execution has been arranged. Its result will still require acceptance.","已安排执行，成果返回后仍需验收。"],
+      "cancelRequested": ["Stop intent recorded. Delivery and termination still require current evidence.","停止意图已保存；请求送达及实际结束仍须以最新事实为准。"],
+      "observationRequested": ["Execution check requested; inspect its current status.","已请求核对执行，请查看最新状态。"],
+      "overview": ["All projects","全部工程"],
+      "newRequirement": ["New project","新建工程"],
+      "emptyProject": ["Start your first project","创建第一个工程"],
+      "noSession": ["Open a workspace conversation to begin","先打开目标工作区的会话"],
+      "sessionHelp": ["Return to the conversation and open or create one in the workspace you want to use. Then reopen Keystone.","返回会话，在目标工作区打开或新建一个会话，再进入拱心石即可管理工程。"],
+      "projectRoot": ["Conversation workspace","当前会话目录"],
+      "session": ["Calling session","调用会话"],
+      "revision": ["Revision","事务版本"],
+      "contentVersion": ["Content version","成果版本"],
+      "evidenceVersion": ["Evidence version","证据版本"],
+      "watching": ["Changes sync automatically","工程变化会自动同步"],
+      "watchUnavailable": ["Live revision wait stopped. Refresh to reconnect; this does not mean execution finished.","版本等待已停止；可刷新重连，这不表示执行已结束。"],
+      "watchTooFast": ["The revision wait returned without a change too quickly; automatic waiting has paused.","版本等待过早返回且没有变化，已暂停自动等待。"],
+      "readOnly": ["Browse mode","浏览模式"],
+      "unavailable": ["Unavailable","不可用"],
+      "notAvailable": ["Not available","不可用"],
+      "notRecorded": ["Not recorded","未记录"],
+      "none": ["None","无"],
+      "close": ["Close","关闭"],
+      "cancel": ["Cancel editing","取消编辑"],
+      "submit": ["Submit operation","提交操作"],
+      "choose": ["Choose explicitly…","请明确选择…"],
+      "allStories": ["All work","全部工作"],
+      "sharedStages": ["Shared project work","工程公共工作"],
+      "loadMore": ["Load more","加载更多"],
+      "loaded": ["Loaded {loaded} / {total}","已加载 {loaded} / {total}"],
+      "acceptedCount": ["Accepted {accepted} / {total} tasks","任务已验收 {accepted} / {total}"],
+      "storyCount": ["{count} planned deliverables","计划交付 {count} 项"],
+      "required": ["Required","必需"],
+      "optional": ["Optional","可选"],
+      "version": ["Version","版本"],
+      "status": ["Status","状态"],
+      "stories": ["Planned deliverables","计划交付"],
+      "stages": ["Stages","推进阶段"],
+      "tasks": ["Tasks","任务"],
+      "evidence": ["Existing results","已有成果"],
+      "reports": ["Reports","汇报"],
+      "integration": ["Workspaces and integration","工作区与集成"],
+      "history": ["Activity","活动记录"],
+      "effectivePolicy": ["Effective acceptance policy","生效的验收策略"],
+      "policyFrozen": ["The confirmation mode is fixed at creation; autonomous is not user approval.","确认方式在创建时确定；自主推进不等于用户批准。"],
+      "flow": ["Flow template","流程模板"],
+      "builtinFlow": ["Built-in flow (current version)","内置流程（当前版本）"],
+      "customFlow": ["Replace with a data template","替换为数据型模板"],
+      "flowHint": ["A custom template replaces the flow definition, not the runtime. Enter its complete data definition below.","自定义模板只替换流程定义，不替换执行机制；请填写完整数据定义。"],
+      "templateDefinition": ["Template JSON definition","模板 JSON 定义"],
+      "checkpointsHint": ["Choose stage keys. Each deliverable instance of a chosen key requires its own decision.","按阶段 key 选择；同名交付项的阶段分别要求决定。"],
+      "everyStageHint": ["Every applicable stage waits for the user to decide on its current report.","每个适用阶段都等待用户针对当前汇报作出决定。"],
+      "selectedStagesHint": ["Only explicitly selected stage keys require a user decision; choose them below.","仅明确选中的阶段 key 要求用户决定；请在下方勾选阶段。"],
+      "autonomousHint": ["Stages still require reports and checks; automatic progression is not user approval.","阶段仍须汇报和检查；自动推进不是用户批准。"],
+      "deliveryHint": ["Delivery never implies publish, push or merge.","交付不隐含发布、推送或合并。"],
+      "linesHint": ["One item per line","每行一项"],
+      "edit": ["Edit","编辑"],
+      "details": ["Details","详情"],
+      "advanced": ["Advanced operation","高级操作"],
+      "advancedHint": ["Low-frequency operations use the live data schema. Review the action, captured revision, and JSON before submitting.","低频操作使用当前数据 schema；提交前请检查动作、绑定版本与 JSON。"],
+      "friendlyMode": ["Use form","使用表单"],
+      "jsonMode": ["Use schema-prefilled JSON","使用 schema 预填 JSON"],
+      "schema": ["Action data schema","动作数据 schema"],
+      "contractLoading": ["Loading the exact action contract…","正在读取精确动作契约…"],
+      "contractUnavailable": ["The action contract is unavailable. Submission is disabled; no schema has been invented.","动作契约不可用；已禁用提交，不会猜测 schema。"],
+      "resetDraft": ["Reset to captured data","恢复为打开时的数据"],
+      "staleDraft": ["Saved facts changed while editing (draft revision {draft}, current {current}). Your unsent fields have been preserved.","编辑期间事实已变化（草稿版本 {draft}，当前 {current}）；未提交字段已保留。"],
+      "rebase": ["I reviewed the new snapshot; use its revision","我已核对新快照，改用当前版本"],
+      "rebaseRefreshed": ["Using revision {revision} and its current target directory; your entered fields are preserved.","已采用事务版本 {revision} 及其当前目标目录；手写草稿已保留。"],
+      "rebaseCheckpointUnchanged": ["Using revision {revision}; the exact reviewed report binding remains unchanged.","已采用事务版本 {revision}；仍绑定原先核对的确切汇报。"],
+      "rebaseTargetVersionChanged": ["Target content version changed from {before} to {after}. Check the evidence before submitting.","目标成果版本已从 {before} 更新为 {after}；请核对证据后再提交。"],
+      "rebaseTargetMissing": ["The selected target no longer exists. Choose a current target before submitting.","原目标已不存在；请先选择当前有效目标再提交。"],
+      "rebaseTargetVersionConflict": ["The draft contains a manually edited target version. Review it in advanced mode or reopen the form against the current target.","草稿中的目标版本经过手动修改；请在高级模式核对该值，或按当前目标重新打开表单。"],
+      "checkpointReopenRequired": ["The reviewed report is no longer current. Close this form and review the new report before deciding.","原先核对的汇报已失效；请关闭此表单，查看新汇报后再决定。"],
+      "capturedRevision": ["Captured revision","绑定的事务版本"],
+      "explicitPolicy": ["Choose an acceptance policy explicitly.","请明确选择验收策略。"],
+      "explicitCheckpoints": ["Choose at least one checkpoint stage key.","请至少选择一个确认阶段 key。"],
+      "invalidJson": ["JSON could not be parsed","无法解析 JSON"],
+      "invalidObject": ["Action data must be a JSON object.","动作数据必须是 JSON 对象。"],
+      "requiredField": ["Required field: {field}","必填字段：{field}"],
+      "unknownContract": ["Unsupported schema shape; inspect the schema and use advanced JSON for this field.","该 schema 结构暂不支持表单；请检查 schema，并在高级 JSON 中填写此字段。"],
+      "errorRpc": ["Remote transport failure","远程传输失败"],
+      "errorCommand": ["Command failure","命令执行失败"],
+      "errorBusiness": ["Operation refused","业务操作被拒绝"],
+      "errorProtocol": ["Unexpected response format","响应格式异常"],
+      "errorLocal": ["Check the form","请检查表单"],
+      "errorDetails": ["Error details","错误详情"],
+      "uncertain": ["The operation outcome is unconfirmed. Refresh saved facts before deciding what to do. An explicit retry reuses the exact request and request ID; it does not create a new intent.","操作结果尚未确认；请先刷新事实再决定后续处理。显式重试会复用原请求和 requestId，不创建新意图。"],
+      "retrySame": ["Retry the exact request","重试原请求"],
+      "requestId": ["Request ID","请求 ID"],
+      "pendingDecision": ["Stage report awaiting your confirmation","阶段汇报待你确认"],
+      "decisionBinding": ["This decision is bound to the displayed checkpoint, report ID, and report version. The server rechecks content and evidence freshness.","决定绑定当前显示的 checkpoint、汇报 ID 与汇报版本；服务端会重新检查成果与证据的新鲜度。"],
+      "reportsRequired": ["Reports, results and checks are separate facts; a finished run is not acceptance.","汇报、成果与检查分别记录；运行结束不等于验收通过。"],
+      "noRows": ["No records in this scope","此范围暂无记录"],
+      "stageScope": ["Stage scope","阶段范围"],
+      "taskBoundary": ["Task boundary and inputs","任务边界与输入"],
+      "adjacentDependencies": ["Adjacent responsibilities and dependencies","相邻职责与依赖"],
+      "needsReassessment": ["Inputs changed; review them before continuing.","输入已变化，请先重新核对。"],
+      "attempts": ["Execution history","执行历史"],
+      "run": ["Start execution","开始执行"],
+      "stop": ["Request stop","请求停止"],
+      "reconcile": ["Check execution status","核对运行状态"],
+      "executionUnavailable": ["Native execution is unavailable in this profile.","当前 profile 的原生执行不可用。"],
+      "ownershipHeld": ["An active or unconfirmed attempt still owns this task. Do not dispatch another attempt.","活跃或未确认结束的 执行记录 仍持有该任务责任，不得再次派发。"],
+      "fullOutput": ["Saved output and diagnostics","已保存输出与诊断"],
+      "outputTruncated": ["The inline summary is truncated. The URI and digest identify the complete saved output.","内联摘要已截断；完整输出见对应 URI 与摘要校验值。"],
+      "uriOnly": ["Registered local files can be read through the official file service using the current conversation’s permissions.","已登记本地文件可通过正式文件服务读取，使用当前会话的原有文件权限。"],
+      "integrationHint": ["Existing workspaces only; Git checks are read-only.","仅绑定已有工作区；Git 核对只读。"],
+      "addRow": ["Add row","添加一项"],
+      "removeRow": ["Remove row","移除此项"],
+      "action": ["Action","动作"],
+      "scopeFilter": ["Visible scope","显示范围"],
+      "policy.every_stage": ["User decision at every stage","每个阶段由用户决定"],
+      "policy.selected_stages": ["User decision at selected stages","选定阶段由用户决定"],
+      "policy.autonomous": ["Autonomous progression with checks","通过检查后自主推进"],
+      "enum.documents": ["Documents or files","文档或文件"],
+      "enum.review_branch": ["Reviewable branch","可审查分支"],
+      "enum.pull_request": ["Pull request reference","PR 引用"],
+      "enum.integrated_branch": ["Integrated branch","已集成分支"],
+      "enum.release": ["Release record","发布记录"],
+      "enum.approved": ["Approve the current report","批准当前汇报"],
+      "enum.changes_requested": ["Request changes","要求修改"],
+      "enum.deferred": ["Defer the decision","暂缓决定"],
+      "enum.accepted": ["Accept","验收通过"],
+      "enum.passed": ["Passed","已通过"],
+      "enum.failed": ["Failed","失败"],
+      "enum.not_run": ["Not run","未运行"],
+      "enum.not_applicable": ["Not applicable (reason required)","不适用（必须说明理由）"],
+      "enum.agent_report": ["Agent report","Agent 自述"],
+      "enum.tool_run": ["Tool run","工具执行"],
+      "enum.ci_run": ["CI run","CI 运行"],
+      "enum.review": ["Review","评审"],
+      "enum.user_acceptance": ["User acceptance","用户验收"],
+      "enum.external_record": ["External record","外部记录"],
+      "enum.blocking": ["Blocking","阻塞"],
+      "enum.advisory": ["Advisory","建议"],
+      "enum.story": ["Planned deliverable","计划交付"],
+      "enum.task": ["Task","任务"],
+      "enum.stage": ["Stage","阶段"],
+      "enum.requirement": ["Project","工程"],
+      "enum.integration": ["Integration","集成"],
+      "status.active": ["Active","进行中"],
+      "status.paused": ["Paused","已暂停"],
+      "status.delivered": ["Delivered","已交付"],
+      "status.cancelled": ["Cancelled","已取消"],
+      "status.planned": ["Planned","待执行"],
+      "status.ready_for_integration": ["Ready for integration","待集成"],
+      "status.completed": ["Completed","已完成"],
+      "status.pending": ["Pending","待开始"],
+      "status.waiting_confirmation": ["Waiting for confirmation","待用户确认"],
+      "status.skipped": ["Skipped with an N/A report","已按 N/A 汇报跳过"],
+      "status.running": ["Running","运行中"],
+      "status.submitted": ["Submitted, not accepted","已提交，尚未验收"],
+      "status.accepted": ["Accepted","已验收"],
+      "status.dispatching": ["Dispatching","正在派发"],
+      "status.cancelling": ["Stop requested","已请求停止"],
+      "status.failed": ["Failed","失败"],
+      "status.interrupted": ["Interrupted","已中断"],
+      "status.unknown": ["Unknown; ownership retained","未知；仍保留责任"],
+      "status.approved": ["Approved by user","用户已批准"],
+      "status.changes_requested": ["Changes requested","已要求修改"],
+      "status.deferred": ["Deferred","已暂缓"],
+      "status.passed": ["Passed","通过"],
+      "status.not_run": ["Not run","未运行"],
+      "status.not_applicable": ["Not applicable","不适用"],
+      "status.stale": ["Stale evidence","证据已过期"],
+      "status.queued": ["Queued","已入队"],
+      "status.integrated": ["Integration recorded","已记录集成"],
+      "action.create_requirement": ["Create project","新建工程"],
+      "action.update_requirement": ["Edit project information","编辑工程信息"],
+      "action.add_story": ["Add deliverable","添加交付项"],
+      "action.update_story": ["Edit deliverable scope","编辑交付项范围"],
+      "action.add_dependency": ["Add dependency","添加依赖"],
+      "action.add_relation": ["Add relation","添加关系"],
+      "action.remove_relation": ["Remove relation","移除关系"],
+      "action.add_task": ["New task","新建任务"],
+      "action.update_task": ["Edit task","编辑任务"],
+      "action.acknowledge_task": ["Review changed inputs","核对新输入"],
+      "action.start_stage": ["Start stage","开始阶段"],
+      "action.skip_stage": ["Request optional-stage skip","申请跳过可选阶段"],
+      "action.reopen_stage": ["Reopen stage","重新打开阶段"],
+      "action.register_artifact": ["Register result","登记成果"],
+      "action.record_verification": ["Record verification","登记验证"],
+      "action.submit_task": ["Submit existing results","提交已有成果"],
+      "action.review_task": ["Review and accept results","验收成果"],
+      "action.report_stage": ["Submit stage report","提交阶段汇报"],
+      "action.advance_stage": ["Check and advance stage","检查并推进阶段"],
+      "action.checkpoint_decide": ["Review report and confirm","查看汇报并确认"],
+      "action.record_issue": ["Record issue","登记问题"],
+      "action.resolve_issue": ["Resolve issue","解决问题"],
+      "action.record_decision": ["Record coordination decision","记录协调决定"],
+      "action.bind_workspace": ["Bind existing workspace","绑定已有工作区"],
+      "action.queue_integration": ["Queue integration","加入集成队列"],
+      "action.record_integration": ["Verify and record integration","核对并记录集成"],
+      "action.complete_story": ["Record deliverable completion","登记交付项完成"],
+      "action.deliver_requirement": ["Record delivery","登记交付"],
+      "action.set_paused": ["Change project progress","调整工程推进状态"],
+      "action.cancel_task": ["Cancel task","取消任务"],
+      "action.transfer_leader": ["Transfer leader session","移交主会话"],
+      "field.title": ["Title","标题"],
+      "field.goal": ["Goal","目标"],
+      "field.scope": ["Scope","范围"],
+      "field.nonGoals": ["Non-goals","非目标"],
+      "field.acceptance": ["Acceptance criteria","验收条件"],
+      "field.qualityChecks": ["Quality checks","质量检查"],
+      "field.policy": ["Acceptance policy","验收策略"],
+      "field.mode": ["Policy","策略"],
+      "field.checkpoints": ["Stages requiring confirmation","需用户确认的阶段"],
+      "field.delivery": ["Delivery target","交付目标"],
+      "field.kind": ["Kind","类型"],
+      "field.target": ["Target or reference","目标或引用"],
+      "field.shared": ["Shared agreements","共同约定"],
+      "field.content": ["Content","内容"],
+      "field.template": ["Flow template","流程模板"],
+      "field.reason": ["Reason","原因"],
+      "field.impactStoryIds": ["Affected deliverables","受影响的交付项"],
+      "field.unaffected": ["Unaffected deliverables with reasons","不受影响的交付项及理由"],
+      "field.storyId": ["Planned deliverable","所属计划交付"],
+      "field.stageId": ["Stage","阶段"],
+      "field.taskId": ["Task","任务"],
+      "field.required": ["Required for delivery","交付必需"],
+      "field.dependencies": ["Dependencies","依赖"],
+      "field.fromId": ["Blocked object","被阻塞对象"],
+      "field.toId": ["Prerequisite object","前置对象"],
+      "field.stageKey": ["Stage key","阶段 key"],
+      "field.inputs": ["Inputs","输入"],
+      "field.outputs": ["Expected output","计划输出"],
+      "field.assignee": ["Responsible session","负责人会话"],
+      "field.readOnly": ["Read-only task","只读任务"],
+      "field.uri": ["Result URI or path","成果 URI 或路径"],
+      "field.supersedes": ["Replaces result","替代的成果"],
+      "field.targetType": ["Verification target type","验证对象类型"],
+      "field.targetId": ["Verification target","验证对象"],
+      "field.targetVersion": ["Verified content version","被验证的成果版本"],
+      "field.check": ["Check or criterion","检查或条件"],
+      "field.result": ["Result","结果"],
+      "field.evidence": ["Evidence","证据"],
+      "field.basis": ["Evidence basis","证据来源"],
+      "field.summary": ["Summary","摘要"],
+      "field.artifactIds": ["Results","成果"],
+      "field.attemptId": ["Attempt","执行记录"],
+      "field.decision": ["Decision","决定"],
+      "field.checks": ["Criterion-by-criterion review","逐项检查结论"],
+      "field.criterion": ["Criterion","条件"],
+      "field.results": ["Results","成果说明"],
+      "field.verificationIds": ["Verification records","验证记录"],
+      "field.risks": ["Risks","风险"],
+      "field.nextSteps": ["Next steps","下一步"],
+      "field.checkpointId": ["Checkpoint ID","确认点 ID"],
+      "field.reportId": ["Report ID","汇报 ID"],
+      "field.reportVersion": ["Report version","汇报版本"],
+      "field.detail": ["Issue details","问题详情"],
+      "field.severity": ["Severity","严重程度"],
+      "field.owner": ["Owner","负责人"],
+      "field.issueId": ["Issue","问题"],
+      "field.resolution": ["Resolution","解决依据"],
+      "field.storyIds": ["Related deliverables","关联交付项"],
+      "field.taskIds": ["Related tasks","关联任务"],
+      "field.path": ["Existing directory","已有目录"],
+      "field.expectedBranch": ["Expected branch","预期分支"],
+      "field.sourceCommit": ["Source commit","来源提交"],
+      "field.targetBranch": ["Target branch","目标分支"],
+      "field.targetCommit": ["Target commit","目标提交"],
+      "field.integrationId": ["Integration","集成记录"],
+      "field.paused": ["Pause this project","暂停此工程"],
+      "field.newSessionId": ["New leader session ID","新的主会话 ID"],
+      "field.workspaceId": ["Workspace","工作区"],
+      "field.leaderSessionId": ["Leader session","主会话"],
+      "field.createdAt": ["Created","创建时间"],
+      "field.updatedAt": ["Updated","更新时间"],
+      "field.startedAt": ["Started","开始时间"],
+      "field.endedAt": ["Ended","结束时间"],
+      "field.childSessionId": ["Child session","子会话"],
+      "field.parentSessionId": ["Parent session","父会话"],
+      "field.cwd": ["Actual working directory","实际工作目录"],
+      "field.baseline": ["Execution baseline","执行基线"],
+      "field.inputVersion": ["Input version","输入版本"],
+      "field.provider": ["Provider","执行提供方"],
+      "field.stopReason": ["Stop reason","停止原因"],
+      "field.diagnostic": ["Diagnostics","诊断"],
+      "field.outputMeta": ["Complete output metadata","完整输出元数据"],
+      "field.actor": ["Trusted actor","可信操作者"],
+      "field.action": ["Action","动作"],
+      "field.pauseReason": ["Pause reason","暂停原因"],
+      "field.completionBasis": ["Completion basis","完成依据"],
+      "field.dependsOn": ["Stage prerequisites","阶段前置"],
+      "field.requiredArtifacts": ["Required result types","必需成果类型"],
+      "field.author": ["Author","作者"],
+      "field.source": ["Trusted source","可信来源"],
+      "field.branch": ["Branch","分支"],
+      "field.head": ["HEAD","HEAD"],
+      "field.repository": ["Repository","仓库"],
+      "field.verifiedAt": ["Verified","核对时间"],
+      "field.targetTree": ["Target tree","目标 tree"],
+      "field.output": ["Output","输出"],
+      "contextChanged": ["The calling workspace or selected project changed. This draft is preserved but cannot be submitted in the new context; return to its original context or close it explicitly.","调用工作区或所选工程已变化。草稿已保留，但不能提交到新上下文；请返回原上下文或明确关闭草稿。"],
+      "confirmStop": ["Request this attempt to stop? The request is not proof of termination.","确定请求停止此 执行记录 吗？停止请求不代表已实际结束。"],
+      "issues": ["Issues and conflicts","问题与冲突"],
+      "decisions": ["Coordination decisions","协调决定"],
+      "workspaces": ["Bound workspaces","已绑定工作区"],
+      "discardDraft": ["Leave and discard the unsent form? Saved project facts will not be changed.","确定离开并放弃未提交表单吗？已保存的工程事实不会改变。"],
+      "yes": ["Yes","是"],
+      "no": ["No","否"],
+      "field.skills": ["Required skill versions","要求的技能版本"],
+      "field.name": ["Name","名称"],
+      "status.open": ["Open","待解决"],
+      "status.resolved": ["Resolved","已解决"],
+      "allowEmpty": ["The field is included, but its text may be empty.","该字段会提交，但文本可以留空。"],
+      "err.remoteUnavailable": ["The remote command is unavailable.","远程命令不可用。"],
+      "err.commandUnavailable": ["The Keystone command did not resolve. Verify that its Host plugin is active.","未找到拱心石命令，请核对 Host 插件是否已激活。"],
+      "err.commandKind": ["The command did not return a successful result.","命令未返回成功结果。"],
+      "err.noEnvelope": ["The command returned no JSON envelope.","命令未返回 JSON 业务回执。"],
+      "err.businessOutcome": ["The business outcome is missing from the response.","响应中缺少业务结果。"],
+      "err.operationRefused": ["The operation was refused.","业务操作被拒绝。"],
+      "err.resultObject": ["The response has no result object.","响应缺少 result 对象。"],
+      "err.overviewPagination": ["The overview has incomplete pagination metadata.","工程总览缺少完整分页信息。"],
+      "err.selectedRequirement": ["The response does not identify the selected project.","响应未对应当前所选工程。"],
+      "err.waitResult": ["The saved-revision wait returned an incomplete result.","已保存版本等待返回了不完整结果。"],
+      "err.waitRevision": ["The wait claimed a change without a newer saved revision.","版本等待声称有变化，但没有更新的已保存版本。"],
+      "err.writeSnapshot": ["The operation returned no project snapshot; its outcome is unconfirmed.","操作未返回工程快照，结果尚未确认。"],
+      "err.contract": ["The exact action data contract is missing.","缺少精确的动作数据契约。"],
+      "err.historyPagination": ["History has incomplete pagination metadata.","历史查询缺少完整分页信息。"],
+      "err.actionDirectory": ["The action contract directory is unavailable.","动作契约目录不可用。"],
+      "field.version": ["Version","版本"],
+      "field.stages": ["Template stages","模板阶段"],
+      "field.optional": ["Optional stage","可选阶段"],
+      "field.requiresStoriesCompleted": ["Wait for completed Stories","等待必需 交付项 完成"],
+      "recordedElsewhere": ["The Host recorded this operation outside the current project context. The receipt is shown below; the preserved draft has not been resubmitted. Reopen that project to inspect its saved facts.","Host 已在当前工程上下文之外记录此操作，回执见下方；保留的草稿没有被再次提交。请重新打开对应工程核对已保存事实。"],
+      "field.id": ["ID","ID"],
+      "emptyProjectHelp": ["Keep the intended result, work arrangements, and checks in one project. Describe what you want to achieve first, then add tasks as needed.","把要交的结果、工作安排和检查依据放在一个工程里。先说清希望做成什么，再按需要拆成任务。"],
+      "noSessionSettings": ["You can change display preferences in Settings without opening a conversation.","显示偏好和默认数据位置仍可在“设置”中查看。"],
+      "openConversation": ["Go to conversation","前往会话"],
+      "allProjects": ["All projects","全部工程"],
+      "projectId": ["Project ID","工程 ID"],
+      "workspaceRoot": ["Execution workspace","执行工作目录"],
+      "dataPath": ["Project data directory","工程数据目录"],
+      "databasePath": ["Shared database","统一数据库"],
+      "storyHelp": ["A deliverable is a scope of work that can be accepted independently; tasks are assignments inside it.","交付项是一块可独立验收的工作范围，任务是其中的具体分工。"],
+      "updating": ["Updating records…","正在更新，已有记录仍可查看…"],
+      "stageDecisions": ["{count} stages await confirmation","{count} 个阶段待确认"],
+      "needsAttention": ["Needs attention","需处理"],
+      "pendingTasks": ["{count} awaiting acceptance","{count} 项待验收"],
+      "pendingStages": ["{count} awaiting confirmation","{count} 个阶段待确认"],
+      "uncertainRuns": ["{count} executions to check","{count} 次执行待核对"],
+      "countsUnavailable": ["Counts are not available for this project.","此工程暂无可用计数。"],
+      "searchProjects": ["Search projects…","搜索工程标题或目标…"],
+      "searchTasks": ["Search tasks…","搜索任务标题或摘要…"],
+      "filterStatus": ["Filter by status","按状态筛选"],
+      "allStatuses": ["All statuses","全部状态"],
+      "allTasks": ["All statuses","全部状态"],
+      "noMatch": ["No matching records","没有匹配的记录"],
+      "clearFilters": ["Clear filters","清除筛选"],
+      "openProject": ["Open","打开"],
+      "technicalDetails": ["Technical details","技术信息"],
+      "projectActions": ["Actions","操作"],
+      "pauseProject": ["Pause project","暂停工程"],
+      "resumeProject": ["Resume progress","恢复推进"],
+      "viewExecution": ["View execution","查看执行"],
+      "viewAcceptance": ["View acceptance record","查看验收记录"],
+      "confirmOutcome": ["Refresh to check outcome","刷新确认结果"],
+      "view.board": ["Board","看板"],
+      "view.list": ["List","列表"],
+      "density.comfortable": ["Comfortable","舒适"],
+      "density.compact": ["Compact","紧凑"],
+      "lane.planned": ["To execute","待执行"],
+      "lane.running": ["Executing","执行中"],
+      "lane.submitted": ["Awaiting acceptance","待验收"],
+      "lane.accepted": ["Accepted","已验收"],
+      "lane.attention": ["Needs attention","需处理"],
+      "laneEmpty": ["No tasks here","此列暂无任务"],
+      "cancelledTasks": ["Cancelled tasks ({count})","已取消任务（{count}）"],
+      "tasksEmpty": ["No tasks in this scope","这个范围还没有任务"],
+      "tasksEmptyHelp": ["Start the stage first, then add a task with an owner and expected result.","先开始所属阶段，再添加负责人和预期成果清楚的任务。"],
+      "noSummary": ["No summary yet","尚未填写摘要"],
+      "reason.unknown": ["Execution is unconfirmed and still owns its directory. Check its status before continuing.","执行状态待核对，仍占用执行目录。核对结束前请勿重新执行。"],
+      "reason.cancelling": ["Stop requested; termination is not confirmed and ownership is retained.","已请求停止，尚未确认结束，仍占用执行目录。"],
+      "reason.submittedHeld": ["Results were submitted, but execution still holds responsibility. Acceptance is unavailable until it ends.","成果已提交，但执行尚未结束；确认结束后才能验收。"],
+      "reason.changes": ["Changes were requested. Update the work before submitting again.","验收要求修改，请处理后重新提交成果。"],
+      "reason.failed": ["The current execution failed or was interrupted. Review its diagnostics before starting again.","本轮执行失败或中断，请先查看诊断，再决定是否重新执行。"],
+      "reason.stage": ["Start or reassess the task’s stage before execution. Paused projects must resume first.","执行前须开始或重新核对所属阶段；已暂停的工程需先恢复推进。"],
+      "requirementStatus.active": ["In progress","推进中"],
+      "requirementStatus.paused": ["Paused","已暂停"],
+      "requirementStatus.delivered": ["Delivery recorded","已登记交付"],
+      "requirementStatus.cancelled": ["Cancelled","已取消"],
+      "storyStatus.planned": ["Not started","待开展"],
+      "storyStatus.active": ["In progress","推进中"],
+      "storyStatus.ready_for_integration": ["Awaiting integration","待集成"],
+      "storyStatus.completed": ["Deliverable completed","交付项已完成"],
+      "stageStatus.pending": ["Not started","未开始"],
+      "stageStatus.active": ["In progress","进行中"],
+      "stageStatus.waiting_confirmation": ["Awaiting your confirmation","阶段汇报待你确认"],
+      "stageStatus.completed": ["Stage completed","阶段已完成"],
+      "stageStatus.skipped": ["Not applicable, recorded","已说明不适用"],
+      "taskStatus.planned": ["To execute","待执行"],
+      "taskStatus.running": ["Executing","执行中"],
+      "taskStatus.submitted": ["Awaiting acceptance","待验收"],
+      "taskStatus.accepted": ["Accepted","已验收"],
+      "attemptStatus.dispatching": ["Arranging execution","正在安排执行"],
+      "attemptStatus.running": ["Executing","正在执行"],
+      "attemptStatus.completed": ["Execution ended","本次执行已结束"],
+      "attemptStatus.failed": ["Execution failed","本次执行失败"],
+      "attemptStatus.interrupted": ["Execution interrupted","本次执行已中断"],
+      "attemptStatus.unknown": ["Execution needs checking","执行待核对"],
+      "attemptStatus.cancelling": ["Stop requested; awaiting confirmation","已请求停止，等待确认结束"],
+      "completion.policy": ["Continued under the selected policy","按既定策略推进"],
+      "completion.user": ["Confirmed by the user","用户已确认"],
+      "settings.open": ["Settings","设置"],
+      "settings.back": ["Back to workbench","返回工作台"],
+      "settings.title": ["Keystone settings","拱心石设置"],
+      "settings.intro": ["Display preferences are saved to this profile.","显示偏好保存到当前配置档案。"],
+      "settings.storage": ["Data storage","数据存储"],
+      "settings.home": ["Dedicated DSH directory (default)","DSH 专属目录（默认）"],
+      "settings.storageHelp": ["Project records share one database; changing display preferences never moves data.","工程记录保存在统一数据库；修改显示偏好不会移动数据。"],
+      "settings.appearance": ["Display preferences","显示偏好"],
+      "settings.defaultView": ["Default task view","默认任务视图"],
+      "settings.density": ["Card density","卡片密度"],
+      "settings.save": ["Save settings","保存设置"],
+      "settings.saved": ["Settings saved.","设置已保存。"],
+      "settings.failed": ["Settings were not saved. Your draft is preserved.","设置未保存，已保留草稿。"],
+      "settings.loading": ["Loading settings…","正在读取设置…"],
+      "settings.unavailable": ["Settings are unavailable. Verify that the Keystone Host configuration and DSH settings service are active.","设置暂不可用，请核对拱心石 Host 配置与 DSH 设置服务是否已启用。"],
+      "settings.readOnly": ["This configuration is read-only.","当前配置只读。"],
+      "settings.stale": ["Settings changed elsewhere. Your draft is preserved; reload current values before saving.","设置已在其他位置变化，草稿已保留；请先采用当前设置再编辑。"],
+      "settings.reload": ["Use current settings","采用当前设置"],
+      "import.title": ["Import legacy workspace data","导入旧工作区数据"],
+      "import.help": ["Inspect the old .keystone database in this conversation’s workspace, then explicitly import its snapshot. Source files remain unchanged.","先检查当前会话工作区内的旧版 .keystone 数据，再明确导入该快照。原库与原文件保持不变。"],
+      "import.cutover": ["Stop writes from the old version before importing. This creates a snapshot copy; later old-version changes will not sync.","导入前请停止旧版写入并切换使用新版。导入是快照副本，旧版后续修改不会同步。"],
+      "import.inspect": ["Inspect old data","检查旧数据"],
+      "import.start": ["Import this snapshot","导入此快照"],
+      "import.retry": ["Retry the same snapshot","重试同一快照"],
+      "import.confirm": ["Import this inspected snapshot? Existing HOME data will not be overwritten, and source data will remain unchanged.","导入已检查的这份快照？不会覆盖 HOME 内已有工程，原数据保持不变。"],
+      "import.done": ["Import recorded. Refresh the project directory to see the imported projects.","导入已记录，工程目录已刷新。"],
+      "import.cleanupWarning": ["Projects were imported successfully. Temporary staging cleanup did not finish; keep the path below for follow-up inspection.","工程已成功导入。暂存目录未能清理，请保留以下路径供后续核对。"],
+      "import.stagePath": ["Staging path to inspect","待核对的暂存路径"],
+      "import.none": ["No legacy database in this conversation’s workspace.","当前会话工作区没有旧版数据库。"],
+      "import.blocked": ["Import is blocked by active or unconfirmed executions, or conflicting data. Resolve them before inspecting again.","存在仍活动或待核对的执行，或数据冲突；请先处理，再重新检查。"],
+      "import.already": ["Data from this source was imported before. An unchanged fingerprint replays the original result; changed source data needs separate handling.","此来源曾导入；指纹未变时重试返回原记录，源已变化时需另行处理。"],
+      "import.uncertain": ["Import outcome is unconfirmed. Retry this exact fingerprint to check its saved receipt; do not select another snapshot.","导入结果尚未确认；请用同一快照指纹重试以核对回执，不要改选其他快照。"],
+      "import.invalid": ["The legacy inspection response was incomplete.","旧数据检查响应不完整。"],
+      "import.source": ["Legacy database","旧数据库"],
+      "import.count": ["Projects in snapshot","快照内工程数"],
+      "import.active": ["Executions holding responsibility","仍持有责任的执行数"],
+      "import.conflicts": ["Conflicts","冲突数"],
+      "currentResponsible": ["Current responsible conversation","当前负责会话"],
+      "viewTarget": ["Open","查看"],
+      "technicalId": ["Technical identifier","技术标识"],
+      "viewStoryTasks": ["View tasks","查看任务"],
+      "viewStoryStages": ["View stages","查看阶段"],
+      "viewStage": ["View stage","查看阶段"],
+      "stageHostChecks": ["Starting and advancing are still checked against current reports and evidence.","启动和推进仍由服务端核对最新汇报与证据。"],
+      "stageBlocked": ["Address these prerequisite stages first.","请先处理这些前置阶段。"],
+      "stagePrerequisites": ["Prerequisite stage records","前置阶段记录"],
+      "stageUnknown": ["Could not match prerequisite keys: {keys}. Starting still requires the normal checks.","暂未关联前置键：{keys}。提交启动时仍需通过实际检查。"],
+      "taskStageGuidance": ["The task’s stage, {stage}, is {status}. Review the stage and its prerequisites; paused projects must resume first.","所属阶段 {stage} 当前为{status}。请查看阶段及前置条件；暂停的工程需先恢复推进。"],
+      "openNextStage": ["View next step: {stage}","查看下一步：{stage}"],
+      "scopeShort": ["Scope","范围"],
+      "savedBrief": ["Operation recorded.","操作已记录。"],
+      "advancedTools": ["Advanced: JSON, workflow and schema","高级：JSON、工作流与结构"],
+      "group.purpose": ["Goal and boundaries","目标与边界"],
+      "group.acceptance": ["Acceptance and quality","验收与质量"],
+      "group.relations": ["Related work and execution","对象与执行安排"],
+      "group.policy": ["Decisions and delivery","确认策略与交付"],
+      "group.other": ["Other fields","其他字段"],
+      "hint.goal": ["Describe the change you want to achieve.","说明希望达成的变化。"],
+      "hint.scope": ["Identify the work included and its boundaries.","列出本次包含的工作与边界。"],
+      "hint.acceptance": ["List observable conditions that must hold at handover.","逐项写下交付时必须满足、可验收的条件。"],
+      "hint.qualityChecks": ["Explain how correctness, reliability or maintainability will be checked.","说明如何检查正确性、可靠性或可维护性。"],
+      "example.goal": ["Example: Prepare a question list for tomorrow’s meeting.","示例：整理明天开会要逐项确认的问题清单。"],
+      "example.scope": ["Example: Group the questions by topic and note who should answer them.","示例：按主题整理问题，并列出需要回答的负责人。"],
+      "example.acceptance": ["Example: Each question has a topic, a person to confirm it, and a place to record the answer.","示例：每个问题都有主题、待确认人和记录答案的位置。"],
+      "example.qualityChecks": ["Example: Check the list against the agenda and verify that no question is duplicated.","示例：对照会议议程核查遗漏，并检查问题是否重复。"],
+      "projectOverview": ["Overview","工程近况"],
+      "stageName.scope": ["Define the work","明确需求"],
+      "stageName.design": ["Plan the approach","制定方案"],
+      "stageName.implementation": ["Do the work","开展工作"],
+      "stageName.validation": ["Check the outcome","检查成果"],
+      "stageName.delivery": ["Deliver the results","交付成果"],
+      "stageNotRecorded": ["Stage not recorded here","当前未登记关联阶段"],
+      "overview.currentWork": ["In progress","正在做"],
+      "overview.noActiveStage": ["No stage is active in this scope.","此范围没有正在推进的阶段。"],
+      "overview.heldCount": ["{count} tasks still hold execution responsibility.","{count} 个任务仍有执行责任占用。"],
+      "overview.viewTasks": ["All tasks","全部任务"],
+      "overview.needsAction": ["Needs you","需要你处理"],
+      "overview.noRecordedActions": ["Nothing is waiting for you here.","当前没有登记的待处理事项。"],
+      "overview.attentionCount": ["{count} tasks need attention","{count} 个任务需要处理"],
+      "overview.checkAttention": ["Fix tasks","去处理"],
+      "overview.reviewCount": ["{count} results to review","{count} 项结果待验收"],
+      "overview.reviewTasks": ["Review results","去验收"],
+      "overview.yourConfirmation": ["A stage needs your confirmation","有阶段需要你确认"],
+      "overview.waitingConfirmation": ["A stage is waiting for confirmation","有阶段等待确认"],
+      "overview.viewConfirmation": ["Review and confirm","查看并确认"],
+      "overview.viewIssue": ["View issue","查看问题"],
+      "overview.noStages": ["No stage records yet.","尚无阶段记录。"],
+      "overview.viewStages": ["Stage details","阶段详情"],
+      "overview.recentResults": ["Recent results","最近成果"],
+      "overview.noResults": ["No results registered yet.","尚未登记成果。"],
+      "overview.viewResults": ["All results","全部成果"],
+      "overview.activeRuns": ["{count} executions active","{count} 个执行正在进行"],
+      "overview.heldExecution": ["Execution responsibility is still held","执行责任仍在占用"],
+      "result.notApplicable": ["Marked as not applicable","已标记不适用"],
+      "result.superseded": ["Replaced by another record","已被其他成果记录替代"],
+      "result.previousIteration": ["From an earlier stage iteration","属于此前的阶段轮次"],
+      "result.cancelledWork": ["From cancelled work","关联工作已取消"],
+      "result.previousVersion": ["From an earlier task version","属于此前的任务版本"],
+      "result.previousAttempt": ["From an earlier execution","属于此前的执行尝试"],
+      "result.registered": ["Registered","已登记"],
+      "result.relatedWork": ["Related: {title}","关联：{title}"],
+      "result.execution": ["Execution output","执行结果"],
+      "result.recordedContent": ["Recorded content","已登记的内容"],
+      "result.noDescription": ["No readable content was registered.","没有可展示的内容说明。"],
+      "result.inlineTruncated": ["Text is an excerpt; use the file actions for the original.","已登记文字为节选，原文件用下方操作获取。"],
+      "result.taskState": ["Related task status","关联任务状态"],
+      "result.relatedStage": ["Recorded under: {title}","登记所属阶段：{title}"],
+      "result.executionState": ["Execution status","执行状态"],
+      "result.heading": ["Results","已有成果"],
+      "result.intro": ["Registered content and files. Checks are listed below.","已登记的内容与文件；检查依据另列。"],
+      "result.history": ["Earlier records ({count})","历史记录（{count}）"],
+      "result.verifications": ["Checks and evidence","检查依据"],
+      "result.basisBy": ["Basis: {basis} — {author}","来源：{basis} — {author}"],
+      "result.oldVerification": ["This check targets another version.","此检查对应其他版本。"],
+      "result.referenceUnavailable": ["Related record is not in this snapshot.","关联记录不在当前快照中。"],
+      "browse.heading": ["Viewing this project","你正在查看这个工程"],
+      "browse.sameSession": ["Changes are unavailable in this context.","当前上下文暂不可修改。"],
+      "browse.explanation": ["To change anything, open the responsible conversation.","需要修改请前往负责推进的会话。"],
+      "browse.finishDraft": ["Finish or cancel the current draft first.","请先完成或取消当前草稿。"],
+      "browse.openLeader": ["Open the responsible conversation","打开负责会话"],
+      "file.actions": ["Result file actions","成果文件操作"],
+      "file.openExternal": ["Open the registered external result","打开已登记的外部成果"],
+      "file.inlineOnly": ["This record does not provide a separate local file location for download.","此记录未登记可单独下载的本地文件位置。"],
+      "file.preview": ["Preview file text","预览文件内容"],
+      "file.download": ["Download original file","下载原文件"],
+      "file.cancel": ["Cancel file reading","取消读取"],
+      "file.reading": ["Reading the registered file…","正在读取已登记文件…"],
+      "file.cancelled": ["File reading was cancelled. The result record has not changed.","本次文件读取已取消，成果记录保持原样。"],
+      "file.downloadRequested": ["Download requested ({bytes} bytes). Check your browser downloads.","已请求下载原文件（{bytes} 字节），请查看浏览器下载列表。"],
+      "file.nativeText": ["Text from the saved execution output","已保存执行输出中的文字"],
+      "file.originalText": ["Original file text","文件原文预览"],
+      "file.partial": ["Partial preview: first {bytes} bytes. Use Download original file for the complete file.","部分预览：前 {bytes} 字节。完整内容请使用“下载原文件”。"],
+      "file.previewComplete": ["The complete original file was read ({bytes} bytes). Download preserves its original contents.","已完整读取原文件，共 {bytes} 字节。下载会保留原始内容。"],
+      "file.emptyText": ["There is no displayable text in this file or output.","此文件或输出中没有可展示的文字。"],
+      "file.error.location": ["This record does not name a supported local file or external link. Inspect its original location in technical details.","此记录的位置不支持在这里获取，请在技术信息中核对原始位置。"],
+      "file.error.protocol": ["The file service returned incomplete metadata. Please retry; no file was prepared for download.","文件服务返回的信息不完整，请重试。本次未准备下载文件。"],
+      "file.error.read": ["The file could not be read or prepared. Check the current conversation’s file permissions or retry; the original error is in technical details.","未能读取或准备该文件。请核对当前会话的文件读取权限或重试；原始原因见技术信息。"],
+      "file.error.unknownSize": ["The complete file size is unknown, so reading stopped. Retry or inspect technical details.","无法确认文件的完整大小，本次读取已停止。请重试或查看技术信息。"],
+      "file.error.changed": ["The file changed while it was being read. Read it again to get one consistent recorded version.","读取期间文件发生变化，请重新读取以取得一致版本。"],
+      "file.error.incomplete": ["The returned bytes did not form the expected complete file or bounded preview. Retry; no partial file was downloaded.","返回字节未满足完整文件或有界预览要求，请重试。本次未把部分文件作为下载。"],
+      "file.error.tooLarge": ["This read exceeds the interface or service limit. The original limit and error remain in technical details.","本次读取超过界面或服务允许的上限，具体限制与原始原因见技术信息。"],
+      "file.error.notText": ["This file cannot be safely previewed as UTF-8 text. Use the original-file download action.","此文件无法安全按 UTF-8 文本预览，请使用下载原文件操作。"],
+      "file.error.unavailable": ["The official file-reading capability is currently unavailable.","当前正式文件读取能力暂不可用。"],
+      "file.error.missing": ["The registered file could not be found at its recorded location.","在已登记位置未找到该文件。"],
+      "file.error.type": ["The registered location is not a readable regular file.","已登记位置不是可读取的普通文件。"],
+      "file.error.request": ["The file service refused this read request. Inspect its recorded reason before retrying.","文件服务拒绝了本次读取请求，请核对技术信息中的原始原因后重试。"],
+      "file.error.session": ["The current conversation could not be used for this read. Retry from an available conversation.","当前会话暂不能用于此次读取，请在可用会话中重试。"],
+      "question.title": ["What is this work called?","这件事叫什么？"],
+      "question.goal": ["What result do you want?","希望得到什么结果？"],
+      "question.scope": ["What does this work include?","这次包括哪些事？"],
+      "question.nonGoals": ["What will you leave out for now?","哪些事先不做？"],
+      "question.acceptance": ["What will let you confirm completion?","完成时要看到什么？"],
+      "question.qualityChecks": ["How will you check the result?","打算怎样检查结果？"],
+      "question.policy": ["When should a stage ask for your confirmation?","希望在哪些阶段请你确认？"],
+      "question.delivery": ["How will the result be delivered?","最后怎样交出结果？"],
+      "question.assignee": ["Which conversation is responsible?","由哪个会话负责？"],
+      "question.inputs": ["What information is available?","已有哪方面资料？"],
+      "question.outputs": ["What should this task produce?","这个任务计划交出什么？"],
+      "formIntro.create_requirement": ["Write down the outcome and boundaries first, then choose how to confirm and deliver.","先写清想做成什么、这次包括哪些事，再选择如何确认和交付。"],
+      "formIntro.add_task": ["A task is one piece of work that can be arranged and reviewed separately.","任务是一件可单独安排、检查和验收的工作。"],
+      "formIntro.add_story": ["Describe the planned deliverable and its boundaries.","写清计划交付的内容和边界。"],
+      "hideDetails": ["Hide details","收起详情"],
+      "closeDetails": ["Close task details","关闭任务详情"],
+      "showEmptyLanes": ["Show empty states ({count})","查看空状态分组（{count}）"],
+      "hideEmptyLanes": ["Hide empty states","收起空状态分组"],
+      "taskResponsible": ["Responsible conversation","负责处理的会话"],
+      "notAssigned": ["No responsible conversation recorded","尚未登记负责会话"],
+      "enum.every_stage": ["Ask me at every stage","每个推进阶段都请我确认"],
+      "enum.selected_stages": ["Ask me at the selected stages","在选中的推进阶段请我确认"],
+      "enum.autonomous": ["Proceed by the agreed rules without per-stage confirmation","按既定规则推进，无需逐阶段确认"],
+      "example.nonGoals": ["Example: Do not schedule the meeting or change existing documents.","示例：本次不安排会议，也不修改现有文件。"],
+      "example.inputs": ["Example: The meeting agenda and the background notes.","示例：会议议程和已有背景资料。"],
+      "example.outputs": ["Example: A question list grouped by topic.","示例：一份按主题整理的问题清单。"],
+      "example.target": ["Example: The question list shared with the meeting participants.","示例：提供给参会人的会议问题清单。"],
+      "overview.stageReassessment": ["Related records changed; reassess this stage, including its earlier conclusion.","相关工作记录已变化，这一步需要重新核对。"],
+      "overview.stageReportStale": ["The report no longer matches current work and evidence. Update it before confirming.","现有说明未对应最新工作与证据，请先更新说明。"],
+      "overview.updateReport": ["Update report","更新说明"],
+      "candidate.goal": ["Related goal: {goal}","相关目标：{goal}"],
+      "candidate.stageKey": ["Stage key: {key}","阶段标识：{key}"],
+      "file.error.relative": ["This relative location has no reliable origin. Register an absolute local file location before reading it.","此相对位置未锚定可靠的来源，无法确认是原成果文件。请重新登记绝对本地文件位置后获取。"],
+      "tab.overview": ["Overview","概览"],
+      "tab.work": ["Work","工作"],
+      "tab.delivery": ["Delivery","交付"],
+      "tab.records": ["Records","记录"],
+      "sub.tasks": ["Tasks","任务"],
+      "sub.stages": ["Stages","阶段"],
+      "sub.stories": ["Planned deliverables","计划交付"],
+      "sub.evidence": ["Results","已有成果"],
+      "sub.reports": ["Updates","汇报确认"],
+      "sub.integration": ["Integration","集成"],
+      "sub.history": ["Activity","活动"],
+      "stageCount": ["{count} stages","{count} 个阶段"],
+      "checkpointHistory": ["Earlier confirmations ({count})","此前确认记录（{count}）"],
+      "resultCount": ["{count} results","{count} 项成果"],
+      "projectInfo": ["Project details","工程信息"],
+      "stepStatus.pending": ["Not started","未开始"],
+      "stepStatus.active": ["In progress","进行中"],
+      "stepStatus.waiting_confirmation": ["Awaiting confirmation","待确认"],
+      "stepStatus.completed": ["Done","已完成"],
+      "stepStatus.skipped": ["Skipped","已跳过"],
+      "tabs.label": ["Project navigation","工程导航"],
+      "subtabs.label": ["Sections","分段视图"],
+      "pipelineHelp": ["Stages, task acceptance and project delivery are separate records.","阶段推进、任务验收与工程交付分别记录。"],
+      "checkpointBindingLine": ["Decision binds report v{report} · content v{content} · evidence v{evidence}","决定绑定汇报 v{report} · 内容 v{content} · 证据 v{evidence}"],
+      "checkpointEffect": ["Confirming passes this checkpoint and lets dependent work proceed.","确认后通过当前验收节点，后续工作可继续推进。"],
+      "viewTaskResults": ["View this task's results","查看本任务成果"],
+      "pendingCount": ["{count} awaiting decision","{count} 项待确认"],
+      "attempt.failureReason": ["Failure reason","失败原因"],
+      "attempt.recovery": ["Check the model and inputs, then retry; if it persists, open the responsible conversation.","请核对模型与输入后重试；若问题仍在，前往负责会话处理。"],
+      "attempt.noReason": ["No failure reason was recorded; expand technical details or check the responsible conversation.","未记录失败原因；请展开技术信息或前往负责会话核对。"],
+      "file.downloadRequestedNamed": ["Download requested: {name} ({bytes} bytes). Check your browser downloads.","已请求下载原文件：{name}（{bytes} 字节）。请查看浏览器下载列表。"],
+      "history.object": ["Object","记录对象"],
+      "history.actorUser": ["User","用户"],
+      "history.actorAgent": ["Session","会话"],
+      "history.actorRuntime": ["Runtime","运行时"],
+      "history.type.requirement": ["Project","工程"],
+      "history.type.story": ["Deliverable","交付项"],
+      "history.type.stage": ["Stage","阶段"],
+      "history.type.task": ["Task","任务"],
+      "history.type.attempt": ["Execution","执行"],
+      "history.type.artifact": ["Result","成果"],
+      "history.type.verification": ["Check","检查"],
+      "history.type.report": ["Report","汇报"],
+      "history.type.checkpoint": ["Confirmation","确认点"],
+      "history.type.issue": ["Issue","问题"],
+      "history.type.relation": ["Relation","关系"],
+      "history.type.decision": ["Decision","决定"],
+      "history.type.workspace": ["Workspace","工作区"],
+      "history.type.integration": ["Integration","集成"],
+      "deliveryRecord": ["Project delivery record","工程交付记录"],
+      "deliveryVersion": ["Delivery version {version}","交付版本 v{version}"],
+      "deliveryArtifacts": ["{count} results","{count} 项成果"],
+      "deliveryVerifications": ["{count} checks","{count} 项检查"],
+      "deliveryRecordMissing": ["The project is marked delivered but no readable delivery receipt is stored; check Activity or the responsible conversation.","工程状态已登记交付，但没有可读的交付回执；请查看活动记录或负责会话。"],
+      "browse.decisionException": ["You can still decide pending confirmations; other changes are in the responsible conversation.","你仍可处理待确认的人工决定；其他修改请前往负责推进的会话。"],
+      "browse.openFailed": ["Could not open the responsible conversation. Return to the conversation list and open it manually, or check that it still exists.","无法打开负责会话；请返回会话列表手动进入，或确认该会话仍然存在。"],
+      "errmsg.taskArtifactRequired": ["Task submission needs an applicable result that belongs to the current task.","提交任务需要一项适用且属于当前任务的成果。"],
+      "errmsg.artifactNotCurrent": ["The selected result does not belong to the current task version or is superseded; choose another.","所选成果不属于当前任务版本或已被替代，请重新选择。"],
+      "errmsg.reportEvidence": ["The report omits current applicable check evidence; update it before advancing.","汇报缺少当前适用的检查依据，请补齐后再推进。"],
+      "errmsg.storiesNotDelivered": ["Required deliverables are not delivered yet.","必需交付项尚未完成交付。"],
+      "errmsg.storyIncomplete": ["This deliverable's stage activities or confirmations are incomplete or stale.","该交付项的阶段活动或确认仍不完整/已失效。"],
+      "errmsg.stageReportArtifact": ["A stage report needs a locatable result.","阶段汇报需要一项可定位的成果。"],
+      "errmsg.reportArtifactNotCurrent": ["The selected result is not a current submitted result of this activity.","所选成果不是本阶段当前已提交的成果。"],
+      "errmsg.obsoleteAttempt": ["This submission belongs to an obsolete execution; refresh and retry.","提交对应的是过期执行，请刷新后重试。"],
+      "errmsg.taskCannotSubmit": ["This task cannot be submitted because it is cancelled, accepted, or its inputs changed.","已取消、已验收或输入已变化的任务不能提交。"],
+      "errmsg.requirementInactive": ["The project is not active; resume it first.","工程当前未在推进，请先恢复。"],
+      "errmsg.stageNotActive": ["The activity has not started or is closed; review the stage first.","所属阶段尚未开始或已结束，请先查看阶段。"],
+      "errmsg.blockingIssues": ["Unresolved blocking issues remain; resolve them first.","仍有未解决的阻塞问题，请先处理。"],
+      "errmsg.notLeader": ["Only the current responsible conversation can advance this operation.","只有当前负责主会话可以推进这一操作。"],
+      "errmsg.notExecutor": ["You cannot submit another execution's result.","不能提交其他执行会话的结果。"],
+      "errmsg.issueScope": ["The issue's task/deliverable/stage do not match; choose again.","问题关联的任务/交付项/阶段不一致，请重新选择。"],
+      "errmsg.idempotency": ["The request id already names another operation; reopen the form.","请求标识已被其他操作使用，请重新打开表单。"],
+      "errmsg.staleRevision": ["The project changed elsewhere; refresh and submit again.","工程已在别处更新，请刷新后重新提交。"],
+      "errmsg.artifactSuperseded": ["This result has been superseded.","该成果已被新版本替代。"],
+      "errmsg.dependencyRequired": ["A dependency needs at least one prerequisite.","添加依赖需要至少一个前置对象。"],
+      "errmsg.workspacePath": ["The workspace path must be a canonical absolute directory.","工作区路径必须是真实、绝对的目录。"],
+      "actionLabel.bindWorkspace": ["Bind workspace check","绑定工作区核对"],
+      "actionLabel.reserveAttempt": ["Reserve execution","准备执行"],
+      "actionLabel.attemptStatus": ["Record execution status","记录执行状态"],
+      "actionLabel.settleAttempt": ["Settle execution record","完成执行记录"],
+      "actionLabel.queueIntegration": ["Queue integration","排队集成"],
+      "actionLabel.recordIntegration": ["Record integration","记录集成"],
+      "actionLabel.staleIntegration": ["Check stale integration","核对集成失效"],
+      "stopReason.completed": ["Completed","正常结束"],
+      "stopReason.failed": ["Failed","执行失败"],
+      "stopReason.error": ["Error","执行错误"],
+      "stopReason.interrupted": ["Interrupted","执行中断"],
+      "stopReason.cancelled": ["Cancelled","已取消"],
+      "stopReason.aborted": ["Aborted","已中止"],
+      "stopReason.maxTokens": ["Max tokens","达到长度上限"],
+      "stopReason.refusal": ["Refusal","模型拒绝"],
+      "stopReason.unknown": ["Unknown","结果未知"],
+      "labelSeparator": [" : ","："],
+      "errmsg.invalidEnum": ["This choice is no longer valid; pick one of the offered values.","当前选择无效，请从提供的选项中选择。"],
+      "errmsg.requiredMissing": ["A required field is missing; fill it before submitting.","必填字段尚未填写，请补齐后再提交。"],
+      "errmsg.expectedInteger": ["This field needs a whole number.","此字段需要整数。"],
+      "errmsg.emptyText": ["This text cannot be empty.","此字段不能为空。"],
+      "errmsg.deliveryVerification": ["Delivery omits applicable overall verification.","交付缺少适用的整体验证。"],
+      "errmsg.acceptedNoResult": ["Accepted task has no applicable submitted result artifact.","已验收任务没有适用的已提交成果。"],
+      "hint.artifactKind": ["Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.","示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。"],
+      "example.artifactKind": ["e.g. document","例如 document"],
+      "tab.insight": ["Insight","洞察"],
+      "sub.dependencies": ["Dependencies","依赖"],
+      "sub.traceability": ["Traceability","追踪"],
+      "sub.timeline": ["Timeline","时间线"],
+      "insight.loading": ["Loading the read-only insight projection…","正在读取只读洞察投影…"],
+      "insight.error": ["The insight projection could not be loaded. Refresh and try again.","洞察投影读取失败，请刷新后重试。"],
+      "insight.empty": ["No graph objects in this project yet.","此工程尚无图谱对象。"],
+      "insight.emptyTimeline": ["No events in this timeline page.","当前时间线页没有事件。"],
+      "insight.dependenciesHelp": ["{nodes} nodes / {edges} edges. Drag to pan, scroll to zoom.","{nodes} 个节点 / {edges} 条边。拖动平移，滚轮缩放。"],
+      "insight.graphFallback": ["The graph renderer is unavailable; the edge table below remains accessible.","图形渲染器不可用；仍可查看下方边表。"],
+      "insight.graphTable": ["Edge list","边列表"],
+      "insight.traceabilityHelp": ["Each row is a criterion with its current evidence and explicit coverage.","每行一个验收项，显示当前证据与显式覆盖关系。"],
+      "insight.coverage": ["Coverage","覆盖"],
+      "insight.noCoverage": ["No explicit coverage","暂无显式覆盖"],
+      "insight.check": ["Check","检查"],
+      "insight.scope": ["Scope","范围"],
+      "insight.coveredBy": ["Covered by","覆盖来源"],
+      "insight.result": ["Result","结果"],
+      "insight.current": ["Current","当前"],
+      "insight.stale": ["Not current","非当前"],
+      "insight.timelineHelp": ["Events from the current page, without before/after payloads.","当前页事件，不含 before/after 快照。"],
+      "insight.loadingShort": ["Loading…","加载中…"],
+      "insight.result.passed": ["Passed","已通过"],
+      "insight.result.failed": ["Failed","未通过"],
+      "insight.result.not_run": ["Not run","未执行"],
+      "insight.result.not_applicable": ["Not applicable","不适用"],
+      "insight.result.missing": ["No evidence","无证据"],
+      "insight.range": ["Events {start}–{end} of {total}","事件 {start}–{end} / {total}"],
+      "insight.newer": ["Newer","较新"],
+      "insight.older": ["Older","较早"],
+      "insight.latest": ["Latest","最新"]
+    } /* KEYSTONE_MESSAGES_END */;
+    const DICTS = {
+      en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
+      zh: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[1]])),
+    };
+
+    const ENTRY_CSS = ".ks-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;border-radius:6px;color:var(--dsw-alias-label-secondary);padding:6px;cursor:pointer;font:inherit}.ks-shortcut:hover{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}.ks-shortcut:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.ks-shortcut svg{display:block;flex:none}";
+    const CSS = `
+.ks-menu{position:relative;margin:0}
+.ks-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ks-menu>summary::-webkit-details-marker{display:none}
+.ks-menu[open]>summary{background:var(--dsw-alias-interactive-bg-hover)}
+.ks-menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);box-shadow:0 12px 30px var(--dsw-alias-bg-mask-1)}
+.ks-menu>div .ks-button{justify-content:flex-start;width:100%}
+.ks-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;background:var(--dsw-alias-bg-mask-1);overflow:auto}
+.ks-modal.ks-modal-top{z-index:90}
+.ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
+.ks-dialog:focus-visible{outline:none}
+.ks-dialog .ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
+.ks-feedback-success{color:var(--dsw-alias-state-success-primary)}
+.ks-focus-row p{margin:1px 0}
+.ks-focus-empty{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l1)}
+.ks-focus-empty .ks-empty-line{margin:2px 0 6px}
+.ks-linkbtn{border:0;background:none;padding:0;color:var(--dsw-alias-link);font:inherit;font-size:inherit;cursor:pointer;text-align:left}
+.ks-linkbtn:hover{text-decoration:underline;text-underline-offset:2px}
+.ks-root.ks-readonly .ks-button.primary:disabled{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1);opacity:.75}
+.ks-top .ks-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ks-root{container-type:inline-size;box-sizing:border-box;height:100%;min-height:0;width:100%;overflow:auto;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.55;isolation:isolate;-webkit-font-smoothing:antialiased}
+.ks-root *{box-sizing:border-box}
+.ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}
+.ks-root h1,.ks-root h2,.ks-root h3,.ks-root h4,.ks-root p{margin:0}
+.ks-icon{display:block;flex:none}
+.ks-muted,.ks-help{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;font-weight:400}
+.ks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ks-spacer{flex:1;min-width:0}
+.ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:0 10px;height:30px;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ks-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-border-l2)}
+.ks-button.primary{background:var(--dsw-alias-button-info-fill);color:var(--dsw-static-neutral-00);border-color:transparent;font-weight:600}
+.ks-button.primary:hover:not(:disabled){background:var(--dsw-alias-button-info-hover);opacity:.96}
+.ks-button.ghost{border-color:transparent;background:none}
+.ks-button.ghost:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
+.ks-button.danger{color:var(--dsw-alias-state-error-primary)}
+.ks-button.small{height:26px;padding:0 8px;font-size:12px;border-radius:6px}
+.ks-button:disabled{opacity:.45;cursor:not-allowed}
+.ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid transparent;border-radius:7px;background:none;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.ks-iconbtn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.ks-iconbtn:disabled{opacity:.4;cursor:not-allowed}
+.ks-root :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.ks-badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;white-space:nowrap;flex:none}
+.ks-badge .ks-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.ks-badge.success{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 9%,var(--dsw-alias-bg-layer-1))}
+.ks-badge.success .ks-dot{background:var(--dsw-alias-state-success-primary)}
+.ks-badge.warning{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 38%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1))}
+.ks-badge.warning .ks-dot{background:var(--dsw-alias-state-warn-primary)}
+.ks-badge.error{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 9%,var(--dsw-alias-bg-layer-1))}
+.ks-badge.error .ks-dot{background:var(--dsw-alias-state-error-primary)}
+.ks-badge.info{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 9%,var(--dsw-alias-bg-layer-1))}
+.ks-badge.info .ks-dot{background:var(--dsw-alias-state-business-primary)}
+.ks-badge.idle{color:var(--dsw-alias-label-secondary)}
+.ks-pill{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;font-weight:500}
+.ks-pill.warn{color:var(--dsw-alias-state-warn-label);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent)}
+.ks-note{padding:9px 12px;border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-border-l3);border-radius:7px;background:var(--dsw-alias-bg-layer-1);margin:10px 0;overflow-wrap:anywhere;font-size:12.5px}
+.ks-note.warning{border-left-color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1))}
+.ks-note.error{border-left-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,var(--dsw-alias-bg-layer-1))}
+.ks-note.success{border-left-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1))}
+.ks-note p{margin:2px 0}
+.ks-empty{padding:26px 14px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12.5px}
+.ks-empty-line{margin:0 0 16px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-error{color:var(--dsw-alias-state-error-primary)}
+.ks-warnline{color:var(--dsw-alias-label-primary);font-weight:600;font-size:12px;margin:6px 0}
+.ks-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ks-heading h2,.ks-heading h3{margin:0;font-size:13px;font-weight:650;line-height:1.4}
+.ks-heading h1{margin:0;font-size:18px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.ks-list{padding-left:18px;margin:4px 0 10px;font-size:12.5px}
+.ks-list li{margin:2px 0;overflow-wrap:anywhere}
+.ks-keyvalues{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:12px}
+.ks-keyvalues dt{color:var(--dsw-alias-label-secondary);font-weight:400}
+.ks-keyvalues dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ks-code{padding:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;max-height:380px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ks-json,.ks-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.ks-root details{margin:6px 0}
+.ks-root summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:12px}
+.ks-root a{color:var(--dsw-alias-link);text-underline-offset:2px}
+.ks-tech{font-size:12px;margin:6px 0}
+.ks-tech>summary{cursor:pointer;color:var(--dsw-alias-label-secondary);padding:2px 0;font-size:11.5px}
+.ks-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ks-field.wide{grid-column:1/-1}
+.ks-label{font-weight:550;font-size:12px}
+.ks-required{color:var(--dsw-alias-state-warn-label)}
+.ks-field input:not([type=checkbox]):not([type=radio]),.ks-field select,.ks-field textarea,.ks-filter,.ks-searchrow input,.ks-searchrow select{width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-base);padding:6px 9px;min-height:32px;font-size:12.5px}
+.ks-field input:read-only,.ks-field textarea:read-only{background:var(--dsw-alias-bg-layer-2)}
+.ks-field input:focus-visible,.ks-field select:focus-visible,.ks-field textarea:focus-visible,.ks-searchrow input:focus-visible,.ks-searchrow select:focus-visible{border-color:var(--dsw-alias-brand-primary)}
+.ks-field textarea{resize:vertical;line-height:1.55;min-height:74px}
+.ks-fieldset{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;min-width:0;margin:0}
+.ks-fieldset legend{font-size:12px;font-weight:550;padding:0 4px}
+.ks-choice{display:flex;align-items:flex-start;gap:7px;margin:4px 0;font-size:12px}
+.ks-choice input{accent-color:var(--dsw-alias-brand-primary);margin-top:3px;flex:0 0 auto}
+.ks-choices{max-height:230px;overflow:auto}
+.ks-choice-copy{display:flex;flex-direction:column}
+.ks-choice-copy small{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.ks-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0}
+.ks-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}
+.ks-form-group{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ks-form-group>h3{font-size:13px;line-height:1.5;margin:0 0 8px}
+.ks-form-group:last-child{border-bottom:0}
+.ks-field-hint{color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5}
+.ks-form-intro{background:var(--dsw-alias-bg-layer-1);border-radius:8px;padding:8px 10px;line-height:1.55;font-size:12px;color:var(--dsw-alias-label-secondary);margin:0 0 12px}
+.ks-editor{padding:0;border:0;background:none;margin:0}
+.ks-editor-context{margin:0 0 8px;font-weight:600;font-size:13px}
+.ks-form-advanced{margin-top:10px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px}
+.ks-form-advanced>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary)}
+.ks-form-advanced>.ks-toolbar{margin:8px 0}
+.ks-form-advanced .ks-field{margin:8px 0}
+.ks-editor textarea.ks-json{min-height:220px}
+.ks-field .ks-identity{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+.ks-inline-editor{padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin:6px 0;background:var(--dsw-alias-bg-layer-1)}
+`;
+    const WORKBENCH_CSS = `
+.ks-insight-graph{height:420px;min-height:320px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);overflow:hidden;margin:8px 0}
+.ks-insight-table{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;overflow:hidden;margin:8px 0;font-size:12px}
+.ks-insight-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 9px;border-top:1px solid var(--dsw-alias-border-l1);align-items:start}
+.ks-insight-row:first-child{border-top:0}
+.ks-insight-row span{min-width:0;overflow-wrap:anywhere}
+.ks-insight-head{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);font-weight:600}
+.ks-insight-coverage .ks-insight-row{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(0,1.2fr) minmax(110px,.8fr)}
+.ks-insight-timeline{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--dsw-alias-border-l2)}
+.ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--dsw-alias-bg-layer-1);border-radius:0 6px 6px 0}
+.ks-shell{max-width:1180px;margin:0 auto;padding:0 20px 44px}
+.ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
+.ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
+.ks-welcome h2{font-size:17px;color:var(--dsw-alias-label-primary);margin:0 0 8px}
+.ks-welcome p{margin:0 0 14px;line-height:1.6}
+.ks-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;padding:10px 0;background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ks-top .ks-title{font-size:16px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}
+.ks-top .ks-title-hint{font-size:11.5px;color:var(--dsw-alias-label-tertiary);font-weight:400;margin-left:2px}
+.ks-top .ks-spacer{flex:1}
+.ks-project-header{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 0 4px}
+.ks-project-header h1{font-size:19px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}
+.ks-project-header .ks-toolbar{margin-left:auto;flex-wrap:wrap}
+.ks-project-goal{color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.55;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ks-statline{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;padding:8px 0 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-statline strong{color:var(--dsw-alias-label-primary);font-weight:600}
+.ks-statline .ks-grow{flex:1;min-width:8px}
+.ks-scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-scope select{border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);height:26px;padding:0 6px;max-width:230px;font-size:12px}
+.ks-readonly{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;margin:8px 0 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-readonly .ks-spacer{flex:1}
+.ks-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
+.ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.ks-tab:hover{color:var(--dsw-alias-label-primary)}
+.ks-tab[aria-selected=true]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
+.ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);margin:0 0 12px;max-width:100%;overflow-x:auto}
+.ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
+.ks-panel{min-width:0}
+.ks-overview{min-width:0}
+.ks-task-main-actions{margin-top:2px}
+.ks-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ks-panel-head h2{font-size:13px;font-weight:650;margin:0}
+.ks-panel-head p{margin:3px 0 0}
+.ks-block{margin:0 0 18px}
+.ks-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 7px}
+.ks-block-head h2{font-size:13px;font-weight:650;margin:0}
+.ks-block-head .ks-meta{font-size:11.5px}
+.ks-statline+.ks-focus,.ks-focus+section{margin-top:0}
+.ks-focus{border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 30%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1));border-radius:10px;padding:10px 13px 4px;margin:0 0 16px}
+.ks-focus-head{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.ks-focus-head h2{font-size:13px;font-weight:650;margin:0}
+.ks-focus-head .ks-spacer{flex:1}
+.ks-focus-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 18%,var(--dsw-alias-border-l1));font-size:12.5px}
+.ks-focus-row:first-of-type{border-top:0}
+.ks-focus-row .ks-grow{flex:1;min-width:0}
+.ks-focus-row strong{font-weight:600}
+.ks-focus-row .ks-help{font-size:11.5px}
+.ks-pipe{display:flex;flex-direction:column;gap:1px;margin:0 0 18px}
+.ks-pipe-group{display:grid;grid-template-columns:minmax(88px,128px) minmax(0,1fr);gap:10px;align-items:start;padding:6px 0}
+.ks-pipe-label{font-size:12px;color:var(--dsw-alias-label-secondary);padding-top:5px;overflow-wrap:anywhere;line-height:1.4}
+.ks-pipe-steps{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.ks-pipe-arrow{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1;padding:0 1px;user-select:none}
+.ks-step{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);padding:2px 9px;height:24px;font-size:11.5px;line-height:1;cursor:pointer;white-space:nowrap}
+.ks-step:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
+.ks-step[data-state=active]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 8%,var(--dsw-alias-bg-layer-1));font-weight:600}
+.ks-step[data-state=waiting_confirmation]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1));font-weight:600}
+.ks-step[data-state=waiting_confirmation] .ks-step-dot{background:var(--dsw-alias-state-warn-primary)}
+.ks-step[data-state=completed]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 30%,transparent)}
+.ks-step[data-state=completed] .ks-step-dot{background:var(--dsw-alias-state-success-primary)}
+.ks-step[data-state=active] .ks-step-dot{background:var(--dsw-alias-state-business-primary)}
+.ks-step[data-state=skipped]{color:var(--dsw-alias-label-tertiary);text-decoration:line-through}
+.ks-step-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.ks-step-status{font-size:10px;opacity:.8}
+.ks-result-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}
+.ks-result-row:first-child{border-top:0;padding-top:0}
+.ks-result-main{flex:1;min-width:0}
+.ks-result-title{font-weight:600;margin:0;line-height:1.45;overflow-wrap:anywhere}
+.ks-result-note{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5}
+.ks-work-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}
+.ks-work-row:first-child{border-top:0;padding-top:0}
+.ks-work-row .ks-grow{flex:1;min-width:0}
+.ks-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 14px}
+.ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.ks-project-card:hover{border-color:var(--dsw-alias-border-l2)}
+.ks-project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ks-project-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;min-width:0}
+.ks-card-title{border:0;background:none;padding:0;text-align:left;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;line-height:inherit;overflow-wrap:anywhere}
+.ks-card-title:hover{color:var(--dsw-alias-link)}
+.ks-card-goal{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ks-chips{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:2px}
+.ks-searchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.ks-searchrow input[type=search]{flex:1;min-width:160px}
+.ks-searchrow select{width:auto;min-width:120px}
+.ks-skeleton{min-height:118px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:14px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-viewtoggle{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.ks-viewtoggle .ks-subtab{height:24px}
+.ks-lanes{display:grid;grid-template-columns:repeat(var(--ks-lane-count,3),minmax(0,1fr));gap:9px;align-items:start}
+.ks-lane{min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+.ks-lane-head{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ks-lane-head .ks-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-state-idle-primary);flex:none}
+.ks-lane[data-lane=attention] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-error-primary)}
+.ks-lane[data-lane=submitted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-warn-primary)}
+.ks-lane[data-lane=running] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-business-primary)}
+.ks-lane[data-lane=accepted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-success-primary)}
+.ks-lane-head .ks-pill{margin-left:auto}
+.ks-lane-list{display:flex;flex-direction:column;gap:7px;padding:7px;max-height:64vh;overflow-y:auto}
+.ks-lane-empty{padding:22px 8px;text-align:center;color:var(--dsw-alias-label-tertiary);font-size:11.5px}
+.ks-task-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}
+.ks-task-card h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
+.ks-card-summary{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ks-task-card .ks-toolbar{gap:5px}
+.ks-task-notices .ks-note{padding:6px 8px;margin:0;font-size:11.5px}
+.ks-task-notices .ks-help{margin:2px 0}
+.ks-stage-guidance{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-stage-guidance .ks-button{margin-top:4px}
+.ks-list-view{display:flex;flex-direction:column;gap:8px}
+.ks-list-view .ks-lane-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));max-height:none;overflow:visible}
+.ks-density-compact .ks-task-card{padding:8px;gap:4px}
+.ks-density-compact .ks-task-card .ks-card-summary{-webkit-line-clamp:1}
+.ks-density-compact .ks-task-card[data-compact-summary=true]>.ks-card-summary{display:none}
+.ks-empty-lane-toggle{margin:8px 0 10px}
+.ks-task-detail{max-width:100%}
+.ks-task-detail .ks-heading h2{font-size:15px}
+.ks-task-result{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:12.5px}
+.ks-review-facts{margin:10px 0;padding:9px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.ks-review-facts h3{font-size:12.5px;margin:0 0 4px}
+.ks-stage-links{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+.ks-stage-link,.ks-recovery-target{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px}
+.ks-stage-link .ks-help{font-size:11.5px}
+.ks-stage-link .ks-button{height:24px;padding:0 7px;font-size:11.5px}
+.ks-prerequisites{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:4px 0}
+.ks-story-card{display:flex;flex-direction:column;gap:7px;padding:12px 14px;margin:0 0 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.ks-story-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ks-story-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.ks-artifact-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;margin:0 0 9px;min-width:0}
+.ks-artifact-history{opacity:.82}
+.ks-artifact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ks-artifact-head h3{margin:0 0 3px;font-size:13px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.ks-artifact-body{margin:8px 0 0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:8px 10px}
+.ks-artifact-body h4{margin:0 0 4px;font-size:11.5px;color:var(--dsw-alias-label-secondary);font-weight:500}
+.ks-file-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;line-height:1.55;max-height:240px;overflow:auto}
+.ks-artifact-file{margin:8px 0 0;border-top:1px dashed var(--dsw-alias-border-l1);padding-top:8px}
+.ks-file-actions{margin:0 0 4px}
+.ks-file-preview{margin:8px 0 0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);padding:9px 10px}
+.ks-file-preview>strong{font-size:12px}
+.ks-result-context{margin:8px 0;color:var(--dsw-alias-label-secondary);font-size:12px}
+.ks-result-context p{margin:3px 0}
+.ks-result-context strong{color:var(--dsw-alias-label-primary)}
+.ks-result-history{margin:12px 0}
+.ks-result-history>summary{font-weight:600}
+.ks-verification-card{border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px;margin:0 0 8px}
+.ks-verification-card h3{margin:0;font-size:12.5px;font-weight:600}
+.ks-verification-evidence,.ks-report-summary{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;margin:5px 0;max-height:160px;overflow:auto}
+.ks-report-card{padding:9px 0;border-top:1px solid var(--dsw-alias-border-l1)}
+.ks-report-card:first-of-type{border-top:0;padding-top:0}
+.ks-report-card h3{margin:0;font-size:12.5px;font-weight:600}
+.ks-record-list{display:flex;flex-direction:column;gap:0}
+.ks-settings-page{max-width:700px;margin:0 auto}
+.ks-settings-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:14px;margin:0 0 12px}
+.ks-settings-card h3{margin:0 0 8px;font-size:13px}
+.ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere;margin:4px 0}
+.ks-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ks-settings-card .ks-toolbar{margin-top:10px}
+.ks-note+.ks-note{margin-top:8px}
+.ks-technical{font-size:12px;margin-top:8px}
+.ks-technical>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary);padding:4px 0}
+.ks-copyline{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin:2px 0}
+.ks-root .ks-results .ks-section{margin:14px 0}
+.ks-root .ks-scope-bar{margin:0}
+.ks-detailed-list{display:flex;flex-direction:column;gap:0}
+.ks-policy{font-weight:550}
+.ks-stage-detail-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ks-file-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid{grid-template-columns:1fr}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}
+@container (max-width:560px){.ks-shell{padding:0 10px 30px}.ks-lanes{grid-template-columns:1fr}.ks-top{flex-wrap:wrap}.ks-top .ks-toolbar{margin-left:0;width:100%}.ks-project-header h1{font-size:17px}.ks-tabs{gap:0}.ks-tab{padding:7px 8px}.ks-focus-row{align-items:flex-start;flex-direction:column;gap:4px}.ks-list-view .ks-lane-list{grid-template-columns:1fr}.ks-project-grid{grid-template-columns:1fr}}
+@media (max-height:640px){.ks-welcome{margin-top:8vh}}
+`;
+
+    function Icon({ size = 22 } = {}) {
+      return h('svg', { viewBox: '0 0 64 64', width: size, height: size, className: 'ks-icon', style: { display: 'block', flexShrink: 0 }, 'aria-hidden': true, focusable: false },
+        h('path', { fill: 'currentColor', d: 'M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z' }),
+        h('path', { fill: 'currentColor', d: 'm23 7 18 0-4 23H27L23 7Z' }));
+    }
+    const arr = value => Array.isArray(value) ? value : [];
+    const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+    const pretty = value => typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? '';
+    const text = value => value === undefined || value === null ? '' : pretty(value);
+    const terminal = status => ['completed', 'failed', 'interrupted'].includes(status);
+    const activeAttempt = attempt => ['dispatching', 'running', 'cancelling', 'unknown'].includes(attempt.status);
+    /* KEYSTONE_BOARD_HELPERS_START */
+    const TASK_LANES = ['planned', 'running', 'submitted', 'accepted', 'attention'];
+    function taskLane(req, task) {
+      if (task.status === 'cancelled') return 'cancelled';
+      const attempts = arr(req?.attempts).filter(attempt => attempt.taskId === task.id);
+      if (attempts.some(attempt => ['unknown', 'cancelling'].includes(attempt.status))) return 'attention';
+      if (attempts.some(attempt => ['dispatching', 'running'].includes(attempt.status))) return 'running';
+      if (task.needsReassessment) return 'attention';
+      if (task.status === 'submitted') return 'submitted';
+      if (task.status === 'accepted') return 'accepted';
+      const latestId = arr(task.attemptIds).at(-1);
+      const latest = latestId ? attempts.find(attempt => attempt.id === latestId) : attempts.at(-1);
+      if (task.status === 'planned' && (task.review?.decision === 'changes_requested'
+        || latest?.inputVersion?.taskVersion === task.version && ['failed', 'interrupted'].includes(latest?.status))) return 'attention';
+      return task.status === 'planned' ? 'planned' : 'attention';
+    }
+    function projectCounts(req) {
+      if (isObject(req?.counts)) return req.counts;
+      if (!Array.isArray(req?.tasks)) return null;
+      const tasks = req.tasks.filter(task => task.status !== 'cancelled');
+      return {
+        stories: arr(req.stories).filter(story => story.status !== 'cancelled').length,
+        tasks: tasks.length,
+        acceptedTasks: tasks.filter(task => task.status === 'accepted' && !task.needsReassessment).length,
+        submittedTasks: tasks.filter(task => task.status === 'submitted' && !task.needsReassessment
+          && !arr(req.attempts).some(attempt => attempt.taskId === task.id && activeAttempt(attempt))).length,
+        activeAttempts: arr(req.attempts).filter(attempt => ['dispatching', 'running'].includes(attempt.status)).length,
+        uncertainAttempts: arr(req.attempts).filter(attempt => ['unknown', 'cancelling'].includes(attempt.status)).length,
+        waitingConfirmations: arr(req.stages).filter(stage => stage.status === 'waiting_confirmation').length,
+        reassessmentTasks: tasks.filter(task => task.needsReassessment).length,
+      };
+    }
+    function taskAttentionReason(req, task) {
+      if (task.status === 'cancelled') return null;
+      const held = arr(req?.attempts).filter(attempt => attempt.taskId === task.id && activeAttempt(attempt));
+      if (held.some(attempt => attempt.status === 'unknown')) return 'reason.unknown';
+      if (held.some(attempt => attempt.status === 'cancelling')) return 'reason.cancelling';
+      if (task.status === 'submitted' && held.length) return 'reason.submittedHeld';
+      if (task.needsReassessment) return 'needsReassessment';
+      if (task.review?.decision === 'changes_requested' && task.status === 'planned') return 'reason.changes';
+      if (taskLane(req, task) === 'attention') return 'reason.failed';
+      return null;
+    }
+    function storyScopeChoices(req, scope, t) {
+      return arr(req?.stories).filter(story => story.status !== 'cancelled' || story.id === scope)
+        .map(story => ({ value: story.id, label: story.title + (story.status === 'cancelled' ? ' · ' + t('status.cancelled') : '') }));
+    }
+    function canCompactTaskSummary(req, task) {
+      return task.status === 'planned' && taskLane(req, task) === 'planned' && !taskAttentionReason(req, task);
+    }
+    function metadataLocation(previous, envelope, source, selectedId, requestedRoot) {
+      const storage = isObject(envelope.storage) ? envelope.storage : previous.storage;
+      const globalStore = typeof storage?.root === 'string';
+      const project = source === 'overview' ? selectedId ? previous.project : null : isObject(envelope.project) ? envelope.project : previous.project;
+      const reportedRoot = project?.workspaceRoot || (typeof envelope.projectRoot === 'string' ? envelope.projectRoot : previous.projectRoot);
+      const root = globalStore && source === 'overview' && selectedId ? previous.projectRoot : reportedRoot;
+      const obsolete = !globalStore && requestedRoot && previous.projectRoot && requestedRoot !== previous.projectRoot && root !== previous.projectRoot;
+      const switched = globalStore ? !!previous.storage?.root && storage.root !== previous.storage.root : !!previous.projectRoot && root !== previous.projectRoot;
+      return { root, project, storage, obsolete: !!obsolete, switched };
+    }
+    function stagePrerequisites(req, stage) {
+      const seen = new Set(), unresolved = new Set();
+      const instances = key => {
+        if (seen.has(key)) return [];
+        seen.add(key);
+        const definition = arr(req?.template?.stages).find(item => item.stageKey === key);
+        if (!definition || !['requirement', 'story'].includes(definition.scope)) { unresolved.add(key); return []; }
+        let rows;
+        if (definition.scope === 'requirement') rows = arr(req.stages).filter(item => item.storyId == null && item.stageKey === key);
+        else if (stage.storyId) rows = arr(req.stages).filter(item => item.storyId === stage.storyId && item.stageKey === key);
+        else {
+          const required = new Set(arr(req.stories).filter(story => story.required && story.status !== 'cancelled').map(story => story.id));
+          rows = arr(req.stages).filter(item => required.has(item.storyId) && item.stageKey === key);
+          if (!rows.length) return arr(definition.dependsOn).flatMap(instances);
+        }
+        if (!rows.length) unresolved.add(key);
+        return rows;
+      };
+      const stages = [...new Map(arr(stage?.dependsOn).flatMap(instances).map(item => [item.id, item])).values()];
+      return { stages, unresolved: [...unresolved] };
+    }
+    function knownStageBlockers(req, stage) {
+      return stagePrerequisites(req, stage).stages.filter(item => item.needsReassessment || ['pending', 'active', 'waiting_confirmation'].includes(item.status));
+    }
+    function nextStageInScope(req, scope) {
+      const all = arr(req?.stages);
+      const rows = scope === '*' ? all.filter(stage => stage.storyId == null) : all.filter(stage => (stage.storyId || '') === scope);
+      return rows.find(stage => stage.status === 'active' || stage.status === 'waiting_confirmation')
+        || rows.find(stage => stage.status === 'pending' && !knownStageBlockers(req, stage).length)
+        || rows.find(stage => stage.status === 'pending') || null;
+    }
+    function shortId(value) {
+      const id = String(value || '');
+      return id.length > 24 ? id.slice(0, 14) + '…' + id.slice(-6) : id;
+    }
+    function entityReference(req, type, id) {
+      const collection = { story: 'stories', stage: 'stages', task: 'tasks', report: 'reports', checkpoint: 'checkpoints', artifact: 'artifacts', integration: 'integrations', issue: 'issues' }[type];
+      const row = type === 'requirement' ? req?.id === id ? req : null : collection ? arr(req?.[collection]).find(item => item.id === id) : null;
+      if (!row) return null;
+      return { id: row.id, type, title: row.title || row.summary || row.id, status: row.status || row.decision, storyId: row.storyId ?? null };
+    }
+    function referenceType(name, draft) {
+      if (name === 'targetId') return draft.targetType;
+      if (name === 'fromId' || name === 'toId') return draft.kind;
+      return { requirementId: 'requirement', storyId: 'story', stageId: 'stage', taskId: 'task', reportId: 'report', checkpointId: 'checkpoint', integrationId: 'integration', issueId: 'issue' }[name];
+    }
+    function errorReferences(req, details) {
+      if (!isObject(details)) return [];
+      const fields = { prerequisiteStageId: 'stage', prerequisiteStoryId: 'story', taskId: 'task', stageId: 'stage', storyId: 'story', taskIds: 'task', stageIds: 'stage', storyIds: 'story' };
+      const found = new Map();
+      for (const [name, type] of Object.entries(fields)) {
+        for (const id of Array.isArray(details[name]) ? details[name] : [details[name]]) {
+          const ref = typeof id === 'string' ? entityReference(req, type, id) : null;
+          if (ref) found.set(type + ':' + id, ref);
+        }
+      }
+      return [...found.values()];
+    }
+    function groupFields(entries) {
+      const definitions = [
+        ['purpose', ['title', 'goal', 'scope', 'nonGoals', 'summary', 'content']],
+        ['acceptance', ['acceptance', 'qualityChecks', 'checks', 'result', 'basis', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
+        ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills', 'unaffected']],
+        ['policy', ['policy', 'delivery', 'template']],
+      ];
+      const used = new Set();
+      const groups = definitions.map(([key, names]) => ({ key, entries: entries.filter(([name]) => { if (!names.includes(name)) return false; used.add(name); return true; }) }));
+      groups.push({ key: 'other', entries: entries.filter(([name]) => !used.has(name)) });
+      return groups.filter(group => group.entries.length);
+    }
+    function displayStageTitle(req, stage, t) {
+      const defaults = { scope: 'Scope', design: 'Design', implementation: 'Implementation', validation: 'Validation', delivery: 'Delivery' };
+      return req?.template?.id === 'keystone-default' && ['1', '2'].includes(String(req.template.version)) && stage && own(defaults, stage.stageKey) && defaults[stage.stageKey] === stage.title
+        ? t('stageName.' + stage.stageKey) : stage?.title || t('stageNotRecorded');
+    }
+    function recordInScope(req, row, scope) {
+      if (scope === '*') return true;
+      const stage = arr(req?.stages).find(item => item.id === row.stageId || row.targetType === 'stage' && item.id === row.targetId);
+      const task = arr(req?.tasks).find(item => item.id === row.taskId || row.targetType === 'task' && item.id === row.targetId);
+      const integration = row.targetType === 'integration' ? arr(req?.integrations).find(item => item.id === row.targetId) : null;
+      const storyId = row.storyId ?? stage?.storyId ?? task?.storyId ?? integration?.storyId ?? (row.targetType === 'story' ? row.targetId : null);
+      return (storyId || '') === scope;
+    }
+    function stageAttentionReason(req, stage) {
+      if (stage.needsReassessment) return 'overview.stageReassessment';
+      if (stage.status !== 'waiting_confirmation') return null;
+      const report = arr(req?.reports).find(row => row.id === stage.reportId && row.stageId === stage.id);
+      return !report || report.contentVersion !== stage.contentVersion || report.evidenceVersion !== stage.evidenceVersion || report.iteration !== stage.iteration
+        ? 'overview.stageReportStale' : null;
+    }
+    function overviewFacts(req, scope = '*') {
+      const stages = arr(req?.stages).filter(row => recordInScope(req, row, scope));
+      const tasks = arr(req?.tasks).filter(row => row.status !== 'cancelled' && recordInScope(req, row, scope));
+      const checkpoints = arr(req?.checkpoints).filter(row => stages.some(stage => stage.id === row.stageId)
+        && checkpointBindingCurrent(req, { checkpointId: row.id, reportId: row.reportId, reportVersion: row.reportVersion }));
+      return {
+        stages, tasks,
+        activeStages: stages.filter(row => ['active', 'waiting_confirmation'].includes(row.status)),
+        attentionStages: stages.filter(row => stageAttentionReason(req, row)),
+        heldTasks: tasks.filter(row => arr(req?.attempts).some(attempt => attempt.taskId === row.id && activeAttempt(attempt))),
+        attentionTasks: tasks.filter(row => taskLane(req, row) === 'attention'),
+        submittedTasks: tasks.filter(row => taskLane(req, row) === 'submitted'),
+        checkpoints,
+        issues: arr(req?.issues).filter(row => row.status === 'open' && issueInScope(req, row, scope)),
+        recentArtifacts: arr(req?.artifacts).filter(row => recordInScope(req, row, scope) && !artifactRecordContext(req, row).history).slice()
+          .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 3),
+      };
+    }
+    function boardLanes(req, tasks, focus = '*', includeEmpty = false) {
+      const order = ['attention', 'submitted', 'running', 'planned', 'accepted'];
+      if (focus !== '*') return { visible: order.filter(lane => lane === focus), empty: [] };
+      const empty = order.filter(lane => !tasks.some(task => taskLane(req, task) === lane));
+      return { visible: includeEmpty ? order : order.filter(lane => !empty.includes(lane)), empty };
+    }
+    function issueInScope(req, issue, scope) {
+      const storyId = issue.storyId || arr(req?.stages).find(stage => stage.id === issue.stageId)?.storyId
+        || arr(req?.tasks).find(task => task.id === issue.taskId)?.storyId || '';
+      return !storyId || scope === '*' || storyId === scope;
+    }
+    function decisionInScope(decision, scope) {
+      const storyIds = arr(decision?.storyIds);
+      return !storyIds.length || scope === '*' || storyIds.includes(scope);
+    }
+    function artifactRecordContext(req, artifact) {
+      const task = arr(req?.tasks).find(row => row.id === artifact.taskId);
+      const stage = arr(req?.stages).find(row => row.id === artifact.stageId);
+      const attempt = arr(req?.attempts).find(row => row.id === artifact.attemptId);
+      let history = null;
+      if (artifact.applicable === false) history = 'result.notApplicable';
+      else if (arr(req?.artifacts).some(row => row.supersedes === artifact.id && row.applicable !== false)) history = 'result.superseded';
+      else if (stage && artifact.iteration != null && artifact.iteration !== stage.iteration) history = 'result.previousIteration';
+      else if (task?.status === 'cancelled') history = 'result.cancelledWork';
+      else if (task && artifact.taskVersion != null && artifact.taskVersion !== task.version) history = 'result.previousVersion';
+      else if (task && artifact.attemptOrdinal != null && artifact.attemptOrdinal !== arr(task.attemptIds).length) history = 'result.previousAttempt';
+      return { task, stage, attempt, history };
+    }
+
+    function storyGroups(req, scope) {
+      const stages = arr(req?.stages).filter(stage => scope === '*' || (stage.storyId || '') === scope);
+      const groups = [];
+      for (const stage of stages) {
+        const key = stage.storyId || '';
+        let group = groups.find(row => row.key === key);
+        if (!group) { group = { key, stages: [] }; groups.push(group); }
+        group.stages.push(stage);
+      }
+      return groups.map(group => ({ ...group, label: group.key ? arr(req?.stories).find(story => story.id === group.key)?.title || group.key : '' }));
+    }
+    /* KEYSTONE_BOARD_HELPERS_END */
+
+    /* KEYSTONE_FILE_HELPERS_START */
+    const FILE_PREVIEW_BYTES = 256 * 1024;
+    const FILE_DOWNLOAD_BYTES = 32 * 1024 * 1024;
+    function fileFailure(code, message, details) { return Object.assign(new Error(message), { code, details }); }
+    function artifactLocation(uri) {
+      if (uri === undefined || uri === null) return { kind: 'inline' };
+      if (typeof uri !== 'string' || !uri.trim() || /[\u0000-\u001f\u007f]/.test(uri)) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+      const value = uri;
+      if (/^[A-Za-z]:[\\/]/.test(value)) return { kind: 'file', path: value };
+      if (/^[A-Za-z]:(?:$|[^\\/])/.test(value)) throw fileFailure('artifact-file/relative-path', 'file.error.relative');
+      if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+        if (!value.startsWith('/')) throw fileFailure('artifact-file/relative-path', 'file.error.relative');
+        return { kind: 'file', path: value };
+      }
+      if (/^file:/i.test(value) && !/^file:\//i.test(value)) throw fileFailure('artifact-file/relative-path', 'file.error.relative');
+      let url;
+      try { url = new URL(value); } catch { throw fileFailure('artifact-file/invalid-uri', 'file.error.location'); }
+      if (['https:', 'http:'].includes(url.protocol)) return { kind: 'external', url: url.href };
+      if (url.protocol === 'keystone:') return { kind: 'inline' };
+      if (url.protocol !== 'file:' || uri !== uri.trim() || !['', 'localhost'].includes(url.hostname) || url.search || url.hash) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+      let path;
+      try { path = decodeURIComponent(url.pathname); } catch { throw fileFailure('artifact-file/invalid-uri', 'file.error.location'); }
+      if (!path || /[\u0000\r\n]/.test(path)) throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+      if (/^\/[A-Za-z]:\//.test(path)) path = path.slice(1);
+      return { kind: 'file', path };
+    }
+    function safeFileName(path) {
+      let name = String(path).replace(/\\/g, '/').split('/').at(-1).normalize('NFC')
+        .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>:"/\\|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, '');
+      while (new TextEncoder().encode(name).byteLength > 180) name = Array.from(name).slice(0, -1).join('');
+      return name || 'keystone-result';
+    }
+    function unwrapFileResult(result) {
+      if (!isObject(result) || typeof result.ok !== 'boolean') throw fileFailure('artifact-file/protocol', 'file.error.protocol');
+      if (!result.ok) throw fileFailure(result.error?.code || 'artifact-file/remote', result.error?.message || 'file.error.read', result.error);
+      return result.value;
+    }
+    function checkFileStat(stat) {
+      if (!isObject(stat) || typeof stat.absolutePath !== 'string' || !stat.absolutePath || typeof stat.version !== 'string' || !stat.version) throw fileFailure('artifact-file/protocol', 'file.error.protocol');
+      if (!Number.isSafeInteger(stat.bytes) || stat.bytes < 0) throw fileFailure('artifact-file/unknown-size', 'file.error.unknownSize');
+      return stat;
+    }
+    function validateFileBytes(before, bytes, after, preview = false) {
+      checkFileStat(before); checkFileStat(bytes); checkFileStat(after);
+      if (before.absolutePath !== bytes.absolutePath || before.absolutePath !== after.absolutePath
+        || before.version !== bytes.version || before.version !== after.version || before.bytes !== bytes.bytes || before.bytes !== after.bytes) throw fileFailure('artifact-file/changed', 'file.error.changed');
+      if (!(bytes.data instanceof Uint8Array) || bytes.offset !== 0 || typeof bytes.eof !== 'boolean') throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');
+      const expected = preview ? Math.min(FILE_PREVIEW_BYTES, before.bytes) : before.bytes;
+      if (bytes.data.byteLength !== expected || bytes.eof !== (bytes.data.byteLength === before.bytes)) throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');
+      if (!preview && bytes.data.byteLength > FILE_DOWNLOAD_BYTES) throw fileFailure('artifact-file/too-large', 'file.error.tooLarge', { limit: FILE_DOWNLOAD_BYTES });
+      return bytes;
+    }
+    async function readArtifactFile(remote, sessionId, path, preview, signal) {
+      const location = artifactLocation(path);
+      if (location.kind !== 'file') throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+      path = location.path;
+      const active = () => { if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError', code: 'gateway/cancelled' }); };
+      if (!sessionId || !remote?.stat || !remote?.readBytes) throw fileFailure('artifact-file/unavailable', 'file.error.unavailable');
+      active();
+      const before = checkFileStat(unwrapFileResult(await remote.stat(sessionId, path, signal)));
+      active();
+      if (!preview && before.bytes > FILE_DOWNLOAD_BYTES) throw fileFailure('artifact-file/too-large', 'file.error.tooLarge', { limit: FILE_DOWNLOAD_BYTES });
+      const options = preview && before.bytes > 0 ? { range: { offset: 0, length: Math.min(FILE_PREVIEW_BYTES, before.bytes) } } : {};
+      const bytes = unwrapFileResult(await remote.readBytes(sessionId, path, options, signal));
+      active();
+      const after = unwrapFileResult(await remote.stat(sessionId, path, signal));
+      active();
+      return validateFileBytes(before, bytes, after, preview);
+    }
+    function artifactPreview(artifact, bytes, attempt) {
+      let value;
+      try { value = new TextDecoder('utf-8', { fatal: true }).decode(bytes.data, { stream: !bytes.eof }); }
+      catch { throw fileFailure('artifact-file/not-text', 'file.error.notText'); }
+      if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value) || value.startsWith('%PDF-')) throw fileFailure('artifact-file/not-text', 'file.error.notText');
+      if (artifact.kind === 'execution_result' && bytes.eof) {
+        let parsed;
+        try { parsed = JSON.parse(value); } catch { /* The original text remains available without inventing a result. */ }
+        if (isObject(parsed) && typeof artifact.attemptId === 'string' && parsed.attemptId === artifact.attemptId
+          && (!attempt?.childSessionId || parsed.childSessionId === attempt.childSessionId) && typeof parsed.stopReason === 'string'
+          && Array.isArray(parsed.output) && parsed.output.every(block => isObject(block) && typeof block.type === 'string' && (block.type !== 'text' || typeof block.text === 'string'))) {
+          return { text: parsed.output.filter(block => block.type === 'text' && typeof block.text === 'string').map(block => block.text).join('\n'), native: true, partial: false };
+        }
+      }
+      return { text: value, native: false, partial: !bytes.eof };
+    }
+    function inlineArtifactText(artifact) {
+      if (typeof artifact.content !== 'string' || !artifact.content.trim()) return null;
+      try { const parsed = JSON.parse(artifact.content); if (isObject(parsed) || Array.isArray(parsed)) return null; } catch { /* Ordinary text is displayed literally. */ }
+      return artifact.content;
+    }
+    function fileErrorMessage(error, t) {
+      const messages = { 'workspace-file/not-found': 'file.error.missing', 'workspace-file/not-regular-file': 'file.error.type',
+        'workspace-file/not-text': 'file.error.notText', 'workspace-file/too-large': 'file.error.tooLarge',
+        'gateway/bad-request': 'file.error.request', 'gateway/lookup-not-found': 'file.error.session',
+        'artifact-file/changed': 'file.error.changed', 'artifact-file/unknown-size': 'file.error.unknownSize',
+        'artifact-file/incomplete': 'file.error.incomplete', 'artifact-file/too-large': 'file.error.tooLarge',
+        'artifact-file/not-text': 'file.error.notText', 'artifact-file/protocol': 'file.error.protocol',
+        'artifact-file/unavailable': 'file.error.unavailable', 'artifact-file/invalid-uri': 'file.error.location', 'artifact-file/relative-path': 'file.error.relative' };
+      return t(messages[error?.code] || 'file.error.read');
+    }
+    function artifactReadKey(sessionId, requirementId, artifact) { return JSON.stringify([sessionId, requirementId, artifact.id, artifact.version, artifact.uri]); }
+    function fileReadCurrent(key, currentKey, generation, currentGeneration, signal) { return !signal.aborted && key === currentKey && generation === currentGeneration; }
+    function artifactDownloadBlob(data) { return new Blob([data], { type: 'application/octet-stream' }); }
+    /* KEYSTONE_FILE_HELPERS_END */
+
+    function useT(ctx) {
+      const subscribe = React.useCallback(fn => ctx.locale.subscribe(fn), [ctx]);
+      const snapshot = React.useCallback(() => ctx.locale.getSnapshot(), [ctx]);
+      const current = React.useSyncExternalStore(subscribe, snapshot, snapshot);
+      const bound = React.useMemo(() => ctx.locale.bind(NS), [ctx]);
+      return React.useCallback((key, values = {}) => {
+        const value = own(MESSAGES, key) ? bound(key) : key;
+        return String(value).replace(/\{(\w+)\}/g, (match, name) => own(values, name) ? String(values[name]) : match);
+      }, [bound, current]);
+    }
+    function uuid() {
+      if (typeof window.crypto?.randomUUID === 'function') return window.crypto.randomUUID();
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+    function uiError(layer, code, message, details, uncertain = false) {
+      return Object.assign(new Error(message || code), { layer, code, details, uncertain });
+    }
+    async function rpc(ctx, sessionId, payload, signal) {
+      let remote;
+      try {
+        remote = await ctx.remote.commands.execute(sessionId, '/keystone ' + JSON.stringify(payload), [], signal);
+      } catch (error) {
+        if (signal.aborted) throw error;
+        throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      if (!remote || remote.ok !== true) {
+        throw uiError('rpc', remote?.error?.code || 'RPC_FAILED', remote?.error?.message || pretty(remote?.error) || 'err.remoteUnavailable', remote?.error, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      const execution = remote.value;
+      if (!execution || !isObject(execution.result)) throw uiError('command', 'COMMAND_UNAVAILABLE', 'err.commandUnavailable', undefined, false);
+      if (execution.result.kind !== 'success') {
+        throw uiError('command', 'COMMAND_FAILED', execution.result.text || 'err.commandKind', { kind: execution.result.kind }, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      if (typeof execution.result.text !== 'string' || !execution.result.text.trim()) {
+        throw uiError('protocol', 'MISSING_ENVELOPE', 'err.noEnvelope', undefined, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      let envelope;
+      try { envelope = JSON.parse(execution.result.text); }
+      catch (error) { throw uiError('protocol', 'INVALID_ENVELOPE', error.message, undefined, payload.type !== 'query' && payload.action !== 'wait'); }
+      if (!isObject(envelope) || typeof envelope.ok !== 'boolean') {
+        throw uiError('protocol', 'INVALID_ENVELOPE', 'err.businessOutcome', undefined, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      return envelope;
+    }
+    function assertOK(envelope) {
+      if (!envelope.ok) throw uiError('business', envelope.error?.code || 'OPERATION_REFUSED', envelope.error?.message || 'err.operationRefused', envelope.error?.details, false);
+      if (!isObject(envelope.result)) throw uiError('protocol', 'INVALID_RESULT', 'err.resultObject');
+      return envelope.result;
+    }
+    const ICON_PATHS = {
+      back: 'M15 18l-6-6 6-6',
+      refresh: 'M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7',
+      settings: 'M4 7h4M12 7h8M4 17h10M18 17h2M10 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M16 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+      plus: 'M12 5v14M5 12h14',
+      more: 'M5 12h.01M12 12h.01M19 12h.01',
+      download: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+      preview: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+      external: 'M14 4h6v6M20 4l-9 9M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',
+      close: 'M6 6l12 12M18 6 6 18',
+      check: 'M4 12l5 5L20 6',
+      down: 'm6 9 6 6 6-6',
+      arrow: 'M5 12h14M13 6l6 6-6 6',
+    };
+    function Glyph({ name, size = 16 }) {
+      return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'ks-icon' },
+        h('path', { d: ICON_PATHS[name] || ICON_PATHS.arrow }));
+    }
+    function Button({ children, onClick, disabled = false, primary = false, danger = false, ghost = false, small = false, title, type = 'button', ...rest }) {
+      return h('button', { type, className: 'ks-button' + (primary ? ' primary' : '') + (danger ? ' danger' : '') + (ghost ? ' ghost' : '') + (small ? ' small' : ''), onClick, disabled, title, ...rest }, children);
+    }
+    function IconButton({ label, onClick, disabled = false, children, ...rest }) {
+      return h('button', { type: 'button', className: 'ks-iconbtn', onClick, disabled, 'aria-label': label, title: label, ...rest }, children);
+    }
+    function Status({ value, kind, t }) {
+      if (value === undefined || value === null || value === '') return h('span', { className: 'ks-muted' }, t('notRecorded'));
+      const good = ['accepted', 'completed', 'delivered', 'passed', 'approved', 'integrated'];
+      const warning = ['waiting_confirmation', 'submitted', 'cancelling', 'unknown', 'deferred', 'not_run', 'stale', 'changes_requested'];
+      const bad = ['failed', 'interrupted'];
+      const tone = kind === 'attempt' && value === 'completed' ? 'idle' : good.includes(value) ? 'success' : warning.includes(value) ? 'warning' : bad.includes(value) ? 'error' : 'idle';
+      const key = kind && own(MESSAGES, kind + 'Status.' + value) ? kind + 'Status.' + value : 'status.' + value;
+      return h('span', { className: 'ks-badge ' + tone, title: String(value) }, h('span', { className: 'ks-dot' }), own(MESSAGES, key) ? t(key) : String(value));
+    }
+    function Empty({ t, children }) { return h('div', { className: 'ks-empty' }, children || t('noRows')); }
+    function Note({ children, tone = '', role }) { return h('div', { className: 'ks-note ' + tone, role }, children); }
+    function referenceLabel(ref, req, t) {
+      if (!ref) return '';
+      const owner = ref.type === 'stage' || ref.type === 'task' ? ref.storyId ? arr(req?.stories).find(story => story.id === ref.storyId)?.title || ref.storyId : t('sharedStages') : '';
+      const statusKey = own(MESSAGES, ref.type + 'Status.' + ref.status) ? ref.type + 'Status.' + ref.status : 'status.' + ref.status;
+      const title = ref.type === 'stage' ? displayStageTitle(req, arr(req?.stages).find(stage => stage.id === ref.id) || ref, t) : ref.title;
+      return [owner, title, ref.status ? own(MESSAGES, statusKey) ? t(statusKey) : ref.status : ''].filter(Boolean).join(' · ');
+    }
+    function referenceChoices(options, type, req, t) {
+      if (!options || !type) return options;
+      const refs = options.map(item => entityReference(req, type, item.value));
+      const rows = options.map((item, index) => refs[index] ? { ...item, label: referenceLabel(refs[index], req, t) } : { ...item });
+      const counts = values => { const result = new Map(); for (const value of values) result.set(value, (result.get(value) || 0) + 1); return result; };
+      const baseCounts = counts(rows.map(item => item.label));
+      const contextual = rows.map((item, index) => {
+        const ref = refs[index];
+        if (!ref || baseCounts.get(item.label) < 2) return item;
+        const entity = versionsFor(req, type).find(row => row.id === item.value);
+        const stage = type === 'task' ? arr(req?.stages).find(row => row.id === entity?.stageId) : null;
+        const owner = type === 'stage' ? entity?.storyId ? arr(req?.stories).find(row => row.id === entity.storyId) : req : entity;
+        const goal = typeof owner?.goal === 'string' ? Array.from(owner.goal.replace(/\s+/g, ' ').trim()).slice(0, 80).join('') : '';
+        const context = [stage && displayStageTitle(req, stage, t), type === 'stage' && entity?.stageKey && t('candidate.stageKey', { key: entity.stageKey }), goal && t('candidate.goal', { goal })].filter(Boolean);
+        return context.length ? { ...item, label: [item.label, ...context].join(' · ') } : item;
+      });
+      const contextCounts = counts(contextual.map(item => item.label));
+      const shortened = contextual.map(item => contextCounts.get(item.label) > 1 ? { ...item, label: item.label + ' · ' + shortId(item.value) } : item);
+      const shortCounts = counts(shortened.map(item => item.label));
+      const result = shortened.map((item, index) => shortCounts.get(item.label) > 1 ? { ...item, label: contextual[index].label + ' · ' + item.value } : item);
+      return new Set(result.map(item => item.label)).size === result.length ? result
+        : result.map((item, index) => ({ ...item, label: (index + 1) + '. ' + item.label }));
+    }
+    function sessionLabel(id, sessionId, t) {
+      return id && id === sessionId ? t('currentResponsible') + ' · ' + shortId(id) : shortId(id) || t('notRecorded');
+    }
+    function ErrorBox({ error, t, onClear, req, onNavigate }) {
+      if (!error) return null;
+      const title = { rpc: 'errorRpc', command: 'errorCommand', business: 'errorBusiness', protocol: 'errorProtocol', local: 'errorLocal' }[error.layer] || 'errorLocal';
+      return h(Note, { tone: 'error', role: 'alert' },
+        h('div', { className: 'ks-heading' }, h('strong', null, t(title) + ' · ' + (error.code || 'ERROR')), onClear && h(Button, { onClick: onClear }, t('close'))),
+        h('p', null, localizedErrorText(error, t)),
+        (localizedErrorText(error, t) !== String(error.message ?? '') || error.details !== undefined) && h('details', null, h('summary', null, t('errorDetails')),
+          localizedErrorText(error, t) !== String(error.message ?? '') && h('pre', { className: 'ks-code' }, String(error.message ?? '')),
+          error.details !== undefined && h('pre', { className: 'ks-code' }, pretty(error.details))),
+        errorReferences(req, error.details).map(ref => h('div', { className: 'ks-recovery-target', key: ref.type + ref.id },
+          h('span', null, referenceLabel(ref, req, t)), onNavigate && h(Button, { onClick: () => onNavigate(ref.type === 'stage' ? 'stages' : ref.type === 'story' ? 'stories' : 'tasks', ref.type === 'story' ? ref.id : ref.storyId || '') }, t('viewTarget')))));
+    }
+    function Values({ pairs, t }) {
+      const filtered = pairs.filter(([, value]) => value !== undefined && value !== null && value !== '');
+      return h('dl', { className: 'ks-keyvalues' }, filtered.flatMap(([key, value], index) => [h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, Array.isArray(value) && !value.length ? t('none') : text(value))]));
+    }
+    function Lines({ value, t }) {
+      const lines = Array.isArray(value) ? value : value ? [value] : [];
+      return lines.length ? h('ul', { className: 'ks-list' }, lines.map((line, index) => h('li', { key: index }, text(line)))) : h('span', { className: 'ks-muted' }, t('none'));
+    }
+    function Heading({ title, children, level = 2 }) { return h('div', { className: 'ks-heading' }, h('h' + level, null, title), children && h('div', { className: 'ks-toolbar' }, children)); }
+    function Boundary({ entity, t }) {
+      if (!entity) return null;
+      return h(React.Fragment, null,
+        h(Values, { t, pairs: [['field.goal', entity.goal], ['field.scope', entity.scope]] }),
+        ['nonGoals', 'acceptance', 'qualityChecks'].map(key => h('div', { key }, h('h4', null, t('field.' + key)), h(Lines, { value: entity[key], t }))));
+    }
+
+    function createPreferences() {
+      const empty = Object.freeze({ status: 'unavailable', value: undefined, writable: false });
+      let snapshot = empty, form = null;
+      const listeners = new Set();
+      const publish = next => { snapshot = next; for (const listener of listeners) listener(); };
+      return {
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+        getSnapshot: () => snapshot,
+        getForm: () => form,
+        connect(next) {
+          form = next;
+          publish(next.getSnapshot());
+          const off = next.subscribe(() => publish(next.getSnapshot()));
+          return () => { off(); if (form === next) { form = null; publish(empty); } };
+        },
+      };
+    }
+    function usePreferences(preferences) {
+      return React.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot, preferences.getSnapshot);
+    }
+    function appearanceOf(value) {
+      return { defaultView: value?.defaultView === 'list' ? 'list' : 'board', density: value?.density === 'compact' ? 'compact' : 'comfortable' };
+    }
+    function SettingsPage({ ctx, preferences, onClose, closeLabel }) {
+      const t = useT(ctx);
+      const snapshot = usePreferences(preferences);
+      const [draft, setDraft] = React.useState(() => appearanceOf(snapshot.value?.appearance));
+      const [baseRevision, setBaseRevision] = React.useState(snapshot.revision);
+      const [dirty, setDirty] = React.useState(false);
+      const [busy, setBusy] = React.useState(false);
+      const [notice, setNotice] = React.useState(null);
+      const [error, setError] = React.useState(null);
+      const id = React.useId();
+      React.useEffect(() => {
+        if (!dirty) {
+          setDraft(appearanceOf(snapshot.value?.appearance));
+          setBaseRevision(snapshot.revision);
+        }
+      }, [snapshot.value, snapshot.revision, dirty]);
+      const stale = dirty && baseRevision !== snapshot.revision;
+      const reset = () => { setDirty(false); setNotice(null); setError(null); };
+      const save = async () => {
+        if (snapshot.status !== 'ready' || !snapshot.writable || !dirty || stale || busy) return;
+        setBusy(true); setNotice(null); setError(null);
+        try {
+          const accepted = await preferences.getForm().mutate([{ op: 'set', path: ['appearance'], value: { ...draft } }], baseRevision);
+          if (!accepted) { setError(uiError('business', 'CONFIG_NOT_SAVED', 'settings.failed')); return; }
+          setDirty(false); setNotice('settings.saved');
+        } catch (failure) {
+          setError(uiError('rpc', 'CONFIG_NOT_SAVED', failure.message || 'settings.failed'));
+        } finally {
+          setBusy(false);
+        }
+      };
+      const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); setDirty(true); setNotice(null); };
+      const disabled = busy || snapshot.status !== 'ready' || !snapshot.writable;
+      const viewField = h('div', { className: 'ks-field' },
+        h('label', { htmlFor: id + '-view' }, t('settings.defaultView')),
+        h('select', { id: id + '-view', value: draft.defaultView, disabled, onChange: event => change('defaultView', event.target.value) },
+          h('option', { value: 'board' }, t('view.board')),
+          h('option', { value: 'list' }, t('view.list'))));
+      const densityField = h('div', { className: 'ks-field' },
+        h('label', { htmlFor: id + '-density' }, t('settings.density')),
+        h('select', { id: id + '-density', value: draft.density, disabled, onChange: event => change('density', event.target.value) },
+          h('option', { value: 'comfortable' }, t('density.comfortable')),
+          h('option', { value: 'compact' }, t('density.compact'))));
+      const appearanceNotes = [];
+      if (snapshot.status === 'loading') appearanceNotes.push(h('p', { key: 'loading', className: 'ks-help', role: 'status' }, t('settings.loading')));
+      if (snapshot.status === 'unavailable') appearanceNotes.push(h(Note, { key: 'unavailable', tone: 'warning' }, t('settings.unavailable')));
+      if (snapshot.status === 'ready' && !snapshot.writable) appearanceNotes.push(h(Note, { key: 'readonly', tone: 'warning' }, t('settings.readOnly')));
+      if (stale) appearanceNotes.push(h(Note, { key: 'stale', tone: 'warning' },
+        h('p', null, t('settings.stale')),
+        h(Button, { small: true, disabled: busy, onClick: reset }, t('settings.reload'))));
+      const header = h('header', { className: 'ks-top' },
+        h(IconButton, { label: closeLabel || t('close'), disabled: busy, onClick: () => { if (!dirty || window.confirm(t('discardDraft'))) onClose?.(); } }, h(Glyph, { name: 'back' })),
+        h('h1', { className: 'ks-title' }, t('settings.title')),
+        h('span', { className: 'ks-spacer' }),
+        h('div', { className: 'ks-toolbar' },
+          h(Button, { primary: true, disabled: disabled || !dirty || stale, onClick: save }, t(busy ? 'saving' : 'settings.save')),
+          dirty && h(Button, { disabled: busy, onClick: reset }, t('cancel'))));
+      const storageCard = h('section', { className: 'ks-settings-card' },
+        h('h3', null, t('settings.storage')),
+        h('code', null, snapshot.value?.storageRoot || t(snapshot.status === 'loading' ? 'loading' : 'notAvailable')),
+        h('p', { className: 'ks-help' }, t('settings.storageHelp')));
+      const appearanceCard = h('section', { className: 'ks-settings-card' },
+        h('h3', null, t('settings.appearance')),
+        h('div', { className: 'ks-settings-grid' }, viewField, densityField),
+        ...appearanceNotes);
+      return h('div', { className: 'ks-root' },
+        h('style', null, CSS + WORKBENCH_CSS),
+        h('div', { className: 'ks-shell ks-settings-page' },
+          header,
+          storageCard,
+          appearanceCard,
+          h(ErrorBox, { error, t }),
+          notice && h(Note, { tone: 'success', role: 'status' }, t(notice))));
+    }
+    function LegacyImport({ ctx, sessionId, disabled, onImported, onWarning, t }) {
+      const [legacy, setLegacy] = React.useState(null);
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const [notice, setNotice] = React.useState(null);
+      const [uncertain, setUncertain] = React.useState(false);
+      const controller = React.useRef(null);
+      React.useEffect(() => { setLegacy(null); setBusy(false); setError(null); setNotice(null); setUncertain(false); return () => controller.current?.abort(); }, [sessionId]);
+      const request = async action => {
+        if (!sessionId || busy || disabled || action === 'import' && !legacy?.fingerprint) return;
+        const ac = new AbortController(); controller.current = ac;
+        setBusy(true); setError(null); setNotice(null);
+        const payload = action === 'import' ? { type: 'storage', action, expectedFingerprint: legacy.fingerprint } : { type: 'storage', action };
+        try {
+          const result = assertOK(await rpc(ctx, sessionId, payload, ac.signal));
+          if (ac.signal.aborted) return;
+          if (action === 'inspect') {
+            if (!isObject(result.legacy) || typeof result.legacy.available !== 'boolean') throw uiError('protocol', 'INVALID_LEGACY_INSPECTION', 'import.invalid');
+            setLegacy(result.legacy); setUncertain(false);
+          } else {
+            setNotice('import.done'); setUncertain(false); setLegacy(null);
+            if (isObject(result.warning)) onWarning(result.warning);
+            onImported();
+          }
+        } catch (failure) { if (!ac.signal.aborted) { setError(failure); if (action === 'import' && (failure.uncertain || failure.layer === 'protocol')) setUncertain(true); } }
+        finally { if (!ac.signal.aborted) setBusy(false); }
+      };
+      return h('details', { className: 'ks-technical' }, h('summary', null, t('import.title')),
+        h('p', { className: 'ks-help' }, t('import.help')), h('p', { className: 'ks-help' }, t('import.cutover')),
+        h(ErrorBox, { error, t }), notice && h(Note, { tone: 'success', role: 'status' }, t(notice)),
+        uncertain && h(Note, { tone: 'warning' }, t('import.uncertain')),
+        legacy && (legacy.available ? h(React.Fragment, null,
+          h(Values, { t, pairs: [['import.source', legacy.sourceDatabase], ['import.count', legacy.count], ['import.active', legacy.activeAttempts], ['import.conflicts', legacy.conflicts]] }),
+          (legacy.activeAttempts > 0 || legacy.conflicts > 0) && h(Note, { tone: 'warning' }, t('import.blocked')),
+          legacy.alreadyImported && h(Note, null, t('import.already')),
+          h(Button, { primary: true, disabled: disabled || busy || !legacy.fingerprint || legacy.activeAttempts > 0 || legacy.conflicts > 0,
+            onClick: () => { if (uncertain || window.confirm(t('import.confirm'))) void request('import'); } }, t(uncertain ? 'import.retry' : 'import.start')))
+          : h('p', { className: 'ks-help' }, t('import.none'))),
+        h(Button, { disabled: disabled || busy || !sessionId || uncertain, onClick: () => void request('inspect') }, t(busy ? 'loading' : 'import.inspect')));
+    }
+
+    function useWorkbench(ctx, sessionId) {
+      const [overview, setOverview] = React.useState({ requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false });
+      const [selectedId, setSelectedId] = React.useState(null);
+      const [requirement, setRequirement] = React.useState(null);
+      const [metadata, setMetadata] = React.useState({ projectRoot: null, capabilities: null, projectCapabilities: null });
+      const [listBusy, setListBusy] = React.useState(false);
+      const [detailBusy, setDetailBusy] = React.useState(false);
+      const [writeBusy, setWriteBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const [pending, setPending] = React.useState(null);
+      const [notice, setNotice] = React.useState(null);
+      const [contextReceipt, setContextReceipt] = React.useState(null);
+      const [waitError, setWaitError] = React.useState(null);
+      const [watching, setWatching] = React.useState(false);
+      const [watchKey, setWatchKey] = React.useState(0);
+      const sessionRef = React.useRef(sessionId);
+      sessionRef.current = sessionId;
+      const selectedRef = React.useRef(null);
+      const requirementRef = React.useRef(null);
+      const metadataRef = React.useRef({ projectRoot: null, capabilities: null, projectCapabilities: null });
+      const overviewRef = React.useRef(overview);
+      const controllers = React.useRef(new Set());
+      const epoch = React.useRef(0);
+      const listSequence = React.useRef(0);
+      const detailSequence = React.useRef(0);
+      const writeSequence = React.useRef(0);
+      const writeLock = React.useRef(false);
+      const detailController = React.useRef(null);
+      const listController = React.useRef(null);
+      const controller = React.useCallback(() => {
+        const value = new AbortController();
+        controllers.current.add(value);
+        return value;
+      }, []);
+      const release = React.useCallback(value => controllers.current.delete(value), []);
+      const stamp = React.useCallback(() => ({ session: sessionId, epoch: epoch.current, projectRoot: metadataRef.current.projectRoot }), [sessionId]);
+      const current = React.useCallback(value => sessionRef.current === value.session && epoch.current === value.epoch, []);
+      const acceptMetadata = React.useCallback((envelope, source = null, requestedRoot = null) => {
+        const previous = metadataRef.current;
+        // HOME owns the context; selecting another project's execution root must not reset the shared directory.
+        const { root, project, storage, switched, obsolete } = metadataLocation(previous, envelope, source, selectedRef.current, requestedRoot);
+        if (obsolete) return null;
+        if (switched) {
+          selectedRef.current = null;
+          requirementRef.current = null;
+          detailSequence.current++;
+          detailController.current?.abort();
+          overviewRef.current = { requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
+          setOverview(overviewRef.current);
+          setSelectedId(null);
+          setRequirement(null);
+          setDetailBusy(false);
+          setPending(null);
+          setNotice('contextChanged');
+        }
+        const reported = isObject(envelope.capabilities) ? envelope.capabilities : null;
+        // Overview authority is project-wide; it must never re-enable writes for an old leader's selected requirement.
+        const savedRevision = envelope.revision ?? envelope.result?.requirement?.revision;
+        const freshAuthority = !requirementRef.current || !Number.isFinite(savedRevision) || savedRevision >= requirementRef.current.revision;
+        const forSelection = (!selectedRef.current || source === 'create' || source === selectedRef.current) && freshAuthority;
+        const capabilities = reported && forSelection ? reported : switched ? null : previous.capabilities;
+        const projectCapabilities = source === 'overview' && reported ? reported : switched ? null : previous.projectCapabilities;
+        const next = { projectRoot: root, project, storage, capabilities, projectCapabilities };
+        metadataRef.current = next;
+        setMetadata(next);
+        return !switched;
+      }, []);
+      const acceptRequirement = React.useCallback(next => {
+        if (!isObject(next) || next.id !== selectedRef.current) return false;
+        const previous = requirementRef.current;
+        if (previous?.id === next.id && Number(previous.revision) > Number(next.revision)) return false;
+        requirementRef.current = next;
+        setRequirement(next);
+        return true;
+      }, []);
+      const choose = React.useCallback(id => {
+        if (writeLock.current) return;
+        selectedRef.current = id || null;
+        requirementRef.current = null;
+        detailSequence.current++;
+        detailController.current?.abort();
+        setSelectedId(id || null);
+        setRequirement(null);
+        setError(null);
+        setNotice(null);
+        setPending(null);
+      }, []);
+      const loadOverview = React.useCallback(async (append = false) => {
+        if (!sessionId) return;
+        const token = stamp();
+        const sequence = ++listSequence.current;
+        listController.current?.abort();
+        const ac = controller();
+        listController.current = ac;
+        setListBusy(true);
+        const offset = append ? overviewRef.current.nextOffset : 0;
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'overview', offset, limit: 50 }, ac.signal);
+          if (!current(token) || ac.signal.aborted || sequence !== listSequence.current) return;
+          const sameProject = acceptMetadata(envelope, 'overview', token.projectRoot);
+          if (sameProject === null) return;
+          const result = assertOK(envelope);
+          if (!Array.isArray(result.requirements) || typeof result.hasMore !== 'boolean' || !Number.isFinite(result.total)) {
+            throw uiError('protocol', 'INVALID_OVERVIEW', 'err.overviewPagination');
+          }
+          const previous = overviewRef.current;
+          const rows = append && sameProject ? [...previous.requirements, ...result.requirements] : result.requirements;
+          const unique = [...new Map(rows.map(row => [row.id, row])).values()];
+          const next = { requirements: unique, total: result.total, hasMore: result.hasMore,
+            nextOffset: result.nextOffset, templates: arr(result.templates), loaded: true };
+          overviewRef.current = next;
+          setOverview(next);
+        } catch (failure) {
+          if (current(token) && !ac.signal.aborted && sequence === listSequence.current) setError(failure);
+        } finally {
+          release(ac);
+          if (current(token) && sequence === listSequence.current) setListBusy(false);
+        }
+      }, [ctx, sessionId, stamp, current, controller, release, acceptMetadata]);
+      const loadRequirement = React.useCallback(async (id = selectedRef.current) => {
+        if (!sessionId || !id) return;
+        const token = stamp();
+        const sequence = ++detailSequence.current;
+        detailController.current?.abort();
+        const ac = controller();
+        detailController.current = ac;
+        setDetailBusy(true);
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'requirement', requirementId: id }, ac.signal);
+          if (!current(token) || ac.signal.aborted || sequence !== detailSequence.current || selectedRef.current !== id) return;
+          const sameProject = acceptMetadata(envelope, id, token.projectRoot);
+          if (sameProject === null) return;
+          const result = assertOK(envelope);
+          if (sameProject && (!isObject(result.requirement) || result.requirement.id !== id)) throw uiError('protocol', 'INVALID_REQUIREMENT', 'err.selectedRequirement');
+          if (sameProject) acceptRequirement(result.requirement);
+        } catch (failure) {
+          if (current(token) && !ac.signal.aborted && sequence === detailSequence.current && selectedRef.current === id) setError(failure);
+        } finally {
+          release(ac);
+          if (current(token) && sequence === detailSequence.current) setDetailBusy(false);
+        }
+      }, [ctx, sessionId, stamp, current, controller, release, acceptMetadata, acceptRequirement]);
+      const refresh = React.useCallback(() => {
+        setError(null);
+        setWaitError(null);
+        setWatchKey(value => value + 1);
+        void loadOverview(false);
+        if (selectedRef.current) void loadRequirement(selectedRef.current);
+      }, [loadOverview, loadRequirement]);
+
+      React.useEffect(() => {
+        epoch.current++;
+        selectedRef.current = null;
+        requirementRef.current = null;
+        metadataRef.current = { projectRoot: null, capabilities: null, projectCapabilities: null };
+        overviewRef.current = { requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
+        writeSequence.current++;
+        writeLock.current = false;
+        setSelectedId(null);
+        setRequirement(null);
+        setMetadata(metadataRef.current);
+        setOverview(overviewRef.current);
+        setError(null);
+        setPending(null);
+        setNotice(null);
+        setContextReceipt(null);
+        setWriteBusy(false);
+        setDetailBusy(false);
+        setWaitError(null);
+        if (sessionId) void loadOverview(false);
+        return () => {
+          epoch.current++;
+          for (const ac of controllers.current) ac.abort();
+          controllers.current.clear();
+        };
+      }, [sessionId, loadOverview]);
+      React.useEffect(() => {
+        if (selectedId) void loadRequirement(selectedId);
+      }, [selectedId, loadRequirement]);
+      React.useEffect(() => {
+        if (!sessionId) return undefined;
+        const focus = () => refresh();
+        const visible = () => { if (document.visibilityState === 'visible') refresh(); };
+        window.addEventListener('focus', focus);
+        document.addEventListener('visibilitychange', visible);
+        return () => { window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', visible); };
+      }, [sessionId, refresh]);
+      React.useEffect(() => {
+        if (!sessionId || !requirement?.id || metadata.capabilities?.projectOpen !== true) return undefined;
+        const id = requirement.id;
+        const afterRevision = requirement.revision;
+        const token = stamp();
+        const ac = controller();
+        setWatching(true);
+        setWaitError(null);
+        async function observe() {
+          while (!ac.signal.aborted && current(token) && selectedRef.current === id) {
+            const started = Date.now();
+            const envelope = await rpc(ctx, sessionId, { type: 'run', action: 'wait', requirementId: id,
+              data: { afterRevision, timeoutMs: 30000 } }, ac.signal);
+            if (ac.signal.aborted || !current(token) || selectedRef.current !== id) return;
+            if (!acceptMetadata(envelope, id, token.projectRoot)) return;
+            const result = assertOK(envelope);
+            if (!isObject(result.requirement) || result.requirement.id !== id || typeof result.changed !== 'boolean') throw uiError('protocol', 'INVALID_WAIT', 'err.waitResult');
+            if (result.changed) {
+              if (Number(result.requirement.revision) <= Number(afterRevision)) throw uiError('protocol', 'INVALID_WAIT', 'err.waitRevision');
+              acceptRequirement(result.requirement);
+              void loadOverview(false);
+              return;
+            }
+            // A timeout is only an absence of a new saved fact. Never interpret it as completion.
+            if (Date.now() - started < 1000) throw uiError('protocol', 'WAIT_RETURNED_EARLY', 'watchTooFast');
+          }
+        }
+        void observe().catch(failure => { if (!ac.signal.aborted && current(token) && selectedRef.current === id) setWaitError(failure); })
+          .finally(() => { release(ac); if (!ac.signal.aborted && current(token) && selectedRef.current === id) setWatching(false); });
+        return () => { ac.abort(); release(ac); };
+      }, [ctx, sessionId, requirement?.id, requirement?.revision, metadata.projectRoot, metadata.capabilities?.projectOpen,
+        watchKey, stamp, current, controller, release, acceptMetadata, acceptRequirement, loadOverview]);
+
+      const execute = React.useCallback(async payload => {
+        if (!sessionId || writeLock.current) return { ok: false };
+        const cap = payload.action === 'create_requirement' ? metadataRef.current.projectCapabilities : metadataRef.current.capabilities;
+        const allowed = payload.action === 'checkpoint_decide' ? cap?.canDecide === true
+          : payload.action === 'transfer_leader' ? cap?.canTransfer === true : cap?.canMutate === true;
+        if (!allowed) { setError(uiError('local', 'UNAVAILABLE', cap?.reason || 'readOnly')); return { ok: false }; }
+        const token = stamp();
+        const root = metadataRef.current.projectRoot;
+        const sequence = ++writeSequence.current;
+        const ac = controller();
+        writeLock.current = true;
+        setWriteBusy(true);
+        setError(null);
+        setNotice(null);
+        try {
+          const envelope = await rpc(ctx, sessionId, payload, ac.signal);
+          if (!current(token) || ac.signal.aborted) return { ok: false, obsolete: true };
+          const sameProject = acceptMetadata(envelope, payload.action === 'create_requirement' ? 'create' : payload.requirementId, token.projectRoot);
+          const result = assertOK(envelope);
+          if (!isObject(result.requirement) || !result.requirement.id || !Number.isFinite(result.requirement.revision)) {
+            throw uiError('protocol', 'INVALID_WRITE_RESULT', 'err.writeSnapshot', undefined, true);
+          }
+          if (sameProject !== true && root) {
+            setContextReceipt({ projectRoot: envelope.projectRoot, requirementId: result.requirement.id, revision: result.requirement.revision });
+            setPending(null); setNotice(null);
+            void loadOverview(false);
+            return { ok: false, contextChanged: true, envelope };
+          }
+          if (payload.action === 'create_requirement') {
+            selectedRef.current = result.requirement.id;
+            requirementRef.current = result.requirement;
+            setSelectedId(result.requirement.id);
+            setRequirement(result.requirement);
+          } else if (sameProject && selectedRef.current === payload.requirementId) acceptRequirement(result.requirement);
+          setPending(null);
+          setNotice(payload.action === 'dispatch' ? 'dispatched' : payload.type === 'run' && payload.action === 'cancel' ? 'cancelRequested'
+            : payload.type === 'run' && payload.action === 'reconcile' ? 'observationRequested' : 'saved');
+          setWatchKey(value => value + 1);
+          void loadOverview(false);
+          return { ok: true, envelope };
+        } catch (failure) {
+          if (current(token) && !ac.signal.aborted) {
+            setError(failure);
+            setPending(failure.uncertain || failure.layer === 'protocol' ? { payload, sessionId, projectRoot: root } : null);
+          }
+          return { ok: false, error: failure };
+        } finally {
+          release(ac);
+          if (current(token) && sequence === writeSequence.current) { writeLock.current = false; setWriteBusy(false); }
+        }
+      }, [ctx, sessionId, stamp, current, controller, release, acceptMetadata, acceptRequirement, loadOverview]);
+      const mutate = React.useCallback((action, data, expectedRevision, type = 'mutate') => {
+        const payload = { type, action, requestId: uuid(), data };
+        if (action !== 'create_requirement') { payload.requirementId = selectedRef.current; payload.expectedRevision = expectedRevision ?? requirementRef.current?.revision; }
+        return execute(payload);
+      }, [execute]);
+      const retry = React.useCallback(() => {
+        if (pending && pending.sessionId === sessionId && pending.projectRoot === metadataRef.current.projectRoot) return execute(pending.payload);
+        return Promise.resolve({ ok: false });
+      }, [pending, sessionId, execute]);
+      return { overview, selectedId, requirement, ...metadata, listBusy, detailBusy, writeBusy, error, pending, notice, contextReceipt,
+        watching, waitError, choose, refresh, loadMore: () => loadOverview(true), mutate, retry, clearError: () => setError(null) };
+    }
+
+    const LONG_FIELDS = new Set(['goal', 'scope', 'inputs', 'outputs', 'content', 'summary', 'evidence', 'detail', 'reason', 'results', 'nextSteps', 'resolution', 'decision', 'shared']);
+    const ID_LISTS = new Set(['artifactIds', 'verificationIds', 'storyIds', 'taskIds', 'impactStoryIds', 'dependencies', 'checkpoints']);
+    const FIELD_ORDER = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'policy', 'template', 'delivery', 'shared',
+      'storyId', 'stageId', 'taskId', 'inputs', 'outputs', 'assignee', 'readOnly', 'dependencies', 'skills', 'unaffected', 'reason'];
+    function fieldLabel(key, t) { return own(MESSAGES, 'field.' + key) ? t('field.' + key) : key; }
+    function enumLabel(value, t) { return own(MESSAGES, 'policy.' + value) ? t('policy.' + value) : own(MESSAGES, 'enum.' + value) ? t('enum.' + value) : value; }
+    function objectName(entity) { const label = entity.title || entity.check || entity.summary; return label ? label + ' · ' + entity.id : entity.id; }
+    function deepCopy(value) { return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); }
+    function setPath(object, path, value) {
+      if (!path.length) return value;
+      const [key, ...rest] = path;
+      const copy = Array.isArray(object) ? [...object] : { ...(object || {}) };
+      if (!rest.length && value === undefined) delete copy[key];
+      else copy[key] = setPath(copy[key], rest, value);
+      return copy;
+    }
+    function initialData(schema, seed = {}) {
+      const result = {};
+      for (const [key, property] of Object.entries(schema.properties || {})) {
+        if (own(seed, key) && seed[key] !== undefined) result[key] = deepCopy(seed[key]);
+        else if (arr(schema.required).includes(key)) {
+          if (property.type === 'object') result[key] = initialData(property);
+          else if (property.type === 'array') result[key] = [];
+          else if (property.type === 'boolean') result[key] = false;
+          else result[key] = '';
+        }
+      }
+      return result;
+    }
+    function taskProgress(req) {
+      const counts = projectCounts(req);
+      return { accepted: counts?.acceptedTasks, total: counts?.tasks };
+    }
+    function versionsFor(req, type) {
+      if (type === 'requirement') return req ? [req] : [];
+      return arr(req?.[{ story: 'stories', task: 'tasks', stage: 'stages', integration: 'integrations' }[type]]);
+    }
+    function contentVersion(entity, type) { return type === 'stage' ? entity?.contentVersion : entity?.version; }
+    // Pure data helpers: explicit rebasing never changes a checkpoint's reviewed report binding.
+    function checkpointBindingCurrent(snapshot, draft) {
+      const checkpoint = arr(snapshot?.checkpoints).find(row => row.id === draft.checkpointId);
+      const stage = arr(snapshot?.stages).find(row => row.id === checkpoint?.stageId);
+      const report = arr(snapshot?.reports).find(row => row.id === draft.reportId);
+      return !!checkpoint && !!stage && !!report && ['pending', 'deferred'].includes(checkpoint.decision)
+        && stage.status === 'waiting_confirmation' && stage.reportId === draft.reportId
+        && checkpoint.reportId === draft.reportId && checkpoint.reportVersion === draft.reportVersion
+        && report.version === draft.reportVersion && report.stageId === stage.id
+        && checkpoint.contentVersion === stage.contentVersion && report.contentVersion === stage.contentVersion
+        && checkpoint.evidenceVersion === stage.evidenceVersion && report.evidenceVersion === stage.evidenceVersion
+        && report.iteration === stage.iteration;
+    }
+    function rebaseActionDraft({ action, draft, snapshot, current }) {
+      if (!isObject(draft) || !snapshot?.id || snapshot.id !== current?.id) return { ok: false, reason: 'contextChanged' };
+      if (action === 'checkpoint_decide' && (!checkpointBindingCurrent(snapshot, draft) || !checkpointBindingCurrent(current, draft))) {
+        return { ok: false, reason: 'checkpointReopenRequired' };
+      }
+      const next = deepCopy(draft);
+      let targetVersionChange = null;
+      let targetMissing = false;
+      if (action === 'record_verification') {
+        const previous = versionsFor(snapshot, draft.targetType).find(row => row.id === draft.targetId);
+        const target = versionsFor(current, draft.targetType).find(row => row.id === draft.targetId);
+        const version = contentVersion(target, draft.targetType);
+        const editedVersion = own(draft, 'targetVersion') && draft.targetVersion !== contentVersion(previous, draft.targetType);
+        targetMissing = !Number.isSafeInteger(version) || version < 1;
+        if (targetMissing) { if (!editedVersion) delete next.targetVersion; }
+        else if (editedVersion && draft.targetVersion !== version) return { ok: false, reason: 'rebaseTargetVersionConflict' };
+        else {
+          next.targetVersion = version;
+          if (draft.targetVersion !== version) targetVersionChange = { before: draft.targetVersion, after: version };
+        }
+      }
+      return { ok: true, draft: next, snapshot: deepCopy(current), targetVersionChange, targetMissing };
+    }
+    function choicesFor(key, draft, req, templates, t) {
+      const rows = name => arr(req?.[name]).map(row => ({ value: row.id, label: objectName(row) }));
+      if (['storyId', 'storyIds', 'impactStoryIds'].includes(key)) return rows('stories');
+      if (key === 'stageId') return arr(req?.stages).filter(row => !draft.storyId || row.storyId === draft.storyId).map(row => ({ value: row.id, label: (arr(req?.stories).find(story => story.id === row.storyId)?.title || '—') + ' / ' + row.title + ' · ' + row.id }));
+      if (['taskId', 'taskIds', 'dependencies'].includes(key)) return arr(req?.tasks).filter(row => key !== 'taskId' || !draft.stageId || row.stageId === draft.stageId).map(row => ({ value: row.id, label: objectName(row) }));
+      if (['artifactIds', 'supersedes'].includes(key)) {
+        const task = arr(req?.tasks).find(row => row.id === draft.taskId);
+        return arr(req?.artifacts).filter(row => {
+          if (draft.stageId && row.stageId !== draft.stageId) return false;
+          if (draft.taskId && row.taskId !== draft.taskId) return false;
+          if (key === 'supersedes' && !draft.taskId && row.taskId) return false;
+          if (artifactRecordContext(req, row).history) return false;
+          if (task && row.taskVersion != null && row.taskVersion !== task.version) return false;
+          if (task && row.attemptOrdinal != null && row.attemptOrdinal !== arr(task.attemptIds).length) return false;
+          return true;
+        }).map(row => ({ value: row.id, label: objectName(row) }));
+      }
+      if (key === 'verificationIds') return rows('verifications');
+      if (key === 'attemptId') return arr(req?.attempts).filter(row => !draft.taskId || row.taskId === draft.taskId).map(row => ({ value: row.id, label: row.id + ' · ' + row.status }));
+      if (key === 'integrationId') return rows('integrations');
+      if (key === 'issueId') return rows('issues');
+      if (key === 'targetId') return versionsFor(req, draft.targetType).map(row => ({ value: row.id, label: objectName(row) }));
+      if (key === 'fromId' || key === 'toId') return draft.kind === 'task' ? rows('tasks') : draft.kind === 'story' ? rows('stories') : [];
+      if (key === 'stageKey' || key === 'checkpoints') {
+        const source = isObject(draft.template) ? [draft.template] : req?.template ? [req.template] : templates;
+        return [...new Map(source.flatMap(template => arr(template.stages).map(stage => [stage.stageKey, { value: stage.stageKey, label: displayStageTitle({ template }, stage, t) }]))).values()];
+      }
+      return null;
+    }
+    function TextLines({ value, onChange, id, required, disabled, placeholder, t }) {
+      const [raw, setRaw] = React.useState(arr(value).join('\n'));
+      return h(React.Fragment, null,
+        h('textarea', { id, value: raw, rows: 3, disabled, placeholder, 'aria-required': required || undefined,
+          onChange: event => { const next = event.target.value; setRaw(next); onChange(next.split(/\r?\n/).map(line => line.trim()).filter(Boolean)); } }),
+        h('span', { className: 'ks-help' }, t('linesHint')));
+    }
+    function SchemaField({ name, schema, value, path, required, draft, req, templates, action, locked, onChange, disabled, sessionId, t }) {
+      const identity = React.useId();
+      const label = path.length === 1 && ['create_requirement', 'add_task', 'add_story'].includes(action) && own(MESSAGES, 'question.' + name) ? t('question.' + name) : fieldLabel(name, t);
+      const labelNode = h('label', { className: 'ks-label', htmlFor: identity }, label, required && h('span', { className: 'ks-required', 'aria-hidden': true }, ' *'));
+      const readonly = path.length === 1 && locked.includes(name) || action === 'checkpoint_decide' && ['checkpointId', 'reportId', 'reportVersion'].includes(name)
+        || action === 'record_verification' && name === 'targetVersion';
+      const change = next => onChange(path, next);
+      const type = referenceType(name, draft);
+      const options = referenceChoices(choicesFor(name, draft, req, templates, t), type, req, t);
+      if (readonly && action === 'checkpoint_decide' && ['checkpointId', 'reportId', 'reportVersion'].includes(name)) {
+        return h('div', { className: 'ks-field' }, labelNode, h('input', { id: identity, readOnly: true, value: value ?? '' }));
+      }
+      if (readonly && schema.type === 'string' && type) {
+        const ref = entityReference(req, type, value);
+        return h('div', { className: 'ks-field' }, labelNode,
+          h('input', { id: identity, readOnly: true, value: ref ? referenceLabel(ref, req, t) : name === 'storyId' && !value ? t('sharedStages') : value ?? '' }),
+          value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));
+      }
+      if (schema.type === 'object') {
+        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),
+          h(FormFields, { schema, value: value || {}, base: path, draft, req, templates, action, locked, onChange, disabled, sessionId, t }));
+      }
+      if (schema.type === 'boolean') {
+        return h('div', { className: 'ks-field' }, h('label', { className: 'ks-choice', htmlFor: identity },
+          h('input', { type: 'checkbox', id: identity, checked: value === true, disabled: disabled || readonly,
+            onChange: event => change(event.target.checked) }), h('span', null, label)));
+      }
+      if (schema.type === 'array' && schema.items?.type === 'object') {
+        const items = arr(value);
+        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label),
+          items.map((item, index) => h('div', { className: 'ks-inline-editor', key: index },
+            h(FormFields, { schema: schema.items, value: item, base: [...path, index], draft, req, templates, action, locked, onChange, disabled, sessionId, t }),
+            h(Button, { onClick: () => change(items.filter((_, row) => row !== index)), disabled }, t('removeRow')))),
+          h(Button, { onClick: () => change([...items, initialData(schema.items)]), disabled }, t('addRow')));
+      }
+      if (schema.type === 'array' && (ID_LISTS.has(name) || schema.items?.enum)) {
+        const chosen = arr(value);
+        const candidates = options || arr(schema.items.enum).map(item => ({ value: item, label: enumLabel(item, t) }));
+        const known = new Set(candidates.map(item => item.value));
+        const all = [...candidates, ...chosen.filter(item => !known.has(item)).map(item => ({ value: item, label: item }))];
+        return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label, required ? ' *' : ''),
+          name === 'checkpoints' && h('div', { className: 'ks-help' }, t('checkpointsHint')),
+          h('div', { className: 'ks-choices' }, all.length ? all.map(item => h('label', { className: 'ks-choice', key: item.value },
+            h('input', { type: 'checkbox', checked: chosen.includes(item.value), disabled,
+              onChange: event => change(event.target.checked ? [...chosen, item.value] : chosen.filter(row => row !== item.value)) }), h('span', null, item.label))) : h('span', { className: 'ks-help' }, t('noRows'))));
+      }
+      if (schema.type === 'array' && schema.items?.type === 'string') {
+        return h('div', { className: 'ks-field' + (['acceptance', 'qualityChecks'].includes(name) ? '' : ' wide') }, labelNode,
+          own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),
+          h(TextLines, { value, onChange: change, id: identity, required, disabled, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined, t }));
+      }
+      if (schema.type === 'string' && schema.enum) {
+        if (name === 'mode' || action === 'checkpoint_decide' && name === 'decision') {
+          return h('fieldset', { className: 'ks-fieldset ks-field wide', disabled }, h('legend', null, label, required ? ' *' : ''),
+            schema.enum.map(item => h('label', { className: 'ks-choice', key: item },
+              h('input', { type: 'radio', name: identity, value: item, required, checked: value === item, disabled,
+                onChange: () => change(item) }), h('span', { className: 'ks-choice-copy' }, enumLabel(item, t),
+                name === 'mode' && h('small', null, t({ every_stage: 'everyStageHint', selected_stages: 'selectedStagesHint', autonomous: 'autonomousHint' }[item]))))));
+        }
+        return h('div', { className: 'ks-field' }, labelNode,
+          h('select', { id: identity, required, value: value ?? '', disabled: disabled || readonly, onChange: event => change(event.target.value || undefined) },
+            h('option', { value: '' }, t('choose')), schema.enum.map(item => h('option', { value: item, key: item }, enumLabel(item, t)))));
+      }
+      if (schema.type === 'string' && options) {
+        const candidates = [...options];
+        if (value && !candidates.some(option => option.value === value)) candidates.unshift({ value, label: value });
+        return h('div', { className: 'ks-field' }, labelNode,
+          readonly ? h('input', { id: identity, value: value ?? '', readOnly: true })
+            : h('select', { id: identity, required, value: value ?? '', disabled, onChange: event => change(event.target.value || undefined) },
+              h('option', { value: '' }, t('choose')), candidates.map(item => h('option', { value: item.value, key: item.value, title: item.value }, item.label))),
+          type && value && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalId')), h('code', null, value)));
+      }
+      if (schema.type === 'integer' || schema.type === 'number') {
+        return h('div', { className: 'ks-field' }, labelNode,
+          h('input', { id: identity, type: 'number', required, min: schema.minimum, max: schema.maximum, step: schema.type === 'integer' ? 1 : 'any',
+            value: value ?? '', disabled, readOnly: readonly, onChange: event => change(event.target.value === '' ? undefined : Number(event.target.value)) }));
+      }
+      if (schema.type === 'string') {
+        const multiline = LONG_FIELDS.has(name) && !readonly;
+        const props = { id: identity, required: required && (schema.minLength || 0) > 0, minLength: schema.minLength, maxLength: schema.maxLength, value: value ?? '', disabled, readOnly: readonly,
+          onChange: event => change(event.target.value) };
+        const kindChoices = action === 'register_artifact' && name === 'kind' ? ['scope-brief', 'design', 'test-report', 'delivery-record', 'release-record', 'document', 'execution_result', 'review'] : null;
+        return h('div', { className: 'ks-field' + (multiline && !['goal', 'scope', 'inputs', 'outputs'].includes(name) ? ' wide' : '') }, labelNode,
+          own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),
+          multiline ? h('textarea', { ...props, rows: 3, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined })
+            : h('input', { ...props, type: 'text', list: kindChoices ? identity + '-kinds' : undefined, placeholder: kindChoices ? t('example.artifactKind') : undefined }),
+          kindChoices && h('datalist', { id: identity + '-kinds' }, kindChoices.map(item => h('option', { key: item, value: item }))),
+          kindChoices && h('small', { className: 'ks-field-hint' }, t('hint.artifactKind')),
+          name === 'assignee' && h('small', { className: 'ks-field-hint' }, sessionLabel(value, sessionId, t)),
+          required && !(schema.minLength > 0) && h('span', { className: 'ks-help' }, t('allowEmpty')));
+      }
+      return h('div', { className: 'ks-field wide' }, labelNode, h('div', { className: 'ks-help' }, t('unknownContract')));
+    }
+    function FormFields({ schema, value, base = [], draft, req, templates, action, locked, onChange, disabled, sessionId, t, skip = [] }) {
+      const entries = Object.entries(schema.properties || {}).filter(([key]) => !skip.includes(key));
+      entries.sort(([a], [b]) => {
+        const ai = FIELD_ORDER.indexOf(a), bi = FIELD_ORDER.indexOf(b);
+        return (ai < 0 ? 100 : ai) - (bi < 0 ? 100 : bi);
+      });
+      const field = ([name, property]) => {
+        if (name === 'checkpoints' && draft.policy?.mode !== 'selected_stages') return null;
+        const required = arr(schema.required).includes(name) || name === 'reason' && value.result === 'not_applicable';
+        return h(SchemaField, { key: name, name, schema: property, value: value[name], path: [...base, name], required,
+          draft, req, templates, action, locked, onChange, disabled, sessionId, t });
+      };
+      if (base.length) return h('div', { className: 'ks-form-grid' }, entries.map(field));
+      return h('div', { className: 'ks-form-groups' }, groupFields(entries).map(group => h('section', { className: 'ks-form-group', key: group.key },
+        h('h3', null, t('group.' + group.key)), h('div', { className: 'ks-form-grid' }, group.entries.map(field)))));
+    }
+    function checkPresence(schema, value, path = '', required = false) {
+      if (schema.oneOf) return null; // The Host remains the validator of the complete schema.
+      if (schema.type === 'object') {
+        for (const key of schema.required || []) {
+          if (!own(value || {}, key)) return path ? path + '.' + key : key;
+        }
+        for (const [key, item] of Object.entries(value || {})) {
+          const field = schema.properties?.[key];
+          if (field) { const missing = checkPresence(field, item, path ? path + '.' + key : key, arr(schema.required).includes(key)); if (missing) return missing; }
+        }
+      } else if (schema.type === 'array') {
+        if (!Array.isArray(value) || value.length < (schema.minItems || 0)) return path;
+        for (let index = 0; index < value.length; index++) { const missing = checkPresence(schema.items, value[index], path + '[' + index + ']', true); if (missing) return missing; }
+      } else if (schema.type === 'string') {
+        if (schema.enum && (required || value !== undefined && value !== '') && !schema.enum.includes(value)) return path;
+        if ((schema.minLength || 0) > 0 && (typeof value !== 'string' || !value.trim())) return path;
+      }
+      return null;
+    }
+    function formSeed(spec, schema, sessionId) {
+      const seed = { ...spec.seed };
+      if (spec.action === 'create_requirement') { seed.policy = { mode: '', checkpoints: [] }; seed.delivery = { kind: '', target: '' }; }
+      if (spec.action === 'add_story' && !own(seed, 'required')) seed.required = true;
+      if (spec.action === 'add_task') { seed.readOnly = false; seed.assignee = sessionId; }
+      if (spec.action === 'review_task') {
+        const task = arr(spec.snapshot?.tasks).find(item => item.id === seed.taskId);
+        if (task) seed.checks = [...arr(task.acceptance), ...arr(task.qualityChecks)].map(criterion => ({ criterion, result: '', evidence: '' }));
+      }
+      return initialData(schema, seed);
+    }
+    function ActionForm({ ctx, sessionId, projectRoot, capabilities, requirement, spec, onClose, onSubmit, writeBusy, unresolved, onNavigate, t }) {
+      const [contract, setContract] = React.useState(null);
+      const [draft, setDraft] = React.useState(null);
+      const [jsonText, setJsonText] = React.useState('');
+      const [jsonMode, setJsonMode] = React.useState(spec.advanced === true);
+      const [baseRevision, setBaseRevision] = React.useState(spec.revision);
+      const [formSnapshot, setFormSnapshot] = React.useState(spec.snapshot);
+      const [rebaseInfo, setRebaseInfo] = React.useState(null);
+      const [formError, setFormError] = React.useState(null);
+      const [resetKey, setResetKey] = React.useState(0);
+      const [flowMode, setFlowMode] = React.useState('builtin');
+      const [templateJson, setTemplateJson] = React.useState(pretty(arr(spec.templates)[0] || {}));
+      const [initial, setInitial] = React.useState(null);
+      React.useEffect(() => {
+        const ac = new AbortController();
+        void rpc(ctx, spec.sessionId, { type: 'query', view: 'contract', action: spec.action }, ac.signal).then(envelope => {
+          if (ac.signal.aborted) return;
+          const result = assertOK(envelope);
+          if (result.action !== spec.action || !isObject(result.schema) || result.schema.type !== 'object') throw uiError('protocol', 'INVALID_CONTRACT', 'err.contract');
+          setContract(result);
+          const next = formSeed(spec, result.schema, spec.sessionId);
+          setInitial(next);
+          setDraft(next);
+          setJsonText(pretty(next));
+        }).catch(failure => { if (!ac.signal.aborted) setFormError(failure); });
+        return () => ac.abort();
+      }, [ctx, spec]);
+      const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
+      const permission = spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
+        : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      const stale = spec.action !== 'create_requirement' && contextValid && baseRevision !== requirement?.revision;
+      const disabled = writeBusy || unresolved || !contextValid || !permission;
+      const update = (path, value) => {
+        if (path.length === 1 && ['targetType', 'targetId'].includes(path[0])) setRebaseInfo(null);
+        setDraft(previous => {
+          let next = setPath(previous, path, value);
+          if (path.length === 1 && path[0] === 'targetType') { delete next.targetId; delete next.targetVersion; }
+          if (path.length === 1 && path[0] === 'targetId') {
+            const target = versionsFor(formSnapshot, next.targetType).find(item => item.id === value);
+            next.targetVersion = contentVersion(target, next.targetType);
+          }
+          if (path.length === 1 && path[0] === 'taskId' && spec.action === 'review_task') {
+            const task = arr(formSnapshot?.tasks).find(item => item.id === value);
+            next.checks = [...arr(task?.acceptance), ...arr(task?.qualityChecks)].map(criterion => ({ criterion, result: '', evidence: '' }));
+            setResetKey(key => key + 1);
+          }
+          if (path.join('.') === 'policy.mode' && value !== 'selected_stages') next.policy.checkpoints = [];
+          return next;
+        });
+      };
+      const rebase = () => {
+        if (!contract || !draft || writeBusy || unresolved || !contextValid) return;
+        setFormError(null);
+        setRebaseInfo(null);
+        let entered;
+        try {
+          entered = jsonMode ? JSON.parse(jsonText) : draft;
+          if (!isObject(entered)) throw new Error(t('invalidObject'));
+        } catch (failure) { setFormError(uiError('local', 'INVALID_JSON', t('invalidJson') + ': ' + failure.message)); return; }
+        const result = rebaseActionDraft({ action: spec.action, draft: entered, snapshot: formSnapshot, current: requirement });
+        if (!result.ok) { setFormError(uiError('local', 'REBASE_REFUSED', t(result.reason))); return; }
+        setFormSnapshot(result.snapshot);
+        setDraft(result.draft);
+        if (jsonMode) setJsonText(pretty(result.draft));
+        setBaseRevision(requirement.revision);
+        setRebaseInfo({ revision: requirement.revision, targetVersionChange: result.targetVersionChange, targetMissing: result.targetMissing });
+      };
+      const switchMode = () => {
+        setFormError(null);
+        if (jsonMode) {
+          try {
+            const next = JSON.parse(jsonText);
+            if (!isObject(next)) throw new Error(t('invalidObject'));
+            setDraft(next);
+            if (own(next, 'template') && typeof next.template === 'object') { setFlowMode('custom'); setTemplateJson(pretty(next.template)); }
+            setResetKey(value => value + 1);
+            setJsonMode(false);
+          } catch (failure) { setFormError(uiError('local', 'INVALID_JSON', t('invalidJson') + ': ' + failure.message)); }
+        } else {
+          const next = deepCopy(draft || {});
+          if (spec.action === 'create_requirement' && flowMode === 'custom') {
+            try { next.template = JSON.parse(templateJson); } catch (failure) { setFormError(uiError('local', 'INVALID_JSON', t('invalidJson') + ': ' + failure.message)); return; }
+          }
+          setJsonText(pretty(next)); setJsonMode(true);
+        }
+      };
+      const submit = async event => {
+        event.preventDefault();
+        if (!contract || disabled || stale) return;
+        setFormError(null);
+        let data;
+        try {
+          data = jsonMode ? JSON.parse(jsonText) : deepCopy(draft);
+          if (!isObject(data)) throw new Error(t('invalidObject'));
+          if (!jsonMode && spec.action === 'create_requirement') {
+            if (flowMode === 'custom') data.template = JSON.parse(templateJson);
+            else delete data.template;
+          }
+          if (spec.action === 'create_requirement') {
+            if (!['every_stage', 'selected_stages', 'autonomous'].includes(data.policy?.mode)) throw new Error(t('explicitPolicy'));
+            if (data.policy.mode === 'selected_stages' && !arr(data.policy.checkpoints).length) throw new Error(t('explicitCheckpoints'));
+          }
+          const missing = checkPresence(contract.schema, data);
+          if (missing) throw new Error(t('requiredField', { field: missing.split('.').map(segment => fieldLabel(segment.replace(/\[\d+\]/g, ''), t)).join(' / ') }));
+        } catch (failure) { setFormError(uiError('local', 'INVALID_INPUT', failure.message)); return; }
+        const outcome = await onSubmit(spec, data, baseRevision);
+        if (outcome && outcome.ok === false && outcome.error) setFormError(outcome.error);
+      };
+      return h('section', { className: 'ks-editor', 'aria-label': t('action.' + spec.action) },
+        h(Heading, { title: t('action.' + spec.action) }, h(Button, { disabled: writeBusy, onClick: onClose }, t('close'))),
+        spec.action === 'checkpoint_decide' && h(Note, { tone: 'warning' }, t('decisionBinding')),
+        !contextValid && h(Note, { tone: 'warning' }, t('contextChanged')),
+        !permission && h(Note, { tone: 'warning' }, h('p', null, t('browse.explanation')),
+          capabilities?.reason && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalDetails')), h('pre', { className: 'ks-code' }, capabilities.reason))),
+        formSnapshot?.title && h('p', { className: 'ks-editor-context' }, formSnapshot.title),
+        own(MESSAGES, 'formIntro.' + spec.action) && h('p', { className: 'ks-form-intro' }, t('formIntro.' + spec.action)),
+        stale && h(Note, { tone: 'warning' }, h('p', null, t('staleDraft', { draft: baseRevision, current: requirement.revision })),
+          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, onClick: rebase }, t('rebase'))),
+        rebaseInfo && h(Note, { tone: rebaseInfo.targetMissing ? 'warning' : '' },
+          h('p', null, t(spec.action === 'checkpoint_decide' ? 'rebaseCheckpointUnchanged' : 'rebaseRefreshed', { revision: rebaseInfo.revision })),
+          rebaseInfo.targetVersionChange && h('p', null, t('rebaseTargetVersionChanged', { before: rebaseInfo.targetVersionChange.before ?? t('notRecorded'), after: rebaseInfo.targetVersionChange.after })),
+          rebaseInfo.targetMissing && h('p', null, t('rebaseTargetMissing'))),
+        h(ErrorBox, { error: formError, t, onClear: () => setFormError(null), req: formSnapshot, onNavigate }),
+        !contract || !draft ? h('p', { className: 'ks-muted', role: 'status' }, t(formError ? 'contractUnavailable' : 'contractLoading'))
+          : h('form', { onSubmit: submit, noValidate: true },
+            jsonMode ? h('div', { className: 'ks-field wide' }, h('p', { className: 'ks-help' }, t('advancedHint')),
+              h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),
+              h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => setJsonText(event.target.value) }))
+              : h(FormFields, { key: resetKey, schema: contract.schema, value: draft, draft, req: formSnapshot, templates: spec.templates,
+                action: spec.action, locked: spec.locked || [], onChange: update, disabled: writeBusy, sessionId, t, skip: spec.action === 'create_requirement' ? ['template'] : [] }),
+            spec.action === 'create_requirement' && h('p', { className: 'ks-help' }, t('policyFrozen') + ' ' + t('deliveryHint')),
+            h('details', { className: 'ks-form-advanced', open: jsonMode || spec.advanced }, h('summary', null, t('advancedTools')),
+              h('div', { className: 'ks-toolbar' }, h(Button, { disabled: writeBusy, onClick: switchMode }, t(jsonMode ? 'friendlyMode' : 'jsonMode')),
+                h(Button, { disabled: writeBusy, onClick: () => { setDraft(deepCopy(initial)); setJsonText(pretty(initial)); setFormSnapshot(spec.snapshot); setBaseRevision(spec.revision); setRebaseInfo(null); setFlowMode('builtin'); setResetKey(value => value + 1); setFormError(null); } }, t('resetDraft'))),
+              spec.action !== 'create_requirement' && h('div', { className: 'ks-meta' }, t('capturedRevision') + ': ' + baseRevision),
+              !jsonMode && spec.action === 'create_requirement' && h('div', { className: 'ks-field wide' },
+                h('label', { className: 'ks-label', htmlFor: 'ks-flow-' + spec.id }, t('flow')),
+                h('select', { id: 'ks-flow-' + spec.id, value: flowMode, disabled: writeBusy, onChange: event => { const mode = event.target.value; setFlowMode(mode); setDraft(previous => { const next = { ...previous }; if (mode === 'builtin') delete next.template; else { try { next.template = JSON.parse(templateJson); } catch { /* Submission shows the parse error. */ } } return next; }); } },
+                  h('option', { value: 'builtin' }, t('builtinFlow')), h('option', { value: 'custom' }, t('customFlow'))),
+                flowMode === 'custom' && h(React.Fragment, null, h('span', { className: 'ks-help' }, t('flowHint')),
+                  h('label', { htmlFor: 'ks-template-' + spec.id }, t('templateDefinition')),
+                  h('textarea', { id: 'ks-template-' + spec.id, className: 'ks-json', rows: 10, value: templateJson, disabled: writeBusy, onChange: event => { const value = event.target.value; setTemplateJson(value); try { const template = JSON.parse(value); if (isObject(template)) setDraft(previous => ({ ...previous, template })); } catch { /* Keep the last valid checkpoint catalog until corrected. */ } } })),
+                flowMode === 'builtin' && h('details', null, h('summary', null, t('builtinFlow')), h('pre', { className: 'ks-code' }, pretty(spec.templates)))),
+              h('details', null, h('summary', null, t('schema')), h('pre', { className: 'ks-code' }, pretty(contract.schema)))),
+            h('div', { className: 'ks-form-actions' }, h(Button, { type: 'submit', primary: true, disabled: disabled || stale }, t(writeBusy ? 'saving' : 'action.' + spec.action)),
+              h(Button, { disabled: writeBusy, onClick: onClose }, t('cancel')))));
+    }
+
+    function ArtifactLink({ uri }) {
+      const value = String(uri || '');
+      let safe = false;
+      try { safe = ['http:', 'https:'].includes(new URL(value).protocol); } catch { /* Local paths remain text. */ }
+      return safe ? h('a', { href: value, target: '_blank', rel: 'noopener noreferrer' }, value) : h('span', { className: 'ks-identity' }, value);
+    }
+    function ActionButton({ action, seed = {}, locked = [], open, disabled, advanced = false, primary = false, t }) {
+      return h(Button, { disabled, primary, onClick: () => open(action, seed, { locked, advanced }) }, t('action.' + action));
+    }
+    function StoryName({ req, storyId, t }) {
+      return h('span', null, storyId ? arr(req.stories).find(story => story.id === storyId)?.title || storyId : t('sharedStages'));
+    }
+    function DependencyDetails({ story, req, t }) {
+      const dependencies = arr(story.dependencies);
+      return h('div', null, h('h4', null, t('adjacentDependencies')),
+        dependencies.length ? h('ul', { className: 'ks-list' }, dependencies.map((dependency, index) => {
+          const id = typeof dependency === 'string' ? dependency : dependency.storyId || dependency.toId;
+          const adjacent = arr(req.stories).find(row => row.id === id);
+          return h('li', { key: index }, adjacent ? h(React.Fragment, null,
+            h('strong', null, adjacent.title), h('span', { className: 'ks-muted' }, ' · ' + adjacent.id),
+            h(Values, { t, pairs: [['field.scope', adjacent.scope], ['field.nonGoals', adjacent.nonGoals], ['field.stageKey', dependency.stageKey]] })) : text(dependency));
+        })) : h('span', { className: 'ks-muted' }, t('none')));
+    }
+    function StoriesView({ req, scope, open, disabled, onNavigate, t }) {
+      const stories = arr(req.stories).filter(story => scope === '*' || story.id === scope);
+      return h('section', { className: 'ks-panel', 'aria-label': t('stories') },
+        h('div', { className: 'ks-panel-head' },
+          h('p', { className: 'ks-help' }, t('storyHelp')),
+          h('div', { className: 'ks-toolbar' },
+            h(ActionButton, { action: 'add_story', open, disabled, t }),
+            h(ActionButton, { action: 'add_dependency', open, disabled, t }))),
+        !stories.length ? h(Empty, { t }) : h('div', null, stories.map(story => h('article', { className: 'ks-story-card', key: story.id },
+          h('div', { className: 'ks-story-head' },
+            h('h3', null, story.title),
+            h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(story.required ? 'required' : 'optional')), h(Status, { value: story.status, kind: 'story', t }))),
+          story.goal && h('p', { className: 'ks-card-goal' }, story.goal),
+          story.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
+          h('div', { className: 'ks-toolbar' },
+            h(Button, { small: true, onClick: () => onNavigate('tasks', story.id) }, t('viewStoryTasks')),
+            h(Button, { small: true, onClick: () => onNavigate('stages', story.id) }, t('viewStoryStages')),
+            h(ActionButton, { action: 'update_story', seed: { ...story, storyId: story.id }, locked: ['storyId'], open, disabled, t }),
+            h(ActionButton, { action: 'bind_workspace', seed: { storyId: story.id }, locked: ['storyId'], open, disabled, t }),
+            h(ActionButton, { action: 'complete_story', seed: { storyId: story.id }, locked: ['storyId'], open, disabled, t })),
+          h('details', { className: 'ks-tech' }, h('summary', null, t('details')),
+            h(Boundary, { entity: story, t }), h(DependencyDetails, { story, req, t }),
+            h(Values, { t, pairs: [['field.id', story.id], ['version', story.version], ['field.workspaceId', story.workspaceId]] }))))));
+    }
+    function StageLinks({ req, stages, onNavigate, t }) {
+      return h('div', { className: 'ks-stage-links' }, stages.map(stage => h('div', { className: 'ks-stage-link', key: stage.id },
+        h('span', null, h('strong', null, displayStageTitle(req, stage, t)), h('span', { className: 'ks-help' }, ' · ', h(StoryName, { req, storyId: stage.storyId, t }))),
+        h(Status, { kind: 'stage', value: stage.status, t }),
+        h(Button, { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage')))));
+    }
+    function StagesView({ req, scope, open, disabled, onReports, onNavigate, t }) {
+      const groups = storyGroups(req, scope);
+      return h('section', { className: 'ks-panel', 'aria-label': t('stages') },
+        h('div', { className: 'ks-panel-head' },
+          h('div', null, h('h2', null, t('stages')), h('p', { className: 'ks-help' }, t('stageHostChecks')))),
+        !groups.length ? h(Empty, { t }) : groups.map(group => h('section', { className: 'ks-block', key: group.key || 'shared' },
+          h('div', { className: 'ks-block-head' }, h('h2', null, group.label || t('sharedStages')), h('span', { className: 'ks-meta' }, t('stageCount', { count: group.stages.length }))),
+          group.stages.map(stage => {
+            const projection = stagePrerequisites(req, stage), blockers = knownStageBlockers(req, stage);
+            return h('article', { className: 'ks-story-card', key: stage.id },
+              h('div', { className: 'ks-story-head' },
+                h('h3', null, displayStageTitle(req, stage, t)),
+                h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(stage.optional ? 'optional' : 'required')), h(Status, { value: stage.status, kind: 'stage', t }))),
+              stage.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
+              blockers.length > 0 ? h('p', { className: 'ks-warnline' }, t('stageBlocked')) : null,
+              blockers.length > 0 ? h(StageLinks, { req, stages: blockers, onNavigate, t }) : null,
+              projection.stages.length > 0 && h('div', { className: 'ks-prerequisites' }, h('span', { className: 'ks-help' }, t('stagePrerequisites')), h(StageLinks, { req, stages: projection.stages, onNavigate, t })),
+              projection.unresolved.length > 0 && h('p', { className: 'ks-help' }, t('stageUnknown', { keys: projection.unresolved.join(', ') })),
+              stage.completionBasis && h('p', { className: 'ks-help' }, t('completion.' + stage.completionBasis.kind)),
+              h('div', { className: 'ks-stage-detail-actions' },
+                stage.status === 'pending' && h(ActionButton, { primary: true, action: 'start_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled: disabled || blockers.length > 0, t }),
+                stage.optional && ['pending', 'active'].includes(stage.status) && h(ActionButton, { action: 'skip_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
+                stage.status === 'active' && h(React.Fragment, null,
+                  h(ActionButton, { action: 'add_task', seed: { stageId: stage.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, locked: ['stageId', 'storyId'], open, disabled, t }),
+                  h(ActionButton, { action: 'record_verification', seed: { targetType: 'stage', targetId: stage.id, targetVersion: stage.contentVersion }, locked: ['targetType', 'targetId', 'targetVersion'], open, disabled, t }),
+                  h(ActionButton, { action: 'report_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
+                  h(ActionButton, { action: 'advance_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t })),
+                ['completed', 'skipped'].includes(stage.status) && h(ActionButton, { action: 'reopen_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
+                stage.status === 'waiting_confirmation' && h(Button, { small: true, primary: true, onClick: onReports }, t('pendingDecision'))),
+              h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', stage.id], ['field.title', stage.title], ['field.stageKey', stage.stageKey], ['contentVersion', stage.contentVersion], ['evidenceVersion', stage.evidenceVersion],
+                ['field.dependsOn', stage.dependsOn], ['field.requiredArtifacts', stage.requiredArtifacts], ['field.requiresStoriesCompleted', t(stage.requiresStoriesCompleted ? 'yes' : 'no')], ['field.checks', stage.checks], ['field.reportId', stage.reportId], ['field.completionBasis', stage.completionBasis]] })));
+          }))));
+    }
+    function stopReasonLabel(value, t) {
+      const known = { completed: 'stopReason.completed', failed: 'stopReason.failed', error: 'stopReason.error',
+        interrupted: 'stopReason.interrupted', cancelled: 'stopReason.cancelled', aborted: 'stopReason.aborted',
+        'max-tokens': 'stopReason.maxTokens', refusal: 'stopReason.refusal', unknown: 'stopReason.unknown' };
+      return known[value] ? t(known[value]) : value || t('notRecorded');
+    }
+    function attemptFailureText(attempt, t) {
+      const diagnostic = typeof attempt.diagnostic === 'string' ? attempt.diagnostic : attempt.diagnostic ? pretty(attempt.diagnostic) : '';
+      const output = typeof attempt.output === 'string' ? attempt.output : attempt.output ? pretty(attempt.output) : '';
+      const clip = value => value.length > 300 ? value.slice(0, 300) + '…' : value;
+      if (diagnostic) return clip(diagnostic);
+      return clip(output.split(/\r?\n/).filter(Boolean).slice(0, 4).join(' · ')) || t('attempt.noReason');
+    }
+    function Attempts({ req, task, run, disabled, t }) {
+      const attempts = arr(req.attempts).filter(attempt => attempt.taskId === task.id);
+      if (!attempts.length) return null;
+      return h('div', null, h('h4', null, t('attempts')), attempts.map(attempt => h('div', { className: 'ks-inline-editor', key: attempt.id },
+        h('div', { className: 'ks-heading' }, h('span', { className: 'ks-identity' }, attempt.id + (attempt.ordinal ? ' · ' + attempt.ordinal : '')), h(Status, { value: attempt.status, kind: 'attempt', t })),
+        ['failed', 'interrupted'].includes(attempt.status) && h(Note, { tone: 'warning' },
+          h('p', null, h('strong', null, t('attempt.failureReason')), ' · ', attemptFailureText(attempt, t)),
+          h('p', { className: 'ks-help' }, t('attempt.recovery'))),
+        h(Values, { t, pairs: [['field.childSessionId', attempt.childSessionId], ['field.parentSessionId', attempt.parentSessionId], ['field.cwd', attempt.cwd],
+          ['field.inputVersion', attempt.inputVersion], ['field.provider', attempt.provider], ['field.startedAt', attempt.startedAt && when(attempt.startedAt)], ['field.endedAt', attempt.endedAt && when(attempt.endedAt)], ['field.stopReason', stopReasonLabel(attempt.stopReason, t)]] }),
+        ['unknown', 'cancelling'].includes(attempt.status) && h(Note, { tone: 'warning' }, t('ownershipHeld')),
+        h('div', { className: 'ks-toolbar' },
+          activeAttempt(attempt) && h(Button, { disabled, danger: true,
+            onClick: () => { if (window.confirm(t('confirmStop'))) void run('cancel', { attemptId: attempt.id }); } }, t('stop')),
+          !terminal(attempt.status) && h(Button, { disabled, onClick: () => void run('reconcile', { attemptId: attempt.id }) }, t('reconcile'))),
+        h('details', null, h('summary', null, t('fullOutput')),
+          h(Values, { t, pairs: [['field.baseline', attempt.baseline], ['field.summary', attempt.summary], ['field.output', attempt.output], ['field.diagnostic', attempt.diagnostic], ['field.outputMeta', attempt.outputMeta]] }),
+          attempt.outputUri && h(ArtifactLink, { uri: attempt.outputUri }),
+          attempt.outputMeta?.truncated && h(Note, { tone: 'warning' }, t('outputTruncated'))
+        )
+      )));
+    }
+    function TaskCard({ req, task, open, run, disabled, nativeAvailable, sessionId, view, onNavigate, expanded, onDetails, detailId, buttonRef, t }) {
+      const attempts = arr(req.attempts).filter(attempt => attempt.taskId === task.id);
+      const held = attempts.filter(activeAttempt);
+      const uncertain = held.find(attempt => ['unknown', 'cancelling'].includes(attempt.status));
+      const latest = attempts.find(attempt => attempt.id === arr(task.attemptIds).at(-1)) || attempts.at(-1);
+      const reason = taskAttentionReason(req, task);
+      const stage = arr(req.stages).find(item => item.id === task.stageId);
+      const stageReady = stage?.status === 'active' && !stage.needsReassessment && req.status === 'active';
+      const seed = { taskId: task.id };
+      let main;
+      if (uncertain) main = h(Button, { primary: true, small: true, disabled, onClick: () => void run('reconcile', { attemptId: uncertain.id }) }, t('reconcile'));
+      else if (held.length) main = h(Button, { primary: true, small: true, onClick: () => onDetails(task.id) }, t('viewExecution'));
+      else if (task.needsReassessment && task.status !== 'cancelled') main = h(ActionButton, { primary: true, action: 'acknowledge_task', seed, locked: ['taskId'], open, disabled, t });
+      else if (task.status === 'submitted') main = h(ActionButton, { primary: true, action: 'review_task', seed, locked: ['taskId'], open, disabled, t });
+      else if (task.status === 'accepted') main = h(Button, { small: true, onClick: () => onDetails(task.id) }, t('viewAcceptance'));
+      else if (task.status === 'planned') main = h(Button, { primary: true, small: true, disabled: disabled || !nativeAvailable || !stageReady,
+        onClick: () => void run('dispatch', seed) }, t('run'));
+      return h('article', { className: 'ks-task-card' + (view === 'list' ? ' ks-task-row' : ''), 'data-task-status': task.status, 'data-compact-summary': canCompactTaskSummary(req, task) ? 'true' : undefined },
+        h('h3', null, h('button', { type: 'button', className: 'ks-card-title', 'aria-expanded': expanded, 'aria-controls': detailId, ref: buttonRef, onClick: () => onDetails(expanded ? null : task.id) }, task.title)),
+        h('div', { className: 'ks-meta' }, h(StoryName, { req, storyId: task.storyId, t }), stage && h('span', null, displayStageTitle(req, stage, t)),
+          h('span', null, task.assignee ? t(task.assignee === sessionId ? 'currentResponsible' : 'taskResponsible') : t('notAssigned'))),
+        (task.summary || task.goal || task.outputs) && h('p', { className: 'ks-card-summary' }, text(task.summary || task.goal || task.outputs)),
+        h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
+        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
+        !held.length && task.status === 'planned' && !task.needsReassessment && !stageReady && h('div', { className: 'ks-stage-guidance' },
+          h('p', { className: 'ks-help' }, stage ? t('taskStageGuidance', { stage: displayStageTitle(req, stage, t), status: t('stageStatus.' + stage.status) }) : t('reason.stage')),
+          stage && h('Button', { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage'))),
+        h('div', { className: 'ks-toolbar ks-task-main-actions' }, main,
+          held.length > 0 && h(Button, { small: true, danger: true, disabled, onClick: () => { if (window.confirm(t('confirmStop'))) void run('cancel', { attemptId: held[0].id }); } }, t('stop')),
+          h(Button, { small: true, onClick: () => onDetails(expanded ? null : task.id), 'aria-expanded': expanded, 'aria-controls': detailId }, t('details'))));
+    }
+    function TaskDetails({ req, task, open, run, disabled, sessionId, onClose, onNavigate, t }) {
+      const held = arr(req.attempts).filter(attempt => attempt.taskId === task.id && activeAttempt(attempt));
+      const reason = taskAttentionReason(req, task);
+      const stage = arr(req.stages).find(row => row.id === task.stageId);
+      const hasResults = arr(req.artifacts).some(row => row.taskId === task.id);
+      const seed = { taskId: task.id };
+      return h('article', { className: 'ks-task-detail' },
+        h('div', { className: 'ks-heading' }, h('h2', null, task.title), h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), h(IconButton, { label: t('closeDetails'), onClick: onClose }, h(Glyph, { name: 'close' })))),
+        reason && h(Note, { tone: 'warning' }, t(reason)),
+        held.length > 0 && h('div', { className: 'ks-meta' }, h('strong', null, t('overview.heldExecution')), held.map(attempt => h(Status, { key: attempt.id, kind: 'attempt', value: attempt.status, t }))),
+        task.summary && h('p', { className: 'ks-task-result' }, task.summary),
+        h('div', { className: 'ks-toolbar', style: { marginBottom: 8 } },
+          !held.length && ['planned', 'submitted'].includes(task.status) && !task.needsReassessment && h(ActionButton, { action: 'submit_task', seed, locked: ['taskId'], open, disabled, t }),
+          !held.length && task.status !== 'cancelled' && h(ActionButton, { action: 'update_task', seed: { ...task, taskId: task.id }, locked: ['taskId'], open, disabled, t }),
+          !held.length && ['planned', 'submitted'].includes(task.status) && h(ActionButton, { action: 'cancel_task', seed, locked: ['taskId'], open, disabled, t })),
+        h('div', { className: 'ks-block' }, h('h3', { className: 'ks-panel-head' }, t('taskBoundary')), h(Boundary, { entity: task, t }),
+          h(Values, { t, pairs: [['field.inputs', task.inputs], ['field.outputs', task.outputs], ['field.assignee', t(task.assignee === sessionId && task.assignee ? 'currentResponsible' : task.assignee ? 'taskResponsible' : 'notAssigned')], ['field.readOnly', t(task.readOnly ? 'yes' : 'no')],
+            ['field.dependencies', arr(task.dependencies).map(id => arr(req.tasks).find(other => other.id === id)?.title || id)]] })),
+        (stage || hasResults) && h('div', { className: 'ks-toolbar', style: { margin: '6px 0' } },
+          stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStoryStages')),
+          hasResults && h(Button, { small: true, ghost: true, onClick: () => onNavigate('evidence', task.storyId || '') }, t('viewTaskResults'))),
+        task.review && h('section', { className: 'ks-review-facts' }, h('h3', null, t('viewAcceptance')), h(Status, { value: task.review.decision, t }),
+          typeof task.review.summary === 'string' && h('p', { className: 'ks-report-summary' }, task.review.summary)),
+        h(Attempts, { req, task, run, disabled, t }),
+        h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
+          h(Values, { t, pairs: [['field.id', task.id], ['version', task.version], ['field.assignee', task.assignee], ['field.skills', task.skills]] }),
+          task.review && h('pre', { className: 'ks-code' }, pretty(task.review))));
+    }
+    function TasksView({ req, scope, open, run, disabled, nativeAvailable, view, onView, focus, onFocus, sessionId, onNavigate, t }) {
+      const [query, setQuery] = React.useState('');
+      const [selectedTaskId, setSelectedTaskId] = React.useState(null);
+      const [includeEmpty, setIncludeEmpty] = React.useState(false);
+      const detailRef = React.useRef(null);
+      const buttons = React.useRef(new Map());
+      const id = React.useId();
+      const detailId = id + '-task-detail';
+      React.useEffect(() => { setSelectedTaskId(null); }, [scope]);
+      React.useEffect(() => { if (selectedTaskId) detailRef.current?.focus(); }, [selectedTaskId]);
+      React.useEffect(() => {
+        if (!selectedTaskId) return undefined;
+        const escape = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          if (document.querySelector('.ks-modal-top')) return;
+          event.preventDefault(); event.stopPropagation(); close();
+        };
+        window.addEventListener('keydown', escape, true);
+        return () => window.removeEventListener('keydown', escape, true);
+      }, [selectedTaskId]);
+      const detailKeyDown = event => {
+        if (event.key === 'Escape') {
+          if (document.querySelector('.ks-modal-top')) return;
+          event.preventDefault(); event.stopPropagation(); close(); return;
+        }
+        if (event.key !== 'Tab' || !detailRef.current) return;
+        const nodes = [...detailRef.current.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+          .filter(node => node.offsetParent !== null);
+        if (!nodes.length) return;
+        const first = nodes[0], last = nodes.at(-1);
+        if (document.activeElement === detailRef.current) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      };
+      const tasks = arr(req.tasks).filter(task => scope === '*' || (task.storyId || '') === scope);
+      const matched = tasks.filter(task => !query.trim() || [task.title, task.goal, task.summary, task.assignee].some(value => text(value).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+      const laneLayout = boardLanes(req, matched, focus, includeEmpty);
+      const lanes = laneLayout.visible;
+      const selectedTask = tasks.find(task => task.id === selectedTaskId);
+      const card = task => h(TaskCard, { key: task.id, req, task, open, run, disabled, nativeAvailable, sessionId, view, onNavigate,
+        expanded: selectedTaskId === task.id, detailId, onDetails: setSelectedTaskId,
+        buttonRef: node => { if (node) buttons.current.set(task.id, node); else buttons.current.delete(task.id); }, t });
+      const nextStage = nextStageInScope(req, scope);
+      const cancelled = matched.filter(task => task.status === 'cancelled');
+      const close = () => { const previous = selectedTaskId; setSelectedTaskId(null); if (previous) buttons.current.get(previous)?.focus(); };
+      return h('section', { className: 'ks-panel ks-task-section', 'aria-label': t('tasks') },
+        h('div', { className: 'ks-searchrow' },
+          h('input', { id: id + '-query', type: 'search', value: query, placeholder: t('searchTasks'), 'aria-label': t('searchTasks'), onChange: event => setQuery(event.target.value) }),
+          h('select', { value: focus, 'aria-label': t('filterStatus'), onChange: event => onFocus(event.target.value) }, h('option', { value: '*' }, t('allTasks')), TASK_LANES.map(lane => h('option', { key: lane, value: lane }, t('lane.' + lane)))),
+          h('div', { className: 'ks-viewtoggle', role: 'group', 'aria-label': t('settings.defaultView') }, ['board', 'list'].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': view === name, onClick: () => onView(name) }, t('view.' + name)))),
+          h(ActionButton, { primary: true, action: 'add_task', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
+        !nativeAvailable && h('p', { className: 'ks-help' }, t('executionUnavailable')),
+        selectedTask && h('div', { className: 'ks-modal', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) close(); } },
+          h('div', { id: detailId, className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': selectedTask.title, tabIndex: -1, ref: detailRef, onKeyDown: detailKeyDown },
+            h(TaskDetails, { req, task: selectedTask, open, run, disabled, sessionId, onClose: close, t }))),
+        matched.some(task => task.status !== 'cancelled') && laneLayout.empty.length > 0 && focus === '*' && h('div', { className: 'ks-empty-lane-toggle' },
+          h(Button, { small: true, 'aria-pressed': includeEmpty, onClick: () => setIncludeEmpty(value => !value) }, t(includeEmpty ? 'hideEmptyLanes' : 'showEmptyLanes', { count: laneLayout.empty.length }))),
+        !tasks.length ? h(Empty, { t }, h('strong', null, t('tasksEmpty')), h('p', { className: 'ks-help' }, t('tasksEmptyHelp')),
+          nextStage && h(Button, { small: true, onClick: () => onNavigate('stages', nextStage.storyId || '') }, t('openNextStage', { stage: displayStageTitle(req, nextStage, t) })))
+          : !matched.length ? h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: () => setQuery('') }, t('clearFilters')))
+            : h('div', { className: view === 'list' ? 'ks-list-view' : 'ks-lanes ks-board', style: { '--ks-lane-count': Math.min(3, Math.max(1, lanes.length)) } }, lanes.map(lane => {
+              const rows = matched.filter(task => taskLane(req, task) === lane);
+              return h('section', { className: 'ks-lane', key: lane, 'data-lane': lane, 'aria-label': t('lane.' + lane) },
+                h('div', { className: 'ks-lane-head' }, h('span', { className: 'ks-dot' }), t('lane.' + lane), h('span', { className: 'ks-pill' }, rows.length)),
+                h('div', { className: 'ks-lane-list' }, rows.length ? rows.map(card) : h('div', { className: 'ks-lane-empty' }, t('laneEmpty'))));
+            })),
+        cancelled.length > 0 && h('details', { className: 'ks-tech' }, h('summary', null, t('cancelledTasks', { count: cancelled.length })), h('div', { className: 'ks-list-view' }, cancelled.map(card))));
+    }
+    function ArtifactFile({ ctx, sessionId, req, artifact, attempt, t }) {
+      const key = artifactReadKey(sessionId, req.id, artifact);
+      const identity = React.useRef(key);
+      identity.current = key;
+      const generation = React.useRef(0);
+      const controller = React.useRef(null);
+      const controllerOwner = React.useRef(null);
+      const downloadLink = React.useRef(null);
+      const blobUrls = React.useRef(new Map());
+      const releaseUrl = url => { if (blobUrls.current.delete(url)) URL.revokeObjectURL(url); };
+      const [state, setState] = React.useState({ key, status: 'idle' });
+      const current = state.key === key ? state : { status: 'idle' };
+      let location, locationError;
+      try { location = artifactLocation(artifact.uri); } catch (error) { locationError = error; }
+      React.useEffect(() => () => {
+        if (controllerOwner.current === key) { generation.current++; controller.current?.abort(); controllerOwner.current = null; }
+        for (const [url, owner] of blobUrls.current) if (owner === key) releaseUrl(url);
+      }, [key]);
+      React.useEffect(() => {
+        if (!current.download || identity.current !== key) return undefined;
+        const url = current.download.url;
+        downloadLink.current?.click();
+        // The browser must consume the link's default action before its URL is revoked.
+        const timer = window.setTimeout(() => {
+          releaseUrl(url);
+          setState(value => value.key === key && value.download?.url === url ? { ...value, download: null } : value);
+        }, 1500);
+        return () => { window.clearTimeout(timer); releaseUrl(url); };
+      }, [key, current.download]);
+      const read = async preview => {
+        if (identity.current !== key || !location || location.kind !== 'file') return;
+        controller.current?.abort();
+        const ac = new AbortController();
+        controller.current = ac;
+        controllerOwner.current = key;
+        const token = ++generation.current;
+        setState({ key, status: 'loading', preview });
+        try {
+          const value = await readArtifactFile(ctx.remote?.workspaceFiles, sessionId, location.path, preview, ac.signal);
+          if (!fileReadCurrent(key, identity.current, token, generation.current, ac.signal)) return;
+          if (preview) setState({ key, status: 'preview', value: artifactPreview(artifact, value, attempt), bytes: value.data.byteLength, version: value.version });
+          else {
+            const url = URL.createObjectURL(artifactDownloadBlob(value.data));
+            blobUrls.current.set(url, key);
+            setState({ key, status: 'download', bytes: value.data.byteLength, version: value.version, download: { url, name: safeFileName(value.absolutePath) } });
+          }
+        } catch (error) {
+          if (!fileReadCurrent(key, identity.current, token, generation.current, ac.signal)) return;
+          setState({ key, status: error?.name === 'AbortError' || error?.code === 'gateway/cancelled' ? 'cancelled' : 'error', error });
+        } finally { if (controller.current === ac) { controller.current = null; controllerOwner.current = null; } }
+      };
+      if (locationError) return h(Note, { tone: 'warning' }, fileErrorMessage(locationError, t));
+      if (location.kind === 'external') return h('p', { className: 'ks-file-actions' }, h('a', { className: 'ks-button', href: location.url, target: '_blank', rel: 'noopener noreferrer' }, t('file.openExternal')));
+      if (location.kind === 'inline') return h('p', { className: 'ks-help' }, t('file.inlineOnly'));
+      const busy = current.status === 'loading';
+      return h('section', { className: 'ks-artifact-file', 'aria-label': t('file.actions') },
+        h('div', { className: 'ks-toolbar ks-file-actions' },
+          h(Button, { disabled: busy, onClick: () => void read(true) }, t('file.preview')),
+          h(Button, { primary: true, disabled: busy, onClick: () => void read(false) }, t('file.download')),
+          busy && h(Button, { onClick: () => { if (identity.current !== key) return; generation.current++; controller.current?.abort(); setState({ key, status: 'cancelled' }); } }, t('file.cancel'))),
+        busy && h('p', { className: 'ks-help', role: 'status' }, t('file.reading')),
+        current.status === 'cancelled' && h('p', { className: 'ks-help', role: 'status' }, t('file.cancelled')),
+        current.status === 'download' && h('p', { className: 'ks-help', role: 'status' }, t('file.downloadRequestedNamed', { bytes: current.bytes, name: current.download?.name || '' })),
+        current.download && h('a', { ref: downloadLink, href: current.download.url, download: current.download.name, hidden: true, tabIndex: -1 }, t('file.download')),
+        current.status === 'preview' && h('div', { className: 'ks-file-preview' },
+          h('strong', null, t(current.value.native ? 'file.nativeText' : 'file.originalText')),
+          h('p', { className: 'ks-help' }, t(current.value.partial ? 'file.partial' : 'file.previewComplete', { bytes: current.bytes })),
+          h('pre', { className: 'ks-file-text' }, current.value.text || t('file.emptyText'))),
+        current.status === 'error' && h(Note, { tone: 'error', role: 'alert' }, h('p', null, fileErrorMessage(current.error, t)),
+          h('details', { className: 'ks-technical' }, h('summary', null, t('technicalDetails')), h('pre', { className: 'ks-code' }, pretty({ code: current.error?.code, message: current.error?.message, details: current.error?.details })))));
+    }
+    function uiLocale() {
+      const lang = typeof document !== 'undefined' ? String(document.documentElement?.lang || '') : '';
+      return lang.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US';
+    }
+    function when(value) {
+      const stamp = Date.parse(value);
+      if (!Number.isFinite(stamp)) return String(value || '');
+      try {
+        const parts = new Intl.DateTimeFormat(uiLocale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, hourCycle: 'h23' }).formatToParts(new Date(stamp));
+        const get = type => parts.find(part => part.type === type)?.value || '';
+        return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+      } catch { return new Date(stamp).toLocaleString(); }
+    }
+    const ERROR_MESSAGE_KEYS = {
+      'Task submission needs an applicable result artifact.': 'errmsg.taskArtifactRequired',
+      'Result artifact does not belong to the current task result.': 'errmsg.artifactNotCurrent',
+      'Report omits current applicable verification evidence.': 'errmsg.reportEvidence',
+      'Required Stories are not delivered.': 'errmsg.storiesNotDelivered',
+      'Story local activities or confirmations are incomplete/stale.': 'errmsg.storyIncomplete',
+      'A stage report needs a discoverable result artifact.': 'errmsg.stageReportArtifact',
+      'Report artifact is not a current submitted result of this activity.': 'errmsg.reportArtifactNotCurrent',
+      'Submission belongs to an obsolete attempt.': 'errmsg.obsoleteAttempt',
+      'Task cannot submit on cancelled, accepted or stale inputs.': 'errmsg.taskCannotSubmit',
+      'Requirement is not active.': 'errmsg.requirementInactive',
+      'Activity must be started first.': 'errmsg.stageNotActive',
+      'Unresolved blocking issues remain.': 'errmsg.blockingIssues',
+      'Only the current leader can initiate this host operation.': 'errmsg.notLeader',
+      'Only the current leader can organize execution.': 'errmsg.notLeader',
+      'This session is neither the effective leader nor the bound task executor.': 'errmsg.notLeader',
+      'Cannot submit another executor attempt.': 'errmsg.notExecutor',
+      'Issue Story and activity do not match.': 'errmsg.issueScope',
+      'Issue task and activity do not match.': 'errmsg.issueScope',
+      'The request id already names a different intent.': 'errmsg.idempotency',
+      'Requirement changed; read the latest revision.': 'errmsg.staleRevision',
+      'Workspace path must be canonical and absolute.': 'errmsg.workspacePath',
+      'Value is not in the allowed enumeration.': 'errmsg.invalidEnum',
+      'Required field is missing.': 'errmsg.requiredMissing',
+      'Expected integer.': 'errmsg.expectedInteger',
+      'Text cannot be empty.': 'errmsg.emptyText',
+      'Delivery omits applicable overall verification.': 'errmsg.deliveryVerification',
+      'Accepted task has no applicable submitted result artifact.': 'errmsg.acceptedNoResult',
+    };
+    function localizedErrorText(error, t) {
+      if (!error) return '';
+      const message = String(error.message ?? '');
+      if (own(MESSAGES, message)) return t(message);
+      const key = ERROR_MESSAGE_KEYS[message];
+      if (key) return t(key);
+      return message || t('errorBusiness');
+    }
+    function internalActionLabel(action, t) {
+      const known = { _bind_workspace: 'actionLabel.bindWorkspace', _reserve_attempt: 'actionLabel.reserveAttempt',
+        _attempt_status: 'actionLabel.attemptStatus', _settle_attempt: 'actionLabel.settleAttempt',
+        _queue_integration: 'actionLabel.queueIntegration', _record_integration: 'actionLabel.recordIntegration',
+        _stale_integration: 'actionLabel.staleIntegration' };
+      return known[action] ? t(known[action]) : action.replace(/^_/, '').replace(/_/g, ' ');
+    }
+    function historyActionLabel(action, t) {
+      return own(MESSAGES, 'action.' + action) ? t('action.' + action) : internalActionLabel(action, t);
+    }
+    function actorLabel(actor, t) {
+      if (!actor) return t('notRecorded');
+      const key = actor.kind === 'user' ? 'history.actorUser' : actor.kind === 'runtime' ? 'history.actorRuntime' : 'history.actorAgent';
+      return actor.sessionId ? t(key) + ' · ' + shortId(actor.sessionId) : t(key);
+    }
+    function historyEntityLabel(record, t) {
+      const value = record.after || record.before;
+      const name = value?.title || value?.check || value?.summary || value?.name || value?.path;
+      if (name) return String(name);
+      const key = 'history.type.' + record.entityType;
+      return own(MESSAGES, key) ? t(key) : (record.entityType || t('notRecorded'));
+    }
+    function EvidenceView({ ctx, sessionId, req, scope, open, disabled, onNavigate, t }) {
+      const artifacts = arr(req.artifacts).filter(row => recordInScope(req, row, scope));
+      const verifications = arr(req.verifications).filter(row => recordInScope(req, row, scope));
+      const historical = artifacts.filter(artifact => artifactRecordContext(req, artifact).history);
+      const records = artifacts.filter(artifact => !artifactRecordContext(req, artifact).history);
+      const card = artifact => {
+        const context = artifactRecordContext(req, artifact);
+        const body = inlineArtifactText(artifact);
+        const title = artifact.kind === 'execution_result' && context.task && artifact.title === context.task.title + ': execution result'
+          ? context.task.title + ' · ' + t('result.execution') : artifact.title;
+        return h('article', { className: 'ks-artifact-card' + (context.history ? ' ks-artifact-history' : ''), key: artifact.id },
+          h('div', { className: 'ks-artifact-head' },
+            h('div', null,
+              h('h3', null, title),
+              h('div', { className: 'ks-meta' },
+                h('span', { className: 'ks-badge ' + (context.history ? 'warning' : 'success') }, h('span', { className: 'ks-dot' }), t(context.history || 'result.registered')),
+                context.task && h(Button, { small: true, ghost: true, onClick: () => onNavigate('tasks', context.task.storyId || '') }, t('result.relatedWork', { title: context.task.title })),
+                context.task && h(Status, { kind: 'task', value: context.task.status, t }),
+                context.attempt && h(Status, { kind: 'attempt', value: context.attempt.status, t }))),
+            context.stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', context.stage.storyId || '') }, displayStageTitle(req, context.stage, t))),
+          body ? h('div', { className: 'ks-artifact-body' }, h('h4', null, t('result.recordedContent')), h('pre', { className: 'ks-file-text' }, body))
+            : h('p', { className: 'ks-help' }, t('result.noDescription')),
+          artifact.outputMeta?.truncated && h('p', { className: 'ks-help' }, t('result.inlineTruncated')),
+          context.task?.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
+          h(ArtifactFile, { ctx, sessionId, req, artifact, attempt: context.attempt, t }),
+          h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
+            h(Values, { t, pairs: [['field.id', artifact.id], ['field.kind', artifact.kind], ['version', artifact.version], ['field.uri', artifact.uri], ['field.stageId', artifact.stageId], ['field.taskId', artifact.taskId],
+              ['field.author', artifact.author], ['field.createdAt', artifact.createdAt], ['field.supersedes', artifact.supersedes]] }),
+            artifact.content !== undefined && h('pre', { className: 'ks-code' }, text(artifact.content))));
+      };
+      return h('section', { className: 'ks-panel ks-results' },
+        h('div', { className: 'ks-panel-head' },
+          h('p', { className: 'ks-help' }, t('result.intro')),
+          h(ActionButton, { action: 'register_artifact', open, disabled, t })),
+        records.length ? h('div', null, records.map(card)) : h('p', { className: 'ks-empty-line' }, t('overview.noResults')),
+        historical.length > 0 && h('details', { className: 'ks-result-history' }, h('summary', null, t('result.history', { count: historical.length })), historical.map(card)),
+        h('section', { className: 'ks-block', style: { marginTop: 18 } },
+          h('div', { className: 'ks-block-head' },
+            h('h2', null, t('result.verifications')),
+            h(ActionButton, { action: 'record_verification', seed: { targetType: scope && scope !== '*' ? 'story' : 'requirement', targetId: scope && scope !== '*' ? scope : req.id,
+              targetVersion: scope && scope !== '*' ? arr(req.stories).find(story => story.id === scope)?.version : req.version }, open, disabled, t })),
+          verifications.length ? verifications.map(verification => {
+            const target = entityReference(req, verification.targetType, verification.targetId);
+            const entity = versionsFor(req, verification.targetType).find(row => row.id === verification.targetId);
+            const targetVersion = contentVersion(entity, verification.targetType);
+            return h('article', { className: 'ks-verification-card', key: verification.id },
+              h('div', { className: 'ks-artifact-head' },
+                h('div', null, h('h3', null, verification.check), target && h('p', { className: 'ks-help' }, referenceLabel(target, req, t))),
+                h(Status, { value: verification.result, t })),
+              typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
+              verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
+              verification.evidence && h('p', { className: 'ks-verification-evidence' }, verification.evidence),
+              verification.reason && h('p', { className: 'ks-help' }, verification.reason),
+              h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', verification.id], ['field.targetType', verification.targetType], ['field.targetId', verification.targetId], ['field.targetVersion', verification.targetVersion],
+                ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt]] })));
+          }) : h('p', { className: 'ks-empty-line' }, t('noRows'))));
+    }
+    function ReportsView({ req, scope, open, disabled, canDecide, canMutate, onNavigate, t }) {
+      const writeDisabled = disabled || !canMutate;
+      const stages = arr(req.stages).filter(stage => scope === '*' || (stage.storyId || '') === scope);
+      const stageIds = new Set(stages.map(stage => stage.id));
+      const reports = arr(req.reports).filter(report => stageIds.has(report.stageId)).slice().sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+      const checkpoints = arr(req.checkpoints).filter(checkpoint => stageIds.has(checkpoint.stageId));
+      const issues = arr(req.issues).filter(issue => issueInScope(req, issue, scope));
+      const binding = checkpoint => ({ checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion });
+      const isPending = checkpoint => checkpointBindingCurrent(req, binding(checkpoint));
+      const currentCheckpoints = checkpoints.filter(isPending);
+      const historicalCheckpoints = checkpoints.filter(checkpoint => !isPending(checkpoint));
+      const checkpointCard = checkpoint => {
+        const report = arr(req.reports).find(item => item.id === checkpoint.reportId);
+        const stage = arr(req.stages).find(item => item.id === checkpoint.stageId);
+        return h('article', { className: 'ks-story-card', key: checkpoint.id },
+          h('div', { className: 'ks-story-head' },
+            h('div', null, h('h3', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, storyLabelOf(req, checkpoint.stageId, t))),
+            checkpoint.decision && checkpoint.decision !== 'pending' ? h(Status, { value: checkpoint.decision, t }) : h('span', { className: 'ks-badge warning' }, h('span', { className: 'ks-dot' }), t('stepStatus.waiting_confirmation'))),
+          report?.summary && h('p', { className: 'ks-report-summary' }, report.summary),
+          isPending(checkpoint) && h('p', { className: 'ks-help' },
+            t('checkpointBindingLine', { report: checkpoint.reportVersion, content: checkpoint.contentVersion, evidence: checkpoint.evidenceVersion }), ' · ', t('checkpointEffect')),
+          isPending(checkpoint) && h('div', { className: 'ks-toolbar' },
+            h(ActionButton, { primary: true, action: 'checkpoint_decide', seed: binding(checkpoint), locked: ['checkpointId', 'reportId', 'reportVersion'], open, disabled: disabled || !canDecide, t })),
+          h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.checkpointId', checkpoint.id], ['field.reportId', checkpoint.reportId], ['field.reportVersion', checkpoint.reportVersion],
+            ['contentVersion', checkpoint.contentVersion], ['evidenceVersion', checkpoint.evidenceVersion], ['field.reason', checkpoint.reason], ['field.source', checkpoint.source]] })));
+      };
+      const reportCard = report => h('article', { className: 'ks-report-card', key: report.id },
+        h('div', { className: 'ks-artifact-head' },
+          h('div', null, h('h3', null, displayStageTitle(req, arr(req.stages).find(stage => stage.id === report.stageId), t)), h('p', { className: 'ks-help' }, storyLabelOf(req, report.stageId, t))),
+          h('span', { className: 'ks-meta' }, when(report.createdAt))),
+        report.summary && h('p', { className: 'ks-report-summary' }, report.summary),
+        report.results && h('p', { className: 'ks-verification-evidence' }, report.results),
+        report.nextSteps && h('p', { className: 'ks-help' }, h('strong', null, t('field.nextSteps') + ': '), report.nextSteps),
+        arr(report.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + ':'), arr(report.artifactIds).map(id => h('button', { key: id, type: 'button', className: 'ks-linkbtn', onClick: () => onNavigate('evidence', storyScopeOfReport(req, report, id)) }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))),
+        arr(report.risks).length > 0 && h('details', { className: 'ks-tech' }, h('summary', null, t('field.risks')),
+          h('ul', { className: 'ks-list' }, report.risks.map((risk, index) => h('li', { key: index }, risk)))),
+        h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
+          h(Values, { t, pairs: [['field.reportId', report.id], ['field.reportVersion', report.version], ['contentVersion', report.contentVersion], ['evidenceVersion', report.evidenceVersion],
+            ['field.artifactIds', report.artifactIds], ['field.verificationIds', report.verificationIds], ['field.createdAt', report.createdAt]] })));
+      const issueCard = issue => h('article', { className: 'ks-report-card', key: issue.id },
+        h('div', { className: 'ks-artifact-head' },
+          h('div', null, h('h3', null, issue.title), h('p', { className: 'ks-help' }, storyLabelOf(req, issue.stageId || arr(req.tasks).find(task => task.id === issue.taskId)?.stageId, t))),
+          h('span', { className: 'ks-badge ' + (issue.severity === 'blocking' ? 'warning' : '') }, issue.severity === 'blocking' ? t('enum.blocking') : enumLabel(issue.severity, t))),
+        issue.detail && h('p', { className: 'ks-report-summary' }, issue.detail),
+        h('div', { className: 'ks-meta' }, h(Status, { value: issue.status, t }), issue.owner && h('span', null, t('field.owner') + t('labelSeparator') + shortId(issue.owner))),
+        issue.resolution && h('p', { className: 'ks-help' }, t('field.resolution') + ': ' + issue.resolution),
+        !issue.resolution && h('div', { className: 'ks-toolbar' }, h(ActionButton, { action: 'resolve_issue', seed: { issueId: issue.id }, locked: ['issueId'], open, disabled: writeDisabled, t })));
+      return h('section', { className: 'ks-panel' },
+        h('section', { className: 'ks-block' },
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('pendingDecision')), h('span', { className: 'ks-meta' }, t('pendingCount', { count: currentCheckpoints.length }))),
+          currentCheckpoints.length ? currentCheckpoints.map(checkpointCard) : h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions'))),
+        historicalCheckpoints.length > 0 && h('details', { className: 'ks-block' }, h('summary', null, t('checkpointHistory', { count: historicalCheckpoints.length })),
+          historicalCheckpoints.map(checkpointCard)),
+        h('details', { className: 'ks-block', open: reports.length > 0 },
+          h('summary', null, t('sub.reports') + ' · ' + reports.length),
+          h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'report_stage', open, disabled: writeDisabled, t })),
+          reports.length ? reports.map(reportCard) : h('p', { className: 'ks-empty-line' }, t('noRows')),
+          reports.length > 0 && h('p', { className: 'ks-help' }, t('reportsRequired'))),
+        h('details', { className: 'ks-block', open: issues.some(issue => issue.status === 'open') },
+          h('summary', null, t('issues') + ' · ' + issues.length),
+          h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'record_issue', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled: writeDisabled, t })),
+          issues.length ? issues.map(issueCard) : h('p', { className: 'ks-empty-line' }, t('noRows'))),
+        h('details', { className: 'ks-block' },
+          h('summary', null, t('decisions') + ' · ' + arr(req.decisions).filter(decision => decisionInScope(decision, scope)).length),
+          h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'record_decision', seed: scope && scope !== '*' ? { storyIds: [scope] } : {}, open, disabled: writeDisabled, t })),
+          arr(req.decisions).filter(decision => decisionInScope(decision, scope)).map(decision => h('article', { className: 'ks-report-card', key: decision.id },
+            h('h3', null, decision.title),
+            h(Values, { t, pairs: [['field.reason', decision.reason], ['field.decision', decision.decision], ['field.storyIds', decision.storyIds], ['field.taskIds', decision.taskIds], ['field.createdAt', when(decision.createdAt)]] })))),
+        h('div'));
+    }
+    function storyScopeOfReport(req, report, artifactId) {
+      const artifact = arr(req?.artifacts).find(row => row.id === artifactId);
+      const stage = arr(req?.stages).find(row => row.id === report?.stageId || row.id === artifact?.stageId);
+      return artifact?.storyId || stage?.storyId || '';
+    }
+    function storyLabelOf(req, stageId, t) {
+      const stage = arr(req?.stages).find(row => row.id === stageId);
+      if (!stage) return '';
+      return stage.storyId ? arr(req.stories).find(story => story.id === stage.storyId)?.title || stage.storyId : t('sharedStages');
+    }
+    function IntegrationView({ req, scope, open, disabled, t }) {
+      const workspaces = arr(req.workspaces).filter(workspace => scope === '*' || workspace.storyId === scope || arr(req.stories).some(story => story.id === scope && story.workspaceId === workspace.id));
+      const integrations = arr(req.integrations).filter(integration => scope === '*' || (integration.storyId || '') === scope);
+      return h('section', { className: 'ks-panel' },
+        h('details', { className: 'ks-block', open: true },
+          h('summary', null, t('workspaces') + ' · ' + workspaces.length),
+          h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'bind_workspace', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
+          workspaces.length ? workspaces.map(workspace => h('article', { className: 'ks-report-card', key: workspace.id },
+            h('h3', null, workspace.path),
+            h('div', { className: 'ks-meta' }, workspace.branch && h('span', null, workspace.branch), workspace.head && h('span', null, workspace.head.slice(0, 12))),
+            h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', workspace.id], ['field.storyId', workspace.storyId], ['field.repository', workspace.repository], ['field.branch', workspace.branch], ['field.head', workspace.head], ['field.verifiedAt', workspace.verifiedAt]] }))))
+            : h('p', { className: 'ks-empty-line' }, t('noRows')),
+          h('p', { className: 'ks-help' }, t('integrationHint'))),
+        h('details', { className: 'ks-block', open: integrations.length > 0 },
+          h('summary', null, t('integration') + ' · ' + integrations.length),
+          h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'queue_integration', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
+          integrations.length ? integrations.map(integration => h('article', { className: 'ks-report-card', key: integration.id },
+            h('div', { className: 'ks-artifact-head' }, h('h3', null, integration.targetBranch || integration.id), h(Status, { value: integration.status, t })),
+            h(Values, { t, pairs: [['field.id', integration.id], ['field.storyId', integration.storyId], ['version', integration.version], ['field.sourceCommit', integration.sourceCommit], ['field.targetBranch', integration.targetBranch],
+              ['field.targetCommit', integration.targetCommit], ['field.targetTree', integration.targetTree], ['field.verificationIds', integration.verificationIds], ['field.verifiedAt', integration.verifiedAt], ['field.reason', integration.reason]] }),
+            h('div', { className: 'ks-toolbar' }, h(ActionButton, { action: 'record_integration', seed: { integrationId: integration.id }, locked: ['integrationId'], open, disabled, t }))))
+            : h('p', { className: 'ks-empty-line' }, t('noRows'))));
+    }
+    function HistoryView({ ctx, sessionId, req, t }) {
+      const [page, setPage] = React.useState({ history: [], total: 0, hasMore: false, nextOffset: 0, loaded: false });
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const sequence = React.useRef(0);
+      const currentController = React.useRef(null);
+      const pageRef = React.useRef(page);
+      const id = req.id, revision = req.revision;
+      const load = React.useCallback(async append => {
+        const turn = ++sequence.current;
+        currentController.current?.abort();
+        const ac = new AbortController();
+        currentController.current = ac;
+        setBusy(true); setError(null);
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'history', requirementId: id, offset: append ? pageRef.current.nextOffset : 0, limit: 50 }, ac.signal);
+          if (ac.signal.aborted || turn !== sequence.current) return;
+          const result = assertOK(envelope);
+          if (!Array.isArray(result.history) || typeof result.hasMore !== 'boolean' || !Number.isFinite(result.total)) throw uiError('protocol', 'INVALID_HISTORY', 'err.historyPagination');
+          const next = { ...result, history: append ? [...pageRef.current.history, ...result.history] : result.history, loaded: true };
+          pageRef.current = next; setPage(next);
+        } catch (failure) { if (!ac.signal.aborted && turn === sequence.current) setError(failure); }
+        finally { if (!ac.signal.aborted && turn === sequence.current) setBusy(false); }
+      }, [ctx, sessionId, id, revision]);
+      React.useEffect(() => { void load(false); return () => currentController.current?.abort(); }, [load]);
+      return h('section', { className: 'ks-panel' },
+        h('div', { className: 'ks-block-head' }, h('h2', null, t('history')), h(Button, { small: true, disabled: busy, onClick: () => void load(false) }, t('refresh'))),
+        h(ErrorBox, { error, t }), busy && h('p', { className: 'ks-help', role: 'status' }, t('loading')),
+        !page.history.length && !busy ? h(Empty, { t }, t(page.loaded ? 'noRows' : 'notAvailable')) : page.history.map((record, index) => h('article', { className: 'ks-report-card', key: record.id || record.revision + ':' + index },
+          h('div', { className: 'ks-artifact-head' },
+            h('h3', null, historyActionLabel(record.action, t)),
+            h('span', { className: 'ks-meta' }, h('span', null, when(record.at)), h('span', null, '#' + record.revision))),
+          h('div', { className: 'ks-meta' }, h('span', null, actorLabel(record.actor, t)), h('span', null, t('history.object') + t('labelSeparator') + historyEntityLabel(record, t)),
+            typeof record.reason === 'string' && record.reason && h('span', null, record.reason)),
+          h('details', { className: 'ks-tech' }, h('summary', null, t('details')), h('pre', { className: 'ks-code' }, pretty(record))))),
+        h('div', { className: 'ks-toolbar', style: { marginTop: 8 } }, page.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: page.history.length, total: page.total })),
+          page.hasMore && h(Button, { small: true, disabled: busy || !Number.isFinite(page.nextOffset), onClick: () => void load(true) }, t('loadMore'))));
+    }
+    function AdvancedChooser({ ctx, sessionId, req, capabilities, open, disabled, t }) {
+      const [expanded, setExpanded] = React.useState(false);
+      const [contracts, setContracts] = React.useState([]);
+      const [error, setError] = React.useState(null);
+      const [action, setAction] = React.useState('');
+      const identity = React.useId();
+      React.useEffect(() => {
+        if (!expanded || !sessionId) return undefined;
+        const ac = new AbortController();
+        setError(null); setContracts([]); setAction('');
+        void rpc(ctx, sessionId, { type: 'query', view: 'contract' }, ac.signal).then(envelope => {
+          if (ac.signal.aborted) return;
+          const result = assertOK(envelope);
+          if (!Array.isArray(result.contracts)) throw uiError('protocol', 'INVALID_CONTRACTS', 'err.actionDirectory');
+          setContracts(result.contracts.filter(item => typeof item.action === 'string' && !item.action.startsWith('_') && (req ? item.action !== 'create_requirement' : item.action === 'create_requirement')));
+        }).catch(failure => { if (!ac.signal.aborted) setError(failure); });
+        return () => ac.abort();
+      }, [ctx, sessionId, req?.id, expanded]);
+      const permitted = item => item.action === 'checkpoint_decide' ? capabilities?.canDecide === true : item.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      const picker = h('div', { className: 'ks-field' },
+        h('label', { htmlFor: identity, className: 'ks-label' }, t('action')),
+        h('select', { id: identity, value: action, disabled, onChange: event => setAction(event.target.value) },
+          h('option', { value: '' }, t('choose')),
+          contracts.map(item => h('option', { key: item.action, value: item.action, disabled: !permitted(item) }, t('action.' + item.action)))),
+        h(Button, { small: true, disabled: disabled || !action, onClick: () => open(action, {}, { advanced: true }) }, t('edit')));
+      return h('details', { className: 'ks-tech', style: { marginTop: 14 } },
+        h('summary', null, t('advanced')),
+        h('div', { className: 'ks-inline-editor' },
+          h('p', { className: 'ks-help' }, t('advancedHint')),
+          h(ErrorBox, { error, t }),
+          picker));
+    }
+    function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t }) {
+      const facts = overviewFacts(req, scope);
+      const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;
+      const accepted = facts.tasks.filter(task => task.status === 'accepted').length;
+      const groups = [];
+      for (const stage of facts.stages) {
+        const key = stage.storyId || '';
+        let group = groups.find(row => row.key === key);
+        if (!group) { group = { key, stages: [] }; groups.push(group); }
+        group.stages.push(stage);
+      }
+      const active = facts.stages.filter(stage => stage.status === 'active');
+      const focus = h('section', { className: 'ks-focus' + (attention === 0 ? ' ks-focus-empty' : ''), 'aria-label': t('overview.needsAction') },
+        h('div', { className: 'ks-focus-head' }, h('h2', null, t('overview.needsAction')), attention > 0 && h('span', { className: 'ks-pill warn' }, attention)),
+        facts.attentionTasks.length > 0 && h('div', { className: 'ks-focus-row' },
+          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.attentionCount', { count: facts.attentionTasks.length })), h('p', { className: 'ks-help' }, facts.attentionTasks.map(task => task.title).join(' · '))),
+          h(Button, { small: true, onClick: () => onTasks('attention') }, t('overview.checkAttention'))),
+        facts.submittedTasks.length > 0 && h('div', { className: 'ks-focus-row' },
+          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.reviewCount', { count: facts.submittedTasks.length })), h('p', { className: 'ks-help' }, facts.submittedTasks.map(task => task.title).join(' · '))),
+          h(Button, { small: true, onClick: () => onTasks('submitted') }, t('overview.reviewTasks'))),
+        facts.attentionStages.map(stage => {
+          const reason = stageAttentionReason(req, stage);
+          return h('div', { className: 'ks-focus-row', key: stage.id },
+            h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, t(reason)), stage.storyId && h('p', { className: 'ks-help' }, h(StoryName, { req, storyId: stage.storyId, t }))),
+            h(Button, { small: true, onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') }, t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport')));
+        }),
+        facts.checkpoints.map(checkpoint => {
+          const stage = facts.stages.find(row => row.id === checkpoint.stageId);
+          return h('div', { className: 'ks-focus-row', key: checkpoint.id },
+            h('span', { className: 'ks-grow' }, h('strong', null, t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation')), h('p', { className: 'ks-help' }, displayStageTitle(req, stage, t))),
+            h(Button, { small: true, primary: true, onClick: () => onNavigate('reports', stage?.storyId || '') }, t('overview.viewConfirmation')));
+        }),
+        facts.issues.map(issue => h('div', { className: 'ks-focus-row', key: issue.id },
+          h('span', { className: 'ks-grow' }, h('strong', null, issue.title), h('p', { className: 'ks-help' }, enumLabel(issue.severity, t))),
+          h(Button, { small: true, onClick: () => onNavigate('reports', scope) }, t('overview.viewIssue'))))
+        , attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
+      const results = facts.recentArtifacts;
+      return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },
+        focus,
+        h('section', { className: 'ks-block' },
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('stages')), h(Button, { small: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),
+          h('p', { className: 'ks-help', style: { margin: '-2px 0 6px' } }, t('pipelineHelp')),
+          groups.length ? h('div', { className: 'ks-pipe' }, groups.map(group => h('div', { className: 'ks-pipe-group', key: group.key || 'shared' },
+            h('div', { className: 'ks-pipe-label' }, group.key ? h(StoryName, { req, storyId: group.key, t }) : t('sharedStages')),
+            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => h(React.Fragment, { key: stage.id },
+              index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
+              h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status, title: t('stageStatus.' + stage.status) || stage.status,
+                onClick: () => onNavigate('stages', group.key) },
+                h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status)))))))))
+            : h('p', { className: 'ks-empty-line' }, t('overview.noStages'))),
+        h('section', { className: 'ks-block' },
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h('Button', { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
+          active.length ? h('div', null, active.map(stage => {
+            const rows = facts.tasks.filter(task => task.stageId === stage.id);
+            const done = rows.filter(task => task.status === 'accepted').length;
+            return h('div', { className: 'ks-work-row', key: stage.id },
+              h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, stage.storyId ? h(StoryName, { req, storyId: stage.storyId, t }) : t('sharedStages'))),
+              rows.length > 0 && h('span', { className: 'ks-help' }, done + ' / ' + rows.length),
+              h(Status, { kind: 'stage', value: stage.status, t }));
+          })) : h('p', { className: 'ks-empty-line' }, t('overview.noActiveStage')),
+          facts.heldTasks.length > 0 && h('p', { className: 'ks-help' }, t('overview.heldCount', { count: facts.heldTasks.length }))),
+        h('section', { className: 'ks-block' },
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h('Button', { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),
+          results.length ? results.map(artifact => h('div', { className: 'ks-result-row', key: artifact.id },
+            h('div', { className: 'ks-result-main' }, h('p', { className: 'ks-result-title' }, artifact.title),
+              h('p', { className: 'ks-result-note' }, artifactRecordContext(req, artifact).history ? t(artifactRecordContext(req, artifact).history) : t('result.registered'))),
+            h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('viewTarget'))))
+            : h('p', { className: 'ks-empty-line' }, t('overview.noResults'))));
+    }
+    function deliveryLabel(delivery, t) {
+      if (!delivery) return t('notRecorded');
+      const kind = own(MESSAGES, 'enum.' + delivery.kind) ? t('enum.' + delivery.kind) : delivery.kind || t('notRecorded');
+      return kind + ' · ' + (delivery.target || t('notRecorded'));
+    }
+    function DeliveryRecord({ req, t }) {
+      if (req.status !== 'delivered' && !req.deliveryResult) return null;
+      const result = req.deliveryResult;
+      return h('section', { className: 'ks-block', 'aria-label': t('deliveryRecord') },
+        h('div', { className: 'ks-block-head' }, h('h2', null, t('deliveryRecord')), h(Status, { value: req.status, kind: 'requirement', t })),
+        h('article', { className: 'ks-story-card' },
+          h('div', { className: 'ks-story-head' }, h('h3', null, deliveryLabel(req.delivery, t)),
+            result?.deliveredAt && h('span', { className: 'ks-meta' }, when(result.deliveredAt))),
+          result?.summary && h('p', { className: 'ks-report-summary' }, result.summary),
+          result ? h('div', { className: 'ks-meta' },
+            result.version != null && h('span', null, t('deliveryVersion', { version: result.version })),
+            arr(result.artifactIds).length > 0 && h('span', null, t('deliveryArtifacts', { count: arr(result.artifactIds).length })),
+            arr(result.verificationIds).length > 0 && h('span', null, t('deliveryVerifications', { count: arr(result.verificationIds).length })))
+            : h('p', { className: 'ks-help' }, t('deliveryRecordMissing')),
+          arr(result?.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
+            arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable'))))));
+    }
+    function LeaderContinue({ ctx, req, sessionId, disabled, canDecide = false, t }) {
+      const [failure, setFailure] = React.useState(null);
+      const [failureDetail, setFailureDetail] = React.useState('');
+      const workspace = ctx.get('uiWorkspace');
+      const openLeader = async () => {
+        try {
+          setFailure(null); setFailureDetail('');
+          const result = workspace.openSession(req.leaderSessionId);
+          if (result && typeof result.then === 'function') await result;
+        } catch (error) {
+          setFailure(t('browse.openFailed'));
+          setFailureDetail(error?.message || String(error));
+        }
+      };
+      return h('div', { className: 'ks-readonly' },
+        h('span', null, t('browse.heading'), h('span', { className: 'ks-help' }, ' · ' + t(req.leaderSessionId === sessionId ? 'browse.sameSession' : (canDecide ? 'browse.decisionException' : 'browse.explanation')))),
+        h('span', { className: 'ks-spacer' }),
+        disabled && h('span', { className: 'ks-help' }, t('browse.finishDraft')),
+        h(Button, { small: true, disabled: disabled || !workspace || !req.leaderSessionId, onClick: () => void openLeader() }, t('browse.openLeader')),
+        failure && h('span', { className: 'ks-error', role: 'alert' }, failure, failureDetail && h('details', { className: 'ks-tech' }, h('summary', null, t('errorDetails')), h('code', null, failureDetail))));
+    }
+    function ProjectFacts({ req, data, cap, t }) {
+      return h('details', { className: 'ks-tech ks-about' }, h('summary', null, t('projectInfo')),
+        h(Boundary, { entity: req, t }),
+        h('div', { className: 'ks-toolbar', style: { alignItems: 'flex-start', gap: 24 } },
+          h(Values, { t, pairs: [['effectivePolicy', req.policy?.mode ? enumLabel(req.policy.mode, t) : t('notRecorded')], ['field.checkpoints', req.policy?.checkpoints], ['field.delivery', deliveryLabel(req.delivery, t)], ['version', req.version], ['field.pauseReason', req.pauseReason]] }),
+          h(Values, { t, pairs: [['projectId', req.id], ['workspaceRoot', data.project?.workspaceRoot || data.projectRoot], ['dataPath', data.project?.dataPath], ['databasePath', data.storage?.databasePath], ['revision', req.revision], ['session', req.leaderSessionId], ['readOnly', cap?.reason || (cap?.canMutate === true ? t('no') : t('readOnly'))]] })),
+        h('p', { className: 'ks-help' }, t('policyFrozen')),
+        h('details', null, h('summary', null, t('flow')), h('pre', { className: 'ks-code' }, pretty(req.template))));
+    }
+
+    function InsightLoading({ state, t }) {
+      if (state.status === 'ready' && state.data) return null;
+      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
+      return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
+    }
+
+    function InsightDependencies({ state, t }) {
+      const box = React.useRef(null);
+      const [graphError, setGraphError] = React.useState(false);
+      const model = state.status === 'ready' ? state.data : null;
+      React.useEffect(() => {
+        if (!model || !box.current) return undefined;
+        const Graph = g6();
+        if (!Graph) { setGraphError(true); return undefined; }
+        const style = getComputedStyle(box.current);
+        const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
+        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-bg-layer-2', 'Canvas'),
+          stage: token('--dsw-alias-bg-layer-1', 'Canvas'), task: token('--dsw-alias-bg-layer-1', 'Canvas'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
+        const graph = new Graph({
+          container: box.current,
+          autoFit: 'view',
+          data: {
+            nodes: model.graph.nodes.map(node => ({ id: node.id, data: { ...node } })),
+            edges: model.graph.edges.map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })),
+          },
+          node: { style: { size: [150, 38], radius: 8, fill: datum => fills[datum.data?.type] || token('--dsw-alias-bg-layer-1', 'Canvas'),
+            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => String(datum.data?.title || datum.data?.id || '').slice(0, 42),
+            labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11, labelPlacement: 'center' } },
+          edge: { style: { stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, endArrow: true,
+            labelText: datum => datum.data?.kind || '', labelFontSize: 9, labelFill: token('--dsw-alias-label-secondary', 'CanvasText') } },
+          layout: { type: 'dagre', rankdir: 'LR', nodesep: 24, ranksep: 48 },
+          behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
+        });
+        let alive = true;
+        graph.render().catch(() => { if (alive) setGraphError(true); });
+        return () => { alive = false; graph.destroy(); };
+      }, [model]);
+      if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
+      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
+      if (!model || !model.graph.nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
+      return h('div', null,
+        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length })),
+        graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback')),
+        h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length }) }),
+        h('details', { className: 'ks-tech' }, h('summary', null, t('insight.graphTable')),
+          h('div', { className: 'ks-insight-table' }, model.graph.edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
+            h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
+    }
+
+    function InsightTraceability({ state, t }) {
+      if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
+      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
+      const rows = state.data?.coverage ?? [];
+      if (!rows.length) return h(Empty, { t }, h('p', null, t('insight.noCoverage')));
+      return h('div', null,
+        h('p', { className: 'ks-help' }, t('insight.traceabilityHelp')),
+        h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
+          h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
+          rows.map((row, index) => h('div', { className: 'ks-insight-row', key: row.criterionId || index },
+            h('span', { title: row.check }, row.check),
+            h('span', null, row.scope || '—'),
+            h('span', null, (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')),
+            h('span', { className: row.current && row.result === 'passed' ? 'ks-warnline' : '' }, row.current ? t('insight.current') : t('insight.stale'), ' · ', t('insight.result.' + (row.result || 'missing')))))));
+    }
+
+    function InsightTimeline({ state, t, onPage }) {
+      if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
+      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
+      const events = state.data?.timeline ?? [];
+      if (!events.length) return h(Empty, { t }, h('p', null, t('insight.emptyTimeline')));
+      const page = state.data.summary.events;
+      const start = page.offset + 1;
+      const end = page.offset + events.length;
+      return h('div', null,
+        h('p', { className: 'ks-help' }, t('insight.timelineHelp')),
+        h('div', { className: 'ks-toolbar ks-insight-pager' },
+          h('span', { className: 'ks-help' }, t('insight.range', { start, end, total: page.total })),
+          h(Button, { small: true, disabled: page.offset <= 0, onClick: () => onPage(Math.max(0, page.offset - page.limit)) }, t('insight.older')),
+          h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.offset + page.limit) }, t('insight.newer')),
+          h(Button, { small: true, disabled: page.offset + page.limit >= page.total, onClick: () => onPage(Math.max(0, page.total - page.limit)) }, t('insight.latest'))),
+        h('ol', { className: 'ks-insight-timeline' }, events.map(event => h('li', { key: event.seq },
+          h('div', null, h('strong', null, event.type), h('span', { className: 'ks-help' }, ' · ', event.occurredAt)),
+          h('div', { className: 'ks-help' }, event.actor?.kind || '', event.entityType ? ' · ' + event.entityType : '', event.reason ? ' · ' + event.reason : '')))));
+    }
+
+    function Workbench({ ctx, sessionId, mainActive, preferences }) {
+      const t = useT(ctx);
+      const preferenceSnapshot = usePreferences(preferences);
+      const appearance = appearanceOf(preferenceSnapshot.value?.appearance);
+      const data = useWorkbench(ctx, sessionId);
+      const [scope, setScope] = React.useState('*');
+      const [tab, setTab] = React.useState('projectOverview');
+      const [view, setView] = React.useState(appearance.defaultView);
+      const [focus, setFocus] = React.useState('*');
+      const [settingsOpen, setSettingsOpen] = React.useState(false);
+      const [query, setQuery] = React.useState('');
+      const [statusFilter, setStatusFilter] = React.useState('*');
+      const [importWarnings, setImportWarnings] = React.useState([]);
+      React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
+      const [editor, setEditor] = React.useState(null);
+      const [insight, setInsight] = React.useState({ status: 'idle', data: null, error: null });
+      const [insightOffset, setInsightOffset] = React.useState(0);
+      const [insightKey, setInsightKey] = React.useState(0);
+      const insightSequence = React.useRef(0);
+      const insightLatest = React.useRef(false);
+      const root = React.useRef(null);
+      const editorPane = React.useRef(null);
+      const opener = React.useRef(null);
+      const req = data.requirement;
+      const cap = data.capabilities;
+      const capKnown = cap !== null && cap !== undefined;
+      const readOnly = capKnown && cap.canMutate !== true;
+      const disabled = data.writeBusy || !!data.pending || !!editor || !capKnown || cap.canMutate !== true;
+      const canCreate = data.projectCapabilities?.canMutate === true && data.projectCapabilities?.projectOpen === true;
+      const open = React.useCallback((action, seed = {}, options = {}) => {
+        if (data.writeBusy || data.pending || editor) return;
+        opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setEditor({ id: uuid(), action, seed: deepCopy(seed), locked: options.locked || [], advanced: options.advanced === true,
+          snapshot: deepCopy(req), revision: req?.revision, requirementId: req?.id,
+          sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });
+      }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates]);
+      const choose = id => { data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); };
+      const back = React.useCallback(() => {
+        if (editor && !window.confirm(t('discardDraft'))) return;
+        if (data.selectedId) { choose(null); return; }
+        ctx.layout.selectPanel(null);
+      }, [ctx, editor, t, data.selectedId]);
+      const discardEditor = React.useCallback(() => {
+        if (data.writeBusy) return;
+        if (window.confirm(t('discardDraft'))) setEditor(null);
+      }, [data.writeBusy, t]);
+      React.useEffect(() => { if (editor) editorPane.current?.focus(); }, [editor?.id]);
+      React.useEffect(() => {
+        if (editor || !opener.current) return;
+        const node = opener.current;
+        opener.current = null;
+        node.focus?.();
+      }, [editor]);
+      const editorKeyDown = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          discardEditor();
+          return;
+        }
+        if (event.key !== 'Tab' || !editorPane.current) return;
+        const nodes = [...editorPane.current.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+          .filter(node => node.offsetParent !== null);
+        if (!nodes.length) return;
+        const first = nodes[0], last = nodes.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      };
+      React.useEffect(() => {
+        if (!mainActive || settingsOpen) return undefined;
+        const escape = event => {
+          const target = event.target;
+          if (event.key !== 'Escape' || event.defaultPrevented || editor || target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return;
+          if (root.current?.querySelector('.ks-modal')) return;
+          if (root.current?.contains(target) || target === document.body) { event.preventDefault(); ctx.layout.selectPanel(null); }
+        };
+        window.addEventListener('keydown', escape);
+        return () => window.removeEventListener('keydown', escape);
+      }, [ctx, mainActive, editor, settingsOpen]);
+      React.useEffect(() => {
+        if (!editor) return undefined;
+        const protect = event => { event.preventDefault(); event.returnValue = ''; };
+        window.addEventListener('beforeunload', protect);
+        return () => window.removeEventListener('beforeunload', protect);
+      }, [editor]);
+      const INSIGHT_VIEWS = ['dependencies', 'traceability', 'timeline'];
+      React.useEffect(() => {
+        if (!req || !INSIGHT_VIEWS.includes(tab)) return undefined;
+        const sequence = ++insightSequence.current;
+        const ac = new AbortController();
+        setInsight({ status: 'loading', data: null, error: null });
+        rpc(ctx, sessionId, { type: 'query', view: 'insight', requirementId: req.id, limit: 50, offset: insightOffset }, ac.signal)
+          .then(envelope => {
+            if (sequence !== insightSequence.current || ac.signal.aborted) return;
+            setInsight({ status: 'ready', data: assertOK(envelope), error: null });
+          })
+          .catch(error => {
+            if (sequence !== insightSequence.current || ac.signal.aborted) return;
+            setInsight({ status: 'error', data: null, error });
+          });
+        return () => ac.abort();
+      }, [ctx, sessionId, req?.id, req?.revision, tab, insightOffset, insightKey]);
+      React.useEffect(() => { insightLatest.current = false; setInsightOffset(0); }, [req?.id]);
+      React.useEffect(() => {
+        if (tab !== 'timeline' || insight.status !== 'ready' || insightLatest.current) return;
+        const page = insight.data?.summary?.events;
+        if (page && page.total > page.limit && page.offset === 0) {
+          insightLatest.current = true;
+          setInsightOffset(Math.max(0, page.total - page.limit));
+        }
+      }, [tab, insight]);
+      const onSubmit = async (spec, payload, revision) => {
+        const result = await data.mutate(spec.action, payload, revision);
+        if (result.ok) {
+          setEditor(current => current?.id === spec.id ? null : current);
+          if (['record_issue', 'resolve_issue', 'record_decision', 'checkpoint_decide'].includes(spec.action)) void data.refresh();
+        }
+        return result;
+      };
+      const run = (action, payload) => data.mutate(action, payload, req?.revision, 'run');
+      const onNavigate = (name, nextScope) => { setTab(name); setScope(nextScope); if (name === 'tasks') setFocus('*'); };
+      const instanceId = React.useId();
+      const panelId = instanceId + '-panel';
+      const facts = req ? overviewFacts(req, scope) : null;
+      const needs = facts ? facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length : 0;
+      const scopedStories = arr(req?.stories).filter(story => scope === '*' || story.id === scope);
+      const scopedTasks = facts ? facts.tasks : [];
+      const accepted = scopedTasks.filter(task => task.status === 'accepted').length;
+      const scopedArtifacts = arr(req?.artifacts).filter(artifact => recordInScope(req, artifact, scope) && !artifactRecordContext(req, artifact).history);
+      const scopedPending = facts ? facts.stages.filter(stage => stage.status === 'waiting_confirmation').length : 0;
+      const panels = {
+        projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t }),
+        tasks: () => h(TasksView, { req, scope, open, run, disabled, nativeAvailable: cap?.nativeExecution === true, view, onView: setView, focus, onFocus: setFocus, sessionId, onNavigate, t }),
+        evidence: () => h(EvidenceView, { ctx, sessionId, req, scope, open, disabled, onNavigate, t }),
+        stages: () => h(StagesView, { req, scope, open, disabled, onReports: () => setTab('reports'), onNavigate, t }),
+        stories: () => h(StoriesView, { req, scope, open, disabled, onNavigate, t }),
+        reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, onNavigate, t }),
+        integration: () => h(IntegrationView, { req, scope, open, disabled, onNavigate, t }),
+        history: () => h(HistoryView, { ctx, sessionId, req, t }),
+        dependencies: () => h(InsightDependencies, { state: insight, t }),
+        traceability: () => h(InsightTraceability, { state: insight, t }),
+        timeline: () => h(InsightTimeline, { state: insight, t, onPage: setInsightOffset }),
+      };
+      const listed = data.overview.requirements.filter(row => (statusFilter === '*' || row.status === statusFilter)
+        && (!query.trim() || [row.title, row.goal].some(value => text(value).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))));
+      const locked = data.writeBusy || !!data.pending || !!editor;
+      const retainImportWarning = warning => setImportWarnings(previous => previous.some(item => item.code === warning.code && item.stagePath === warning.stagePath)
+        ? previous : [...previous, { ...warning }]);
+      const GROUPS = [
+        ['overview', 'tab.overview', ['projectOverview']],
+        ['work', 'tab.work', ['tasks', 'stages']],
+        ['delivery', 'tab.delivery', ['stories', 'evidence']],
+        ['records', 'tab.records', ['reports', 'integration', 'history']],
+        ['insight', 'tab.insight', ['dependencies', 'traceability', 'timeline']],
+      ];
+      const SUB_LABELS = { tasks: 'sub.tasks', stages: 'sub.stages', stories: 'sub.stories', evidence: 'sub.evidence', reports: 'sub.reports', integration: 'sub.integration', history: 'sub.history', dependencies: 'sub.dependencies', traceability: 'sub.traceability', timeline: 'sub.timeline' };
+      const groupOf = name => GROUPS.find(group => group[2].includes(name)) || GROUPS[0];
+      const currentGroup = groupOf(tab);
+      const switchGroup = group => {
+        const next = group[2].includes(tab) ? tab : (group[0] === 'delivery' ? 'stories' : group[2][0]);
+        setTab(next);
+        if (group[0] === 'work') setFocus('*');
+      };
+      const moveGroup = (event, group) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = GROUPS.indexOf(group);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? GROUPS.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + GROUPS.length) % GROUPS.length;
+        switchGroup(GROUPS[next]);
+        root.current?.querySelector('[data-tab="' + GROUPS[next][0] + '"]')?.focus();
+      };
+      if (settingsOpen) return h(SettingsPage, { ctx, preferences, closeLabel: t('settings.back'), onClose: () => setSettingsOpen(false) });
+      const storyChoices = storyScopeChoices(req, scope, t);
+      return h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
+        h('header', { className: 'ks-top' },
+          h(Button, { ghost: true, small: true, onClick: back, 'aria-label': req ? t('allProjects') : t('back') }, h(Glyph, { name: 'back' }), req ? t('allProjects') : t('back')),
+          req ? h('h1', { className: 'ks-title', title: req.title }, req.title) : h('h1', { className: 'ks-title' }, t('title')),
+          req && h(Status, { value: req.status, kind: 'requirement', t }),
+          !req && data.overview.loaded && h('span', { className: 'ks-pill' }, data.overview.total),
+          h('span', { className: 'ks-spacer' }),
+          h('div', { className: 'ks-toolbar' },
+            sessionId && h(IconButton, { label: t('refresh'), disabled: data.listBusy || data.detailBusy || data.writeBusy, onClick: data.refresh }, h(Glyph, { name: 'refresh' })),
+            h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => setSettingsOpen(true) }, h(Glyph, { name: 'settings' })),
+            !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => open('create_requirement') }, h(Glyph, { name: 'plus' }), t('newRequirement')),
+            req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),
+              h('div', null,
+                h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
+                h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
+                h(ActionButton, { action: 'deliver_requirement', open, disabled, t }))))),
+        importWarnings.map((warning, index) => h(Note, { key: warning.code + ':' + (warning.stagePath || index), tone: 'warning', role: 'alert' },
+          h('p', null, h('strong', null, t('import.cleanupWarning'))),
+          h('div', { className: 'ks-meta' }, h('code', null, warning.code)),
+          h('p', null, warning.message),
+          (warning.stagePath || warning.cause) && h('details', { className: 'ks-tech' }, h('summary', null, t('errorDetails')),
+            h(Values, { t, pairs: [['import.stagePath', warning.stagePath]] }),
+            warning.cause && h('pre', { className: 'ks-code' }, pretty(warning.cause))))),
+        !sessionId ? h('section', { className: 'ks-welcome' }, h(Icon, { size: 44 }), h('h2', null, t('noSession')), h('p', null, t('sessionHelp')),
+          h(Button, { onClick: back }, t('openConversation')), h('p', { className: 'ks-help' }, t('noSessionSettings')))
+          : h(React.Fragment, null,
+            h(ErrorBox, { error: data.error, t, onClear: data.clearError, req, onNavigate }),
+            data.contextReceipt && h(Note, { tone: 'warning' }, h('p', null, t('recordedElsewhere')), h(Values, { t, pairs: [['projectRoot', data.contextReceipt.projectRoot], ['field.id', data.contextReceipt.requirementId], ['revision', data.contextReceipt.revision]] })),
+            data.notice && (data.notice === 'contextChanged' ? h(Note, { tone: 'warning', role: 'status' }, t(data.notice))
+              : h('p', { className: 'ks-feedback-success ks-help', role: 'status' }, t(data.notice === 'saved' ? 'savedBrief' : data.notice))),
+            data.pending && h(Note, { tone: 'warning' }, h('p', null, t('uncertain')), h('div', { className: 'ks-toolbar', style: { marginTop: 6 } }, h(Button, { small: true, disabled: data.writeBusy, onClick: data.refresh }, t('confirmOutcome')),
+              h(Button, { small: true, disabled: data.writeBusy, onClick: async () => { const result = await data.retry(); if (result.ok) setEditor(null); } }, t('retrySame'))), h('div', { className: 'ks-meta' }, t('requestId') + ': ' + data.pending.payload.requestId)),
+            editor && h('div', { className: 'ks-modal ks-modal-top', 'data-ks-modal-top': 'true', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) discardEditor(); } },
+              h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('action.' + editor.action), tabIndex: -1, ref: editorPane, onKeyDown: editorKeyDown },
+                h(ActionForm, { key: editor.id, ctx, sessionId, projectRoot: data.projectRoot, capabilities: editor.action === 'create_requirement' ? data.projectCapabilities : cap, requirement: req, spec: editor,
+                  onClose: () => { if (!data.writeBusy) setEditor(null); }, onSubmit, writeBusy: data.writeBusy, unresolved: !!data.pending, onNavigate, t }))),
+            !data.selectedId && h(React.Fragment, null,
+              h('div', { className: 'ks-searchrow' },
+                h('input', { type: 'search', placeholder: t('searchProjects'), 'aria-label': t('searchProjects'), value: query, onChange: event => setQuery(event.target.value) }),
+                h('select', { 'aria-label': t('filterStatus'), value: statusFilter, onChange: event => setStatusFilter(event.target.value) }, h('option', { value: '*' }, t('allStatuses')), ['active', 'paused', 'delivered', 'cancelled'].map(value => h('option', { key: value, value }, t('requirementStatus.' + value)))),
+                h('span', { className: 'ks-spacer' }),
+                data.overview.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: listed.length, total: data.overview.total }))),
+              data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h('div', { className: 'ks-skeleton', key }, t('loading')))),
+              data.overview.loaded && !data.overview.requirements.length ? h('section', { className: 'ks-welcome' }, h('h2', null, t('emptyProject')), h('p', null, t('emptyProjectHelp')),
+                h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => open('create_requirement') }, t('newRequirement')))
+                : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {
+                  const summary = projectCounts(row), rowProgress = taskProgress(row);
+                  return h('article', { className: 'ks-project-card', key: row.id },
+                    h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)), h(Status, { value: row.status, kind: 'requirement', t })),
+                    h('p', { className: 'ks-card-goal' }, row.goal || t('noSummary')),
+                    summary ? h('div', { className: 'ks-chips' },
+                      h('span', null, t('acceptedCount', rowProgress)),
+                      h('span', null, t('storyCount', { count: summary.stories })),
+                      summary.submittedTasks > 0 && h('span', null, t('pendingTasks', { count: summary.submittedTasks })),
+                      summary.waitingConfirmations > 0 && h('span', { className: 'ks-warnline' }, t('pendingStages', { count: summary.waitingConfirmations })),
+                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
+                    h('div', { className: 'ks-card-foot' },
+                      h('span', { className: 'ks-help' }, row.project?.workspaceRoot?.split(/[\\\\/]/).filter(Boolean).at(-1) || ''),
+                      h(Button, { small: true, disabled: locked, onClick: () => choose(row.id) }, t('openProject'))),
+                    h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['projectId', row.id], ['workspaceRoot', row.project?.workspaceRoot], ['dataPath', row.project?.dataPath], ['revision', row.revision]] })));
+                })) : data.overview.loaded && h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: () => { setQuery(''); setStatusFilter('*'); } }, t('clearFilters'))),
+              h('div', { className: 'ks-toolbar', style: { marginTop: 10 } }, data.overview.hasMore && h(Button, { small: true, disabled: data.listBusy || !Number.isFinite(data.overview.nextOffset), onClick: data.loadMore }, t('loadMore'))),
+              h('div', { style: { marginTop: 14 } }, h(LegacyImport, { ctx, sessionId, disabled: locked || data.projectCapabilities?.canMutate !== true, onImported: data.refresh, onWarning: retainImportWarning, t }))),
+            data.selectedId && data.detailBusy && h('p', { className: 'ks-help', role: 'status', style: { padding: '6px 0' } }, t(req ? 'updating' : 'loading')),
+            data.selectedId && !req && h('p', { className: 'ks-help', style: { padding: '6px 0' } }, t('loading')),
+            req && h(React.Fragment, null,
+              data.waitError && h(Note, { tone: 'warning' }, h('p', null, t('watchUnavailable')), h(Button, { small: true, onClick: data.refresh }, t('refresh'))),
+              req.goal && h('p', { className: 'ks-project-goal', title: req.goal }, req.goal),
+              h('div', { className: 'ks-statline' },
+                h('span', null, t('acceptedCount', { accepted, total: scopedTasks.length })),
+                h('span', null, t('storyCount', { count: scopedStories.length })),
+                h('span', null, t('resultCount', { count: scopedArtifacts.length })),
+                scopedPending > 0 && h('span', { className: 'ks-warnline' }, t('stageDecisions', { count: scopedPending })),
+                h('span', { className: 'ks-grow' }),
+                storyChoices.length > 0 && h('label', { className: 'ks-scope' }, t('scopeShort'),
+                  h('select', { value: scope, onChange: event => setScope(event.target.value) }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),
+                    storyChoices.map(item => h('option', { value: item.value, key: item.value }, item.label))))),
+              readOnly && h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t }),
+              h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label') }, GROUPS.map(group => {
+                const activeGroup = currentGroup[0] === group[0];
+                return h('button', { key: group[0], id: instanceId + '-tab-' + group[0], type: 'button', role: 'tab', 'data-tab': group[0], className: 'ks-tab',
+                  'aria-selected': activeGroup, 'aria-controls': panelId, tabIndex: activeGroup ? 0 : -1,
+                  onClick: () => switchGroup(group), onKeyDown: event => moveGroup(event, group) },
+                  t(group[1]), group[0] === 'overview' && needs > 0 && h('span', { className: 'ks-pill warn' }, needs));
+              })),
+              currentGroup[2].length > 1 && h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name)))),
+              currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
+              h('div', { role: 'tabpanel', id: panelId, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
+              tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
+              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled, t })))));
+    }
+    /* KEYSTONE_END_VIEWS */
+
+    return {
+      inject: ['slots', 'locale', 'layout', 'remote', 'remote.commands', 'remote.workspaceFiles'],
+      apply(ctx) {
+        ctx.effect(() => {
+          const dispose = ctx.locale.register(NS, DICTS);
+          return typeof dispose === 'function' ? dispose : undefined;
+        });
+        const t = ctx.locale.bind(NS);
+        const preferences = createPreferences();
+        ctx.inject(['configForms'], child => {
+          child.effect(() => preferences.connect(child.configForms.get('keystone')));
+        });
+        function Settings(props) { return h(SettingsPage, { ctx, preferences, onClose: typeof props.close === 'function' ? props.close : undefined }); }
+        function Main(props) {
+          const sessionId = props.useSessions(snapshot => Object.values(snapshot.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)?.id);
+          const activePanel = props.usePanelInfo(info => info.activePanelId);
+          return h(Workbench, { ctx, sessionId, mainActive: activePanel === 'keystone', preferences });
+        }
+        function Conversation(props) { return h(Workbench, { ctx, sessionId: props.sessionId, mainActive: false, preferences }); }
+        // The sidebar owns its button, label, and panel selection. This renderer is artwork only.
+        function Sidebar(props) { return h(Icon, { size: props.size }); }
+        function Shortcut() {
+          const tr = useT(ctx);
+          return h(React.Fragment, null, h('style', null, ENTRY_CSS), h('button', { type: 'button', className: 'ks-shortcut', title: tr('title'), 'aria-label': tr('title'), onClick: () => ctx.layout.selectPanel('keystone') }, h(Icon, { size: 18 })));
+        }
+        const entries = [
+          [{ name: 'settings.section', id: 'keystone', order: 65, label: () => t('title') }, Settings],
+          [{ name: 'sidebar.panellist', id: 'keystone', order: 65, label: () => t('title') }, Sidebar],
+          [{ name: 'main', key: 'keystone' }, Main],
+          [{ name: 'conversation.view', id: 'keystone', order: 55, label: () => t('title') }, Conversation],
+          [{ name: 'conversation.input.left', id: 'keystone-shortcut', order: 65, label: () => t('title') }, Shortcut],
+        ];
+        for (const [options, component] of entries) ctx.slots.inject(options.name, () => ctx.slots.register(options, component));
+      },
+    };
+  },
+});

@@ -12,7 +12,8 @@
 
 ```text
 index.js              Host 入口：Config、inject、apply、命令与工具注册
-client.js             浏览器端工作台（仓库内无生成步骤，直接维护）
+client.js             浏览器端工作台生成物（由 client.src.js + G6 构建）
+client.src.js         浏览器端手写源码
 src/                  Host 与共享逻辑（纯 ESM）
 test/                 node:test 测试与宿主夹具
 docs/                 仓库文档；requirements/usage/verification 随包分发，architecture/compatibility 仅仓库
@@ -49,11 +50,12 @@ CHANGELOG.md          版本记录
 
 ## 关键不变量
 
-### 没有构建步骤
+### 客户端有构建步骤
 
-- 仓库没有打包器或生成脚本；`npm run` 只有 `test`/`check`/`verify`（`package.json:37-41`）。不要去找 `build.mjs`。
-- `scripts/check.mjs:17` 禁止 `preinstall`/`install`/`postinstall`/`prepare`/`prepack` 钩子：新增脚本前先读 check，再决定是否同步它。
-- `client.js` 与 `locale/en.json`、`locale/zh.json` 的键必须完全一致（`scripts/check.mjs:47-55`）；界面颜色只能用宿主主题变量，禁止颜色字面量（`:41`）；禁止 import 私有 Harness UI 包（`:39`）。
+- `client.src.js` 是手写源码；`scripts/build-client.mjs` 用 esbuild 把 `@antv/g6` 与源码合成 `client.js`。`client.js` 是生成物，不要手改。
+- `npm run build:client` 重新生成；`node scripts/build-client.mjs --check` 检查生成物是否陈旧。构建依赖在 `devDependencies`，运行时依赖仍为 0，归档只带 `client.js`。
+- CI 使用已提交的 `client.js`，不安装依赖；改客户端后必须本地构建并提交生成物。`scripts/check.mjs` 校验 build marker、G6 固定版本、语法、双语键和 UI 规则。
+- `client.js` 与 `locale/en.json`、`locale/zh.json` 的键必须完全一致（`scripts/check.mjs:47-55`）；界面颜色只能用宿主主题变量，禁止颜色字面量（`:41`）；禁止 import 私有 Harness UI 包（`:39`）。`scripts/check.mjs` 的颜色/私有 import 检查扫描 `client.src.js`，不扫描 vendor bundle。
 
 ### package.json 是合同
 
@@ -161,7 +163,7 @@ npm run verify                         # check + test
 npm pack --dry-run --ignore-scripts    # 核对发行成员（以实际输出为准；仅 requirements/usage/verification 随包）
 ```
 
-无第三方依赖：克隆后不需要 `npm install`。安装/升级到本地 profile 只通过 DSH 插件管理执行（`README.md:67`），不要手工改 profile 或 pnpm 配置。
+运行时不带第三方依赖；只有修改 `client.src.js` 后重建时才需要 `npm install`（esbuild/G6 在 devDependencies）。安装/升级到本地 profile 只通过 DSH 插件管理执行（`README.md:67`），不要手工改 profile 或 pnpm 配置。
 
 ## 测试
 

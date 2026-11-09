@@ -30,6 +30,7 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
+    "THIRD_PARTY_NOTICES.md",
     "docs/requirements.md",
     "docs/usage.md",
     "docs/verification.md"
@@ -37,6 +38,7 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/check.mjs",
+    "build:client": "node scripts/build-client.mjs",
     "verify": "node scripts/check.mjs && node --test"
   },
   "dsh": {
@@ -55,5 +57,9 @@
         "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
+  },
+  "devDependencies": {
+    "@antv/g6": "5.1.1",
+    "esbuild": "0.28.2"
   }
 }
