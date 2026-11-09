@@ -38,7 +38,7 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 
 ## A3 Evidence
 
-- 归档：`dist/dsh-keystone-1.0.0.tgz`，25 成员，SHA-256 `82d9bf20c564358795b859d6a07f555676b2c0ca90bf6bce70cd050c9f6f260f`。
+- 归档：`dist/dsh-keystone-1.0.0.tgz`，25 成员，SHA-256 `91b9cad98025e0d1fbadf9108a1504eb63a3b4b2c6f0fef15eec3d11be5ced11`。
 - Docker：`dsh-keystone-verify:0.2.2-rc.1-desktop`，exit 0；`installWithoutExemption`/`bundleSelected`/`panelOpened`/`settingsRendered` 通过；证据 `.cache/compat/1.0.0-a3-out/`。
 - 复审：2 轮；最终 SHIP，遗留 P3 已尽量收口。
 
