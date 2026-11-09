@@ -387,7 +387,7 @@ export class SqliteStore {
         correlationId: row.correlation_id, causationId: row.causation_id, idempotencyKey: row.idempotency_key,
         schemaVersion: row.schema_version }));
     const hasMore = offset + events.length < total;
-    return { events, total, hasMore, nextOffset: hasMore ? offset + events.length : null };
+    return { events, total, offset, limit, hasMore, nextOffset: hasMore ? offset + events.length : null };
   }
 
   /** Authorization always runs on CURRENT facts, including for a replay. */

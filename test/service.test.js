@@ -223,6 +223,39 @@ test('event tool output stays bounded and omits full before/after payloads', asy
   assert.equal(rendered.result.events[0].payload.after, undefined);
 });
 
+test('insight tool projection is byte-bounded, explicit about truncation, and keeps the full timeline page', async t => {
+  const f = await fixture(t);
+  const definitions = [];
+  registerTools({ tools: { register(value) { definitions.push(value); return () => {}; } } }, f.service);
+  const coverage = Array.from({ length: 150 }, (_, index) => ({ criterionId: `c-${index}`, criterionRevision: 1,
+    scope: 'requirement', targetId: 'r', check: '中'.repeat(6000), checkTruncated: false, result: 'missing',
+    current: false, coveredBy: Array.from({ length: 20 }, (_, item) => ({ type: 'story', id: `s-${index}-${item}`,
+      title: '中'.repeat(256), status: 'active' })) }));
+  const model = { schemaVersion: 1, requirementId: 'r', requirementRevision: 1, generatedAt: 'now',
+    summary: { events: { total: 26, returned: 26, hasMore: false, nextOffset: null, offset: 0, limit: 26 } },
+    status: { evidence: { missing: 150 }, delivery: { kind: 'documents', status: 'recorded', target: '中'.repeat(65535) } },
+    graph: { nodes: Array.from({ length: 200 }, (_, index) => ({ id: `n-${index}`, type: 'story', title: `N${index}` })),
+      edges: Array.from({ length: 300 }, (_, index) => ({ id: `edge-${index}`, kind: 'depends_on',
+        from: `n-${index % 200}`, to: `n-${(index + 1) % 200}`, status: 'active' })) },
+    coverage, timeline: Array.from({ length: 26 }, (_, index) => ({ seq: index + 1, eventId: `e-${index}`,
+      type: 'requirement.updated', revision: 1, occurredAt: 'now', recordedAt: 'now', actor: { kind: 'agent' },
+      entityType: 'requirement', entityId: 'r', reason: '中'.repeat(6000) })) };
+  const text = definitions.find(item => item.name === 'keystone_query').output.render({ view: 'insight' }, { ok: true, result: model })[0].text;
+  const rendered = JSON.parse(text);
+  assert.equal(rendered.bounded, true);
+  assert.ok(Buffer.byteLength(text) <= 128 * 1024);
+  assert.equal(rendered.result.coverageTruncated, true);
+  assert.equal(rendered.result.timeline.length, 26);
+  assert.ok(rendered.result.coverage.length < 150);
+  assert.ok(Buffer.byteLength(rendered.result.coverage[0].check) <= 512);
+  assert.ok(Buffer.byteLength(rendered.result.coverage[0].coveredBy[0].title) <= 256);
+  assert.ok(Buffer.byteLength(rendered.result.status.delivery.target) <= 512);
+  assert.equal(rendered.result.coverage[0].coveredByTruncated, true);
+  const nodeIds = new Set(rendered.result.graph.nodes.map(item => item.id));
+  assert.ok(rendered.result.graph.nodesTruncated); assert.ok(rendered.result.graph.edgesTruncated);
+  assert.ok(rendered.result.graph.edges.every(edge => nodeIds.has(edge.from) && nodeIds.has(edge.to)));
+});
+
 test('Service unload drains an already-admitted asynchronous mutation before closing SQLite', async t => {
   const f = await fixture(t);
   await f.create();

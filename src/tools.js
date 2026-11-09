@@ -3,7 +3,7 @@ import { PUBLIC_ACTIONS } from './contracts.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
@@ -70,7 +70,79 @@ function toolRequest(type, args) {
   return request;
 }
 
+function clipBytes(text, maxBytes) {
+  if (text == null) return null;
+  const value = String(text);
+  if (Buffer.byteLength(value) <= maxBytes) return value;
+  let low = 0, high = value.length;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (Buffer.byteLength(value.slice(0, middle)) <= maxBytes) low = middle;
+    else high = middle - 1;
+  }
+  if (low > 0 && value.charCodeAt(low - 1) >= 0xD800 && value.charCodeAt(low - 1) <= 0xDBFF) low--;
+  return value.slice(0, low);
+}
+
 function modelText(value) {
+  if (value.ok && value.result?.graph && value.result?.summary) {
+    const model = value.result;
+    const clip = (text, max = 256) => clipBytes(text, Math.max(8, Math.floor(max * limits.scale)));
+    const build = limits => {
+      const nodes = model.graph.nodes.slice(0, limits.nodes).map(item => ({ id: item.id, type: item.type,
+        title: clip(item.title), status: item.status, version: item.version, parentId: item.parentId,
+        ownerType: item.ownerType, kind: item.kind }));
+      const ids = new Set(nodes.map(item => item.id));
+      const edges = [];
+      for (const edge of model.graph.edges) {
+        if (edges.length >= limits.edges) break;
+        if (!ids.has(edge.from) || !ids.has(edge.to)) continue;
+        edges.push({ id: edge.id, kind: edge.kind, from: edge.from, to: edge.to, status: edge.status,
+          condition: edge.condition?.stageKey ? { stageKey: clip(edge.condition.stageKey) } : null,
+          reason: clip(edge.reason), revision: edge.revision, fromType: edge.fromType, toType: edge.toType,
+          derived: edge.derived });
+      }
+      const coverage = model.coverage.slice(0, limits.coverage).map(row => ({ criterionId: row.criterionId,
+        criterionRevision: row.criterionRevision, scope: row.scope, targetId: row.targetId, storyId: row.storyId,
+        taskId: row.taskId, check: clip(row.check, 512), checkTruncated: row.checkTruncated || clip(row.check, 512) !== row.check, result: row.result,
+        current: row.current, basis: row.basis, verificationId: row.verificationId, verifiedVersion: row.verifiedVersion,
+        currentVersion: row.currentVersion, targetStatus: row.targetStatus,
+        coveredBy: row.coveredBy.slice(0, limits.coveredBy).map(item => ({ type: item.type, id: item.id, title: clip(item.title), status: item.status })),
+        coveredByTruncated: row.coveredBy.length > limits.coveredBy }));
+      const timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+        revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt,
+        actor: event.actor, entityType: event.entityType, entityId: event.entityId, reason: clip(event.reason) }));
+      const status = { ...model.status, delivery: { ...model.status.delivery,
+        target: clip(model.status.delivery?.target, 512) } };
+      const result = { ...model, status, graph: { ...model.graph, nodes, edges,
+        nodesTruncated: nodes.length < model.graph.nodes.length,
+        edgesTruncated: edges.length < model.graph.edges.length },
+        coverage, coverageTruncated: coverage.length < model.coverage.length, timeline };
+      return { result, text: JSON.stringify({ ...value, result, bounded: true,
+        note: 'insight 只返回截断的图/覆盖和当前时间线页；大量对象用 requirement、relations、trace、events 查询。' }, null, 2) };
+    };
+    let limits = { nodes: 120, edges: 240, coverage: 120, coveredBy: 20, scale: 1 };
+    let rendered = build(limits);
+    while (Buffer.byteLength(rendered.text) > 128 * 1024 && (limits.nodes > 10 || limits.edges > 20 || limits.coverage > 10 || limits.coveredBy > 1)) {
+      limits = { ...limits, nodes: Math.max(10, Math.floor(limits.nodes / 2)), edges: Math.max(20, Math.floor(limits.edges / 2)),
+        coverage: Math.max(10, Math.floor(limits.coverage / 2)), coveredBy: Math.max(1, Math.floor(limits.coveredBy / 2)) };
+      rendered = build(limits);
+    }
+    while (Buffer.byteLength(rendered.text) > 128 * 1024 && limits.scale > 0.0625) {
+      limits = { ...limits, scale: limits.scale / 2 };
+      rendered = build(limits);
+    }
+    if (Buffer.byteLength(rendered.text) > 128 * 1024) {
+      const minimal = { ...model, status: { ...model.status, delivery: { ...model.status.delivery,
+        target: clipBytes(model.status.delivery?.target, 256) } }, graph: { ...model.graph, nodes: [], edges: [],
+        nodesTruncated: true, edgesTruncated: true }, coverage: [], coverageTruncated: true,
+        timeline: model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+          occurredAt: event.occurredAt })) };
+      rendered = { result: minimal, text: JSON.stringify({ ...value, result: minimal, bounded: true,
+        note: 'insight 超出投影上限，已降级为摘要、空图/覆盖和精简时间线；用 requirement、relations、trace、events 查询详情。' }, null, 2) };
+    }
+    return rendered.text;
+  }
   if (value.ok && Array.isArray(value.result?.relations)) {
     const page = value.result;
     const short = (text, max = 256) => text == null ? null : String(text).slice(0, max);
