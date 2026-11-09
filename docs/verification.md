@@ -1,6 +1,6 @@
 # Keystone 验证记录
 
-本文先记录未发布的 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
 
 ## Phase A1 事件日志（未发布）
 
@@ -15,6 +15,24 @@
 | 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
 | Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
 | 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
+
+## Phase A2 验收项身份（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | Phase A1 + schema 4 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **273 项通过，0 失败/取消/跳过** |
+| 验收项 | requirement/story/task 的 acceptance/qualityChecks 生成稳定 `criterionId`、`revision`、`position`；文本数组仍是编辑投影 |
+| 改名 | `acceptanceIds`/`qualityCheckIds` 可保留 id 并递增 revision；纯文本改名会移除旧项并新建 |
+| 验证 | `record_verification` 支持 `criterionId`；文本歧义时要求显式 id；`trace` 与完成判定按 id + revision，且必须匹配当前 targetVersion |
+| StageRun | 阶段记录带 `definitionKey`/`templateId`/`templateVersion`/`checkDefinitions` |
+| 迁移 | schema 3 聚合在打开时从文本回填 criteria、StageRun 元数据，user_version 4；重复文本不阻塞迁移；schema 1 导入也会回填 criteria |
+| 迁移证据 | 迁移/导入时，旧文本验证关联到文本匹配的第一个 active criterion（重复文本时也是第一个），因此旧失败可被该 criterion 的新 passed 证据取代；要区分重复项必须显式 criterionId |
+| 升级摩擦 | A1 中重复文本且已被接受的 task/story 迁移后可能缺第二个 criterion 的当前证据；完成判定会 fail closed，按 `criterionId` 补记后如需报告则 reopen/report |
+| 受测归档 | `.cache/compat/1.0.0-a2-bundle/keystone.tgz`，24 成员；SHA-256 见 `1.0.0-a2-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md` |
+| 精确 desktop Docker 门禁 | 同源镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`；离线安装无 exemption，面板/设置渲染，exit 0 |
+| Docker 证据 | `.cache/compat/1.0.0-a2-out/result.json`、`manifest.json`、`bundle.sha256`、截图 |
+| 未覆盖 | 覆盖关系（A3）、Insight UI（B）、真实模型端到端 |
 
 ## 1.0.0 工程方法验证（2026-11-06）
 
@@ -132,7 +150,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 265 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 273 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

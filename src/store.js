@@ -5,8 +5,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import { ensure, KeystoneError } from './errors.js';
 import { LIMITS } from './contracts.js';
 import { EVENT_SCHEMA_VERSION, LEGACY_EVENT_SCHEMA_VERSION, eventPayload, eventType } from './events.js';
+import { normalizeAggregateCriteria, normalizeAggregateVerifications, normalizeStageMetadata } from './criteria.js';
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts',
   artifact: 'artifacts', verification: 'verifications', report: 'reports', checkpoint: 'checkpoints',
   issue: 'issues', decision: 'decisions', workspace: 'workspaces', integration: 'integrations' };
@@ -46,6 +47,18 @@ export function checkRequirement(row) {
       'STORAGE_CORRUPT', 'Stored entity identities are invalid.', { requirementId: row.id, collection: key });
     if (entityStates[key]) ensure(r[key].every(e => entityStates[key].includes(e.status)),
       'STORAGE_CORRUPT', 'Stored entity has an unknown state.', { requirementId: row.id, collection: key });
+  }
+  if (r.criteria !== undefined) {
+    ensure(Array.isArray(r.criteria), 'STORAGE_CORRUPT', 'Stored criteria are not an array.', { requirementId: row.id });
+    const owners = new Set([`requirement:${r.id}`, ...r.stories.map(story => `story:${story.id}`), ...r.tasks.map(task => `task:${task.id}`)]);
+    ensure(new Set(r.criteria.map(criterion => criterion?.id)).size === r.criteria.length
+      && r.criteria.every(criterion => typeof criterion.id === 'string' && ['active', 'removed'].includes(criterion.status)
+        && ['requirement', 'story', 'task'].includes(criterion.ownerType) && typeof criterion.ownerId === 'string'
+        && owners.has(`${criterion.ownerType}:${criterion.ownerId}`)
+        && ['acceptance', 'qualityChecks'].includes(criterion.kind) && typeof criterion.text === 'string'
+        && Number.isSafeInteger(criterion.revision) && criterion.revision >= 1
+        && Number.isSafeInteger(criterion.position) && criterion.position >= 0),
+    'STORAGE_CORRUPT', 'Stored criteria are invalid.', { requirementId: row.id });
   }
   return r;
 }
@@ -137,6 +150,22 @@ export class SqliteStore {
       }
       this.db.exec(`CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;
         CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;`);
+      if (version < 4) {
+        this.db.exec('BEGIN IMMEDIATE;');
+        try {
+          const update = this.db.prepare('UPDATE requirements SET data = ? WHERE id = ? AND revision = ?');
+          for (const row of this.db.prepare('SELECT id, revision, data FROM requirements ORDER BY id').iterate()) {
+            const requirement = parse(row.data, 'requirement');
+            const criteriaChanged = normalizeAggregateCriteria(requirement);
+            const verificationChanged = normalizeAggregateVerifications(requirement);
+            if (normalizeStageMetadata(requirement) || criteriaChanged || verificationChanged) update.run(JSON.stringify(requirement), row.id, row.revision);
+          }
+          this.db.exec('PRAGMA user_version = 4; COMMIT;');
+        } catch (cause) {
+          try { this.db.exec('ROLLBACK'); } catch { /* Preserve the migration failure. */ }
+          throw cause;
+        }
+      }
       this.db.exec('PRAGMA journal_mode = WAL;');
     } catch (cause) {
       try { this.db?.close(); } catch { /* The original failure remains authoritative. */ }
@@ -259,6 +288,9 @@ export class SqliteStore {
           relocate(artifact, 'uri');
           relocate(artifact, 'outputUri');
         }
+        if (normalizeAggregateCriteria(requirement)) changed = true;
+        if (normalizeAggregateVerifications(requirement)) changed = true;
+        if (normalizeStageMetadata(requirement)) changed = true;
         put.run(row.id, row.revision, changed ? JSON.stringify(requirement) : row.data, row.updated_at);
         this.bindProject(row.id, { workspaceRoot: sourceRoot, projectsRoot });
       }

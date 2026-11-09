@@ -27,7 +27,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [index.js](../index.js) | 导出 `Config`、`inject` 与 `apply`；注册 `keystone` 命令、四个工具与 prompt 片段；卸载时反序 dispose 并关闭服务。 |
 | [src/service.js](../src/service.js) | `KeystoneService`：会话到工程入口的解析（`entryFor`）、actor 与权限（`assertRoot`/`isRootAgent`/`assertChildWrite`）、写入编排（`mutate`）、revision 等待（`wait`）、`command`。 |
 | [src/engine.js](../src/engine.js) | 业务事务内核：阶段、任务、尝试、成果、验证、汇报、检查点、问题、决定、工作区与集成的状态与准入规则；`mutate` 保持同步，便于在单个事务内完成。 |
-| [src/store.js](../src/store.js) | `SqliteStore`：schema 3 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
+| [src/criteria.js](../src/criteria.js) | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
+| [src/store.js](../src/store.js) | `SqliteStore`：schema 4 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
 | [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：`spawn` 派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
 | [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
@@ -37,12 +38,12 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/errors.js](../src/errors.js) | `KeystoneError`（确定性拒绝，带 `code` 与 `details`）与 `ensure`。 |
 | [client.js](../client.js) | 浏览器端工作台：工程目录、概览/工作/交付/记录四个页签、看板与弹窗、设置页、消息表。仓库内没有生成脚本，直接维护。 |
 
-阶段合同由模板数据与内核共同执行：`requiredArtifacts` 声明该阶段汇报必须引用的成果类型（`scope-brief`、`design`、`test-report`、`delivery-record`），`checks` 声明必须逐项通过的合同检查。`assertStageExit` 在推进时核对合同成果、当前验证与阻塞问题；合同检查按验收条件处理，`not_applicable` 不满足检查，整段不适用只能通过 `skip_stage` 留下 N/A 汇报。实施阶段不额外要求阶段文档，改由已验收任务及其当前提交成果承担。自定义模板的每个 requirement 作用域阶段也必须至少声明一项成果或检查，内置 id 始终解析为内置 v2 合同。默认模板的合同由 `scripts/check.mjs` 断言，防止被静默清空；`report_stage` 在保存汇报时就拒绝缺少合同成果的产物清单，不等到推进。每条验证记录带 `basis`（来源），内核保存并展示它，但不把它当作独立核实；`user_acceptance` 只接受真实用户命令。需求基线变更时，`update_requirement` 把已有进展的 Story 作为候选集默认失效；`unaffected` 逐条记录豁免理由，依赖已失效 Story 或任务的对象不能豁免。查询的 `trace` 视图按验收文本汇总每条条件的当前验证结果、来源和是否失效，支持 `offset`/`limit` 与分桶 summary，用于看“哪些验收条件仍缺有效证据”；它是只读投影，不是新的状态，也不是稳定 ID 追踪。发布交付只登记外部事实：`release-record` 属于最终交付阶段并出现在其当前汇报，且存在 requirement 上 `Release <target>` 且 `passed` 的 `external_record` 验证；不建模部署或回滚。
+阶段合同由模板数据与内核共同执行：`requiredArtifacts` 声明该阶段汇报必须引用的成果类型（`scope-brief`、`design`、`test-report`、`delivery-record`），`checks` 声明必须逐项通过的合同检查。`assertStageExit` 在推进时核对合同成果、当前验证与阻塞问题；合同检查按验收条件处理，`not_applicable` 不满足检查，整段不适用只能通过 `skip_stage` 留下 N/A 汇报。实施阶段不额外要求阶段文档，改由已验收任务及其当前提交成果承担。自定义模板的每个 requirement 作用域阶段也必须至少声明一项成果或检查，内置 id 始终解析为内置 v2 合同。默认模板的合同由 `scripts/check.mjs` 断言，防止被静默清空；`report_stage` 在保存汇报时就拒绝缺少合同成果的产物清单，不等到推进。每条验证记录带 `basis`（来源），内核保存并展示它，但不把它当作独立核实；`user_acceptance` 只接受真实用户命令。需求基线变更时，`update_requirement` 把已有进展的 Story 作为候选集默认失效；`unaffected` 逐条记录豁免理由，依赖已失效 Story 或任务的对象不能豁免。查询的 `trace` 视图按 `criterionId` + `criterionRevision` 汇总每条条件的当前验证结果、来源和是否失效，支持 `offset`/`limit` 与分桶 summary；文本只作展示。阶段与集成检查仍按阶段合同文本匹配，因为它们不是 requirement/story/task 的验收项。发布交付只登记外部事实：`release-record` 属于最终交付阶段并出现在其当前汇报，且存在 requirement 上 `Release <target>` 且 `passed` 的 `external_record` 验证；不建模部署或回滚。
 
 ## 四、数据布局
 
 - 默认根目录 `<DSH_HOME>/keystone`；未设置 `DSH_HOME` 时 `~/.dsh/keystone`（[src/config.js](../src/config.js)）。
-- 统一数据库 `keystone.sqlite`（schema 3）保存全部工程事实、领域事件、历史、回执与可信目录关联。
+- 统一数据库 `keystone.sqlite`（schema 4）保存全部工程事实、领域事件、历史、回执、可信目录关联与验收项。
 - 每个工程使用 `requirementId` 作为稳定 ID，文件目录为 `projects/<工程ID>`，原生执行全文写在该目录的 `outputs`。
 - 工程信息中分别显示工程 ID、执行工作目录、工程数据目录与统一数据库。**工作目录用于代码/Git/原生执行，不决定数据存储位置**；设置中的 HOME 路径为只读。
 - 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）保留原样，只能通过「检查旧数据」查看快照再显式导入；导入是快照副本，不是持续合并。源有受管执行、指纹已变化或目标 ID/请求冲突时整批拒绝。
@@ -59,6 +60,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 6. 保存回执，`COMMIT`；任何异常回滚。
 
 事件日志与 history 同事务写入；事件是后续洞察投影的事实来源，history 保留为迁移期审计投影。
+
+验收项（Criterion）保存在聚合的 `criteria` 中，归属 requirement/story/task，带独立 id、revision 和 active/removed 状态。文本数组是编辑投影；改名时由 `acceptanceIds`/`qualityCheckIds` 保留 id 并递增 revision。验证与 `trace` 使用 criterion id + revision，不再按文本匹配。阶段记录同时保存 `definitionKey`/`templateVersion`/`checkDefinitions`，区分 StageDefinition 与一次 StageRun。
 
 限制：请求 1 MiB、单段文本 64 KiB、聚合体总量 16 MiB、上下文 1 MiB、内联输出 32 KiB（[src/contracts.js](../src/contracts.js)）。因此 Agent 的正确用法是：先读当前 `revision`，写入时带 `expectedRevision` 与唯一 `requestId`；结果不明或重试沿用同一意图标识。
 

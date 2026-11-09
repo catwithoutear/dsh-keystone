@@ -32,7 +32,8 @@ CHANGELOG.md          版本记录
 | `index.js` | `inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`；注册 `keystone` 命令、四个工具与 system prompt 片段（order 76）。 |
 | `src/service.js` | `KeystoneService`：会话→工程入口解析、actor 与权限、写入编排、revision 等待、`command`。 |
 | `src/engine.js` | 业务事务内核：阶段/任务/验收/交付状态机与准入规则，同步 mutate。 |
-| `src/store.js` | `SqliteStore`：schema 3 统一数据库、CAS、回执、历史与领域事件。 |
+| `src/criteria.js` | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
+| `src/store.js` | `SqliteStore`：schema 4 统一数据库、CAS、回执、历史、领域事件与验收项迁移。 |
 | `src/storage.js` | `ProjectStorage`：HOME 根、`projects/<id>`、原生输出、0.1.1 旧库显式导入。 |
 | `src/runtime.js` | `KeystoneRuntime`：spawn 派发、停止请求、真实核对、冷恢复。 |
 | `src/git.js` | 工作区识别、绑定、集成入队与真实祖先核对。 |
@@ -63,6 +64,14 @@ CHANGELOG.md          版本记录
 - `query view=events` 分页读取事件；工具投影只返回摘要，不把 before/after 实体带进上下文。
 - 事件类型由 `src/events.js` 映射；A1 暂按命令映射，后续切片细化为 criterion/relation 事件。
 
+### 验收项有稳定身份
+
+- `r.criteria` 保存 requirement/story/task 的 acceptance 与 qualityChecks；每项有 `id`、`kind`、`text`、`revision`、`status`、`position`。
+- 文本数组仍是 API/UI 的编辑形态；`acceptanceIds`/`qualityCheckIds` 可选，用于改名时保留身份。没有 ID 的文本变更会移除旧项并新建，旧证据因此失效。
+- `record_verification` 可在 requirement/story/task 上带 `criterionId`，也可按当前文本解析；验证保存 `criterionId` 与 `criterionRevision`。
+- `query view=trace` 输出 `criterionId`/`criterionRevision`，完成判定要求精确 revision 的 passed 验证。
+- 阶段记录带 `definitionKey`、`templateId`、`templateVersion`、`checkDefinitions`；StageRun 的 `id` 仍是执行身份。
+
 ### 证据来源是登记事实
 
 - `record_verification` 必填 `basis`（`agent_report`/`tool_run`/`ci_run`/`review`/`user_acceptance`/`external_record`，`src/contracts.js:16`）。内核只记录与展示，不核实内容真假。
@@ -70,7 +79,7 @@ CHANGELOG.md          版本记录
 - `review_task` 自动追加的验证来源是 `review`，不接受调用方自报。
 - `tool_run`/`ci_run`/`external_record` 的 `evidence` 不能为空；`agent_report` 也保留证据文本，但内核不核实真假。
 - `delivery.kind = 'release'` 只登记外部事实：`release-record` 必须属于最终交付阶段并出现在其当前汇报；必须有 requirement 上 `check` 恰好为 `Release <target>`、结果为 `passed` 的 `external_record` 验证。不建模部署、环境或回滚。
-- `query view=trace` 是验收条件覆盖的只读投影，支持 `offset`/`limit` 与分桶 summary；`current` 排除已取消对象，仍按 `check` 文本匹配，不是稳定 ID 追踪。
+- `query view=trace` 是验收条件覆盖的只读投影，支持 `offset`/`limit` 与分桶 summary；`current` 排除已取消对象；A2 起按 `criterionId` + `criterionRevision` 追踪，文本只作展示。
 
 ### 需求基线变更默认失效
 
@@ -87,7 +96,7 @@ CHANGELOG.md          版本记录
 
 ### 存储与数据边界
 
-- 默认根 `<DSH_HOME>/keystone`，未设置 `DSH_HOME` 时 `~/.dsh/keystone`（`src/config.js:7-9`）。统一数据库 `keystone.sqlite`（schema 3，`src/store.js:9`），每工程目录 `projects/<requirementId>`，原生输出在该目录的 `outputs`。
+- 默认根 `<DSH_HOME>/keystone`，未设置 `DSH_HOME` 时 `~/.dsh/keystone`（`src/config.js:7-9`）。统一数据库 `keystone.sqlite`（schema 4，`src/store.js:10`），每工程目录 `projects/<requirementId>`，原生输出在该目录的 `outputs`。
 - 工程 ID 是稳定的 `requirementId`；执行工作目录用于代码/Git/原生执行，**不**决定数据存储位置（`README.md:46`）。
 - 0.1.1 的 `<工作目录>/.keystone/keystone.sqlite`（schema 1）只做**显式、非破坏**导入：`src/storage.js:105-128` 只接受 schema 1，源有受管执行、指纹变化或目标冲突时整批拒绝（`README.md:48`）。导入是快照，不合并后续旧版写入。
 
@@ -122,8 +131,8 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 
 ### 验证与证据纪律
 
-- `node scripts/check.mjs`：14 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 265 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node scripts/check.mjs`：15 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
+- `node --test test/*.js`：当前 273 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 
@@ -140,7 +149,7 @@ npm pack --dry-run --ignore-scripts    # 核对发行成员（以实际输出为
 
 ## 测试
 
-`test/*.test.js` 覆盖：`core`（状态机与准入）、`contracts`、`store`（CAS/回执/history）、`storage`（HOME、旧库导入）、`runtime`（派发/停止/冷恢复）、`service`（入口解析与权限）、`git`（工作区与集成核对）、`project-routing`、`client-data`（客户端数据投影）。`test/events.test.js` 覆盖事件类型映射；`test/host-fixtures.js` 提供宿主夹具（假 `agents`/`subagents`/`workingDirectory`，含 `drainChildren` 缺失与 spawn 不可用两种形态）。桌面/浏览器行为、真实模型质量与视觉布局不在测试覆盖内。
+`test/*.test.js` 覆盖：`core`（状态机与准入）、`contracts`、`store`（CAS/回执/history）、`storage`（HOME、旧库导入）、`runtime`（派发/停止/冷恢复）、`service`（入口解析与权限）、`git`（工作区与集成核对）、`project-routing`、`client-data`（客户端数据投影）。`test/events.test.js` 覆盖事件类型映射；`src/criteria.js` 的行为由 core/store 测试覆盖；`test/host-fixtures.js` 提供宿主夹具（假 `agents`/`subagents`/`workingDirectory`，含 `drainChildren` 缺失与 spawn 不可用两种形态）。桌面/浏览器行为、真实模型质量与视觉布局不在测试覆盖内。
 
 ## 文档、变更记录与发版职责
 

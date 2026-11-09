@@ -13,6 +13,12 @@ there is no npm publication.
   as the aggregate update. `keystone_query view=events` pages through events; the
   tool projection returns summaries instead of full before/after entities. The
   legacy `history` table remains as a migration-period audit projection.
+- Schema 4 gives requirement/story/task acceptance and quality checks stable
+  criterion identities with revisions, links verification to criterion id +
+  revision, and moves `trace` off text matching. Stage records carry
+  definition/template/check metadata. Schema 3 aggregates backfill criteria on
+  open; text arrays remain the editing projection, with optional id arrays for
+  identity-preserving renames.
 
 ## [1.0.0] - 2026-11-06
 
