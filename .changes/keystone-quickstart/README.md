@@ -10,7 +10,7 @@ description: "一句话启动工程：原始需求分析、工程草案确认与
 
 - Task: `keystone-quickstart`
 - Source: 老杨要求让用户用一句话从原始需求启动工程，简化新建工程页面；先设计，不改代码。
-- Status: **design draft only**。没有修改 `src/`、`client.src.js`、schema、命令或测试。
+- Status: **implementation candidate**。0.6.0 本地构建；代码已改，Docker 门禁通过；待独立复审/合并。
 
 ## Confirmed Decisions
 
@@ -24,9 +24,19 @@ description: "一句话启动工程：原始需求分析、工程草案确认与
 
 ## Current Phase
 
-- Phase: implementation (contract/engine complete)
-- Owner: lead
-- Next checkpoint: quickstart 会话启动与页面 launcher
+- Phase: implementation candidate; contract/engine/UI implemented.
+- Owner: lead.
+- Next checkpoint: merge and independent review; quickstart draft-in-session flow still needs a real model session test.
+
+## Evidence
+
+- Atomic create: `create_requirement` optional `initialStories`; duplicate/unknown/cycle rollback tested.
+- Host quickstart: `sessionController.create` + `prompt` in current workspace; only real user source.
+- Client: new-project entry opens quickstart dialog; manual full-form fallback; no embedded model.
+- Tests: 285/285; `check.mjs`; `build-client --check`.
+- Isolated desktop: 0.6.0 install/render, quickstart dialog screenshot `.cache/compat/0.6.0-out/keystone-quickstart.png`.
+- Local archive: `dist/dsh-keystone-0.6.0.tgz`, SHA-256 `b42c8fc69967388ca1c0c37b439b4a6eb755b34462ca66a9e5821f7ff63c4413`.
+- Desktop live activation attempt returned `HMR transactions cannot be nested`; restart the desktop app to load 0.6.0. Do not claim the running desktop session is already 0.6.0.
 
 ## Artifact Index
 

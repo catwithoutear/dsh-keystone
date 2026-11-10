@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { SqliteStore } from './store.js';
 import { ProjectStorage } from './storage.js';
 import { configValue, defaultStorageRoot } from './config.js';
@@ -269,7 +270,7 @@ export class KeystoneService {
       ensure(!signal?.aborted, 'CANCELLED', '操作已取消。');
       actor = { kind: source, sessionId: agent.id, ...(source === 'user' && commandId ? { commandId } : {}) };
       const { type = payload.view ? 'query' : 'mutate', ...request } = payload;
-      ensure(['query', 'mutate', 'run', 'storage'].includes(type), 'INVALID_INPUT', '未知请求类型。');
+      ensure(['query', 'mutate', 'run', 'storage', 'quickstart'].includes(type), 'INVALID_INPUT', '未知请求类型。');
       if (type === 'query' && !this.children.has(agent.id)) validateQuery(request);
       if (type === 'run') validateRunRequest(request);
       if (type === 'mutate') {
@@ -285,6 +286,16 @@ export class KeystoneService {
             return this.response(receipt, this.entry(project.workspaceRoot), actor, null, request);
           }
         }
+      }
+      if (type === 'quickstart') {
+        ensure(source === 'user', 'USER_ONLY', '只有真实用户可以从新建页启动 quickstart 会话。');
+        ensure(Object.keys(request).every(key => ['raw', 'workspace'].includes(key)), 'INVALID_INPUT', 'quickstart 只接受 raw 和 workspace。');
+        ensure(typeof request.raw === 'string' && request.raw.trim().length > 0
+          && Buffer.byteLength(request.raw) <= LIMITS.textBytes, 'INVALID_INPUT', 'quickstart 需要一段有界原始需求。');
+        ensure(request.workspace === undefined || typeof request.workspace === 'string', 'INVALID_INPUT', 'quickstart workspace 必须是路径。');
+        this.assertRoot(agent);
+        const result = await this.quickstart(agent, request);
+        return result;
       }
       if (type === 'storage') {
         ensure(Object.keys(request).every(key => ['action', 'expectedFingerprint'].includes(key))
@@ -338,6 +349,34 @@ export class KeystoneService {
     } catch (cause) {
       return { ...publicError(cause), ...(entry ? { projectRoot: entry.root } : {}) };
     }
+  }
+
+  async quickstart(agent, request) {
+    const controller = this.ctx.get('sessionController');
+    ensure(controller && typeof controller.create === 'function' && typeof controller.prompt === 'function',
+      'QUICKSTART_UNAVAILABLE', '宿主没有提供会话控制器，无法启动 quickstart 会话。');
+    const current = await canonicalDirectory(this.ctx.workingDirectory.get(agent.session));
+    const workspace = request.workspace ? await canonicalDirectory(request.workspace) : current;
+    ensure(workspace === current, 'WORKSPACE_MISMATCH', 'quickstart 必须在当前主会话的工作区启动。');
+    const created = await controller.create({ cwd: workspace });
+    const sessionId = String(created?.sessionId ?? '');
+    ensure(sessionId, 'QUICKSTART_FAILED', '宿主没有返回新会话身份。');
+    const raw = request.raw.trim();
+    const prompt = [
+      '你正在执行 DSH Keystone 的 quickstart：从用户的原始需求生成工程草案，等待确认后再创建。',
+      '不要先写工程。先读取当前工作区与 Keystone 合同，给出可读的工程草案。',
+      '草案至少包含：标题、目标、范围、非目标、验收条件、质量检查、建议 Story（最多 10 个）、假设与未决问题。',
+      '默认确认策略是 selected_stages，checkpoints 为 design 与 delivery；交付目标必须让用户确认，不能静默编造。',
+      '不要创建 Task；不要生成 user_acceptance、checkpoint 决定或交付结论。',
+      '用户确认后，调用 keystone_mutate create_requirement，使用 initialStories 原子创建选中的 Story。',
+      '需要合同细节时先查 keystone_query view=contract action=create_requirement。',
+      '',
+      '用户的原始需求：',
+      raw,
+    ].join('\n');
+    await controller.prompt({ requestId: randomUUID(), sessionId, mode: 'queue',
+      content: [{ type: 'text', text: prompt }] }, new AbortController().signal);
+    return { ok: true, result: { sessionId, workspace }, capabilities: { projectOpen: false } };
   }
 
   async command(invocation) {
