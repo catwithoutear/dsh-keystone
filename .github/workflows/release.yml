@@ -48,8 +48,12 @@ jobs:
           tgz="$(tail -n 1 /tmp/pack.log)"
           test -f "dist/$tgz"
           (cd dist && sha256sum "$tgz" > SHA256SUMS)
-          tar -tzf "dist/$tgz" | wc -l > dist/MEMBERS.txt
-          printf '%s\n' "archive=dist/$tgz" "sha256=$(cut -d' ' -f1 dist/SHA256SUMS)" "members=$(cat dist/MEMBERS.txt)"
+          tar -tzf "dist/$tgz" > dist/MEMBERS.txt
+          test -s dist/MEMBERS.txt
+          grep -qx 'package/package.json' dist/MEMBERS.txt
+          members="$(wc -l < dist/MEMBERS.txt)"
+          test "$members" -gt 1
+          printf '%s\n' "archive=dist/$tgz" "sha256=$(cut -d' ' -f1 dist/SHA256SUMS)" "members=$members"
 
       - name: Create draft GitHub release
         shell: bash

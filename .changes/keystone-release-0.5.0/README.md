@@ -34,3 +34,8 @@ description: "dsh-keystone 0.5.0 发行验证：隔离 profile 安装、归档�
 - Release asset SHA-256: `150e3a837e333c391031a111c852b6684ad46c33a54dbb5e7cb3edd55918a593` (CI build; local candidate was `04cc54101600a01e44cff9ae6125dc9071fde33b53b6359f2f0e99b2212f0ef9`)
 - Draft release: GitHub `v0.5.0`, marked pre-release; not published pending human review
 - Do not publish a formal 1.0; 0.5.0 remains pre-1.0.
+
+## Follow-up
+
+- The 0.5.0 draft asset `MEMBERS.txt` was corrected manually to the full 28-member list.
+- `.github/workflows/release.yml` now writes the full `tar -tzf` member list instead of a count, asserts `package/package.json` is present, and records the count in the workflow log. The tag and existing 0.5.0 archive are unchanged; the fix applies to the next release.
