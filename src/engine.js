@@ -4,6 +4,7 @@ import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
 import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
 import { buildInsight } from './insight.js';
+import { buildFlow } from './analytics.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
@@ -422,7 +423,10 @@ export class KeystoneEngine {
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
-    else if (view === 'insight') {
+    else if (view === 'flow') {
+      const requirement = this.store.get(requirementId);
+      result = buildFlow({ requirement, events: this.store.events(requirementId, { offset: 0, limit: 100000 }) });
+    } else if (view === 'insight') {
       const requirement = this.store.get(requirementId);
       const events = this.store.events(requirementId, { offset, limit });
       result = buildInsight({ requirement, events, trace: this.trace(requirement, { offset: 0, limit: 100000 }),
@@ -889,6 +893,22 @@ export class KeystoneEngine {
     if (task) ensure(task.stageId === s.id && task.status !== 'cancelled' && !task.needsReassessment, 'STAGE_BLOCKED', 'Artifact task is cancelled, stale or belongs to another activity.');
     const previous = data.supersedes ? entity(r, 'artifact', data.supersedes) : null;
     if (previous) ensure(previous.stageId === s.id && previous.taskId === data.taskId && currentArtifact(r, previous), 'INVALID_INPUT', 'Superseded artifact must be the current version of the same owner.');
+    const designKind = ['design', 'design-render'].includes(data.kind);
+    const designFields = data.designFormat || data.designSource || data.designRenderOf;
+    if (designFields || data.kind === 'design-render') {
+      ensure(designKind, 'INVALID_INPUT', 'Design metadata is only for design or design-render artifacts.');
+      ensure(data.designFormat, 'INVALID_INPUT', 'A design artifact needs a format.');
+      if (data.kind === 'design') {
+        ensure(!data.designRenderOf, 'INVALID_INPUT', 'A design source cannot name a render source.');
+        ensure(data.designSource?.trim() || data.content?.trim(), 'INVALID_INPUT', 'A design source needs source text.');
+      } else {
+        ensure(!data.designSource, 'INVALID_INPUT', 'A design render cannot carry source text.');
+        ensure(data.designRenderOf, 'INVALID_INPUT', 'A design render needs its source artifact.');
+        const source = entity(r, 'artifact', data.designRenderOf);
+        ensure(source.stageId === s.id && source.taskId === data.taskId && currentArtifact(r, source)
+          && source.kind === 'design', 'INVALID_INPUT', 'Design render must reference the current design source of the same owner.');
+      }
+    }
     const producingAttempt = task ? taskAttempts(r, task).findLast(activeAttempt) : null;
     const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version: (previous?.version ?? 0) + 1,
       taskVersion: task?.version ?? null, attemptOrdinal: task?.attemptIds.length ?? null,
@@ -903,6 +923,15 @@ export class KeystoneEngine {
       }
     }
     touchContent(s);
+    return outcome(r, artifact, 'artifact');
+  }
+
+  review_design(r, data, actor) {
+    const artifact = entity(r, 'artifact', data.artifactId);
+    ensure(['design', 'design-render'].includes(artifact.kind) && currentArtifact(r, artifact), 'INVALID_INPUT', 'Only a current design artifact can be reviewed.');
+    const review = { decision: data.decision, notes: data.notes, author: structuredClone(actor), createdAt: now() };
+    artifact.designReviews = [...(artifact.designReviews ?? []), review];
+    artifact.designReview = review;
     return outcome(r, artifact, 'artifact');
   }
 

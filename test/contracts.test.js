@@ -127,6 +127,8 @@ test('custom templates reject duplicates, dangling prerequisites and cycles', ()
 test('relation actions and relation query filters are accepted', () => {
   validateExecute({ ...base(), action: 'add_relation', data: { kind: 'implements', fromType: 'story', fromId: 's',
     toType: 'criterion', toId: 'c', reason: 'Covers the requirement criterion' } });
+  validateExecute({ ...base(), action: 'register_artifact', data: { stageId: 's', kind: 'design', title: 'Design', uri: 'file:///d.mmd', designFormat: 'mermaid', designSource: 'flowchart LR' } });
+  validateExecute({ ...base(), action: 'review_design', data: { artifactId: 'a', decision: 'approved', notes: 'Reviewed' } });
   validateExecute({ ...base(), action: 'remove_relation', data: { relationId: 'relation-1', reason: 'Coverage moved' } });
   validateQuery({ view: 'relations', requirementId: 'req', kind: 'implements', fromType: 'story', toType: 'criterion' });
   validateQuery({ view: 'relations', requirementId: 'req', kind: 'depends_on' });

@@ -16,6 +16,7 @@ const TYPES = Object.freeze({
   skip_stage: 'stage.skipped',
   reopen_stage: 'stage.reopened',
   register_artifact: 'artifact.registered',
+  review_design: 'design.reviewed',
   record_verification: 'verification.recorded',
   submit_task: 'task.submitted',
   review_task: 'task.reviewed',

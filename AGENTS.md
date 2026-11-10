@@ -33,6 +33,7 @@ CHANGELOG.md          版本记录
 | `index.js` | `inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`；注册 `keystone` 命令、四个工具与 system prompt 片段（order 76）。 |
 | `src/service.js` | `KeystoneService`：会话→工程入口解析、actor 与权限、写入编排、revision 等待、`command`。 |
 | `src/engine.js` | 业务事务内核：阶段/任务/验收/交付状态机与准入规则，同步 mutate。 |
+| `src/analytics.js` | 只读 Flow 投影（按天剩余工作/状态与活动轨道）。 |
 | `src/insight.js` | 只读 insight view model（summary/status/graph/coverage/timeline）。 |
 | `src/relations.js` | 语义关系、依赖迁移、覆盖关系与关系查询支持。 |
 | `src/criteria.js` | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
@@ -67,6 +68,12 @@ CHANGELOG.md          版本记录
 - `history` 在迁移期保留为审计投影；新视图应读 `events`，不要继续把 before/after 当领域事件。
 - `query view=events` 分页读取事件；工具投影只返回摘要，不把 before/after 实体带进上下文。
 - 事件类型由 `src/events.js` 映射；A1 按命令映射；A3 已为 relation 增加 added/removed 事件，criterion 仍按命令映射。
+
+### 设计与流动分析
+
+- 设计成果用 `design`/`design-render` artifact 表达：源文件带 `designFormat`/`designSource`，渲染成品带 `designRenderOf`；`review_design` 只追加评审，C4/UML/BPMN/Mermaid 作为格式登记，不在客户端实时渲染。
+- `query view=flow` 从事件推导按天状态、剩余 Story/Task 和活动轨道；它是只读近似投影，不替代历史事件。
+- 对象级 ACL 与外部同步尚未实现，需要明确的身份/权限与同步协议后再设计。
 
 ### Insight 是只读投影
 
@@ -149,8 +156,8 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 
 ### 验证与证据纪律
 
-- `node scripts/check.mjs`：17 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 280 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node scripts/check.mjs`：18 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
+- `node --test test/*.js`：当前 282 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 

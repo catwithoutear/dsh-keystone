@@ -13,6 +13,11 @@ there is no npm publication.
   as the aggregate update. `keystone_query view=events` pages through events; the
   tool projection returns summaries instead of full before/after entities. The
   legacy `history` table remains as a migration-period audit projection.
+- Phase C adds a Delivery > Design artifact center for design sources and
+  pre-rendered outputs, with formats (Mermaid/PlantUML/C4/UML/BPMN/SVG/PNG),
+  render-of links, and append-only design review. Phase D adds a read-only
+  `view=flow` projection and Insight > Flow for daily remaining work/status and
+  active tracks. Object-level ACL and external sync remain undecided.
 - Phase B adds an Insight top-level tab with Dependencies, Traceability, and
   Timeline subviews. Dependencies render through a pinned AntV G6 bundle with
   an edge-table fallback; traceability shows criteria coverage and evidence;

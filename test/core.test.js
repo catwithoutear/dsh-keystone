@@ -5,6 +5,7 @@ import { KeystoneEngine } from '../src/engine.js';
 import { KeystoneError } from '../src/errors.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate } from '../src/templates.js';
 import { normalizeAggregateVerifications } from '../src/criteria.js';
+import { buildFlow } from '../src/analytics.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -450,6 +451,25 @@ test('legacy text verification links to criteria so newer passed evidence supers
   f.finish('implementation', story.id); f.finish('validation', story.id, [proof.id]);
   f.run('complete_story', { storyId: story.id, summary: 'Superseded legacy failure' });
   assert.equal(f.r().stories.find(item => item.id === story.id).status, 'completed');
+});
+
+test('design artifacts keep source, pre-render and review identity', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const stage = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: stage.id });
+  const source = f.run('register_artifact', { stageId: stage.id, kind: 'design', title: 'Seeded design',
+    uri: 'file:///design.mmd', designFormat: 'mermaid', designSource: 'flowchart LR\n  A --> B' }).result.entity;
+  assert.equal(source.designFormat, 'mermaid'); assert.equal(source.designSource, 'flowchart LR\n  A --> B');
+  const render = f.run('register_artifact', { stageId: stage.id, kind: 'design-render', title: 'Seeded design SVG',
+    uri: 'file:///design.svg', designFormat: 'svg', designRenderOf: source.id }).result.entity;
+  assert.equal(render.designRenderOf, source.id);
+  const reviewed = f.run('review_design', { artifactId: source.id, decision: 'approved', notes: 'Reviewed source' }).result.entity;
+  assert.equal(reviewed.designReview.decision, 'approved');
+  assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design-render', title: 'Orphan',
+    uri: 'file:///orphan.svg', designFormat: 'svg', designRenderOf: 'artifact-missing' }), code('NOT_FOUND'));
+  assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design', title: 'No format', uri: 'file:///x', designSource: 'flowchart LR' }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design-render', title: 'No source', uri: 'file:///x.svg', designFormat: 'svg' }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design', title: 'Bad source', uri: 'file:///x.mmd', designFormat: 'mermaid', designSource: 'x', designRenderOf: source.id }), code('INVALID_INPUT'));
+  assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design-render', title: 'Bad render', uri: 'file:///x.svg', designFormat: 'svg', designSource: 'x', designRenderOf: source.id }), code('INVALID_INPUT'));
 });
 
 test('semantic relations are first-class and implements coverage appears in trace', t => {
@@ -1291,4 +1311,54 @@ test('custom data templates work without upstream paths, fixed skill names or ha
   f.run('complete_story', { storyId: story.id, summary: 'Custom outcome met' });
   assert.equal(f.r().template.id, 'custom'); assert.equal(f.r().template.stages.length, 3);
   assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
+});
+
+test('flow analytics is derived from events and remains read-only', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const before = f.r().revision;
+  const flow = f.engine.query({ view: 'flow', requirementId: f.requirementId }).result;
+  assert.equal(flow.schemaVersion, 1); assert.ok(flow.daily.length >= 1);
+  assert.ok(flow.gantt.some(track => track.type === 'story' && track.id === story.id));
+  assert.equal(flow.summary.events >= 3, true);
+  assert.equal(f.r().revision, before);
+  assert.throws(() => f.engine.query({ view: 'flow' }), code('INVALID_INPUT'));
+  const synthetic = buildFlow({ requirement: { id: 'r', revision: 1, createdAt: '2026-08-01T00:00:00.000Z', stages: [], stories: [], tasks: [] },
+    events: { events: [] }, generatedAt: '2026-11-10T00:00:00.000Z' });
+  assert.equal(synthetic.days.length, 90); assert.equal(synthetic.days.at(-1), '2026-11-10');
+  const young = buildFlow({ requirement: { id: 'r', revision: 1, createdAt: '2026-11-09T20:00:00.000Z', stages: [], stories: [], tasks: [] },
+    events: { events: [] }, generatedAt: '2026-11-10T08:00:00.000Z' });
+  assert.deepEqual(young.days, ['2026-11-09', '2026-11-10']);
+  const mixed = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
+      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [] },
+    events: { events: [
+      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
+      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'requirement',
+        after: { id: 'r', stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [], stages: [] } } },
+    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
+  assert.equal(mixed.daily.at(-1).remainingStories, 1);
+  assert.equal(mixed.gantt.find(track => track.id === 'story-1').status, 'active');
+  const failedTask = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
+      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [{ id: 'task-1', storyId: 'story-1', title: 'T', status: 'accepted' }] },
+    events: { events: [
+      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
+      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'task', after: { id: 'task-1', storyId: 'story-1', title: 'T', status: 'accepted' } } },
+      { seq: 3, occurredAt: '2026-11-09T08:00:03.000Z', payload: { entityType: 'verification',
+        after: { id: 'v', targetType: 'task', targetId: 'task-1', result: 'failed' } } },
+    ] }, generatedAt: '2026-11-09T08:00:04.000Z' });
+  assert.equal(failedTask.daily.at(-1).remainingStories, 1);
+  assert.equal(failedTask.daily.at(-1).stories.active, 1);
+  const passed = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
+      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [] },
+    events: { events: [
+      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
+      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'verification',
+        after: { id: 'v', targetType: 'story', targetId: 'story-1', result: 'passed' } } },
+    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
+  assert.equal(passed.daily.at(-1).remainingStories, 1);
+  const current = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
+      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }, { id: 'story-2', status: 'active', title: 'B' }], tasks: [] },
+    events: { events: [
+      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
+    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
+  assert.equal(current.daily.at(-1).stories.active, 2); assert.equal(current.daily.at(-1).remainingStories, 2);
 });

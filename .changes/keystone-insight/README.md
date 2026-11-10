@@ -20,9 +20,9 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 
 ## Current Phase
 
-- Phase: B Insight UI 完成；独立复审 SHIP，Docker 同源门禁通过。
+- Phase: C/D 设计与 Flow 完成；ACL/外部同步待独立决策。
 - Owner: lead。
-- Next checkpoint: 进入 C（设计图中心）；A/B 已完成。
+- Next checkpoint: C/D 复审后评估 ACL/同步的独立决策。
 
 ## Roadmap
 
@@ -33,8 +33,14 @@ description: "工程洞察：事件日志、验收项身份、语义关系与只
 | A3 | 语义关系一等记录，依赖迁移 | 复审 SHIP |
 | A4 | `insight` 只读投影与 view model | 复审 SHIP |
 | B | 构建管线、G6 依赖图、追踪、时间线、Insight 页签 | 复审 SHIP |
-| C | Delivery > Design：Mermaid 源 + 预渲染 + 评审/基线 | 待开始 |
-| D | CFD/燃尽/甘特、C4/UML/BPMN、对象级权限、外部同步 | 待开始 |
+| C | Delivery > Design：Mermaid 源 + 预渲染 + 评审/基线 | 复审 SHIP |
+| D | CFD/燃尽/甘特、C4/UML/BPMN、对象级权限、外部同步 | 部分完成（Flow/格式；ACL/同步未实现） |
+
+## C/D Evidence
+
+- 归档：`dist/dsh-keystone-1.0.0.tgz`，28 成员，SHA-256 `5859975b53752d15f941a3f1c8e366408a7398989d6da69be76295a7ada2a5c2`。
+- Docker：Design（源/成品/评审）与 Insight > Flow 实际渲染；G6/追踪/时间线仍通过；exit 0；证据 `.cache/compat/1.0.0-cd-out/`。
+- D 的 ACL/外部同步未实现，等待身份/权限与同步协议。
 
 ## B Evidence
 

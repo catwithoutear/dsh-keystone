@@ -21,7 +21,7 @@ description: "Phase A 分片实施，先事件日志"
 ## Validation
 
 - [x] `node scripts/check.mjs`
-- [x] `node --test test/*.js`（280 项）
+- [x] `node --test test/*.js`（282 项）
 - [x] 事件事务失败回滚、重放不重复、分页正确
-- [ ] 独立复审
-- [ ] 最终归档 Docker 门禁
+- [x] 独立复审（A/B/C/D 已完成）
+- [x] 最终归档 Docker 门禁（B 27 成员；C/D 28 成员）
