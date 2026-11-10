@@ -5,6 +5,14 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.5.1] - 2026-11-10
+
+### Fixed
+
+- The plugin surface now uses the full available panel width instead of a centered 1180 px column; settings use the same width.
+- Tab switches no longer shift the page horizontally when a scrollbar appears, and the subtab row keeps a stable height on single-subview tabs.
+- Short subviews fill the remaining panel height, so switching tabs does not collapse the content region.
+
 ## [0.5.0] - 2026-11-10
 
 > Historical note: 1.0.0 was an internal draft and was never released. No
