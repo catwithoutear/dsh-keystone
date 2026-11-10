@@ -5,7 +5,10 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
-## [Unreleased]
+## [0.5.0] - 2026-11-10
+
+> Historical note: 1.0.0 was an internal draft and was never released. No
+> `v1.0.0` tag or GitHub Release exists; its changes are included below.
 
 ### Added
 
@@ -39,7 +42,7 @@ there is no npm publication.
   open; text arrays remain the editing projection, with optional id arrays for
   identity-preserving renames.
 
-## [1.0.0] - 2026-11-06
+### Changes carried from the unreleased 1.0.0 draft (2026-11-06)
 
 ### Changed
 
