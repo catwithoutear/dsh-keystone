@@ -73,7 +73,7 @@ CHANGELOG.md          版本记录
 
 - 设计成果用 `design`/`design-render` artifact 表达：源文件带 `designFormat`/`designSource`，渲染成品带 `designRenderOf`；`review_design` 只追加评审，C4/UML/BPMN/Mermaid 作为格式登记，不在客户端实时渲染。
 - `query view=flow` 从事件推导按天状态、剩余 Story/Task 和活动轨道；它是只读近似投影，不替代历史事件。
-- 对象级 ACL 与外部同步尚未实现，需要明确的身份/权限与同步协议后再设计。
+- ACL 当前不做：产品没有保密性需求，也没有多个真实用户同时编辑；继续使用 leader/子会话/用户命令边界。外部事实连接器暂缓：先做手工证据基线，未触发前不写 schema/连接器代码。
 
 ### Insight 是只读投影
 
