@@ -1,6 +1,20 @@
 # Keystone 验证记录
 
-本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
+
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
+
+## 0.5.0 发行验证（预 1.0，未发布正式版）
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.5.0（`package.json`）；1.0.0 只是未发布的草案，不构成正式版 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **282 项通过**；`node scripts/build-client.mjs --check` 通过 |
+| 归档 | `dist/dsh-keystone-0.5.0.tgz`，28 成员；SHA-256 记录在 `.changes/keystone-release-0.5.0/README.md` |
+| 隔离 profile | 精确 desktop 镜像内使用全新 `DSH_HOME`，`dsh plugin --profile web add --offline --ignore-scripts` 安装；无需 exact-version exemption；`installedVersion=0.5.0`，bundle selected |
+| 渲染 | Keystone 列表、设置、Insight、Design、Flow 实际渲染；`result.json` 全部 true |
+| 未覆盖 | 真实模型端到端、从 0.4.1 的真实用户数据升级、发正式版所需的进一步验证 |
+| 边界 | 0.5.0 仍是预 1.0 版本，不应被描述为正式版或 1.0 能力完成 |
 
 ## Phase A1 事件日志（未发布）
 
@@ -94,11 +108,11 @@
 | Docker 证据 | `.cache/compat/1.0.0-a2-out/result.json`、`manifest.json`、`bundle.sha256`、截图 |
 | 未覆盖 | 覆盖关系（A3）、Insight UI（B）、真实模型端到端 |
 
-## 1.0.0 工程方法验证（2026-11-06）
+## 1.0.0 草案工程方法验证（2026-11-06，未发布）
 
 | 项 | 值 |
 |---|---|
-| 版本 | 1.0.0（`package.json`） |
+| 版本 | 1.0.0 草案（`package.json`；未发布） |
 | 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **257 项通过，0 失败/取消/跳过** |
 | 阶段合同 | 默认模板 v2；scope/design/validation/delivery 的必需成果与 design/validation/delivery 的合同检查；缺成果、N/A 检查、自定义模板空合同均有负例 |
 | 证据来源 | `record_verification.basis` 六类；`user_acceptance` 需真实用户 `commandId`；`review_task` 自动记 `review`；`tool_run`/`ci_run`/`external_record` 需非空证据 |
