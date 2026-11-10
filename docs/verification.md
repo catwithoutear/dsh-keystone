@@ -4,6 +4,15 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.5.1 UI 布局修复（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | 插件页面使用全宽；root 保留滚动条槽位；单子页时保留固定高度子页签槽；tab panel 作为全高 shell 的 flex 子项 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **282 项通过**；`node scripts/build-client.mjs --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像、全新 `DSH_HOME` 安装 0.5.1；列表/设置/Insight/Design/Flow 渲染；截图 `.cache/compat/ui-fix-out/` |
+| 边界 | 0.5.1 是本地试用构建，未打 tag、未发布；视觉尺寸由截图和浏览器断言检查，不是自动化布局测试 |
+
 ## 0.5.0 发行验证（预 1.0，未发布正式版）
 
 | 项 | 值 |

@@ -42,7 +42,7 @@ desktop 的 `@deepseek-ai/dsh-desktop-runtime` 版本号是 0.2.2-rc.1，但 `ds
 
 这一步**无法在 GitHub Actions 中重建**：`app.asar` 只存在于本机 desktop 安装，仓库不入库该二进制，公开 CI 也没有它。因此 CI 只跑静态检查与单元测试（见 [.github/workflows/verify.yml](../.github/workflows/verify.yml)）；发版说明必须写明 desktop 证据来自本地隔离镜像。
 
-0.5.0 沿用相同的 `engines.dsh` 范围与 desktop 能力探测；1.0.0 只是未发布的草案标签，本轮 Docker 同源验证记录见[验证记录](verification.md)的 1.0.0 草案节。
+0.5.1 沿用相同的 `engines.dsh` 范围与 desktop 能力探测；1.0.0 只是未发布的草案标签，本轮 Docker 同源验证记录见[验证记录](verification.md)的 1.0.0 草案节。
 
 ## 四、已验证与未验证
 

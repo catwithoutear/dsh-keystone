@@ -785,7 +785,7 @@ window.__ModuleLoader__.load({
 .ks-linkbtn:hover{text-decoration:underline;text-underline-offset:2px}
 .ks-root.ks-readonly .ks-button.primary:disabled{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1);opacity:.75}
 .ks-top .ks-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ks-root{container-type:inline-size;box-sizing:border-box;height:100%;min-height:0;width:100%;overflow:auto;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.55;isolation:isolate;-webkit-font-smoothing:antialiased}
+.ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.55;isolation:isolate;-webkit-font-smoothing:antialiased}
 .ks-root *{box-sizing:border-box}
 .ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}
 .ks-root h1,.ks-root h2,.ks-root h3,.ks-root h4,.ks-root p{margin:0}
@@ -891,7 +891,7 @@ window.__ModuleLoader__.load({
 .ks-flow-bars{display:flex;align-items:end;gap:2px;height:84px}
 .ks-flow-bar{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--dsw-alias-state-business-primary)}
 .ks-flow-bar.story{background:var(--dsw-alias-state-success-primary)}
-.ks-shell{max-width:1180px;margin:0 auto;padding:0 20px 44px}
+.ks-shell{display:flex;flex-direction:column;flex:1 1 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
 .ks-welcome h2{font-size:17px;color:var(--dsw-alias-label-primary);margin:0 0 8px}
@@ -918,8 +918,13 @@ window.__ModuleLoader__.load({
 .ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);margin:0 0 12px;max-width:100%;overflow-x:auto}
 .ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
-.ks-panel{min-width:0}
-.ks-overview{min-width:0}
+.ks-panel{min-width:0;width:100%}
+.ks-overview{min-width:0;width:100%}
+.ks-tabpanel{display:flex;flex-direction:column;flex:1 1 auto;width:100%;min-width:0;min-height:0}
+.ks-tabpanel>*{min-width:0}
+.ks-subtabs-empty{min-height:32px;visibility:hidden;background:none;border-color:transparent;box-shadow:none}
+.ks-tabs,.ks-subtabs{scrollbar-width:none}
+.ks-tabs::-webkit-scrollbar,.ks-subtabs::-webkit-scrollbar{display:none}
 .ks-task-main-actions{margin-top:2px}
 .ks-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .ks-panel-head h2{font-size:13px;font-weight:650;margin:0}
@@ -1039,7 +1044,7 @@ window.__ModuleLoader__.load({
 .ks-report-card:first-of-type{border-top:0;padding-top:0}
 .ks-report-card h3{margin:0;font-size:12.5px;font-weight:600}
 .ks-record-list{display:flex;flex-direction:column;gap:0}
-.ks-settings-page{max-width:700px;margin:0 auto}
+.ks-settings-page{max-width:none;margin:0;width:100%}
 .ks-settings-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:14px;margin:0 0 12px}
 .ks-settings-card h3{margin:0 0 8px;font-size:13px}
 .ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere;margin:4px 0}
@@ -3515,9 +3520,11 @@ window.__ModuleLoader__.load({
                   onClick: () => switchGroup(group), onKeyDown: event => moveGroup(event, group) },
                   t(group[1]), group[0] === 'overview' && needs > 0 && h('span', { className: 'ks-pill warn' }, needs));
               })),
-              currentGroup[2].length > 1 && h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name)))),
+              currentGroup[2].length > 1
+                ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name))))
+                : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),
               currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
-              h('div', { role: 'tabpanel', id: panelId, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
+              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
               tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
               currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled, t })))));
     }
