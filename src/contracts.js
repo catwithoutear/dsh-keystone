@@ -65,9 +65,14 @@ define('acknowledge_task', 'Reassess stale task inputs against the current basel
 define('start_stage', 'Start an activity only after its real prerequisites are satisfied.', { stageId: id }, ['stageId']);
 define('skip_stage', 'Request N/A for an optional activity; selected human checkpoints still apply.', { stageId: id, reason: text }, ['stageId', 'reason']);
 define('reopen_stage', 'Reopen an activity while retaining old reports, decisions and evidence.', { stageId: id, reason: text }, ['stageId', 'reason']);
-define('register_artifact', 'Register an immutable artifact version in an open activity.', {
+define('register_artifact', 'Register an immutable artifact version in an open activity; design sources/renders use the design fields.', {
   stageId: id, taskId: id, kind: id, title: text, uri: text, content: optionalText, supersedes: id,
+  designFormat: enumeration('mermaid', 'plantuml', 'c4', 'uml', 'bpmn', 'svg', 'png', 'image', 'other'),
+  designSource: optionalText, designRenderOf: id,
 }, ['stageId', 'kind', 'title', 'uri']);
+define('review_design', 'Record a review of a current design artifact.', {
+  artifactId: id, decision: enumeration('approved', 'changes_requested'), notes: text,
+}, ['artifactId', 'decision', 'notes']);
 define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason.', {
   targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
   targetVersion: integer, check: text, criterionId: id, result, basis, evidence: optionalText, reason: text,
@@ -225,11 +230,11 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
 }

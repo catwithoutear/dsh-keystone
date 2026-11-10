@@ -735,7 +735,29 @@ window.__ModuleLoader__.load({
       "insight.range": ["Events {start}–{end} of {total}","事件 {start}–{end} / {total}"],
       "insight.newer": ["Newer","较新"],
       "insight.older": ["Older","较早"],
-      "insight.latest": ["Latest","最新"]
+      "insight.latest": ["Latest","最新"],
+      "sub.design": ["Design","设计"],
+      "design.intro": ["Keep design sources and their pre-rendered outputs as versioned artifacts; no live diagram runtime is required.","把设计源文件与预渲染成品作为版本化成果保存；不要求客户端实时渲染图。"],
+      "design.none": ["No design artifacts yet.","尚无设计成果。"],
+      "design.source": ["Design source","设计源文件"],
+      "design.render": ["Pre-rendered output","预渲染成品"],
+      "design.format": ["Format","格式"],
+      "design.review.approved": ["Approved","已通过"],
+      "design.review.changes_requested": ["Changes requested","要求修改"],
+      "field.designFormat": ["Design format","设计格式"],
+      "field.designSource": ["Design source text","设计源文本"],
+      "field.designRenderOf": ["Render of source artifact","对应源成果"],
+      "action.review_design": ["Review design","评审设计"],
+      "sub.flow": ["Flow","流动"],
+      "flow.intro": ["Read-only flow metrics from recorded events: remaining work and active tracks.","来自已记录事件的只读流动指标：剩余工作与活动轨道。"],
+      "flow.empty": ["Not enough events for a flow view yet.","事件不足，暂时无法生成流动视图。"],
+      "flow.days": ["{count} days","{count} 天"],
+      "flow.events": ["{count} events","{count} 个事件"],
+      "flow.tracks": ["{count} tracks","{count} 条轨道"],
+      "flow.burndown": ["Remaining work by day","按天剩余工作"],
+      "flow.gantt": ["Active tracks","活动轨道"],
+      "flow.tasks": ["Tasks: {count}","任务：{count}"],
+      "flow.stories": ["Stories: {count}","交付项：{count}"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -864,6 +886,11 @@ window.__ModuleLoader__.load({
 .ks-insight-coverage .ks-insight-row{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(0,1.2fr) minmax(110px,.8fr)}
 .ks-insight-timeline{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--dsw-alias-border-l2)}
 .ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--dsw-alias-bg-layer-1);border-radius:0 6px 6px 0}
+.ks-flow-chart{display:flex;align-items:end;gap:6px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:8px;overflow-x:auto}
+.ks-flow-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px}
+.ks-flow-bars{display:flex;align-items:end;gap:2px;height:84px}
+.ks-flow-bar{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--dsw-alias-state-business-primary)}
+.ks-flow-bar.story{background:var(--dsw-alias-state-success-primary)}
 .ks-shell{max-width:1180px;margin:0 auto;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
@@ -1149,6 +1176,7 @@ window.__ModuleLoader__.load({
     function referenceType(name, draft) {
       if (name === 'targetId') return draft.targetType;
       if (name === 'fromId' || name === 'toId') return draft.kind;
+      if (name === 'designRenderOf') return 'artifact';
       return { requirementId: 'requirement', storyId: 'story', stageId: 'stage', taskId: 'task', reportId: 'report', checkpointId: 'checkpoint', integrationId: 'integration', issueId: 'issue' }[name];
     }
     function errorReferences(req, details) {
@@ -1932,7 +1960,7 @@ window.__ModuleLoader__.load({
         watching, waitError, choose, refresh, loadMore: () => loadOverview(true), mutate, retry, clearError: () => setError(null) };
     }
 
-    const LONG_FIELDS = new Set(['goal', 'scope', 'inputs', 'outputs', 'content', 'summary', 'evidence', 'detail', 'reason', 'results', 'nextSteps', 'resolution', 'decision', 'shared']);
+    const LONG_FIELDS = new Set(['goal', 'scope', 'inputs', 'outputs', 'content', 'designSource', 'summary', 'evidence', 'detail', 'reason', 'results', 'nextSteps', 'resolution', 'decision', 'shared']);
     const ID_LISTS = new Set(['artifactIds', 'verificationIds', 'storyIds', 'taskIds', 'impactStoryIds', 'dependencies', 'checkpoints']);
     const FIELD_ORDER = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'policy', 'template', 'delivery', 'shared',
       'storyId', 'stageId', 'taskId', 'inputs', 'outputs', 'assignee', 'readOnly', 'dependencies', 'skills', 'unaffected', 'reason'];
@@ -2011,6 +2039,8 @@ window.__ModuleLoader__.load({
       if (['storyId', 'storyIds', 'impactStoryIds'].includes(key)) return rows('stories');
       if (key === 'stageId') return arr(req?.stages).filter(row => !draft.storyId || row.storyId === draft.storyId).map(row => ({ value: row.id, label: (arr(req?.stories).find(story => story.id === row.storyId)?.title || '—') + ' / ' + row.title + ' · ' + row.id }));
       if (['taskId', 'taskIds', 'dependencies'].includes(key)) return arr(req?.tasks).filter(row => key !== 'taskId' || !draft.stageId || row.stageId === draft.stageId).map(row => ({ value: row.id, label: objectName(row) }));
+      if (key === 'designRenderOf') return arr(req?.artifacts).filter(row => row.kind === 'design' && !artifactRecordContext(req, row).history
+        && (!draft.stageId || row.stageId === draft.stageId) && (!draft.taskId || row.taskId === draft.taskId)).map(row => ({ value: row.id, label: objectName(row) }));
       if (['artifactIds', 'supersedes'].includes(key)) {
         const task = arr(req?.tasks).find(row => row.id === draft.taskId);
         return arr(req?.artifacts).filter(row => {
@@ -2123,7 +2153,7 @@ window.__ModuleLoader__.load({
         const multiline = LONG_FIELDS.has(name) && !readonly;
         const props = { id: identity, required: required && (schema.minLength || 0) > 0, minLength: schema.minLength, maxLength: schema.maxLength, value: value ?? '', disabled, readOnly: readonly,
           onChange: event => change(event.target.value) };
-        const kindChoices = action === 'register_artifact' && name === 'kind' ? ['scope-brief', 'design', 'test-report', 'delivery-record', 'release-record', 'document', 'execution_result', 'review'] : null;
+        const kindChoices = action === 'register_artifact' && name === 'kind' ? ['scope-brief', 'design', 'design-render', 'test-report', 'delivery-record', 'release-record', 'document', 'execution_result', 'review'] : null;
         return h('div', { className: 'ks-field' + (multiline && !['goal', 'scope', 'inputs', 'outputs'].includes(name) ? ' wide' : '') }, labelNode,
           own(MESSAGES, 'hint.' + name) && h('small', { className: 'ks-field-hint' }, t('hint.' + name)),
           multiline ? h('textarea', { ...props, rows: 3, placeholder: own(MESSAGES, 'example.' + name) ? t('example.' + name) : undefined })
@@ -3078,6 +3108,30 @@ window.__ModuleLoader__.load({
       return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
     }
 
+
+    function FlowView({ state, t }) {
+      if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
+      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
+      const flow = state.data;
+      if (!flow || !flow.daily?.length) return h(Empty, { t }, h('p', null, t('flow.empty')));
+      const days = flow.daily.slice(-14);
+      const max = Math.max(1, ...days.map(day => day.remainingTasks + day.remainingStories));
+      return h('section', { className: 'ks-panel' },
+        h('p', { className: 'ks-help' }, t('flow.intro')),
+        h('div', { className: 'ks-statline' }, h('span', null, t('flow.days', { count: flow.days.length })),
+          h('span', null, t('flow.events', { count: flow.summary.events })), h('span', null, t('flow.tracks', { count: flow.summary.tracks }))),
+        h('h3', null, t('flow.burndown')),
+        h('div', { className: 'ks-flow-chart' }, days.map(day => h('div', { className: 'ks-flow-day', key: day.day },
+          h('div', { className: 'ks-flow-bars' },
+            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }) }),
+            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }) })),
+          h('span', { className: 'ks-help' }, day.day.slice(5))))),
+        h('h3', null, t('flow.gantt')),
+        h('div', { className: 'ks-insight-table' }, flow.gantt.slice(-80).map(track => h('div', { className: 'ks-insight-row', key: track.id },
+          h('span', null, track.type + ' · ' + track.title), h('span', null, track.status || '—'),
+          h('span', null, track.days + 'd'), h('span', null, track.start.slice(0, 10) + ' → ' + track.end.slice(0, 10))))));
+    }
+
     function InsightDependencies({ state, t }) {
       const box = React.useRef(null);
       const [graphError, setGraphError] = React.useState(false);
@@ -3157,6 +3211,37 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-help' }, event.actor?.kind || '', event.entityType ? ' · ' + event.entityType : '', event.reason ? ' · ' + event.reason : '')))));
     }
 
+
+    function DesignView({ ctx, sessionId, req, scope, open, disabled, t }) {
+      const artifacts = arr(req.artifacts).filter(artifact => ['design', 'design-render'].includes(artifact.kind)
+        && recordInScope(req, artifact, scope) && !artifactRecordContext(req, artifact).history);
+      const sources = artifacts.filter(artifact => artifact.kind === 'design');
+      if (!sources.length) return h('section', { className: 'ks-panel' },
+        h('div', { className: 'ks-panel-head' }, h('p', { className: 'ks-help' }, t('design.intro')),
+          h(ActionButton, { action: 'register_artifact', seed: req?.stages?.length ? { kind: 'design', designFormat: 'mermaid' } : {}, open, disabled, t })),
+        h('p', { className: 'ks-empty-line' }, t('design.none')));
+      return h('section', { className: 'ks-panel' },
+        h('div', { className: 'ks-panel-head' }, h('p', { className: 'ks-help' }, t('design.intro')),
+          h(ActionButton, { action: 'register_artifact', seed: { kind: 'design', designFormat: 'mermaid' }, open, disabled, t })),
+        sources.map(source => {
+          const renders = artifacts.filter(artifact => artifact.kind === 'design-render' && artifact.designRenderOf === source.id);
+          return h('article', { className: 'ks-artifact-card', key: source.id },
+            h('div', { className: 'ks-artifact-head' }, h('div', null, h('h3', null, source.title),
+              h('div', { className: 'ks-meta' }, h('span', { className: 'ks-badge info' }, t('design.format') + ': ' + (source.designFormat || '—')),
+                source.designReview && h('span', { className: 'ks-badge ' + (source.designReview.decision === 'approved' ? 'success' : 'warning') },
+                  t('design.review.' + source.designReview.decision)))),
+            h('div', { className: 'ks-toolbar' }, h(ActionButton, { action: 'register_artifact', seed: { kind: 'design-render', designRenderOf: source.id, designFormat: 'svg', stageId: source.stageId, taskId: source.taskId }, open, disabled, t }),
+              h(ActionButton, { action: 'review_design', seed: { artifactId: source.id }, open, disabled, t }))),
+            (source.designSource || inlineArtifactText(source)) && h('div', { className: 'ks-artifact-body' }, h('h4', null, t('design.source')), h('pre', { className: 'ks-file-text' }, source.designSource || inlineArtifactText(source))),
+            source.designReview?.notes && h('p', { className: 'ks-help' }, source.designReview.notes),
+            h(ArtifactFile, { ctx, sessionId, req, artifact: source, attempt: null, t }),
+            renders.length > 0 && h('div', { className: 'ks-block' }, h('h4', null, t('design.render')),
+              renders.map(render => h('div', { key: render.id }, h('p', { className: 'ks-help' }, render.title), h(ArtifactFile, { ctx, sessionId, req, artifact: render, attempt: null, t })))),
+            h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
+              h(Values, { t, pairs: [['field.id', source.id], ['field.kind', source.kind], ['design.format', source.designFormat], ['field.uri', source.uri], ['field.stageId', source.stageId]] })));
+        }));
+    }
+
     function Workbench({ ctx, sessionId, mainActive, preferences }) {
       const t = useT(ctx);
       const preferenceSnapshot = usePreferences(preferences);
@@ -3173,6 +3258,8 @@ window.__ModuleLoader__.load({
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
       const [editor, setEditor] = React.useState(null);
       const [insight, setInsight] = React.useState({ status: 'idle', data: null, error: null });
+      const [flow, setFlow] = React.useState({ status: 'idle', data: null, error: null });
+      const flowSequence = React.useRef(0);
       const [insightOffset, setInsightOffset] = React.useState(0);
       const [insightKey, setInsightKey] = React.useState(0);
       const insightSequence = React.useRef(0);
@@ -3268,6 +3355,16 @@ window.__ModuleLoader__.load({
           setInsightOffset(Math.max(0, page.total - page.limit));
         }
       }, [tab, insight]);
+      React.useEffect(() => {
+        if (!req || tab !== 'flow') return undefined;
+        const sequence = ++flowSequence.current;
+        const ac = new AbortController();
+        setFlow({ status: 'loading', data: null, error: null });
+        rpc(ctx, sessionId, { type: 'query', view: 'flow', requirementId: req.id }, ac.signal)
+          .then(envelope => { if (sequence === flowSequence.current && !ac.signal.aborted) setFlow({ status: 'ready', data: assertOK(envelope), error: null }); })
+          .catch(error => { if (sequence === flowSequence.current && !ac.signal.aborted) setFlow({ status: 'error', data: null, error }); });
+        return () => ac.abort();
+      }, [ctx, sessionId, req?.id, req?.revision, tab]);
       const onSubmit = async (spec, payload, revision) => {
         const result = await data.mutate(spec.action, payload, revision);
         if (result.ok) {
@@ -3299,6 +3396,8 @@ window.__ModuleLoader__.load({
         dependencies: () => h(InsightDependencies, { state: insight, t }),
         traceability: () => h(InsightTraceability, { state: insight, t }),
         timeline: () => h(InsightTimeline, { state: insight, t, onPage: setInsightOffset }),
+        design: () => h(DesignView, { ctx, sessionId, req, scope, open, disabled, t }),
+        flow: () => h(FlowView, { state: flow, t }),
       };
       const listed = data.overview.requirements.filter(row => (statusFilter === '*' || row.status === statusFilter)
         && (!query.trim() || [row.title, row.goal].some(value => text(value).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))));
@@ -3308,11 +3407,11 @@ window.__ModuleLoader__.load({
       const GROUPS = [
         ['overview', 'tab.overview', ['projectOverview']],
         ['work', 'tab.work', ['tasks', 'stages']],
-        ['delivery', 'tab.delivery', ['stories', 'evidence']],
+        ['delivery', 'tab.delivery', ['stories', 'evidence', 'design']],
         ['records', 'tab.records', ['reports', 'integration', 'history']],
-        ['insight', 'tab.insight', ['dependencies', 'traceability', 'timeline']],
+        ['insight', 'tab.insight', ['dependencies', 'traceability', 'timeline', 'flow']],
       ];
-      const SUB_LABELS = { tasks: 'sub.tasks', stages: 'sub.stages', stories: 'sub.stories', evidence: 'sub.evidence', reports: 'sub.reports', integration: 'sub.integration', history: 'sub.history', dependencies: 'sub.dependencies', traceability: 'sub.traceability', timeline: 'sub.timeline' };
+      const SUB_LABELS = { tasks: 'sub.tasks', stages: 'sub.stages', stories: 'sub.stories', evidence: 'sub.evidence', design: 'sub.design', reports: 'sub.reports', integration: 'sub.integration', history: 'sub.history', dependencies: 'sub.dependencies', traceability: 'sub.traceability', timeline: 'sub.timeline', flow: 'sub.flow' };
       const groupOf = name => GROUPS.find(group => group[2].includes(name)) || GROUPS[0];
       const currentGroup = groupOf(tab);
       const switchGroup = group => {

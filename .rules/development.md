@@ -17,7 +17,7 @@
 ```sh
 node scripts/check.mjs                 # 静态合同：入口/模块、双语键、颜色、icon、manifest
 npm run build:client                   # 改 client.src.js 后重新生成 client.js
-node --test test/*.js                  # 全量测试（当前 280 项）
+node --test test/*.js                  # 全量测试（当前 282 项）
 npm run verify                         # check + test
 npm pack --dry-run --ignore-scripts    # 核对发行成员与 files 白名单
 ```

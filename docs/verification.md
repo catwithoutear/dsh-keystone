@@ -1,6 +1,6 @@
 # Keystone 验证记录
 
-本文先记录未发布的 Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
+本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 与 0.4.2 的历史证据。
 
 ## Phase A1 事件日志（未发布）
 
@@ -15,6 +15,20 @@
 | 精确 desktop Docker 门禁 | 镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`，运行时来自 app.asar 的 `dsh/` 子树；离线安装无 exemption，1.0.0 被接受；面板/设置渲染 |
 | Docker 证据 | `.cache/compat/1.0.0-a1-out/result.json`、`manifest.json`、`bundle.sha256`、两张截图 |
 | 未覆盖 | 纯事件溯源重建、Criterion/Relation 身份（A2/A3）、UI（B） |
+
+## Phase C/D 设计与 Flow（未发布）
+
+| 项 | 值 |
+|---|---|
+| 基线 | Phase B + 客户端构建管线 |
+| 自动化 | `node scripts/check.mjs` 通过；`node --test test/*.js` **282 项通过，0 失败/取消/跳过**；`build-client --check` 通过 |
+| 设计成果 | Delivery > Design：design/design-render artifact，源文本 + 预渲染成品，格式含 Mermaid/PlantUML/C4/UML/BPMN/SVG/PNG；review_design 只追加评审 |
+| Flow | `query view=flow` 与 Insight > Flow：按天剩余 Story/Task、任务/Story 状态计数、活动轨道；从事件推导的只读近似 |
+| 边界 | 客户端不实时渲染 C4/UML/BPMN/Mermaid；对象级 ACL 与外部同步未实现，需要明确身份/权限与同步协议 |
+| 受测归档 | `.cache/compat/1.0.0-cd-bundle/keystone.tgz`，28 成员；SHA-256 见 `1.0.0-cd-out/bundle.sha256`，最终 SHA 记录在 `.changes/keystone-insight/README.md` |
+| Docker 门禁 | 同源 desktop 镜像；Seed 工程带设计源/成品与评审；Design、Insight Flow、G6、追踪、时间线实际渲染；exit 0 |
+| Docker 证据 | `.cache/compat/1.0.0-cd-out/result.json`、`keystone-design.png`、`keystone-flow.png`、`keystone-insight-*.png` |
+| 未覆盖 | ACL/外部同步、真实模型端到端、窄屏/键盘完整走查、精确历史状态回放 |
 
 ## Phase B Insight UI（未发布）
 
@@ -196,7 +210,7 @@ TypeError: this.ctx.agents.roots is not a function
 | 检查 | 结果 |
 |---|---|
 | `node scripts/check.mjs` | 通过：13 入口/模块、双语键平衡、locale 与消息表一致、无颜色字面量、manifest/图标安全 |
-| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 280 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
+| `node --test test/*.js` | **240 项通过，0 失败/取消/跳过**（0.4.2 记录；当前 282 项见 `AGENTS.md`）；0.4.1 基线为 237，新增 3 项 desktop API 回归 |
 | 回归价值 | 无 `roots()` 与无 `drainChildren()` 两组用例在 0.4.1 上会失败；其余为既有行为护栏 |
 
 ## 隔离 Docker 实际启用

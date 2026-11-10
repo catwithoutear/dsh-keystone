@@ -33,11 +33,11 @@ description: "Keystone Insight A1–B 任务清单"
 ## 2. Validation
 
 - [x] `node scripts/check.mjs`
-- [x] `node --test test/*.js`（280 项）
+- [x] `node --test test/*.js`（282 项）
 - [x] 事件/迁移/幂等测试
 - [x] A1 独立复审（r02 SHIP，P3 已处置）
 - [x] A2 独立复审（4 轮；最终 SHIP）
 - [x] A3 独立复审（2 轮；最终 SHIP）
 - [x] A4 独立复审（多轮；最终 SHIP）
 - [x] B 独立复审（NOT SHIP → 修复 → SHIP）
-- [x] 最终归档 Docker 门禁（27 成员，SHA `57898a3d2175a5212000c312e31c89a93ba02ccd7fae3a1cb007fd9eff06956c`）
+- [x] 最终归档 Docker 门禁（28 成员，SHA `5859975b53752d15f941a3f1c8e366408a7398989d6da69be76295a7ada2a5c2`）
