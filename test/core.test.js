@@ -472,6 +472,39 @@ test('design artifacts keep source, pre-render and review identity', t => {
   assert.throws(() => f.run('register_artifact', { stageId: stage.id, kind: 'design-render', title: 'Bad render', uri: 'file:///x.svg', designFormat: 'svg', designSource: 'x', designRenderOf: source.id }), code('INVALID_INPUT'));
 });
 
+test('quickstart creates initial Stories and dependencies atomically without Tasks', t => {
+  const f = setup(t);
+  const before = f.store.directory().total;
+  const data = { ...boundary('Quickstart'), policy: { mode: 'selected_stages', checkpoints: ['design', 'delivery'] },
+    delivery: { kind: 'documents', target: 'quickstart output' },
+    initialStories: [
+      { ...boundary('Initial A'), clientKey: 'a', required: true, dependsOnKeys: [] },
+      { ...boundary('Initial B'), clientKey: 'b', required: true, dependsOnKeys: ['a'] },
+    ] };
+  const created = f.engine.execute({ action: 'create_requirement', requestId: 'quickstart-1', data }, leader);
+  const r = f.engine.query({ view: 'requirement', requirementId: created.requirementId }).result.requirement;
+  assert.equal(f.store.directory().total, before + 1);
+  assert.equal(r.stories.length, 2);
+  assert.equal(r.tasks.length, 0);
+  assert.equal(r.initialStories, undefined);
+  assert.ok(r.stories.every(story => r.stages.some(stage => stage.storyId === story.id)));
+  assert.ok(r.relations.some(relation => relation.kind === 'depends_on' && relation.fromId === r.stories[1].id && relation.toId === r.stories[0].id));
+});
+
+test('initial Stories rollback on duplicate keys, unknown dependencies and cycles', t => {
+  const f = setup(t);
+  const before = f.store.directory().total;
+  const base = { ...boundary('Quickstart'), policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'documents', target: 'quickstart output' } };
+  assert.throws(() => f.engine.execute({ action: 'create_requirement', requestId: 'quickstart-duplicate', data: { ...base,
+    initialStories: [{ ...boundary('A'), clientKey: 'same', dependsOnKeys: [] }, { ...boundary('B'), clientKey: 'same', dependsOnKeys: [] }] } }, leader), code('INVALID_INPUT'));
+  assert.throws(() => f.engine.execute({ action: 'create_requirement', requestId: 'quickstart-unknown', data: { ...base,
+    initialStories: [{ ...boundary('A'), clientKey: 'a', dependsOnKeys: ['missing'] }] } }, leader), code('INVALID_INPUT'));
+  assert.throws(() => f.engine.execute({ action: 'create_requirement', requestId: 'quickstart-cycle', data: { ...base,
+    initialStories: [{ ...boundary('A'), clientKey: 'a', dependsOnKeys: ['b'] }, { ...boundary('B'), clientKey: 'b', dependsOnKeys: ['a'] }] } }, leader), code('CYCLE'));
+  assert.equal(f.store.directory().total, before);
+});
+
 test('semantic relations are first-class and implements coverage appears in trace', t => {
   const f = setup(t); const story = f.story('A'); f.shared();
   const criterion = f.r().criteria.find(item => item.ownerType === 'requirement' && item.kind === 'acceptance' && item.status === 'active');

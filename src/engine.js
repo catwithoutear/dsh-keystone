@@ -622,7 +622,17 @@ export class KeystoneEngine {
     const keys = new Set(template.stages.map(s => s.stageKey));
     for (const key of data.policy.checkpoints) ensure(keys.has(key), 'INVALID_INPUT', 'Unknown checkpoint stage key.', { stageKey: key });
     ensure(data.policy.mode === 'selected_stages' ? data.policy.checkpoints.length > 0 : data.policy.checkpoints.length === 0, 'INVALID_INPUT', 'Only selected_stages takes an explicit nonempty checkpoint list.');
-    const r = { ...structuredClone(data), id: id('requirement'), revision: 0, version: 1, status: 'active', pauseReason: null,
+    const { initialStories = [], ...requirementData } = data;
+    const storyKeys = new Set();
+    for (const draft of initialStories) {
+      ensure(!storyKeys.has(draft.clientKey), 'INVALID_INPUT', 'Initial Story client keys must be unique.', { clientKey: draft.clientKey });
+      storyKeys.add(draft.clientKey);
+    }
+    for (const draft of initialStories) for (const dependency of draft.dependsOnKeys ?? []) {
+      ensure(storyKeys.has(dependency), 'INVALID_INPUT', 'Initial Story depends on an unknown draft key.', { clientKey: draft.clientKey, dependency });
+      ensure(dependency !== draft.clientKey, 'CYCLE', 'An initial Story cannot depend on itself.', { clientKey: draft.clientKey });
+    }
+    const r = { ...structuredClone(requirementData), id: id('requirement'), revision: 0, version: 1, status: 'active', pauseReason: null,
       leaderSessionId: actor.sessionId, template, shared: { version: 1, content: data.shared ?? '' },
       createdAt: now(), updatedAt: now(), changes: [] };
     for (const key of Object.values(collections)) r[key] = [];
@@ -630,6 +640,21 @@ export class KeystoneEngine {
     syncOwner(r, 'requirement', r, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
     delete r.acceptanceIds; delete r.qualityCheckIds;
     createStages(r, null);
+    const byKey = new Map();
+    for (const draft of initialStories) {
+      const story = { ...structuredClone(draft), id: id('story'), version: 1, status: 'planned',
+        required: draft.required ?? true, dependencies: [], workspaceId: null, needsReassessment: false, createdAt: now() };
+      delete story.clientKey; delete story.dependsOnKeys;
+      r.stories.push(story);
+      syncOwner(r, 'story', story, { acceptance: draft.acceptanceIds, quality: draft.qualityCheckIds });
+      delete story.acceptanceIds; delete story.qualityCheckIds;
+      createStages(r, story.id);
+      byKey.set(draft.clientKey, story);
+    }
+    for (const draft of initialStories) for (const dependency of draft.dependsOnKeys ?? []) {
+      this.add_dependency(r, { kind: 'story', fromId: byKey.get(draft.clientKey).id, toId: byKey.get(dependency).id });
+    }
+    for (const stage of finalStages(r, null)) touchContent(stage);
     return outcome(r);
   }
 

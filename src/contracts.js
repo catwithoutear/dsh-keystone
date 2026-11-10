@@ -20,6 +20,9 @@ const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_
 const scopeCore = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
 const scope = { ...scopeCore, acceptanceIds: ids, qualityCheckIds: ids };
 const scopeRequired = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
+const initialStory = object({ clientKey: id, ...scopeCore, required: boolean, dependsOnKeys: ids },
+  ['clientKey', ...scopeRequired]);
+
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
 const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch', 'release'), target: text }, ['kind', 'target']);
 const template = object({ id, version: { oneOf: [id, integer] }, title: text,
@@ -37,8 +40,9 @@ function define(action, description, properties, required = []) {
   definitions[action] = { action, description, schema: object(properties, required) };
 }
 
-define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy.', {
+define('create_requirement', 'Create a requirement with an explicitly chosen acceptance policy; optional initial Stories are created atomically.', {
   ...scopeCore, policy, delivery, shared: optionalText, template: { oneOf: [enumeration('keystone-default'), template] },
+  initialStories: { type: 'array', items: initialStory, minItems: 0, maxItems: 10 },
 }, [...scopeRequired, 'policy', 'delivery']);
 define('update_requirement', 'Version the requirement baseline; started Stories are invalidated unless explicitly exempted with a reason.', {
   ...scope, shared: optionalText, reason: text,
