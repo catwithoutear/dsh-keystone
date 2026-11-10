@@ -757,7 +757,18 @@ window.__ModuleLoader__.load({
       "flow.burndown": ["Remaining work by day","按天剩余工作"],
       "flow.gantt": ["Active tracks","活动轨道"],
       "flow.tasks": ["Tasks: {count}","任务：{count}"],
-      "flow.stories": ["Stories: {count}","交付项：{count}"]
+      "flow.stories": ["Stories: {count}","交付项：{count}"],
+      "quickstart.title": ["Start from a requirement","从需求开始"],
+      "quickstart.intro": ["Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.","告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。"],
+      "quickstart.label": ["What should this project accomplish?","这次要解决什么？"],
+      "quickstart.placeholder": ["For example: add automatic retry to VMware incremental backup failures in dbackup2; start with research and a design proposal.","例如：给 dbackup2 增加 VMware 增量备份失败后的自动重试，先做调研和方案。"],
+      "quickstart.workspace": ["Workspace","工作区"],
+      "quickstart.note": ["The Agent will not create Tasks or record user acceptance. Review the draft before starting the project.","Agent 不会创建 Task，也不会代替你验收。请先检查草案，再启动工程。"],
+      "quickstart.analyze": ["Analyze in a new session","在新会话中分析"],
+      "quickstart.busy": ["Opening session…","正在打开会话…"],
+      "quickstart.manual": ["Fill manually","手动填写"],
+      "quickstart.failed": ["The quickstart session could not be started. Your requirement text is still here; try again.","无法启动 quickstart 会话。原始需求还在，请重试。"],
+      "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -3247,6 +3258,47 @@ window.__ModuleLoader__.load({
         }));
     }
 
+    function QuickstartDialog({ ctx, sessionId, projectRoot, disabled, onClose, onManual, t }) {
+      const [raw, setRaw] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const [failure, setFailure] = React.useState(null);
+      const field = React.useId();
+      const submit = async event => {
+        event.preventDefault();
+        if (busy || disabled) return;
+        setFailure(null); setBusy(true);
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'quickstart', raw }, new AbortController().signal);
+          const result = assertOK(envelope);
+          const target = String(result.sessionId || '');
+          if (!target) throw new Error(t('quickstart.failed'));
+          const workspace = ctx.get('uiWorkspace');
+          if (!workspace?.openSession) throw new Error(t('quickstart.openFailed'));
+          await workspace.openSession(target);
+          onClose();
+        } catch (error) {
+          setFailure(error?.message || String(error));
+        } finally {
+          setBusy(false);
+        }
+      };
+      return h('div', { className: 'ks-modal ks-modal-top', role: 'presentation' },
+        h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('quickstart.title') },
+          h('form', { onSubmit: submit },
+            h('h2', { className: 'ks-heading' }, t('quickstart.title')),
+            h('p', { className: 'ks-form-intro' }, t('quickstart.intro')),
+            h('label', { className: 'ks-field', htmlFor: field }, h('span', { className: 'ks-label' }, t('quickstart.label')),
+              h('textarea', { id: field, rows: 6, value: raw, disabled: busy || disabled, autoFocus: true,
+                placeholder: t('quickstart.placeholder'), onChange: event => setRaw(event.target.value) })),
+            projectRoot && h('p', { className: 'ks-help' }, t('quickstart.workspace') + ': ' + projectRoot),
+            h('p', { className: 'ks-help' }, t('quickstart.note')),
+            failure && h('p', { className: 'ks-warnline', role: 'alert' }, failure),
+            h('div', { className: 'ks-form-actions' },
+              h(Button, { primary: true, type: 'submit', disabled: busy || disabled || !raw.trim() }, busy ? t('quickstart.busy') : t('quickstart.analyze')),
+              h(Button, { type: 'button', disabled: busy, onClick: onClose }, t('cancel')),
+              h(Button, { type: 'button', ghost: true, disabled: busy, onClick: onManual }, t('quickstart.manual')))))) ;
+    }
+
     function Workbench({ ctx, sessionId, mainActive, preferences }) {
       const t = useT(ctx);
       const preferenceSnapshot = usePreferences(preferences);
@@ -3262,6 +3314,7 @@ window.__ModuleLoader__.load({
       const [importWarnings, setImportWarnings] = React.useState([]);
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
       const [editor, setEditor] = React.useState(null);
+      const [quickstart, setQuickstart] = React.useState(false);
       const [insight, setInsight] = React.useState({ status: 'idle', data: null, error: null });
       const [flow, setFlow] = React.useState({ status: 'idle', data: null, error: null });
       const flowSequence = React.useRef(0);
@@ -3445,7 +3498,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-toolbar' },
             sessionId && h(IconButton, { label: t('refresh'), disabled: data.listBusy || data.detailBusy || data.writeBusy, onClick: data.refresh }, h(Glyph, { name: 'refresh' })),
             h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => setSettingsOpen(true) }, h(Glyph, { name: 'settings' })),
-            !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => open('create_requirement') }, h(Glyph, { name: 'plus' }), t('newRequirement')),
+            !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, h(Glyph, { name: 'plus' }), t('newRequirement')),
             req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),
               h('div', null,
                 h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
@@ -3467,6 +3520,8 @@ window.__ModuleLoader__.load({
               : h('p', { className: 'ks-feedback-success ks-help', role: 'status' }, t(data.notice === 'saved' ? 'savedBrief' : data.notice))),
             data.pending && h(Note, { tone: 'warning' }, h('p', null, t('uncertain')), h('div', { className: 'ks-toolbar', style: { marginTop: 6 } }, h(Button, { small: true, disabled: data.writeBusy, onClick: data.refresh }, t('confirmOutcome')),
               h(Button, { small: true, disabled: data.writeBusy, onClick: async () => { const result = await data.retry(); if (result.ok) setEditor(null); } }, t('retrySame'))), h('div', { className: 'ks-meta' }, t('requestId') + ': ' + data.pending.payload.requestId)),
+            quickstart && h(QuickstartDialog, { ctx, sessionId, projectRoot: data.projectRoot, disabled: locked, onClose: () => setQuickstart(false),
+              onManual: () => { setQuickstart(false); open('create_requirement'); }, t }),
             editor && h('div', { className: 'ks-modal ks-modal-top', 'data-ks-modal-top': 'true', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) discardEditor(); } },
               h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('action.' + editor.action), tabIndex: -1, ref: editorPane, onKeyDown: editorKeyDown },
                 h(ActionForm, { key: editor.id, ctx, sessionId, projectRoot: data.projectRoot, capabilities: editor.action === 'create_requirement' ? data.projectCapabilities : cap, requirement: req, spec: editor,
@@ -3479,7 +3534,7 @@ window.__ModuleLoader__.load({
                 data.overview.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: listed.length, total: data.overview.total }))),
               data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h('div', { className: 'ks-skeleton', key }, t('loading')))),
               data.overview.loaded && !data.overview.requirements.length ? h('section', { className: 'ks-welcome' }, h('h2', null, t('emptyProject')), h('p', null, t('emptyProjectHelp')),
-                h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => open('create_requirement') }, t('newRequirement')))
+                h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement')))
                 : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {
                   const summary = projectCounts(row), rowProgress = taskProgress(row);
                   return h('article', { className: 'ks-project-card', key: row.id },

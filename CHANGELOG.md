@@ -5,6 +5,14 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.0] - 2026-11-10
+
+### Added
+
+- Quickstart from a raw requirement: the new-project entry opens a dedicated draft session in the current workspace; the Agent analyzes the requirement, presents a draft, and waits for confirmation before creating anything.
+- `create_requirement` accepts optional `initialStories`; the engine creates the requirement, Stories and their `depends_on` relations in one transaction, with duplicate-key/unknown-dependency/cycle rejection and no Task creation.
+- The quickstart entry keeps a manual full-form fallback; no model is embedded in the plugin UI, and no user acceptance or checkpoint is generated for the user.
+
 ## [0.5.1] - 2026-11-10
 
 ### Fixed

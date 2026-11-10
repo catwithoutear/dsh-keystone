@@ -37,6 +37,27 @@ test('only the authenticated command path can decide a versioned checkpoint', as
   assert.equal(actual.result.requirement.stages.find(stage => stage.id === scope.id).status, 'completed');
 });
 
+test('quickstart creates a draft session in the current workspace and queues analysis only for a real user', async t => {
+  const f = await fixture(t);
+  const calls = [];
+  f.ctx.get = name => name === 'sessionController' ? {
+    create: async request => { calls.push({ kind: 'create', request }); return { sessionId: 'quickstart-session' }; },
+    prompt: async (request, signal) => { calls.push({ kind: 'prompt', request, signal }); },
+  } : undefined;
+  const denied = await f.raw({ type: 'quickstart', raw: '给 dbackup2 增加自动重试' }, 'agent');
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error.code, 'USER_ONLY');
+  const result = await f.raw({ type: 'quickstart', raw: '给 dbackup2 增加自动重试', workspace: f.root }, 'user');
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.result.sessionId, 'quickstart-session');
+  assert.equal(calls[0].kind, 'create');
+  assert.equal(calls[0].request.cwd, f.root);
+  assert.equal(calls[1].kind, 'prompt');
+  assert.equal(calls[1].request.sessionId, 'quickstart-session');
+  assert.match(calls[1].request.content[0].text, /给 dbackup2 增加自动重试/);
+  assert.match(calls[1].request.content[0].text, /create_requirement/);
+});
+
 test('a real user can recover leadership from a new same-project session without reviving the old leader', async t => {
   const f = await fixture(t);
   await f.create();

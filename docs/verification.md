@@ -4,6 +4,17 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.0 快速启动（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.6.0（`package.json`），预 1.0 |
+| 原子创建 | `create_requirement` 可选 `initialStories`；requirement/Story/依赖同事务创建；不创建 Task |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像、全新 `DSH_HOME` 安装 0.6.0；项目列表显示“从需求开始”弹窗，使用当前工作区启动草稿会话；截图 `.cache/compat/0.6.0-out/keystone-quickstart.png` |
+| 受测归档 | 0.6.0 本地归档，28 成员；SHA 记录在 `.changes/keystone-quickstart/README.md` |
+| 未覆盖 | 容器无模型凭据，未完成真实 Agent 草案生成/确认/创建；草案页仍是会话内文本，不是独立 UI |
+
 ## 0.5.1 UI 布局修复（本地试用）
 
 | 项 | 值 |

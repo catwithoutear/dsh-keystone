@@ -4,7 +4,7 @@
 
 `dsh-keystone`（显示名「拱心石」）是 DeepSeek Harness 的工程协作与交付插件：把需求的规划、实施、验收、集成与交付登记为持久事实，界面上看「现在怎样、要做什么、交出了什么、留下了什么记录」。
 
-- 当前版本 **0.5.1**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
+- 当前版本 **0.6.0**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
 - 支持 DSH `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 构建 `0.2.2-rc.1-4e7f363`），Node `>=22.13.0`（使用 `node:sqlite`）。
 - 不修改 DSH 源码：Host 只用公开服务与 Cordis 接缝，Client 只用分配的 Slot。
 
@@ -157,7 +157,7 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 ### 验证与证据纪律
 
 - `node scripts/check.mjs`：18 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 282 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node --test test/*.js`：当前 285 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 
