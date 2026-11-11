@@ -4,6 +4,16 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.5 Quickstart 工作区归属（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | quickstart 先用 `workspaceRegistry.resolveByPath()` 找到选中目录的 `workspaceId`，再传给 `sessionController.create()`；新草稿会话归入对应 DSH 工作区，不再落入未分组 |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像安装 0.6.5；quickstart 弹窗与工作区选择通过；截图 `.cache/compat/0.6.5-out/keystone-quickstart.png` |
+| 边界 | 已存在的 `session-72794ee4...` 是修复前创建的；代码修复只保证后续会话。重启后是否重新归组由 DSH 的持久索引决定 |
+| 未覆盖 | 真实模型草稿流程仍未端到端验证 |
+
 ## 0.6.4 Quickstart 字段间距（本地试用）
 
 | 项 | 值 |

@@ -45,6 +45,7 @@ test('quickstart creates a draft session in the current workspace and queues ana
     prompt: async (request, signal) => { calls.push({ kind: 'prompt', request, signal }); },
   } : name === 'workspaceRegistry' ? {
     list: () => [{ path: f.root, title: 'Current workspace' }, { path: '/tmp/other-workspace', title: 'Other workspace' }],
+    resolveByPath: async path => path === f.root ? { id: 'workspace-keystone' } : undefined,
   } : undefined;
   const listed = await f.raw({ type: 'query', view: 'workspaces' }, 'agent');
   assert.equal(listed.ok, true, JSON.stringify(listed));
@@ -57,7 +58,8 @@ test('quickstart creates a draft session in the current workspace and queues ana
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.result.sessionId, 'quickstart-session');
   assert.equal(calls[0].kind, 'create');
-  assert.equal(calls[0].request.cwd, f.root);
+  assert.equal(calls[0].request.workspaceId, 'workspace-keystone');
+  assert.equal(calls[0].request.cwd, undefined);
   assert.equal(calls[1].kind, 'prompt');
   assert.equal(calls[1].request.sessionId, 'quickstart-session');
   assert.match(calls[1].request.content[0].text, /给 dbackup2 增加自动重试/);
