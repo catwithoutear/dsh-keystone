@@ -761,5 +761,7 @@
   "quickstart.manual": "Fill manually",
   "quickstart.failed": "The quickstart session could not be started. Your requirement text is still here; try again.",
   "quickstart.openFailed": "The draft session was created but could not be opened. Find it in the session list.",
-  "quickstart.workspaceHint": "The selected directory becomes the execution workspace; candidates come from recent sessions."
+  "quickstart.workspaceHint": "The selected directory becomes the execution workspace; candidates come from recent sessions.",
+  "quickstart.pickWorkspace": "Choose directory…",
+  "quickstart.pickFailed": "Could not open the directory chooser. Enter an absolute path instead."
 }

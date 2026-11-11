@@ -769,7 +769,9 @@ window.__ModuleLoader__.load({
       "quickstart.manual": ["Fill manually","手动填写"],
       "quickstart.failed": ["The quickstart session could not be started. Your requirement text is still here; try again.","无法启动 quickstart 会话。原始需求还在，请重试。"],
       "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"],
-      "quickstart.workspaceHint": ["The selected directory becomes the execution workspace; candidates come from recent sessions.","选中的目录会成为执行工作区；候选来自最近会话。"]
+      "quickstart.workspaceHint": ["The selected directory becomes the execution workspace; candidates come from recent sessions.","选中的目录会成为执行工作区；候选来自最近会话。"],
+      "quickstart.pickWorkspace": ["Choose directory…","选择目录…"],
+      "quickstart.pickFailed": ["Could not open the directory chooser. Enter an absolute path instead.","无法打开目录选择器，请直接输入绝对路径。"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -3264,6 +3266,9 @@ window.__ModuleLoader__.load({
       const [workspace, setWorkspace] = React.useState(projectRoot || '');
       const [workspaces, setWorkspaces] = React.useState([]);
       const [busy, setBusy] = React.useState(false);
+      const [picking, setPicking] = React.useState(false);
+      const uiWorkspace = ctx.get('uiWorkspace');
+      const canPick = typeof uiWorkspace?.pickDirectory === 'function';
       const [failure, setFailure] = React.useState(null);
       const field = React.useId();
       React.useEffect(() => {
@@ -3276,6 +3281,18 @@ window.__ModuleLoader__.load({
       }, [ctx, sessionId]);
       React.useEffect(() => { if (!workspace && projectRoot) setWorkspace(projectRoot); }, [projectRoot, workspace]);
       const options = [...new Set([...(projectRoot ? [projectRoot] : []), ...workspaces, ...(workspace ? [workspace] : [])])];
+      const pickDirectory = async () => {
+        if (!canPick || picking || busy || disabled) return;
+        setFailure(null); setPicking(true);
+        try {
+          const picked = await uiWorkspace.pickDirectory();
+          if (typeof picked === 'string' && picked.trim()) setWorkspace(picked.trim());
+        } catch {
+          setFailure(t('quickstart.pickFailed'));
+        } finally {
+          setPicking(false);
+        }
+      };
       const submit = async event => {
         event.preventDefault();
         if (busy || disabled || !workspace) return;
@@ -3303,11 +3320,15 @@ window.__ModuleLoader__.load({
             h('label', { className: 'ks-field', htmlFor: field }, h('span', { className: 'ks-label' }, t('quickstart.label')),
               h('textarea', { id: field, rows: 6, value: raw, disabled: busy || disabled, autoFocus: true,
                 placeholder: t('quickstart.placeholder'), onChange: event => setRaw(event.target.value) })),
-            h('label', { className: 'ks-field' }, h('span', { className: 'ks-label' }, t('quickstart.workspace')),
-              options.length
-                ? h('select', { value: workspace, disabled: busy || disabled, onChange: event => setWorkspace(event.target.value) },
-                  options.map(option => h('option', { key: option, value: option }, option)))
-                : h('input', { type: 'text', value: workspace, readOnly: true, disabled: busy || disabled })),
+            h('div', { className: 'ks-field' }, h('span', { className: 'ks-label' }, t('quickstart.workspace')),
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                options.length > 1 || canPick
+                  ? h('select', { value: workspace, disabled: busy || disabled || picking, onChange: event => setWorkspace(event.target.value) },
+                    options.map(option => h('option', { key: option, value: option }, option)))
+                  : h('input', { type: 'text', value: workspace, disabled: busy || disabled || picking,
+                    onChange: event => setWorkspace(event.target.value) }),
+                canPick && h(Button, { small: true, type: 'button', disabled: busy || disabled || picking, onClick: pickDirectory },
+                  t('quickstart.pickWorkspace')))),
             h('p', { className: 'ks-help' }, t('quickstart.workspaceHint')),
             h('p', { className: 'ks-help' }, t('quickstart.note')),
             failure && h('p', { className: 'ks-warnline', role: 'alert' }, failure),

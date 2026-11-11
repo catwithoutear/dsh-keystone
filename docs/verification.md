@@ -4,6 +4,15 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.2 Quickstart 目录选择（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | 工作区字段在 desktop 暴露 `uiWorkspace.pickDirectory()` 时提供“选择目录…”；只有单选项时的只读下拉改为可编辑绝对路径 |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像安装 0.6.2；quickstart 弹窗工作区字段可编辑/候选选择；截图 `.cache/compat/0.6.2-out/keystone-quickstart.png` |
+| 未覆盖 | 目录选择器在 remote/非 desktop 连接不可用，此时依赖绝对路径输入；真实模型草稿流程仍未端到端验证 |
+
 ## 0.6.1 Quickstart 工作区选择（本地试用）
 
 | 项 | 值 |

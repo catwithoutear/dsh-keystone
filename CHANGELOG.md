@@ -5,6 +5,12 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.2] - 2026-11-11
+
+### Fixed
+
+- The quickstart workspace field now offers a native directory chooser when the desktop exposes one; when the chooser is unavailable or there is only one recent workspace, the field remains editable for an absolute path. Choosing a different directory no longer requires starting from a one-option select.
+
 ## [0.6.1] - 2026-11-11
 
 ### Fixed
