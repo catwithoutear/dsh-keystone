@@ -37,6 +37,15 @@ description: "Story 1 的任务分片与证据；其余 Story 待前序完成后
 - [x] Story 级 8 项验证在当前版本记录
 - [x] `complete_story` 通过（revision 88）
 
+## Story 3
+
+- [x] 启动并先绑定工作区（workspace-ff7c6047）
+- [x] 任务 `task-892fac74` 建立、实现、验收（8 项 review）
+- [x] 焦点卡重排、关键事实带、阶段脊柱原因、成果行重叠修复
+- [x] 门禁与亮/暗 1440 截图（evidence/story3/）
+- [x] implementation 阶段 completed（report-f466ef65）
+- [ ] validation + Story 级 8 项验证 + complete_story（下一轮，按“先记 Story 验证、再报最终阶段”顺序）
+
 ## 后续 Story
 
 - [ ] Story 2 视觉骨架与组件原语（依赖 Story 1 完成）

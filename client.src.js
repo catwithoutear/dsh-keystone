@@ -500,6 +500,7 @@ window.__ModuleLoader__.load({
       "stageName.delivery": ["Deliver the results","交付成果"],
       "stageNotRecorded": ["Stage not recorded here","当前未登记关联阶段"],
       "overview.currentWork": ["In progress","正在做"],
+      "overview.facts": ["Key facts","关键事实"],
       "overview.noActiveStage": ["No stage is active in this scope.","此范围没有正在推进的阶段。"],
       "overview.heldCount": ["{count} tasks still hold execution responsibility.","{count} 个任务仍有执行责任占用。"],
       "overview.viewTasks": ["All tasks","全部任务"],
@@ -1108,6 +1109,16 @@ window.__ModuleLoader__.load({
 @container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid{grid-template-columns:1fr}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}
 @container (max-width:560px){.ks-shell{padding:0 10px 30px}.ks-lanes{grid-template-columns:1fr}.ks-top{flex-wrap:wrap}.ks-top .ks-toolbar{margin-left:0;width:100%}.ks-project-header h1{font-size:17px}.ks-tabs{gap:0}.ks-tab{padding:7px 8px}.ks-focus-row{align-items:flex-start;flex-direction:column;gap:4px}.ks-list-view .ks-lane-list{grid-template-columns:1fr}.ks-project-grid{grid-template-columns:1fr}}
 @media (max-height:640px){.ks-welcome{margin-top:8vh}}
+.ks-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:0 0 16px}
+.ks-fact{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}
+.ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}
+.ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
+.ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}
+.ks-fact-label{font-size:12px;color:var(--ks-text-muted)}
+.ks-fact[data-tone="attention"]{border-color:color-mix(in srgb,var(--ks-warn) 34%,var(--ks-line))}
+.ks-fact[data-tone="attention"] .ks-fact-value{color:var(--ks-text)}
+.ks-result-main{flex:1;min-width:0}
+.ks-result-title{overflow-wrap:anywhere;margin:0}
 `;
 
     function Icon({ size = 22 } = {}) {
@@ -3038,6 +3049,10 @@ window.__ModuleLoader__.load({
       const facts = overviewFacts(req, scope);
       const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;
       const accepted = facts.tasks.filter(task => task.status === 'accepted').length;
+      const running = facts.tasks.filter(task => ['running', 'dispatching', 'cancelling'].includes(task.status)).length;
+      const submitted = facts.submittedTasks.length;
+      const storyTitle = id => (arr(req.stories).find(story => story.id === id) || {}).title || t('sharedStages');
+      const summarize = rows => rows.slice(0, 3).map(item => item.title).join(' · ') + (rows.length > 3 ? ' …' : '');
       const groups = [];
       for (const stage of facts.stages) {
         const key = stage.storyId || '';
@@ -3046,46 +3061,64 @@ window.__ModuleLoader__.load({
         group.stages.push(stage);
       }
       const active = facts.stages.filter(stage => stage.status === 'active');
+      const focusRow = ({ key, title, detail, action, onClick, primary = false }) => h('div', { className: 'ks-focus-row', key },
+        h('span', { className: 'ks-grow' }, h('strong', null, title), detail && h('p', { className: 'ks-help' }, detail)),
+        action && h(Button, { small: true, primary, onClick }, action));
+      const metrics = [
+        { key: 'attention', label: t('overview.needsAction'), value: attention, focus: 'attention', tone: attention > 0 ? 'attention' : '' },
+        { key: 'running', label: t('lane.running'), value: running, focus: 'running', tone: '' },
+        { key: 'submitted', label: t('lane.submitted'), value: submitted, focus: 'submitted', tone: '' },
+        { key: 'accepted', label: t('lane.accepted'), value: accepted, focus: 'accepted', tone: '' },
+      ];
       const focus = h('section', { className: 'ks-focus' + (attention === 0 ? ' ks-focus-empty' : ''), 'aria-label': t('overview.needsAction') },
         h('div', { className: 'ks-focus-head' }, h('h2', null, t('overview.needsAction')), attention > 0 && h('span', { className: 'ks-pill warn' }, attention)),
-        facts.attentionTasks.length > 0 && h('div', { className: 'ks-focus-row' },
-          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.attentionCount', { count: facts.attentionTasks.length })), h('p', { className: 'ks-help' }, facts.attentionTasks.map(task => task.title).join(' · '))),
-          h(Button, { small: true, onClick: () => onTasks('attention') }, t('overview.checkAttention'))),
-        facts.submittedTasks.length > 0 && h('div', { className: 'ks-focus-row' },
-          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.reviewCount', { count: facts.submittedTasks.length })), h('p', { className: 'ks-help' }, facts.submittedTasks.map(task => task.title).join(' · '))),
-          h(Button, { small: true, onClick: () => onTasks('submitted') }, t('overview.reviewTasks'))),
+        facts.checkpoints.map(checkpoint => {
+          const stage = facts.stages.find(item => item.id === checkpoint.stageId);
+          return focusRow({ key: checkpoint.id, primary: true,
+            title: t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation'),
+            detail: [displayStageTitle(req, stage, t), stage?.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),
+            action: t('overview.viewConfirmation'), onClick: () => onNavigate('reports', stage?.storyId || '') });
+        }),
+        facts.attentionTasks.length > 0 && focusRow({ key: 'attention-tasks',
+          title: t('overview.attentionCount', { count: facts.attentionTasks.length }),
+          detail: summarize(facts.attentionTasks), action: t('overview.checkAttention'), onClick: () => onTasks('attention') }),
+        facts.submittedTasks.length > 0 && focusRow({ key: 'submitted-tasks',
+          title: t('overview.reviewCount', { count: facts.submittedTasks.length }),
+          detail: summarize(facts.submittedTasks), action: t('overview.reviewTasks'), onClick: () => onTasks('submitted') }),
         facts.attentionStages.map(stage => {
           const reason = stageAttentionReason(req, stage);
-          return h('div', { className: 'ks-focus-row', key: stage.id },
-            h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, t(reason)), stage.storyId && h('p', { className: 'ks-help' }, h(StoryName, { req, storyId: stage.storyId, t }))),
-            h(Button, { small: true, onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') }, t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport')));
+          return focusRow({ key: stage.id, title: displayStageTitle(req, stage, t),
+            detail: [t(reason), stage.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),
+            action: t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport'),
+            onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') });
         }),
-        facts.checkpoints.map(checkpoint => {
-          const stage = facts.stages.find(row => row.id === checkpoint.stageId);
-          return h('div', { className: 'ks-focus-row', key: checkpoint.id },
-            h('span', { className: 'ks-grow' }, h('strong', null, t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation')), h('p', { className: 'ks-help' }, displayStageTitle(req, stage, t))),
-            h(Button, { small: true, primary: true, onClick: () => onNavigate('reports', stage?.storyId || '') }, t('overview.viewConfirmation')));
-        }),
-        facts.issues.map(issue => h('div', { className: 'ks-focus-row', key: issue.id },
-          h('span', { className: 'ks-grow' }, h('strong', null, issue.title), h('p', { className: 'ks-help' }, enumLabel(issue.severity, t))),
-          h(Button, { small: true, onClick: () => onNavigate('reports', scope) }, t('overview.viewIssue'))))
-        , attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
+        facts.issues.map(issue => focusRow({ key: issue.id, title: issue.title, detail: enumLabel(issue.severity, t),
+          action: t('overview.viewIssue'), onClick: () => onNavigate('reports', scope) })),
+        attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
+      const factsBand = h('section', { className: 'ks-facts', 'aria-label': t('overview.facts') }, metrics.map(metric => h('button', {
+        key: metric.key, type: 'button', className: 'ks-fact', 'data-tone': metric.tone, onClick: () => onTasks(metric.focus) },
+        h('span', { className: 'ks-fact-value' }, metric.value), h('span', { className: 'ks-fact-label' }, metric.label))));
       const results = facts.recentArtifacts;
       return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },
         focus,
+        factsBand,
         h('section', { className: 'ks-block' },
           h('div', { className: 'ks-block-head' }, h('h2', null, t('stages')), h(Button, { small: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),
           h('p', { className: 'ks-help', style: { margin: '-2px 0 6px' } }, t('pipelineHelp')),
           groups.length ? h('div', { className: 'ks-pipe' }, groups.map(group => h('div', { className: 'ks-pipe-group', key: group.key || 'shared' },
             h('div', { className: 'ks-pipe-label' }, group.key ? h(StoryName, { req, storyId: group.key, t }) : t('sharedStages')),
-            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => h(React.Fragment, { key: stage.id },
-              index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
-              h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status, title: t('stageStatus.' + stage.status) || stage.status,
-                onClick: () => onNavigate('stages', group.key) },
-                h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status)))))))))
+            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => {
+              const reason = stageAttentionReason(req, stage);
+              return h(React.Fragment, { key: stage.id },
+                index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
+                h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status,
+                  title: [t('stageStatus.' + stage.status) || stage.status, reason ? t(reason) : ''].filter(Boolean).join(' · '),
+                  onClick: () => onNavigate('stages', group.key) },
+                  h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status))));
+            })))))
             : h('p', { className: 'ks-empty-line' }, t('overview.noStages'))),
         h('section', { className: 'ks-block' },
-          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h('Button', { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h(Button, { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
           active.length ? h('div', null, active.map(stage => {
             const rows = facts.tasks.filter(task => task.stageId === stage.id);
             const done = rows.filter(task => task.status === 'accepted').length;
@@ -3096,7 +3129,7 @@ window.__ModuleLoader__.load({
           })) : h('p', { className: 'ks-empty-line' }, t('overview.noActiveStage')),
           facts.heldTasks.length > 0 && h('p', { className: 'ks-help' }, t('overview.heldCount', { count: facts.heldTasks.length }))),
         h('section', { className: 'ks-block' },
-          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h('Button', { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),
           results.length ? results.map(artifact => h('div', { className: 'ks-result-row', key: artifact.id },
             h('div', { className: 'ks-result-main' }, h('p', { className: 'ks-result-title' }, artifact.title),
               h('p', { className: 'ks-result-note' }, artifactRecordContext(req, artifact).history ? t(artifactRecordContext(req, artifact).history) : t('result.registered'))),

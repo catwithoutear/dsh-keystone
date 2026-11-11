@@ -766,5 +766,6 @@
   "quickstart.pickFailed": "Could not open the directory chooser. Enter an absolute path instead.",
   "disabledRebase": "The captured revision changed; review the new snapshot first.",
   "disabledContext": "This action lacks a complete context and cannot be submitted.",
-  "disabledStale": "The captured revision is stale; refresh or rebind before submitting."
+  "disabledStale": "The captured revision is stale; refresh or rebind before submitting.",
+  "overview.facts": "Key facts"
 }
