@@ -4,6 +4,15 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.3 Quickstart 合并 DSH 工作区（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | `workspaces` 查询合并 `workspaceRegistry.list()` 与最近会话目录，按路径去重；下拉显示“标题 — 路径”；同路径补全 registry 标题 |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像安装 0.6.3；quickstart 工作区下拉显示标题+路径并保留“选择目录…”；截图 `.cache/compat/0.6.3-out/keystone-quickstart.png` |
+| 未覆盖 | 真实模型草案/确认/创建仍未端到端验证 |
+
 ## 0.6.2 Quickstart 目录选择（本地试用）
 
 | 项 | 值 |

@@ -238,7 +238,7 @@ export function validateQuery(request) {
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'workspaces', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
 }

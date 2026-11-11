@@ -63,7 +63,7 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 
 ## 安装与兼容
 
-版本 **0.6.2** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.6.2 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
+版本 **0.6.3** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.6.3 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
 
 **desktop 崩溃因果未证实**：0.4.1 安装后 Keystone 已正常打开并返回工程（14:29），崩溃发生在约 12 分钟后的一次宿主 CDP 探测期间；崩溃日志只有宿主停止与 GLib 断言，没有插件栈。现有证据既不足以把崩溃归因于插件，也不足以排除热应用或 UI 交互；详见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。本版不重复该高危探测，也不把安装成功当作崩溃归因。
 

@@ -3275,12 +3275,25 @@ window.__ModuleLoader__.load({
         if (!sessionId) return undefined;
         const ac = new AbortController();
         rpc(ctx, sessionId, { type: 'query', view: 'workspaces' }, ac.signal)
-          .then(envelope => { if (!ac.signal.aborted) setWorkspaces(arr(assertOK(envelope).workspaces).filter(item => typeof item === 'string' && item)); })
+          .then(envelope => { if (!ac.signal.aborted) setWorkspaces(arr(assertOK(envelope).workspaces)
+            .map(item => typeof item === 'string' ? { path: item, title: '' } : { path: String(item?.path || ''), title: String(item?.title || '') })
+            .filter(item => item.path)); })
           .catch(() => {});
         return () => ac.abort();
       }, [ctx, sessionId]);
       React.useEffect(() => { if (!workspace && projectRoot) setWorkspace(projectRoot); }, [projectRoot, workspace]);
-      const options = [...new Set([...(projectRoot ? [projectRoot] : []), ...workspaces, ...(workspace ? [workspace] : [])])];
+      const optionsByPath = new Map();
+      const addOption = (path, title = '') => {
+        const value = typeof path === 'string' ? path.trim() : '';
+        if (!value) return;
+        const existing = optionsByPath.get(value);
+        if (existing) { if (!existing.title && title) existing.title = title; return; }
+        optionsByPath.set(value, { path: value, title: title || '' });
+      };
+      addOption(projectRoot);
+      for (const item of workspaces) addOption(item.path, item.title);
+      addOption(workspace);
+      const options = [...optionsByPath.values()];
       const pickDirectory = async () => {
         if (!canPick || picking || busy || disabled) return;
         setFailure(null); setPicking(true);
@@ -3324,7 +3337,8 @@ window.__ModuleLoader__.load({
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
                 options.length > 1 || canPick
                   ? h('select', { value: workspace, disabled: busy || disabled || picking, onChange: event => setWorkspace(event.target.value) },
-                    options.map(option => h('option', { key: option, value: option }, option)))
+                    options.map(option => h('option', { key: option.path, value: option.path },
+                      option.title ? option.title + ' — ' + option.path : option.path)))
                   : h('input', { type: 'text', value: workspace, disabled: busy || disabled || picking,
                     onChange: event => setWorkspace(event.target.value) }),
                 canPick && h(Button, { small: true, type: 'button', disabled: busy || disabled || picking, onClick: pickDirectory },

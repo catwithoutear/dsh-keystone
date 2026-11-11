@@ -5,6 +5,12 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.3] - 2026-11-11
+
+### Fixed
+
+- Quickstart workspace candidates now merge the DSH `workspaceRegistry` with recent session directories, de-duplicate by path, and show “title — path” in the selector. Registry titles fill the current/recent entry when the path matches.
+
 ## [0.6.2] - 2026-11-11
 
 ### Fixed

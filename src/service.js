@@ -329,7 +329,7 @@ export class KeystoneService {
             ...(binding ? { id: binding.requirementId } : {}) }),
           templates: binding ? [] : entry.engine.query({ view: 'templates' }).result.templates } };
         } else if (request.view === 'workspaces') {
-          result = { ok: true, result: { workspaces: await this.workspaces() } };
+          result = { ok: true, result: { workspaces: await this.workspaces(entry.root) } };
         } else result = entry.engine.query(request);
       } else if (type === 'mutate') {
         if (binding) this.assertChildWrite(binding, requirementOf(entry, binding.requirementId), request);
@@ -354,20 +354,34 @@ export class KeystoneService {
     }
   }
 
-  async workspaces() {
-    const controller = this.ctx.get('sessionController');
-    if (!controller || typeof controller.list !== 'function') return [];
-    const value = await controller.list({}, new AbortController().signal);
-    const seen = new Set();
-    const workspaces = [];
-    for (const item of value?.items ?? []) {
-      const cwd = typeof item.cwd === 'string' ? item.cwd.trim() : '';
-      if (!cwd || seen.has(cwd)) continue;
-      seen.add(cwd);
-      workspaces.push(cwd);
-      if (workspaces.length >= 12) break;
+  async workspaces(currentRoot) {
+    const entries = new Map();
+    const add = (path, title = '') => {
+      const value = typeof path === 'string' ? path.trim() : '';
+      if (!value) return;
+      const name = typeof title === 'string' ? title.trim() : '';
+      const existing = entries.get(value);
+      if (existing) {
+        if (!existing.title && name) existing.title = name;
+        return;
+      }
+      entries.set(value, { path: value, title: name });
+    };
+    add(currentRoot);
+    const registry = this.ctx.get('workspaceRegistry');
+    if (registry && typeof registry.list === 'function') {
+      try {
+        for (const workspace of registry.list()) add(workspace?.path, workspace?.title);
+      } catch {}
     }
-    return workspaces;
+    const controller = this.ctx.get('sessionController');
+    if (controller && typeof controller.list === 'function') {
+      try {
+        const value = await controller.list({}, new AbortController().signal);
+        for (const item of value?.items ?? []) add(item?.cwd);
+      } catch {}
+    }
+    return [...entries.values()].slice(0, 50);
   }
 
   async quickstart(agent, request) {
