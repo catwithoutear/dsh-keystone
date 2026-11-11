@@ -767,5 +767,10 @@
   "disabledRebase": "The captured revision changed; review the new snapshot first.",
   "disabledContext": "This action lacks a complete context and cannot be submitted.",
   "disabledStale": "The captured revision is stale; refresh or rebind before submitting.",
-  "overview.facts": "Key facts"
+  "overview.facts": "Key facts",
+  "stageState.pending": "Not started",
+  "stageState.current": "Current",
+  "stageState.confirm": "Awaiting decision",
+  "stageState.blocked": "Blocked",
+  "stageState.done": "Done"
 }

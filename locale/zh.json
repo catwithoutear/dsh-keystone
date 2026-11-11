@@ -767,5 +767,10 @@
   "disabledRebase": "捕获版本已变化，请先核对新快照。",
   "disabledContext": "当前上下文不完整，无法提交。",
   "disabledStale": "捕获版本已过期，请刷新或重新绑定后再提交。",
-  "overview.facts": "关键事实"
+  "overview.facts": "关键事实",
+  "stageState.pending": "未开始",
+  "stageState.current": "当前",
+  "stageState.confirm": "待确认",
+  "stageState.blocked": "阻塞",
+  "stageState.done": "已完成"
 }

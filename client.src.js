@@ -501,6 +501,11 @@ window.__ModuleLoader__.load({
       "stageNotRecorded": ["Stage not recorded here","当前未登记关联阶段"],
       "overview.currentWork": ["In progress","正在做"],
       "overview.facts": ["Key facts","关键事实"],
+      "stageState.pending": ["Not started","未开始"],
+      "stageState.current": ["Current","当前"],
+      "stageState.confirm": ["Awaiting decision","待确认"],
+      "stageState.blocked": ["Blocked","阻塞"],
+      "stageState.done": ["Done","已完成"],
       "overview.noActiveStage": ["No stage is active in this scope.","此范围没有正在推进的阶段。"],
       "overview.heldCount": ["{count} tasks still hold execution responsibility.","{count} 个任务仍有执行责任占用。"],
       "overview.viewTasks": ["All tasks","全部任务"],
@@ -1119,6 +1124,16 @@ window.__ModuleLoader__.load({
 .ks-fact[data-tone="attention"] .ks-fact-value{color:var(--ks-text)}
 .ks-result-main{flex:1;min-width:0}
 .ks-result-title{overflow-wrap:anywhere;margin:0}
+.ks-task-card h3{font-size:14px;line-height:1.4}
+.ks-task-card .ks-card-summary{font-size:12.5px}
+.ks-task-card .ks-task-notices{margin-top:2px}
+.ks-stage-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ks-text-muted);margin:0 0 2px}
+.ks-stage-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-stage-state[data-state="done"] .ks-stage-dot{background:var(--ks-success)}
+.ks-stage-state[data-state="current"] .ks-stage-dot{background:var(--ks-info)}
+.ks-stage-state[data-state="confirm"] .ks-stage-dot{background:var(--ks-warn)}
+.ks-stage-state[data-state="blocked"] .ks-stage-dot{background:var(--ks-danger)}
+.ks-stage-state[data-state="pending"] .ks-stage-dot{background:var(--ks-idle)}
 `;
 
     function Icon({ size = 22 } = {}) {
@@ -2486,10 +2501,13 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-block-head' }, h('h2', null, group.label || t('sharedStages')), h('span', { className: 'ks-meta' }, t('stageCount', { count: group.stages.length }))),
           group.stages.map(stage => {
             const projection = stagePrerequisites(req, stage), blockers = knownStageBlockers(req, stage);
-            return h('article', { className: 'ks-story-card', key: stage.id },
+            const state = stage.status === 'waiting_confirmation' ? 'confirm' : blockers.length ? 'blocked'
+              : ['completed', 'skipped'].includes(stage.status) ? 'done' : stage.status === 'active' ? 'current' : 'pending';
+            return h('article', { className: 'ks-story-card', key: stage.id, 'data-stage-state': state },
               h('div', { className: 'ks-story-head' },
                 h('h3', null, displayStageTitle(req, stage, t)),
                 h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(stage.optional ? 'optional' : 'required')), h(Status, { value: stage.status, kind: 'stage', t }))),
+              h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('stageState.' + state)),
               stage.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
               blockers.length > 0 ? h('p', { className: 'ks-warnline' }, t('stageBlocked')) : null,
               blockers.length > 0 ? h(StageLinks, { req, stages: blockers, onNavigate, t }) : null,
@@ -2564,11 +2582,11 @@ window.__ModuleLoader__.load({
         onClick: () => void run('dispatch', seed) }, t('run'));
       return h('article', { className: 'ks-task-card' + (view === 'list' ? ' ks-task-row' : ''), 'data-task-status': task.status, 'data-compact-summary': canCompactTaskSummary(req, task) ? 'true' : undefined },
         h('h3', null, h('button', { type: 'button', className: 'ks-card-title', 'aria-expanded': expanded, 'aria-controls': detailId, ref: buttonRef, onClick: () => onDetails(expanded ? null : task.id) }, task.title)),
+        h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
+        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
         h('div', { className: 'ks-meta' }, h(StoryName, { req, storyId: task.storyId, t }), stage && h('span', null, displayStageTitle(req, stage, t)),
           h('span', null, task.assignee ? t(task.assignee === sessionId ? 'currentResponsible' : 'taskResponsible') : t('notAssigned'))),
         (task.summary || task.goal || task.outputs) && h('p', { className: 'ks-card-summary' }, text(task.summary || task.goal || task.outputs)),
-        h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
-        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
         !held.length && task.status === 'planned' && !task.needsReassessment && !stageReady && h('div', { className: 'ks-stage-guidance' },
           h('p', { className: 'ks-help' }, stage ? t('taskStageGuidance', { stage: displayStageTitle(req, stage, t), status: t('stageStatus.' + stage.status) }) : t('reason.stage')),
           stage && h('Button', { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage'))),
