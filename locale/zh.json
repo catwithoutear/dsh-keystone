@@ -761,5 +761,7 @@
   "quickstart.manual": "手动填写",
   "quickstart.failed": "无法启动 quickstart 会话。原始需求还在，请重试。",
   "quickstart.openFailed": "草稿会话已创建，但无法自动打开；请在会话列表中查找。",
-  "quickstart.workspaceHint": "选中的目录会成为执行工作区；候选来自最近会话。"
+  "quickstart.workspaceHint": "选中的目录会成为执行工作区；候选来自最近会话。",
+  "quickstart.pickWorkspace": "选择目录…",
+  "quickstart.pickFailed": "无法打开目录选择器，请直接输入绝对路径。"
 }
