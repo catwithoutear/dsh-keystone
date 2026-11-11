@@ -823,7 +823,8 @@ window.__ModuleLoader__.load({
 .ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-panel);box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
 .ks-dialog:focus-visible{outline:none}
 .ks-quickstart .ks-field + .ks-field{margin-top:10px}
-.ks-dialog .ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
+.ks-dialog .ks-form-blocked{margin:0 0 6px;width:100%}
+.ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
 .ks-feedback-success{color:var(--dsw-alias-state-success-primary)}
 .ks-focus-row p{margin:1px 0}
 .ks-focus-empty{background:var(--ks-surface-2);border-color:var(--dsw-alias-border-l1)}
@@ -2468,9 +2469,12 @@ window.__ModuleLoader__.load({
                   h('textarea', { id: 'ks-template-' + spec.id, className: 'ks-json', rows: 10, value: templateJson, disabled: writeBusy, onChange: event => { const value = event.target.value; setTemplateJson(value); try { const template = JSON.parse(value); if (isObject(template)) setDraft(previous => ({ ...previous, template })); } catch { /* Keep the last valid checkpoint catalog until corrected. */ } } })),
                 flowMode === 'builtin' && h('details', null, h('summary', null, t('builtinFlow')), h('pre', { className: 'ks-code' }, pretty(spec.templates)))),
               h('details', null, h('summary', null, t('schema')), h('pre', { className: 'ks-code' }, pretty(contract.schema)))),
-            h('div', { className: 'ks-form-actions' }, h(Button, { type: 'submit', primary: true, disabled: disabled || stale,
-              disabledReason: writeBusy ? t('saving') : !permission ? t('readOnly') : unresolved ? t('disabledRebase') : !contextValid ? t('disabledContext') : stale ? t('disabledStale') : undefined },
-              t(writeBusy ? 'saving' : 'action.' + spec.action)),
+            h('div', { className: 'ks-form-actions' },
+              (disabled || stale) && h('p', { className: 'ks-help ks-form-blocked', role: 'status' },
+                t(writeBusy ? 'saving' : !permission ? 'readOnly' : unresolved ? 'disabledRebase' : !contextValid ? 'disabledContext' : 'disabledStale')),
+              h(Button, { type: 'submit', primary: true, disabled: disabled || stale,
+                disabledReason: writeBusy ? t('saving') : !permission ? t('readOnly') : unresolved ? t('disabledRebase') : !contextValid ? t('disabledContext') : stale ? t('disabledStale') : undefined },
+                t(writeBusy ? 'saving' : 'action.' + spec.action)),
               h(Button, { disabled: writeBusy, onClick: onClose }, t('cancel')))));
     }
 
@@ -3556,7 +3560,12 @@ window.__ModuleLoader__.load({
         if (data.writeBusy) return;
         if (window.confirm(t('discardDraft'))) setEditor(null);
       }, [data.writeBusy, t]);
-      React.useEffect(() => { if (editor) editorPane.current?.focus(); }, [editor?.id]);
+      React.useEffect(() => {
+        if (!editor || !editorPane.current) return;
+        const pane = editorPane.current;
+        const field = pane.querySelector('input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled)');
+        (field || pane).focus();
+      }, [editor?.id]);
       React.useEffect(() => {
         if (editor || !opener.current) return;
         const node = opener.current;
