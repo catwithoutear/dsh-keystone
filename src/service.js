@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isAbsolute } from 'node:path';
 import { SqliteStore } from './store.js';
 import { ProjectStorage } from './storage.js';
 import { configValue, defaultStorageRoot } from './config.js';
@@ -327,6 +328,8 @@ export class KeystoneService {
           result = { ok: true, result: { ...this.store.directory({ offset: request.offset, limit: request.limit,
             ...(binding ? { id: binding.requirementId } : {}) }),
           templates: binding ? [] : entry.engine.query({ view: 'templates' }).result.templates } };
+        } else if (request.view === 'workspaces') {
+          result = { ok: true, result: { workspaces: await this.workspaces() } };
         } else result = entry.engine.query(request);
       } else if (type === 'mutate') {
         if (binding) this.assertChildWrite(binding, requirementOf(entry, binding.requirementId), request);
@@ -351,13 +354,29 @@ export class KeystoneService {
     }
   }
 
+  async workspaces() {
+    const controller = this.ctx.get('sessionController');
+    if (!controller || typeof controller.list !== 'function') return [];
+    const value = await controller.list({}, new AbortController().signal);
+    const seen = new Set();
+    const workspaces = [];
+    for (const item of value?.items ?? []) {
+      const cwd = typeof item.cwd === 'string' ? item.cwd.trim() : '';
+      if (!cwd || seen.has(cwd)) continue;
+      seen.add(cwd);
+      workspaces.push(cwd);
+      if (workspaces.length >= 12) break;
+    }
+    return workspaces;
+  }
+
   async quickstart(agent, request) {
     const controller = this.ctx.get('sessionController');
     ensure(controller && typeof controller.create === 'function' && typeof controller.prompt === 'function',
       'QUICKSTART_UNAVAILABLE', '宿主没有提供会话控制器，无法启动 quickstart 会话。');
     const current = await canonicalDirectory(this.ctx.workingDirectory.get(agent.session));
     const workspace = request.workspace ? await canonicalDirectory(request.workspace) : current;
-    ensure(workspace === current, 'WORKSPACE_MISMATCH', 'quickstart 必须在当前主会话的工作区启动。');
+    ensure(isAbsolute(workspace), 'INVALID_INPUT', 'quickstart 工作区必须是绝对路径。');
     const created = await controller.create({ cwd: workspace });
     const sessionId = String(created?.sessionId ?? '');
     ensure(sessionId, 'QUICKSTART_FAILED', '宿主没有返回新会话身份。');

@@ -753,12 +753,13 @@
   "quickstart.title": "Start from a requirement",
   "quickstart.intro": "Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.",
   "quickstart.label": "What should this project accomplish?",
-  "quickstart.placeholder": "For example: add automatic retry to VMware incremental backup failures in dbackup2; start with research and a design proposal.",
+  "quickstart.placeholder": "Describe what you want to accomplish, the boundaries, and what done means. You do not need to know Keystone's fields.",
   "quickstart.workspace": "Workspace",
   "quickstart.note": "The Agent will not create Tasks or record user acceptance. Review the draft before starting the project.",
   "quickstart.analyze": "Analyze in a new session",
   "quickstart.busy": "Opening session…",
   "quickstart.manual": "Fill manually",
   "quickstart.failed": "The quickstart session could not be started. Your requirement text is still here; try again.",
-  "quickstart.openFailed": "The draft session was created but could not be opened. Find it in the session list."
+  "quickstart.openFailed": "The draft session was created but could not be opened. Find it in the session list.",
+  "quickstart.workspaceHint": "The selected directory becomes the execution workspace; candidates come from recent sessions."
 }

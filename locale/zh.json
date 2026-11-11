@@ -753,12 +753,13 @@
   "quickstart.title": "从需求开始",
   "quickstart.intro": "告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。",
   "quickstart.label": "这次要解决什么？",
-  "quickstart.placeholder": "例如：给 dbackup2 增加 VMware 增量备份失败后的自动重试，先做调研和方案。",
+  "quickstart.placeholder": "描述你想完成的事情、范围和什么算完成；不需要先了解 Keystone 的字段。",
   "quickstart.workspace": "工作区",
   "quickstart.note": "Agent 不会创建 Task，也不会代替你验收。请先检查草案，再启动工程。",
   "quickstart.analyze": "在新会话中分析",
   "quickstart.busy": "正在打开会话…",
   "quickstart.manual": "手动填写",
   "quickstart.failed": "无法启动 quickstart 会话。原始需求还在，请重试。",
-  "quickstart.openFailed": "草稿会话已创建，但无法自动打开；请在会话列表中查找。"
+  "quickstart.openFailed": "草稿会话已创建，但无法自动打开；请在会话列表中查找。",
+  "quickstart.workspaceHint": "选中的目录会成为执行工作区；候选来自最近会话。"
 }
