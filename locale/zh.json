@@ -772,5 +772,11 @@
   "stageState.current": "当前",
   "stageState.confirm": "待确认",
   "stageState.blocked": "阻塞",
-  "stageState.done": "已完成"
+  "stageState.done": "已完成",
+  "needsYouCount": "{count} 项待你处理",
+  "nothingNeedsYou": "暂无待你处理",
+  "deliveryPlanned": "计划交付",
+  "deliveryRecorded": "已登记交付记录",
+  "deliveryNextStep": "交付阶段汇报后，回执会显示在这里。",
+  "existingResults": "已有成果"
 }

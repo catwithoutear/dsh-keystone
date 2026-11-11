@@ -366,6 +366,12 @@ window.__ModuleLoader__.load({
       "pendingStages": ["{count} awaiting confirmation","{count} 个阶段待确认"],
       "uncertainRuns": ["{count} executions to check","{count} 次执行待核对"],
       "countsUnavailable": ["Counts are not available for this project.","此工程暂无可用计数。"],
+      "needsYouCount": ["{count} need your decision","{count} 项待你处理"],
+      "nothingNeedsYou": ["No decision is waiting on you","暂无待你处理"],
+      "deliveryPlanned": ["Planned delivery","计划交付"],
+      "deliveryRecorded": ["Delivery record on file","已登记交付记录"],
+      "deliveryNextStep": ["After the delivery stage reports, the receipt appears here.","交付阶段汇报后，回执会显示在这里。"],
+      "existingResults": ["Existing results","已有成果"],
       "searchProjects": ["Search projects…","搜索工程标题或目标…"],
       "searchTasks": ["Search tasks…","搜索任务标题或摘要…"],
       "filterStatus": ["Filter by status","按状态筛选"],
@@ -1021,6 +1027,8 @@ window.__ModuleLoader__.load({
 .ks-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 14px}
 .ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-project-card:hover{border-color:var(--dsw-alias-border-l2)}
+.ks-project-status{display:flex;align-items:center;gap:8px;font-size:12px}
+.ks-project-status .ks-grow{flex:1;min-width:0}
 .ks-project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .ks-project-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;min-width:0}
 .ks-card-title{border:0;background:none;padding:0;text-align:left;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;line-height:inherit;overflow-wrap:anywhere}
@@ -3167,14 +3175,15 @@ window.__ModuleLoader__.load({
         h('article', { className: 'ks-story-card' },
           h('div', { className: 'ks-story-head' }, h('h3', null, deliveryLabel(req.delivery, t)),
             result?.deliveredAt && h('span', { className: 'ks-meta' }, when(result.deliveredAt))),
+          h('span', { className: 'ks-stage-state', 'data-state': result ? 'done' : 'pending' }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t(result ? 'deliveryRecorded' : 'deliveryPlanned')),
           result?.summary && h('p', { className: 'ks-report-summary' }, result.summary),
           result ? h('div', { className: 'ks-meta' },
             result.version != null && h('span', null, t('deliveryVersion', { version: result.version })),
             arr(result.artifactIds).length > 0 && h('span', null, t('deliveryArtifacts', { count: arr(result.artifactIds).length })),
             arr(result.verificationIds).length > 0 && h('span', null, t('deliveryVerifications', { count: arr(result.verificationIds).length })))
-            : h('p', { className: 'ks-help' }, t('deliveryRecordMissing')),
-          arr(result?.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
-            arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable'))))));
+            : h(React.Fragment, null, h('p', { className: 'ks-help' }, t('deliveryRecordMissing')), h('p', { className: 'ks-help' }, t('deliveryNextStep'))),
+          arr(result?.artifactIds).length > 0 && h('div', null, h('p', { className: 'ks-help' }, t('existingResults')), h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
+            arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))))));
     }
     function LeaderContinue({ ctx, req, sessionId, disabled, canDecide = false, t }) {
       const [failure, setFailure] = React.useState(null);
@@ -3676,15 +3685,16 @@ window.__ModuleLoader__.load({
                 h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement')))
                 : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {
                   const summary = projectCounts(row), rowProgress = taskProgress(row);
+                  const need = summary ? summary.waitingConfirmations + summary.submittedTasks : 0;
                   return h('article', { className: 'ks-project-card', key: row.id },
                     h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)), h(Status, { value: row.status, kind: 'requirement', t })),
+                    summary ? h('div', { className: 'ks-project-status' },
+                      h('span', { className: 'ks-grow' }, need > 0 ? h('span', { className: 'ks-warnline' }, t('needsYouCount', { count: need })) : h('span', { className: 'ks-help' }, t('nothingNeedsYou'))),
+                      h('span', { className: 'ks-help' }, t('acceptedCount', rowProgress))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
                     h('p', { className: 'ks-card-goal' }, row.goal || t('noSummary')),
                     summary ? h('div', { className: 'ks-chips' },
-                      h('span', null, t('acceptedCount', rowProgress)),
                       h('span', null, t('storyCount', { count: summary.stories })),
-                      summary.submittedTasks > 0 && h('span', null, t('pendingTasks', { count: summary.submittedTasks })),
-                      summary.waitingConfirmations > 0 && h('span', { className: 'ks-warnline' }, t('pendingStages', { count: summary.waitingConfirmations })),
-                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
+                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : null,
                     h('div', { className: 'ks-card-foot' },
                       h('span', { className: 'ks-help' }, row.project?.workspaceRoot?.split(/[\\\\/]/).filter(Boolean).at(-1) || ''),
                       h(Button, { small: true, disabled: locked, onClick: () => choose(row.id) }, t('openProject'))),

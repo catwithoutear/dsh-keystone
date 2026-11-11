@@ -772,5 +772,11 @@
   "stageState.current": "Current",
   "stageState.confirm": "Awaiting decision",
   "stageState.blocked": "Blocked",
-  "stageState.done": "Done"
+  "stageState.done": "Done",
+  "needsYouCount": "{count} need your decision",
+  "nothingNeedsYou": "No decision is waiting on you",
+  "deliveryPlanned": "Planned delivery",
+  "deliveryRecorded": "Delivery record on file",
+  "deliveryNextStep": "After the delivery stage reports, the receipt appears here.",
+  "existingResults": "Existing results"
 }
