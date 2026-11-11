@@ -43,7 +43,13 @@ test('quickstart creates a draft session in the current workspace and queues ana
   f.ctx.get = name => name === 'sessionController' ? {
     create: async request => { calls.push({ kind: 'create', request }); return { sessionId: 'quickstart-session' }; },
     prompt: async (request, signal) => { calls.push({ kind: 'prompt', request, signal }); },
+  } : name === 'workspaceRegistry' ? {
+    list: () => [{ path: f.root, title: 'Current workspace' }, { path: '/tmp/other-workspace', title: 'Other workspace' }],
   } : undefined;
+  const listed = await f.raw({ type: 'query', view: 'workspaces' }, 'agent');
+  assert.equal(listed.ok, true, JSON.stringify(listed));
+  assert.deepEqual(listed.result.workspaces[0], { path: f.root, title: 'Current workspace' });
+  assert.ok(listed.result.workspaces.some(item => item.path === '/tmp/other-workspace' && item.title === 'Other workspace'));
   const denied = await f.raw({ type: 'quickstart', raw: '给 dbackup2 增加自动重试' }, 'agent');
   assert.equal(denied.ok, false);
   assert.equal(denied.error.code, 'USER_ONLY');
