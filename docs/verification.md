@@ -4,6 +4,15 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.4 Quickstart 字段间距（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | quickstart 表单的相邻字段增加固定垂直间距，工作区标签不再压住原始需求文本区 |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像安装 0.6.4；截图 `.cache/compat/0.6.4-out/keystone-quickstart.png` |
+| 未覆盖 | 真实模型草稿流程仍未端到端验证 |
+
 ## 0.6.3 Quickstart 合并 DSH 工作区（本地试用）
 
 | 项 | 值 |

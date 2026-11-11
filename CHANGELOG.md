@@ -5,6 +5,12 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.4] - 2026-11-11
+
+### Fixed
+
+- The quickstart workspace field no longer overlaps the raw-requirement textarea; fields in the quickstart form now have a stable vertical gap.
+
 ## [0.6.3] - 2026-11-11
 
 ### Fixed

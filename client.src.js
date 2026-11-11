@@ -790,6 +790,7 @@ window.__ModuleLoader__.load({
 .ks-modal.ks-modal-top{z-index:90}
 .ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
 .ks-dialog:focus-visible{outline:none}
+.ks-quickstart .ks-field + .ks-field{margin-top:10px}
 .ks-dialog .ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
 .ks-feedback-success{color:var(--dsw-alias-state-success-primary)}
 .ks-focus-row p{margin:1px 0}
@@ -3327,7 +3328,7 @@ window.__ModuleLoader__.load({
       };
       return h('div', { className: 'ks-modal ks-modal-top', role: 'presentation' },
         h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('quickstart.title') },
-          h('form', { onSubmit: submit },
+          h('form', { className: 'ks-quickstart', onSubmit: submit },
             h('h2', { className: 'ks-heading' }, t('quickstart.title')),
             h('p', { className: 'ks-form-intro' }, t('quickstart.intro')),
             h('label', { className: 'ks-field', htmlFor: field }, h('span', { className: 'ks-label' }, t('quickstart.label')),
