@@ -8,8 +8,8 @@ description: "Keystone 设计规范：令牌映射与实测约束、排版/间�
 
 ## 方法
 
-- 基线：0.6.5 真实渲染，亮/暗 × 1440/820/480/390 × 五页签，40 张；证据与实测见 [evidence/baseline/README.md](../evidence/baseline/README.md)。
-- 候选：`.agents/skills/ui-ux-pro-max`（CLI 2.15.0）的设计系统生成与定向检索，命令与取舍见 [research.md](../research.md)。
+- 基线：0.6.5 真实渲染，亮/暗 × 1440/820/480/390 × 五页签，40 张；证据与实测见 [evidence/baseline/README.md](evidence/baseline/README.md)。
+- 候选：`.agents/skills/ui-ux-pro-max`（CLI 2.15.0）的设计系统生成与定向检索，命令与取舍见 [research.md](research.md)。
 - 约束：只用宿主 `--dsw-alias-*` 或 `color-mix` 派生；不新增令牌；`scripts/check.mjs` 的颜色字面量检查不放宽。
 
 ## 技能取舍
@@ -103,7 +103,7 @@ description: "Keystone 设计规范：令牌映射与实测约束、排版/间�
 
 ## 后续 Story 的引用入口
 
-- Story 2：本文件「颜色与令牌」「排版与空间」「组件与状态」；令牌审计见 [evidence/tokens.md](../evidence/tokens.md)。
+- Story 2：本文件「颜色与令牌」「排版与空间」「组件与状态」；令牌审计见 [evidence/tokens.md](evidence/tokens.md)。
 - Story 3–7：本文件状态规则 + `design.md` 的页面结构与归属表；页面不得新增颜色字面量或本地动画时长。
 - Story 8：对比度与窄容器约束；中文界面态需另设 locale 后补拍。
 - Story 9：本文件的偏差（描边 3:1、`bg-elevated` 缺失）写入交付记录的「已知限制」。

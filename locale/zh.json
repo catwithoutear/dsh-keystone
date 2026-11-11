@@ -795,5 +795,8 @@
   "trace.state.missing": "缺少证据",
   "trace.state.unknown": "未知",
   "flow.source": "由事件推导；范围 {from} 至 {to}。缺失日期不做插值。",
-  "flow.legend": "柱：任务与 Story；表列出轨道及起止日期与天数。"
+  "flow.legend": "柱：任务与 Story；表列出轨道及起止日期与天数。",
+  "flow.tasksLabel": "剩余任务",
+  "flow.storiesLabel": "剩余 Story",
+  "flow.table": "每日数值"
 }

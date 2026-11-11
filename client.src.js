@@ -758,6 +758,9 @@ window.__ModuleLoader__.load({
       "trace.state.unknown": ["Unknown","未知"],
       "flow.source": ["Derived from events; range {from} to {to}. Missing days are not interpolated.","由事件推导；范围 {from} 至 {to}。缺失日期不做插值。"],
       "flow.legend": ["Bars: tasks vs stories; the table lists tracks with start/end and days.","柱：任务与 Story；表列出轨道及起止日期与天数。"],
+      "flow.tasksLabel": ["Tasks remaining","剩余任务"],
+      "flow.storiesLabel": ["Stories remaining","剩余 Story"],
+      "flow.table": ["Daily values","每日数值"],
       "insight.loadingShort": ["Loading…","加载中…"],
       "insight.result.passed": ["Passed","已通过"],
       "insight.result.failed": ["Failed","未通过"],
@@ -899,7 +902,7 @@ window.__ModuleLoader__.load({
 .ks-note.success{border-left-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note p{margin:2px 0}
 .ks-empty{padding:26px 14px;text-align:center;color:var(--ks-text-muted);font-size:13px}
-.ks-empty-line{margin:0 0 16px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-empty-line{margin:0 0 16px;color:var(--ks-text-muted);font-size:12px}
 .ks-error{color:var(--dsw-alias-state-error-primary)}
 .ks-warnline{color:var(--dsw-alias-label-primary);font-weight:600;font-size:12px;margin:6px 0}
 .ks-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
@@ -942,7 +945,7 @@ window.__ModuleLoader__.load({
 .ks-editor{padding:0;border:0;background:none;margin:0}
 .ks-editor-context{margin:0 0 8px;font-weight:600;font-size:13px}
 .ks-form-advanced{margin-top:10px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px}
-.ks-form-advanced>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary)}
+.ks-form-advanced>summary{cursor:pointer;color:var(--ks-text-muted)}
 .ks-form-advanced>.ks-toolbar{margin:8px 0}
 .ks-form-advanced .ks-field{margin:8px 0}
 .ks-editor textarea.ks-json{min-height:220px}
@@ -966,6 +969,10 @@ window.__ModuleLoader__.load({
 .ks-flow-bars{display:flex;align-items:end;gap:2px;height:84px}
 .ks-flow-bar{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--dsw-alias-state-business-primary)}
 .ks-flow-bar.story{background:var(--dsw-alias-state-success-primary)}
+.ks-flow-legend{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ks-text-muted);margin:0 0 6px}
+.ks-flow-swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.ks-flow-swatch.task{background:var(--dsw-alias-state-business-primary)}
+.ks-flow-swatch.story{background:var(--dsw-alias-state-success-primary)}
 .ks-shell{display:flex;flex-direction:column;flex:1 1 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
@@ -1070,7 +1077,7 @@ window.__ModuleLoader__.load({
 .ks-lane[data-lane=accepted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-success-primary)}
 .ks-lane-head .ks-pill{margin-left:auto}
 .ks-lane-list{display:flex;flex-direction:column;gap:7px;padding:7px;max-height:64vh;overflow-y:auto}
-.ks-lane-empty{padding:22px 8px;text-align:center;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-lane-empty{padding:22px 8px;text-align:center;color:var(--ks-text-muted);font-size:12px}
 .ks-task-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base)}
 .ks-task-card h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
 .ks-card-summary{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -2338,6 +2345,7 @@ window.__ModuleLoader__.load({
       const [flowMode, setFlowMode] = React.useState('builtin');
       const [templateJson, setTemplateJson] = React.useState(pretty(arr(spec.templates)[0] || {}));
       const [initial, setInitial] = React.useState(null);
+      const formRef = React.useRef(null);
       React.useEffect(() => {
         const ac = new AbortController();
         void rpc(ctx, spec.sessionId, { type: 'query', view: 'contract', action: spec.action }, ac.signal).then(envelope => {
@@ -2355,6 +2363,13 @@ window.__ModuleLoader__.load({
       const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
       const permission = spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
         : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      React.useEffect(() => {
+        if (!contract || !draft || !formRef.current) return;
+        const form = formRef.current;
+        if (form.contains(document.activeElement)) return;
+        const field = form.querySelector('input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled)');
+        (field || form).focus();
+      }, [contract, draft]);
       const stale = spec.action !== 'create_requirement' && contextValid && baseRevision !== requirement?.revision;
       const disabled = writeBusy || unresolved || !contextValid || !permission;
       const update = (path, value) => {
@@ -2449,7 +2464,7 @@ window.__ModuleLoader__.load({
           rebaseInfo.targetMissing && h('p', null, t('rebaseTargetMissing'))),
         h(ErrorBox, { error: formError, t, onClear: () => setFormError(null), req: formSnapshot, onNavigate }),
         !contract || !draft ? h('p', { className: 'ks-muted', role: 'status' }, t(formError ? 'contractUnavailable' : 'contractLoading'))
-          : h('form', { onSubmit: submit, noValidate: true },
+          : h('form', { ref: formRef, onSubmit: submit, noValidate: true },
             jsonMode ? h('div', { className: 'ks-field wide' }, h('p', { className: 'ks-help' }, t('advancedHint')),
               h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),
               h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => setJsonText(event.target.value) }))
@@ -3110,6 +3125,8 @@ window.__ModuleLoader__.load({
       const submitted = facts.submittedTasks.length;
       const storyTitle = id => (arr(req.stories).find(story => story.id === id) || {}).title || t('sharedStages');
       const summarize = rows => rows.slice(0, 3).map(item => item.title).join(' · ') + (rows.length > 3 ? ' …' : '');
+      const summarizeTasks = rows => rows.slice(0, 2).map(task => [task.title, storyTitle(task.storyId),
+        taskAttentionReason(req, task) ? t(taskAttentionReason(req, task)) : ''].filter(Boolean).join(' · ')).join(' | ');
       const groups = [];
       for (const stage of facts.stages) {
         const key = stage.storyId || '';
@@ -3138,10 +3155,10 @@ window.__ModuleLoader__.load({
         }),
         facts.attentionTasks.length > 0 && focusRow({ key: 'attention-tasks',
           title: t('overview.attentionCount', { count: facts.attentionTasks.length }),
-          detail: summarize(facts.attentionTasks), action: t('overview.checkAttention'), onClick: () => onTasks('attention') }),
+          detail: summarizeTasks(facts.attentionTasks), action: t('overview.checkAttention'), onClick: () => onTasks('attention') }),
         facts.submittedTasks.length > 0 && focusRow({ key: 'submitted-tasks',
           title: t('overview.reviewCount', { count: facts.submittedTasks.length }),
-          detail: summarize(facts.submittedTasks), action: t('overview.reviewTasks'), onClick: () => onTasks('submitted') }),
+          detail: summarizeTasks(facts.submittedTasks), action: t('overview.reviewTasks'), onClick: () => onTasks('submitted') }),
         facts.attentionStages.map(stage => {
           const reason = stageAttentionReason(req, stage);
           return focusRow({ key: stage.id, title: displayStageTitle(req, stage, t),
@@ -3268,11 +3285,17 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ks-statline' }, h('span', null, t('flow.days', { count: flow.days.length })),
           h('span', null, t('flow.events', { count: flow.summary.events })), h('span', null, t('flow.tracks', { count: flow.summary.tracks }))),
         h('h3', null, t('flow.burndown')),
+        h('div', { className: 'ks-flow-legend' },
+          h('span', null, h('span', { className: 'ks-flow-swatch task', 'aria-hidden': 'true' }), t('flow.tasksLabel')),
+          h('span', null, h('span', { className: 'ks-flow-swatch story', 'aria-hidden': 'true' }), t('flow.storiesLabel'))),
         h('div', { className: 'ks-flow-chart' }, days.map(day => h('div', { className: 'ks-flow-day', key: day.day },
           h('div', { className: 'ks-flow-bars' },
-            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }) }),
-            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }) })),
+            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }), 'aria-label': day.day + ' ' + t('flow.tasks', { count: day.remainingTasks }) }),
+            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }), 'aria-label': day.day + ' ' + t('flow.stories', { count: day.remainingStories }) })),
           h('span', { className: 'ks-help' }, day.day.slice(5))))),
+        h('details', { className: 'ks-tech' }, h('summary', null, t('flow.table')),
+          h('div', { className: 'ks-insight-table' }, days.map(day => h('div', { className: 'ks-insight-row', key: day.day },
+            h('span', null, day.day), h('span', null, t('flow.tasks', { count: day.remainingTasks })), h('span', null, t('flow.stories', { count: day.remainingStories })))))),
         h('h3', null, t('flow.gantt')),
         h('div', { className: 'ks-insight-table' }, flow.gantt.slice(-80).map(track => h('div', { className: 'ks-insight-row', key: track.id },
           h('span', null, track.type + ' · ' + track.title), h('span', null, track.status || '—'),
@@ -3293,8 +3316,8 @@ window.__ModuleLoader__.load({
         if (!Graph) { setGraphError(true); return undefined; }
         const style = getComputedStyle(box.current);
         const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-bg-layer-2', 'Canvas'),
-          stage: token('--dsw-alias-bg-layer-1', 'Canvas'), task: token('--dsw-alias-bg-layer-1', 'Canvas'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
+        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-state-business-primary', 'CanvasText'),
+          stage: token('--dsw-alias-state-warn-primary', 'CanvasText'), task: token('--dsw-alias-state-idle-primary', 'CanvasText'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
         const graph = new Graph({
           container: box.current,
           autoFit: 'view',
@@ -3303,7 +3326,7 @@ window.__ModuleLoader__.load({
             edges: model.graph.edges.map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })),
           },
           node: { style: { size: [150, 38], radius: 8, fill: datum => fills[datum.data?.type] || token('--dsw-alias-bg-layer-1', 'Canvas'),
-            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => String(datum.data?.title || datum.data?.id || '').slice(0, 42),
+            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => ([t('insight.type.' + (datum.data?.type || 'task')), datum.data?.title || datum.data?.id || ''].join(' · ')).slice(0, 42),
             labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11, labelPlacement: 'center' } },
           edge: { style: { stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, endArrow: true,
             labelText: datum => datum.data?.kind || '', labelFontSize: 9, labelFill: token('--dsw-alias-label-secondary', 'CanvasText') } },
@@ -3364,7 +3387,7 @@ window.__ModuleLoader__.load({
             return h('div', { className: 'ks-insight-row', key: row.criterionId || index },
               h('span', { title: row.check }, row.check),
               h('span', null, row.scope || '—'),
-              h('span', null, (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')),
+              h('span', null, [row.targetId ? shortId(row.targetId) : '', row.verifiedVersion != null ? 'v' + row.verifiedVersion : '', (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')].filter(Boolean).join(' · ')),
               h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('trace.state.' + state), ' · ', t('insight.result.' + (row.result || 'missing'))));
           })));
     }
@@ -3550,6 +3573,8 @@ window.__ModuleLoader__.load({
           snapshot: deepCopy(req), revision: req?.revision, requirementId: req?.id,
           sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });
       }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates]);
+      const panelRef = React.useRef(null);
+      React.useEffect(() => { if (req) panelRef.current?.focus(); }, [tab, req?.id]);
       const choose = id => { data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); };
       const back = React.useCallback(() => {
         if (editor && !window.confirm(t('discardDraft'))) return;
@@ -3584,6 +3609,11 @@ window.__ModuleLoader__.load({
           .filter(node => node.offsetParent !== null);
         if (!nodes.length) return;
         const first = nodes[0], last = nodes.at(-1);
+        if (!editorPane.current.contains(document.activeElement) || document.activeElement === editorPane.current) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+          return;
+        }
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       };
@@ -3797,7 +3827,7 @@ window.__ModuleLoader__.load({
                 ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name))))
                 : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),
               currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
-              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
+              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, ref: panelRef, tabIndex: -1, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
               tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
               currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled, t })))));
     }

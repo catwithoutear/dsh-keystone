@@ -1,80 +1,48 @@
-{"_boundary":{"nonce":"abcdbc0c6b53902d51a14f5c6feac24c","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"6df99d90a6480dc8bd4ce1e811a5372d","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"f4b1925332c6059f7e7c4a95791797f9","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"27d6ce6616bd3b193d1842562a41ec37","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"1fb0db5ab3f0f3691fa0fa6a2fa7cb4e","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"ae6a58b96f9084d1fae5512f354de124","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"095a3980320e1f98c7e51158ee7a89c0","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"bd35cc716e7fb7c2c83e7f6085bde1c5","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"530f34ceb994d55a35385ce42078e028","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"45eba14b6da5253b1b612d4563b8f5c9","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"910404c275cb723e503b1475bc2b66ec","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"74ba2811c27d64c9b4efc85c82c53500","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"169d667ab42d6a12794e9994e00c0a4e","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"6fa0fc764aaac95ea6d751eb97e8b830","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"211cc2307a23235ed025a0efcf0f54bd","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"b4e1cf13baff86e5bbc00f6b59574430","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"bd77872f88b7c6d5661dc05b476dd6f5","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"2df86f44d950bd4be2f50dbcf906c470","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"4b303867386667b6ad133b5cc3f4cd06","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"452f24b20ce0e33a45005e7a1578af42","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"676128e71faca01161c8df741089dd68","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"11d55a216e6803adee12fd78ec9dd037","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"ee149e0f8171a7403e922822da9c1281","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"2e26a03b6fc159a0ecfd148da098197f","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"823d8ebcb34c323b060ce40af2313599","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"7369cf32963bd6d318191f1fe6f43bdf","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"757dc9218d3323f66ab0f04da66e322d","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"c85d310ac1b7fdd853524002bb65bf55","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"c3a1f8c1f731b46f8ffca30be13af6e5","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"981ac4e62ac5ccde23be5d02416db599","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"16ccef3c3a370182afcfc7b70497ca0d","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"fdc2aadf903a91fb95d5c8a533c9a7fd","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"400c9858d7915b803cc6eef91f5cf8fb","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"4dc158d82ce0ed123c264f0a4ace9fb3","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"9e06a00c065f2d2f7e624738c9366279","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"025e041900274ff788cce618645f5439","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"c0fe18084434d9749de7bbf670fe5917","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"3de32377826c050bd9ef439d29916853","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"8570f57418e30bbf305c382ed9e3c87d","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"5a2ae2ddb8ecb703e10801c7167b20a2","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"35865091c3ba18a5485e9d6f243e85d8","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
+{"_boundary":{"nonce":"069d207ac7b856200fcba8bce270a23e","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"47789e7abb1c10661a3122737f030f80","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
+{"_boundary":{"nonce":"9214f9aeb61e1e5f890236a05ae6b888","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"754d749beb2967f2e167c6033b03fd9f","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
+{"_boundary":{"nonce":"be4f7cc0ec7644dadb3daddb57eb0246","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
 
-{"_boundary":{"nonce":"0f72f089b6eb50a60bac0d357cbff572","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"2d145c598d42c3bd7331555393e1b5af","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"cb4719650a2c81f013bfb5b861193853","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"dd7700f60454ef6550372690df946177","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"d5d1ec27fdb3a1a724c965e8b14f56dd","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"cefa8a5b05ae9c84a63b05dce76bbeac","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"cef5acbbdf5deefeddfb7683331371c3","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"f8a90816d2a7554ce6848322968a9040","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"4b0b2d413721f4f75ff78404ea08a0ed","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"ace857eab5fe168097af784b010eefb2","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"light","width":1440}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"d736618d795639500c50b35aa479bac2","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"light","width":820}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"24cf86e509864138daceed7e20834079","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"light","width":480}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"68e4cee50a7d3bc2f81a41e5198816b9","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"light","width":390}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"9679c46279346425bf93248502037af4","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":1155,"root":0,"theme":"dark","width":1440}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"94ae9c14d52e7cac055da3635957d13e","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":759,"root":0,"theme":"dark","width":820}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"c88150af13a1e0cd3e35dcdd9f5c7d2c","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":475,"root":0,"theme":"dark","width":480}},"error":null,"success":true}
-
-{"_boundary":{"nonce":"d97e9b6b343003e49cd699a7c1264b3f","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
+{"_boundary":{"nonce":"3aa287b0ef4b30293e1f5bd7d0820d5a","origin":"http://127.0.0.1:3080/"},"data":{"origin":"http://127.0.0.1:3080/","result":{"doc":0,"panel":385,"root":0,"theme":"dark","width":390}},"error":null,"success":true}
 

@@ -5,6 +5,26 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.7.0] - 2026-11-11
+
+### Changed
+
+- Overview is now an action dashboard: a focus card ranks checkpoints, attention tasks, submitted tasks, attention stages and issues with reason, owner and a direct action; a four-metric facts band (needs you / executing / awaiting acceptance / accepted) is scoped to the selected work; the stage spine groups shared work and Stories and annotates attention reasons.
+- Work cards lead with title, status and reason before ownership and one primary action; board headers keep status dots and real counts; stage panels show a five-state dot+label gradient (not started / current / awaiting decision / blocked / done) with navigable blockers.
+- Project cards lead with the count that needs a decision and one differently weighted fact; goal stays two-line and IDs stay in collapsed technical details. Delivery separates planned deliverables from recorded delivery and lists existing results explicitly.
+- Records keeps awaiting confirmations first (with report/content/evidence versions); the dependency graph gains a search/reset toolbar, node-type legend, focus-by-name and a dense-graph list fallback; traceability rows show covered / stale / missing / unknown states without coverage percentages; the flow chart states its event-derived range and legend.
+- Edit dialogs focus the first field; forms show the same disabled reason inline under the actions.
+
+### Added
+
+- Semantic `--ks-*` token layer mapped onto host aliases (surfaces, lines, text, radius, motion, focus ring) with 14px body text and a 12px floor.
+- Container-query layout at 1440/820/480/390 with zero page-level horizontal overflow, and reduced-motion support for dialogs and tabs.
+
+### Evidence
+
+- `node scripts/check.mjs`, `node --test test/*.js` (285 tests) and `node scripts/build-client.mjs --check` pass.
+- Render evidence and scenario coverage: `.changes/keystone-ui-calm-energy/evidence/` (baseline 0.6.5, four-width matrix, keyboard and reduced-motion measurements). Scenario C (live running/unknown attempt) remains covered by unit assertions rather than a live screenshot; documented in `.changes/keystone-ui-calm-energy/evidence/story8/README.md`.
+
 ## [0.6.5] - 2026-11-11
 
 ### Fixed

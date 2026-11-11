@@ -795,5 +795,8 @@
   "trace.state.missing": "Missing evidence",
   "trace.state.unknown": "Unknown",
   "flow.source": "Derived from events; range {from} to {to}. Missing days are not interpolated.",
-  "flow.legend": "Bars: tasks vs stories; the table lists tracks with start/end and days."
+  "flow.legend": "Bars: tasks vs stories; the table lists tracks with start/end and days.",
+  "flow.tasksLabel": "Tasks remaining",
+  "flow.storiesLabel": "Stories remaining",
+  "flow.table": "Daily values"
 }

@@ -3,61 +3,13 @@
     "theme": "light",
     "data": {
       "_boundary": {
-        "nonce": "e387399a84d9cdbd7fd491782d31513f",
+        "nonce": "d0a0bf509473ababafb5b09056777181",
         "origin": "http://127.0.0.1:3080/"
       },
       "data": {
         "origin": "http://127.0.0.1:3080/",
         "result": {
-          "items": [
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
-              "color": "rgb(15, 17, 21)",
-              "fontSize": "14px",
-              "name": "root",
-              "ratio": 18.9,
-              "title": ""
-            },
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-meta",
-              "color": "rgb(97, 102, 107)",
-              "fontSize": "12px",
-              "name": "meta",
-              "ratio": 5.8,
-              "title": ""
-            },
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-button ghost small",
-              "color": "rgb(15, 17, 21)",
-              "fontSize": "12px",
-              "name": "button",
-              "ratio": 18.9,
-              "title": ""
-            },
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-badge idle",
-              "color": "rgb(97, 102, 107)",
-              "fontSize": "12px",
-              "name": "badge",
-              "ratio": 5.8,
-              "title": "active"
-            },
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-button",
-              "color": "rgb(97, 102, 107)",
-              "fontSize": "14px",
-              "name": "disabled",
-              "ratio": 5.8,
-              "title": ""
-            }
-          ],
-          "surface": "rgb(255, 255, 255)",
-          "theme": "light"
+          "error": "no visible .ks-root"
         }
       },
       "error": null,
@@ -68,61 +20,13 @@
     "theme": "dark",
     "data": {
       "_boundary": {
-        "nonce": "b615ab5895569ab6483db195f5c161d0",
+        "nonce": "ad0b73e1b23035b3e9ec54fe2694dbf0",
         "origin": "http://127.0.0.1:3080/"
       },
       "data": {
         "origin": "http://127.0.0.1:3080/",
         "result": {
-          "items": [
-            {
-              "background": "rgb(21, 21, 23)",
-              "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
-              "color": "rgb(249, 250, 251)",
-              "fontSize": "14px",
-              "name": "root",
-              "ratio": 17.45,
-              "title": ""
-            },
-            {
-              "background": "rgb(21, 21, 23)",
-              "className": "ks-meta",
-              "color": "rgb(207, 211, 214)",
-              "fontSize": "12px",
-              "name": "meta",
-              "ratio": 12.11,
-              "title": ""
-            },
-            {
-              "background": "rgb(21, 21, 23)",
-              "className": "ks-button ghost small",
-              "color": "rgb(249, 250, 251)",
-              "fontSize": "12px",
-              "name": "button",
-              "ratio": 17.45,
-              "title": ""
-            },
-            {
-              "background": "rgb(35, 35, 36)",
-              "className": "ks-badge idle",
-              "color": "rgb(207, 211, 214)",
-              "fontSize": "12px",
-              "name": "badge",
-              "ratio": 10.42,
-              "title": "active"
-            },
-            {
-              "background": "rgb(255, 255, 255)",
-              "className": "ks-button",
-              "color": "rgb(97, 102, 107)",
-              "fontSize": "14px",
-              "name": "disabled",
-              "ratio": 5.8,
-              "title": ""
-            }
-          ],
-          "surface": "rgb(21, 21, 23)",
-          "theme": "dark"
+          "error": "no visible .ks-root"
         }
       },
       "error": null,
