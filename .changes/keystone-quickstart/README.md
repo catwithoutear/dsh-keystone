@@ -35,7 +35,7 @@ description: "一句话启动工程：原始需求分析、工程草案确认与
 - Client: new-project entry opens quickstart dialog; manual full-form fallback; no embedded model.
 - Tests: 285/285; `check.mjs`; `build-client --check`.
 - Isolated desktop: 0.6.0 install/render, quickstart dialog screenshot `.cache/compat/0.6.0-out/keystone-quickstart.png`.
-- Local archive: `dist/dsh-keystone-0.6.4.tgz`, SHA-256 `69838f4e0e84b90e27766d692c925bea48d33915c19c36634367255d363ef0c2`; 0.6.0–0.6.3 builds remain historical.
+- Local archive: `dist/dsh-keystone-0.6.5.tgz`, SHA-256 `15e8aa6856542a9fb6cb7f83e9e1dcc3b620dacb239784b9499b8f13c8a28e4f`; 0.6.0–0.6.4 builds remain historical.
 - 0.6.1 workspace selector: current/recent session directories; generic placeholder; Docker screenshot.
 - Desktop live activation of 0.6.0 returned `HMR transactions cannot be nested`; restart required. Do not claim the running desktop session is already 0.6.1.
 

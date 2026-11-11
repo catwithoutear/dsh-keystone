@@ -5,6 +5,12 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.5] - 2026-11-11
+
+### Fixed
+
+- Quickstart now resolves the selected directory through `workspaceRegistry.resolveByPath()` and passes its `workspaceId` to `sessionController.create()`. Draft sessions therefore join the selected DSH workspace instead of appearing under “Ungrouped”. Unregistered directories still fall back to `cwd`.
+
 ## [0.6.4] - 2026-11-11
 
 ### Fixed

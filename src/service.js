@@ -391,7 +391,13 @@ export class KeystoneService {
     const current = await canonicalDirectory(this.ctx.workingDirectory.get(agent.session));
     const workspace = request.workspace ? await canonicalDirectory(request.workspace) : current;
     ensure(isAbsolute(workspace), 'INVALID_INPUT', 'quickstart 工作区必须是绝对路径。');
-    const created = await controller.create({ cwd: workspace });
+    const registry = this.ctx.get('workspaceRegistry');
+    let workspaceId = null;
+    if (registry && typeof registry.resolveByPath === 'function') {
+      try { workspaceId = String((await registry.resolveByPath(workspace))?.id ?? '') || null; }
+      catch {}
+    }
+    const created = await controller.create(workspaceId ? { workspaceId } : { cwd: workspace });
     const sessionId = String(created?.sessionId ?? '');
     ensure(sessionId, 'QUICKSTART_FAILED', '宿主没有返回新会话身份。');
     const raw = request.raw.trim();
