@@ -763,5 +763,8 @@
   "quickstart.openFailed": "The draft session was created but could not be opened. Find it in the session list.",
   "quickstart.workspaceHint": "The selected directory becomes the execution workspace; candidates come from recent sessions.",
   "quickstart.pickWorkspace": "Choose directory…",
-  "quickstart.pickFailed": "Could not open the directory chooser. Enter an absolute path instead."
+  "quickstart.pickFailed": "Could not open the directory chooser. Enter an absolute path instead.",
+  "disabledRebase": "The captured revision changed; review the new snapshot first.",
+  "disabledContext": "This action lacks a complete context and cannot be submitted.",
+  "disabledStale": "The captured revision is stale; refresh or rebind before submitting."
 }

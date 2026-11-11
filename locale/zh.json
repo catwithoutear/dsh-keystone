@@ -763,5 +763,8 @@
   "quickstart.openFailed": "草稿会话已创建，但无法自动打开；请在会话列表中查找。",
   "quickstart.workspaceHint": "选中的目录会成为执行工作区；候选来自最近会话。",
   "quickstart.pickWorkspace": "选择目录…",
-  "quickstart.pickFailed": "无法打开目录选择器，请直接输入绝对路径。"
+  "quickstart.pickFailed": "无法打开目录选择器，请直接输入绝对路径。",
+  "disabledRebase": "捕获版本已变化，请先核对新快照。",
+  "disabledContext": "当前上下文不完整，无法提交。",
+  "disabledStale": "捕获版本已过期，请刷新或重新绑定后再提交。"
 }
