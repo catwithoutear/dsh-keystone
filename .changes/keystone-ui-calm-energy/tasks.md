@@ -46,6 +46,14 @@ description: "Story 1 的任务分片与证据；其余 Story 待前序完成后
 - [x] implementation 阶段 completed（report-f466ef65）
 - [ ] validation + Story 级 8 项验证 + complete_story（下一轮，按“先记 Story 验证、再报最终阶段”顺序）
 
+## Story 4
+
+- [x] 启动并先绑定（workspace-3ad4d5a7，HEAD 2ac2889）
+- [x] 任务 `task-93b88763` v2，7 项 review 通过
+- [x] 卡序/单主操作、看板列头与空列文案、阶段五态梯度
+- [x] implementation + validation completed，8 项 Story 验收通过（story v3）
+- [x] 经验：先 complete_story 再提交，避免重绑失效
+
 ## 后续 Story
 
 - [ ] Story 2 视觉骨架与组件原语（依赖 Story 1 完成）
