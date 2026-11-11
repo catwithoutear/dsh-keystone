@@ -741,6 +741,23 @@ window.__ModuleLoader__.load({
       "insight.current": ["Current","当前"],
       "insight.stale": ["Not current","非当前"],
       "insight.timelineHelp": ["Events from the current page, without before/after payloads.","当前页事件，不含 before/after 快照。"],
+      "insight.search": ["Find a node","查找节点"],
+      "insight.reset": ["Reset view","重置视图"],
+      "insight.type.requirement": ["Requirement","需求"],
+      "insight.type.story": ["Story","Story"],
+      "insight.type.stage": ["Stage","阶段"],
+      "insight.type.task": ["Task","任务"],
+      "insight.type.criterion": ["Criterion","验收项"],
+      "insight.edgeKinds": ["Edges: depends_on / implements / contains","边：depends_on / implements / contains"],
+      "insight.dense": ["The graph is dense ({count} nodes); showing the node list instead.","图形过密（{count} 个节点），已切换为节点列表。"],
+      "insight.showGraph": ["Show the graph anyway","仍要查看图形"],
+      "insight.picked": ["Located: {id}","已定位：{id}"],
+      "trace.state.covered": ["Covered","已覆盖"],
+      "trace.state.stale": ["Stale evidence","证据过期"],
+      "trace.state.missing": ["Missing evidence","缺少证据"],
+      "trace.state.unknown": ["Unknown","未知"],
+      "flow.source": ["Derived from events; range {from} to {to}. Missing days are not interpolated.","由事件推导；范围 {from} 至 {to}。缺失日期不做插值。"],
+      "flow.legend": ["Bars: tasks vs stories; the table lists tracks with start/end and days.","柱：任务与 Story；表列出轨道及起止日期与天数。"],
       "insight.loadingShort": ["Loading…","加载中…"],
       "insight.result.passed": ["Passed","已通过"],
       "insight.result.failed": ["Failed","未通过"],
@@ -1142,6 +1159,16 @@ window.__ModuleLoader__.load({
 .ks-stage-state[data-state="confirm"] .ks-stage-dot{background:var(--ks-warn)}
 .ks-stage-state[data-state="blocked"] .ks-stage-dot{background:var(--ks-danger)}
 .ks-stage-state[data-state="pending"] .ks-stage-dot{background:var(--ks-idle)}
+.ks-insight-tools{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.ks-insight-tools input{flex:1;min-width:140px;padding:5px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);color:var(--ks-text);font-size:12.5px}
+.ks-insight-legend{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px;color:var(--ks-text-muted)}
+.ks-insight-legend-item{display:inline-flex;align-items:center;gap:5px}
+.ks-insight-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-insight-dot[data-type="requirement"]{background:var(--dsw-alias-state-business-primary)}
+.ks-insight-dot[data-type="story"]{background:var(--ks-info)}
+.ks-insight-dot[data-type="stage"]{background:var(--ks-warn)}
+.ks-insight-dot[data-type="task"]{background:var(--ks-idle)}
+.ks-insight-dot[data-type="criterion"]{background:var(--ks-success)}
 `;
 
     function Icon({ size = 22 } = {}) {
@@ -3232,6 +3259,8 @@ window.__ModuleLoader__.load({
       const max = Math.max(1, ...days.map(day => day.remainingTasks + day.remainingStories));
       return h('section', { className: 'ks-panel' },
         h('p', { className: 'ks-help' }, t('flow.intro')),
+        h('p', { className: 'ks-help' }, t('flow.source', { from: days[0]?.day || '—', to: days.at(-1)?.day || '—' })),
+        h('p', { className: 'ks-help' }, t('flow.legend')),
         h('div', { className: 'ks-statline' }, h('span', null, t('flow.days', { count: flow.days.length })),
           h('span', null, t('flow.events', { count: flow.summary.events })), h('span', null, t('flow.tracks', { count: flow.summary.tracks }))),
         h('h3', null, t('flow.burndown')),
@@ -3248,7 +3277,11 @@ window.__ModuleLoader__.load({
 
     function InsightDependencies({ state, t }) {
       const box = React.useRef(null);
+      const graphRef = React.useRef(null);
       const [graphError, setGraphError] = React.useState(false);
+      const [query, setQuery] = React.useState('');
+      const [showGraph, setShowGraph] = React.useState(false);
+      const [picked, setPicked] = React.useState(null);
       const model = state.status === 'ready' ? state.data : null;
       React.useEffect(() => {
         if (!model || !box.current) return undefined;
@@ -3274,18 +3307,42 @@ window.__ModuleLoader__.load({
           behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
         });
         let alive = true;
+        graphRef.current = graph;
         graph.render().catch(() => { if (alive) setGraphError(true); });
-        return () => { alive = false; graph.destroy(); };
-      }, [model]);
+        return () => { alive = false; graphRef.current = null; graph.destroy(); };
+      }, [model, showGraph]);
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       if (!model || !model.graph.nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
+      const nodes = model.graph.nodes;
+      const edges = model.graph.edges;
+      const needle = query.trim().toLowerCase();
+      const matches = needle ? nodes.filter(node => `${node.title || ''} ${node.type || ''} ${node.id}`.toLowerCase().includes(needle)).slice(0, 8) : [];
+      const dense = nodes.length > 80 && !showGraph;
+      const reset = () => { setQuery(''); setPicked(null); graphRef.current?.fitView?.(); };
       return h('div', null,
-        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length })),
-        graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback')),
-        h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length }) }),
+        h('div', { className: 'ks-insight-tools' },
+          h('input', { type: 'search', placeholder: t('insight.search'), 'aria-label': t('insight.search'), value: query, onChange: event => setQuery(event.target.value) }),
+          h(Button, { small: true, onClick: reset }, t('insight.reset'))),
+        h('div', { className: 'ks-insight-legend' },
+          ['requirement', 'story', 'stage', 'task', 'criterion'].map(type => h('span', { className: 'ks-insight-legend-item', key: type },
+            h('span', { className: 'ks-insight-dot', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
+          h('span', { className: 'ks-help' }, t('insight.edgeKinds'))),
+        matches.length > 0 && h('div', { className: 'ks-insight-table' }, matches.map(node => h('div', { className: 'ks-insight-row', key: node.id },
+          h('button', { type: 'button', className: 'ks-card-title', onClick: () => { setPicked(node.id); graphRef.current?.focusElement?.(node.id); } }, node.title || node.id),
+          h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
+        picked && h('p', { className: 'ks-help' }, t('insight.picked', { id: picked })),
+        dense ? h('div', null,
+          h(Note, { tone: 'info' }, t('insight.dense', { count: nodes.length })),
+          h('div', { className: 'ks-insight-table' }, nodes.slice(0, 120).map(node => h('div', { className: 'ks-insight-row', key: node.id },
+            h('span', null, node.title || node.id), h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
+          h(Button, { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
+          : h(React.Fragment, null,
+            h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length }) }),
+            graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback'))),
+        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length })),
         h('details', { className: 'ks-tech' }, h('summary', null, t('insight.graphTable')),
-          h('div', { className: 'ks-insight-table' }, model.graph.edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
+          h('div', { className: 'ks-insight-table' }, edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
             h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
     }
 
@@ -3298,11 +3355,14 @@ window.__ModuleLoader__.load({
         h('p', { className: 'ks-help' }, t('insight.traceabilityHelp')),
         h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
           h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
-          rows.map((row, index) => h('div', { className: 'ks-insight-row', key: row.criterionId || index },
-            h('span', { title: row.check }, row.check),
-            h('span', null, row.scope || '—'),
-            h('span', null, (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')),
-            h('span', { className: row.current && row.result === 'passed' ? 'ks-warnline' : '' }, row.current ? t('insight.current') : t('insight.stale'), ' · ', t('insight.result.' + (row.result || 'missing')))))));
+          rows.map((row, index) => {
+            const state = row.current ? 'covered' : row.result === 'passed' ? 'stale' : row.result === 'missing' ? 'missing' : 'unknown';
+            return h('div', { className: 'ks-insight-row', key: row.criterionId || index },
+              h('span', { title: row.check }, row.check),
+              h('span', null, row.scope || '—'),
+              h('span', null, (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')),
+              h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('trace.state.' + state), ' · ', t('insight.result.' + (row.result || 'missing'))));
+          })));
     }
 
     function InsightTimeline({ state, t, onPage }) {

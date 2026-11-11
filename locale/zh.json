@@ -778,5 +778,22 @@
   "deliveryPlanned": "计划交付",
   "deliveryRecorded": "已登记交付记录",
   "deliveryNextStep": "交付阶段汇报后，回执会显示在这里。",
-  "existingResults": "已有成果"
+  "existingResults": "已有成果",
+  "insight.search": "查找节点",
+  "insight.reset": "重置视图",
+  "insight.type.requirement": "需求",
+  "insight.type.story": "Story",
+  "insight.type.stage": "阶段",
+  "insight.type.task": "任务",
+  "insight.type.criterion": "验收项",
+  "insight.edgeKinds": "边：depends_on / implements / contains",
+  "insight.dense": "图形过密（{count} 个节点），已切换为节点列表。",
+  "insight.showGraph": "仍要查看图形",
+  "insight.picked": "已定位：{id}",
+  "trace.state.covered": "已覆盖",
+  "trace.state.stale": "证据过期",
+  "trace.state.missing": "缺少证据",
+  "trace.state.unknown": "未知",
+  "flow.source": "由事件推导；范围 {from} 至 {to}。缺失日期不做插值。",
+  "flow.legend": "柱：任务与 Story；表列出轨道及起止日期与天数。"
 }

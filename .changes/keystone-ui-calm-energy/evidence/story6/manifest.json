@@ -1,0 +1,17 @@
+{
+  "version": "0.6.5",
+  "captured": 10,
+  "files": [
+    "light/1440/delivery.png",
+    "light/1440/insight.png",
+    "light/1440/overview.png",
+    "light/1440/records.png",
+    "light/1440/work.png",
+    "dark/1440/delivery.png",
+    "dark/1440/insight.png",
+    "dark/1440/overview.png",
+    "dark/1440/records.png",
+    "dark/1440/work.png"
+  ],
+  "at": "2026-11-11T10:45:19.858Z"
+}

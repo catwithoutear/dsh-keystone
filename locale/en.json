@@ -778,5 +778,22 @@
   "deliveryPlanned": "Planned delivery",
   "deliveryRecorded": "Delivery record on file",
   "deliveryNextStep": "After the delivery stage reports, the receipt appears here.",
-  "existingResults": "Existing results"
+  "existingResults": "Existing results",
+  "insight.search": "Find a node",
+  "insight.reset": "Reset view",
+  "insight.type.requirement": "Requirement",
+  "insight.type.story": "Story",
+  "insight.type.stage": "Stage",
+  "insight.type.task": "Task",
+  "insight.type.criterion": "Criterion",
+  "insight.edgeKinds": "Edges: depends_on / implements / contains",
+  "insight.dense": "The graph is dense ({count} nodes); showing the node list instead.",
+  "insight.showGraph": "Show the graph anyway",
+  "insight.picked": "Located: {id}",
+  "trace.state.covered": "Covered",
+  "trace.state.stale": "Stale evidence",
+  "trace.state.missing": "Missing evidence",
+  "trace.state.unknown": "Unknown",
+  "flow.source": "Derived from events; range {from} to {to}. Missing days are not interpolated.",
+  "flow.legend": "Bars: tasks vs stories; the table lists tracks with start/end and days."
 }
