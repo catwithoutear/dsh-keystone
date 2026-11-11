@@ -5,6 +5,13 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.6.1] - 2026-11-11
+
+### Fixed
+
+- The quickstart workspace is now a selectable list of recent session directories instead of a read-only current path; the selected directory becomes the execution workspace.
+- The raw-requirement placeholder is now a generic explanation rather than a product-specific example.
+
 ## [0.6.0] - 2026-11-10
 
 ### Added

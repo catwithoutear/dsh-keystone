@@ -761,14 +761,15 @@ window.__ModuleLoader__.load({
       "quickstart.title": ["Start from a requirement","从需求开始"],
       "quickstart.intro": ["Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.","告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。"],
       "quickstart.label": ["What should this project accomplish?","这次要解决什么？"],
-      "quickstart.placeholder": ["For example: add automatic retry to VMware incremental backup failures in dbackup2; start with research and a design proposal.","例如：给 dbackup2 增加 VMware 增量备份失败后的自动重试，先做调研和方案。"],
+      "quickstart.placeholder": ["Describe what you want to accomplish, the boundaries, and what done means. You do not need to know Keystone's fields.","描述你想完成的事情、范围和什么算完成；不需要先了解 Keystone 的字段。"],
       "quickstart.workspace": ["Workspace","工作区"],
       "quickstart.note": ["The Agent will not create Tasks or record user acceptance. Review the draft before starting the project.","Agent 不会创建 Task，也不会代替你验收。请先检查草案，再启动工程。"],
       "quickstart.analyze": ["Analyze in a new session","在新会话中分析"],
       "quickstart.busy": ["Opening session…","正在打开会话…"],
       "quickstart.manual": ["Fill manually","手动填写"],
       "quickstart.failed": ["The quickstart session could not be started. Your requirement text is still here; try again.","无法启动 quickstart 会话。原始需求还在，请重试。"],
-      "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"]
+      "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"],
+      "quickstart.workspaceHint": ["The selected directory becomes the execution workspace; candidates come from recent sessions.","选中的目录会成为执行工作区；候选来自最近会话。"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -3260,21 +3261,33 @@ window.__ModuleLoader__.load({
 
     function QuickstartDialog({ ctx, sessionId, projectRoot, disabled, onClose, onManual, t }) {
       const [raw, setRaw] = React.useState('');
+      const [workspace, setWorkspace] = React.useState(projectRoot || '');
+      const [workspaces, setWorkspaces] = React.useState([]);
       const [busy, setBusy] = React.useState(false);
       const [failure, setFailure] = React.useState(null);
       const field = React.useId();
+      React.useEffect(() => {
+        if (!sessionId) return undefined;
+        const ac = new AbortController();
+        rpc(ctx, sessionId, { type: 'query', view: 'workspaces' }, ac.signal)
+          .then(envelope => { if (!ac.signal.aborted) setWorkspaces(arr(assertOK(envelope).workspaces).filter(item => typeof item === 'string' && item)); })
+          .catch(() => {});
+        return () => ac.abort();
+      }, [ctx, sessionId]);
+      React.useEffect(() => { if (!workspace && projectRoot) setWorkspace(projectRoot); }, [projectRoot, workspace]);
+      const options = [...new Set([...(projectRoot ? [projectRoot] : []), ...workspaces, ...(workspace ? [workspace] : [])])];
       const submit = async event => {
         event.preventDefault();
-        if (busy || disabled) return;
+        if (busy || disabled || !workspace) return;
         setFailure(null); setBusy(true);
         try {
-          const envelope = await rpc(ctx, sessionId, { type: 'quickstart', raw }, new AbortController().signal);
+          const envelope = await rpc(ctx, sessionId, { type: 'quickstart', raw, workspace }, new AbortController().signal);
           const result = assertOK(envelope);
           const target = String(result.sessionId || '');
           if (!target) throw new Error(t('quickstart.failed'));
-          const workspace = ctx.get('uiWorkspace');
-          if (!workspace?.openSession) throw new Error(t('quickstart.openFailed'));
-          await workspace.openSession(target);
+          const ui = ctx.get('uiWorkspace');
+          if (!ui?.openSession) throw new Error(t('quickstart.openFailed'));
+          await ui.openSession(target);
           onClose();
         } catch (error) {
           setFailure(error?.message || String(error));
@@ -3290,11 +3303,16 @@ window.__ModuleLoader__.load({
             h('label', { className: 'ks-field', htmlFor: field }, h('span', { className: 'ks-label' }, t('quickstart.label')),
               h('textarea', { id: field, rows: 6, value: raw, disabled: busy || disabled, autoFocus: true,
                 placeholder: t('quickstart.placeholder'), onChange: event => setRaw(event.target.value) })),
-            projectRoot && h('p', { className: 'ks-help' }, t('quickstart.workspace') + ': ' + projectRoot),
+            h('label', { className: 'ks-field' }, h('span', { className: 'ks-label' }, t('quickstart.workspace')),
+              options.length
+                ? h('select', { value: workspace, disabled: busy || disabled, onChange: event => setWorkspace(event.target.value) },
+                  options.map(option => h('option', { key: option, value: option }, option)))
+                : h('input', { type: 'text', value: workspace, readOnly: true, disabled: busy || disabled })),
+            h('p', { className: 'ks-help' }, t('quickstart.workspaceHint')),
             h('p', { className: 'ks-help' }, t('quickstart.note')),
             failure && h('p', { className: 'ks-warnline', role: 'alert' }, failure),
             h('div', { className: 'ks-form-actions' },
-              h(Button, { primary: true, type: 'submit', disabled: busy || disabled || !raw.trim() }, busy ? t('quickstart.busy') : t('quickstart.analyze')),
+              h(Button, { primary: true, type: 'submit', disabled: busy || disabled || !raw.trim() || !workspace }, busy ? t('quickstart.busy') : t('quickstart.analyze')),
               h(Button, { type: 'button', disabled: busy, onClick: onClose }, t('cancel')),
               h(Button, { type: 'button', ghost: true, disabled: busy, onClick: onManual }, t('quickstart.manual')))))) ;
     }

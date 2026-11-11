@@ -4,6 +4,16 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
 
+## 0.6.1 Quickstart 工作区选择（本地试用）
+
+| 项 | 值 |
+|---|---|
+| 修复 | 工作区改为从当前/最近会话目录选择；选中目录用于 quickstart 草稿会话；占位文案改为通用说明 |
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过 |
+| 隔离桌面 | 精确 desktop 镜像安装 0.6.1；quickstart 弹窗显示工作区选择与通用占位文案；截图 `.cache/compat/0.6.1-out/keystone-quickstart.png` |
+| 受测归档 | 0.6.1 本地归档，28 成员；SHA 记录在 `.changes/keystone-quickstart/README.md` |
+| 未覆盖 | 真实模型草案/确认/创建工作流仍未端到端验证 |
+
 ## 0.6.0 快速启动（本地试用）
 
 | 项 | 值 |
