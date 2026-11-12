@@ -5,6 +5,13 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.7.3] - 2026-11-12
+
+### Fixed
+
+- Keystone panel content no longer shrinks and overlaps when Project details (工程信息) expands: the shell and tab panel now grow with content and let the root scroll, instead of compressing sibling sections under a fixed-height flex container.
+- Project details now lays out its two value grids in a responsive `auto-fit` grid, so long paths/IDs wrap instead of squeezing side by side at narrow panel widths.
+
 ## [0.7.2] - 2026-11-12
 
 ### Added
