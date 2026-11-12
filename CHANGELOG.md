@@ -5,6 +5,16 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.7.1] - 2026-11-12
+
+### Fixed
+
+- `review_task` business rejections now surface the original `KeystoneError` code/message even when details contain empty values, and a text mismatch returns up to five candidate `criterionId`/text pairs sorted by similarity; checks may pass `criterionId` without duplicating the criterion text.
+- `update_task` accepts a reason-only reassessment: the task version is not bumped, a `task.updated` event is still recorded, and field updates keep the previous semantics.
+- `register_artifact` may supersede the unsuperseded head of the previous stage iteration after a reopen, with versions derived from the highest existing version for the same owner.
+- `keystone_query view=insight` supports `parts` (summary/status/graph/coverage/timeline): omitted sections are not returned, unknown parts are rejected, and every subset goes through the same 128 KB projection bound.
+- Workflow ordering and failure boundaries (bind before advancing, story checks before the final stage report, report verification coverage, completion prerequisites) are documented and reflected in action descriptions.
+
 ## [0.7.0] - 2026-11-11
 
 ### Changed

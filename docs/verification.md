@@ -12,7 +12,7 @@
 |---|---|
 | 文档 | README 新增「流程顺序与失效边界」；docs/usage 增补同组规则；5 个动作描述更新 |
 | 自动化 | `check.mjs` 通过；`node --test` **285 通过** |
-| 未覆盖 | B 批引擎行为（review_task 错误、reason-only、跨 iteration supersedes、insight 分节）仍在实施；渲染诊断脚本未改 |
+| 未覆盖 | 渲染诊断脚本未改；B 批行为见下方 0.7.1 A/B 节（已完成） |
 
 ## 0.7.1 插件缺陷修复（A/B 批）
 

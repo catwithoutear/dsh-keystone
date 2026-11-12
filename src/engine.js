@@ -820,7 +820,7 @@ export class KeystoneEngine {
     editableStage(stageOf(r, task));
     noActiveAttempt(r, task);
     ensure(task.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled task cannot be silently revived.');
-    const changed = [...taskFields, 'dependencies'].some(key => Object.hasOwn(data, key));
+    const changed = [...taskFields, 'dependencies', 'acceptanceIds', 'qualityCheckIds'].some(key => Object.hasOwn(data, key));
     ensure(changed || (typeof data.reason === 'string' && data.reason.trim()), 'INVALID_INPUT', 'A task change or a reason is required.');
     if (!changed) return outcome(r, task, 'task');
     assignFields(task, data, taskFields);
@@ -927,7 +927,9 @@ export class KeystoneEngine {
     if (task) ensure(task.stageId === s.id && task.status !== 'cancelled' && !task.needsReassessment, 'STAGE_BLOCKED', 'Artifact task is cancelled, stale or belongs to another activity.');
     const previous = data.supersedes ? entity(r, 'artifact', data.supersedes) : null;
     if (previous) ensure(previous.stageId === s.id && previous.taskId === data.taskId
-      && (currentArtifact(r, previous) || previous.iteration === s.iteration - 1), 'INVALID_INPUT', 'Superseded artifact must be the current version or the previous iteration of the same owner.');
+      && (currentArtifact(r, previous) || previous.iteration === s.iteration - 1)
+      && !r.artifacts.some(item => item.supersedes === previous.id && item.applicable !== false),
+      'INVALID_INPUT', 'Superseded artifact must be the unsuperseded head of the previous or current iteration of the same owner.');
     const designKind = ['design', 'design-render'].includes(data.kind);
     const designFields = data.designFormat || data.designSource || data.designRenderOf;
     if (designFields || data.kind === 'design-render') {
@@ -945,7 +947,9 @@ export class KeystoneEngine {
       }
     }
     const producingAttempt = task ? taskAttempts(r, task).findLast(activeAttempt) : null;
-    const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version: (previous?.version ?? 0) + 1,
+    const version = Math.max(0, ...r.artifacts.filter(item => item.stageId === s.id && (item.taskId ?? null) === (data.taskId ?? null))
+      .map(item => item.version ?? 0)) + 1;
+    const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version,
       taskVersion: task?.version ?? null, attemptOrdinal: task?.attemptIds.length ?? null,
       ...(producingAttempt ? { attemptId: producingAttempt.id } : {}),
       iteration: s.iteration, author: structuredClone(actor), createdAt: now(), applicable: true };
@@ -1042,7 +1046,8 @@ export class KeystoneEngine {
       ensure(check.criterion || check.criterionId, 'INVALID_INPUT', 'Review check needs criterion text or criterionId.');
       const candidates = check.criterionId ? criteria.filter(item => item.id === check.criterionId)
         : criteria.filter(item => item.text === check.criterion);
-      ensure(candidates.length === 1, 'INVALID_INPUT', 'Review check must uniquely name a current task criterion.', { criterion: check.criterion, criterionId: check.criterionId, candidates: this.reviewCandidates(criteria, check.criterion ?? '') });
+      ensure(candidates.length === 1, 'INVALID_INPUT', 'Review check must uniquely name a current task criterion.', { criterion: check.criterion, criterionId: check.criterionId,
+        ...(check.criterion ? { candidates: this.reviewCandidates(criteria, check.criterion) } : {}) });
       return { check, criterion: candidates[0] };
     });
     ensure(new Set(resolved.map(item => item.criterion.id)).size === resolved.length, 'INVALID_INPUT', 'Review checks must uniquely name declared criteria.');

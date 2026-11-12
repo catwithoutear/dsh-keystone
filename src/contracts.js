@@ -62,7 +62,7 @@ define('remove_relation', 'Retire a semantic relation without deleting its recor
 define('add_task', 'Plan a single-owner task with explicit inputs, outputs and boundaries.', {
   ...taskFieldsCore, stageId: id, storyId: id,
 }, [...scopeRequired, 'stageId', 'inputs', 'outputs', 'assignee']);
-define('update_task', 'Change non-running task inputs without overwriting previous attempts; at least one field must actually change (a reason alone is rejected, see 0.7.1 findings).', {
+define('update_task', 'Change non-running task inputs without overwriting previous attempts; a reason may be recorded alone without bumping the task (an event is still recorded); otherwise at least one field must be present.', {
   ...taskFields, taskId: id, reason: text,
 }, ['taskId', 'reason']);
 define('acknowledge_task', 'Reassess stale task inputs against the current baseline, not its old result.', { taskId: id, reason: text }, ['taskId', 'reason']);
