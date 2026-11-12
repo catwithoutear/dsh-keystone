@@ -12,6 +12,7 @@ export const QUERY_PARAMETERS = {
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
     offset: { type: 'integer', minimum: 0, description: '续页偏移，从上次 nextOffset 继续。' },
     limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+    parts: { type: 'array', items: { type: 'string', enum: ['summary', 'status', 'graph', 'coverage', 'timeline'] }, minItems: 1, uniqueItems: true, description: 'view=insight 时按节返回；省略返回全部。' },
   }, required: ['view'],
 };
 
@@ -95,6 +96,16 @@ function modelText(value) {
     return JSON.stringify({ ...value, result: { ...model, daily, gantt,
       dailyTruncated: daily.length < model.daily.length, ganttTruncated: gantt.length < model.gantt.length },
       bounded: true, note: 'Flow returns the last 30 days and last 80 tracks; use insight/events for detail.' }, null, 2);
+  }
+  if (value.ok && value.result?.summary && !value.result?.graph) {
+    const model = value.result;
+    const result = { ...model, status: { ...model.status, delivery: { ...model.status.delivery,
+      target: clipBytes(model.status.delivery?.target, 512) } },
+      timeline: (model.timeline ?? []).map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+        revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt,
+        actor: event.actor, entityType: event.entityType, entityId: event.entityId, reason: clipBytes(event.reason, 256) })) };
+    return JSON.stringify({ ...value, result, bounded: true,
+      note: 'insight 按 parts 返回；未请求的节已省略。' }, null, 2);
   }
   if (value.ok && value.result?.graph && value.result?.summary) {
     const model = value.result;

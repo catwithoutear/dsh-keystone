@@ -34,7 +34,7 @@ const taskFieldsCore = { ...scopeCore, inputs: optionalText, outputs: text, assi
 const taskFields = { ...scope, ...taskFieldsCore };
 const gitFacts = { path: text, commonDir: text, repository: text, branch: text, head: text, verifiedAt: text };
 const workspace = object(gitFacts, Object.keys(gitFacts));
-const checks = array(object({ criterion: text, criterionId: id, result, evidence: optionalText, reason: text }, ['criterion', 'result', 'evidence']));
+const checks = array(object({ criterion: optionalText, criterionId: id, result, evidence: optionalText, reason: text }, ['result', 'evidence']));
 const definitions = {};
 function define(action, description, properties, required = []) {
   definitions[action] = { action, description, schema: object(properties, required) };
@@ -84,7 +84,7 @@ define('record_verification', 'Record a check against a stable content version w
 define('submit_task', 'Submit current task results; submission is not acceptance.', {
   taskId: id, summary: text, artifactIds: ids, attemptId: id,
 }, ['taskId', 'summary', 'artifactIds']);
-define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence. checks must match task criteria verbatim (including backticks) or pass criterionId.', {
+define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence. checks must match task criteria verbatim (including backticks) or pass criterionId; a mismatch returns INVALID_INPUT with up to five candidate criterionId/text pairs.', {
   taskId: id, decision: enumeration('accepted', 'changes_requested'), summary: text, checks,
 }, ['taskId', 'decision', 'summary', 'checks']);
 define('report_stage', 'Freeze a report of the current content and evidence versions. verificationIds must include every current verification of the stage, including rows superseded by review.', {
@@ -237,7 +237,8 @@ export function validateQuery(request) {
   validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
-    offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, ['view']), '$');
+    offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 },
+    parts: { type: 'array', items: enumeration('summary', 'status', 'graph', 'coverage', 'timeline'), minItems: 1, uniqueItems: true } }, ['view']), '$');
   if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   return request;
