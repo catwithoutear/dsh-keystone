@@ -14,6 +14,19 @@
 | 自动化 | `check.mjs` 通过；`node --test` **285 通过** |
 | 未覆盖 | B 批引擎行为（review_task 错误、reason-only、跨 iteration supersedes、insight 分节）仍在实施；渲染诊断脚本未改 |
 
+## 0.7.1 插件缺陷修复（A/B 批）
+
+来源：UI 工程实证的 14 项问题（`.changes/keystone-ui-calm-energy/evidence/plugin-findings.md`）。
+
+| 项 | 结果 |
+|---|---|
+| A 批 | README「流程顺序与失效边界」、docs/usage 同组规则、5 个动作描述更新；`check.mjs` 通过、285 tests |
+| B1 | `review_task` 错误 details 做 lossless 清洗并返回最多 5 条候选；`checks` 允许仅传 `criterionId`；新增测试 |
+| B2 | `update_task` 允许仅 `reason`（不 bump 版本，仍记录事件）；`supersedes` 可指向上一 iteration 成果；新增测试 |
+| B3 | `insight` 支持 `parts` 分节返回，未知 part 返回 `INVALID_INPUT`，默认全量兼容；新增测试 |
+| 自动化 | `check.mjs` 通过；`node --test` **289 通过 0 失败** |
+| 未覆盖 | C 批（批量验证、mutate 投影）未做；渲染诊断脚本未改 |
+
 ## 0.7.0 界面刷新（本地容器）
 
 需求与设计：`.changes/keystone-ui-calm-energy/`（requirements、design、design-system、plan、evidence）。
