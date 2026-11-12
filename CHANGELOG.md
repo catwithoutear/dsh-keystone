@@ -5,6 +5,17 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.7.4] - 2026-11-12
+
+### Changed
+
+- Keystone UI actions now call the authenticated `POST /api/keystone/action` host route via `service.handle` instead of executing a `/keystone <json>` slash command. Normal actions no longer leave `keystone {...}` command records in the conversation; `checkpoint_decide` and `transfer_leader` still use the command channel because they require a real user command id.
+- The command path remains as a fallback when the route is unavailable (older host), and the action result envelope is unchanged.
+
+### Added
+
+- `scripts/desktop-ui.mjs`: a CDP driver for the running desktop window (requires launching the app with `--remote-debugging-port=9222`) that can click by text, measure overflow/dialog geometry, and run a button sweep with screenshots.
+
 ## [0.7.3] - 2026-11-12
 
 ### Fixed

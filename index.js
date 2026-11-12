@@ -6,6 +6,35 @@ export const Config = createKeystoneConfig();
 
 export const inject = ['commands', 'tools', 'agents', 'workingDirectory', 'subagents', 'sessionQuery'];
 
+const USER_ONLY = new Set(['checkpoint_decide', 'transfer_leader']);
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+async function handleUiAction(ctx, service, request) {
+  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: { code: 'INVALID_INPUT', message: 'Invalid JSON body.' } }, 400); }
+  const sessionId = body?.sessionId;
+  const payload = body?.payload;
+  if (typeof sessionId !== 'string' || !payload || typeof payload !== 'object') {
+    return jsonResponse({ ok: false, error: { code: 'INVALID_INPUT', message: 'sessionId and payload are required.' } }, 400);
+  }
+  if (USER_ONLY.has(payload.action)) {
+    return jsonResponse({ ok: false, error: { code: 'USER_ONLY', message: 'User decisions must use the command channel.' } }, 409);
+  }
+  const agent = ctx.agents.get(sessionId);
+  if (!agent) return jsonResponse({ ok: false, error: { code: 'FORBIDDEN', message: 'Unknown session.' } }, 403);
+  try {
+    const result = await service.handle(agent, payload, 'agent');
+    return jsonResponse({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(result) } } });
+  } catch (error) {
+    return jsonResponse({ ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: false,
+      error: { code: error?.code || 'RPC_FAILED', message: error?.message || String(error), details: error?.details } }) } } });
+  }
+}
+
 export function apply(ctx, config) {
   ctx.inject(['settings'], scope => {
     scope.effect(() => scope.settings.configure({ auto: false }, ctx.fiber));
@@ -20,6 +49,10 @@ export function apply(ctx, config) {
         handler: invocation => service.command(invocation),
       }));
       disposers.push(...registerTools(ctx, service));
+      disposers.push(ctx.inject(['connection'], scope => scope.effect(() => scope.connection.fetch.register({
+        path: '/api/keystone/action', methods: ['POST'],
+        fetch: request => handleUiAction(scope, service, request),
+      }), 'keystone: ui action route')));
       const prompt = ctx.get('systemPrompt');
       if (prompt) disposers.push(prompt.section({ name: 'keystone', order: 76, text: KEYSTONE_PROMPT }));
     } catch (cause) {
