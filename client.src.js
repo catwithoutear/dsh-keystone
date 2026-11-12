@@ -913,6 +913,7 @@ window.__ModuleLoader__.load({
 .ks-keyvalues{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:12px}
 .ks-keyvalues dt{color:var(--dsw-alias-label-secondary);font-weight:400}
 .ks-keyvalues dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ks-about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;align-items:start;margin-top:4px}
 .ks-code{padding:10px;background:var(--ks-surface-2);border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);max-height:380px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ks-json,.ks-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .ks-root details{margin:6px 0}
@@ -973,7 +974,7 @@ window.__ModuleLoader__.load({
 .ks-flow-swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .ks-flow-swatch.task{background:var(--dsw-alias-state-business-primary)}
 .ks-flow-swatch.story{background:var(--dsw-alias-state-success-primary)}
-.ks-shell{display:flex;flex-direction:column;flex:1 1 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
+.ks-shell{display:flex;flex-direction:column;flex:0 0 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
 .ks-welcome h2{font-size:17px;color:var(--dsw-alias-label-primary);margin:0 0 8px}
@@ -1002,7 +1003,7 @@ window.__ModuleLoader__.load({
 .ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
 .ks-panel{min-width:0;width:100%}
 .ks-overview{min-width:0;width:100%}
-.ks-tabpanel{display:flex;flex-direction:column;flex:1 1 auto;width:100%;min-width:0;min-height:0}
+.ks-tabpanel{display:flex;flex-direction:column;flex:0 0 auto;width:100%;min-width:0}
 .ks-tabpanel>*{min-width:0}
 .ks-subtabs-empty{min-height:32px;visibility:hidden;background:none;border-color:transparent;box-shadow:none}
 .ks-tabs,.ks-subtabs{scrollbar-width:none}
@@ -3257,7 +3258,7 @@ window.__ModuleLoader__.load({
     function ProjectFacts({ req, data, cap, t }) {
       return h('details', { className: 'ks-tech ks-about' }, h('summary', null, t('projectInfo')),
         h(Boundary, { entity: req, t }),
-        h('div', { className: 'ks-toolbar', style: { alignItems: 'flex-start', gap: 24 } },
+        h('div', { className: 'ks-about-grid' },
           h(Values, { t, pairs: [['effectivePolicy', req.policy?.mode ? enumLabel(req.policy.mode, t) : t('notRecorded')], ['field.checkpoints', req.policy?.checkpoints], ['field.delivery', deliveryLabel(req.delivery, t)], ['version', req.version], ['field.pauseReason', req.pauseReason]] }),
           h(Values, { t, pairs: [['projectId', req.id], ['workspaceRoot', data.project?.workspaceRoot || data.projectRoot], ['dataPath', data.project?.dataPath], ['databasePath', data.storage?.databasePath], ['revision', req.revision], ['session', req.leaderSessionId], ['readOnly', cap?.reason || (cap?.canMutate === true ? t('no') : t('readOnly'))]] })),
         h('p', { className: 'ks-help' }, t('policyFrozen')),
