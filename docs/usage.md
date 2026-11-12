@@ -18,7 +18,7 @@
 
 概览的“需要你处理”只列已登记事实：待确认汇报、待验收任务、需注意任务和已登记问题；没有记录时只说明这一事实，不代表没有风险。阶段推进显示真实阶段状态，多个交付项可以各自处于不同阶段；不生成全局百分比。任务页可按范围、文字和状态筛选；看板优先显示有内容的列，空列可展开，详情在弹窗中阅读完整边界。
 
-**顺序与失效边界（0.7.1 明确）**：先绑定工作区再推进 Story；Story 级验证要在最终阶段汇报前记完；`report_stage` 的 `verificationIds` 必须覆盖该阶段全部 current 验证（同一验收项的 `agent_report` 与 `review` 两条都要列）；`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
+**顺序与失效边界（0.7.1 明确）**：代码交付类 Story 必须先绑定工作区，未绑定时 `start_stage` 返回 `WORKSPACE_MISMATCH`；`keystone_mutate` 可传 `projection: "compact"` 只取变更实体与 revision；Story 级验证要在最终阶段汇报前记完；`report_stage` 的 `verificationIds` 必须覆盖该阶段全部 current 验证（同一验收项的 `agent_report` 与 `review` 两条都要列）；`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
 
 ## 快速启动工程
 

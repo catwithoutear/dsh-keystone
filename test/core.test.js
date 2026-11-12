@@ -1491,3 +1491,15 @@ test('accepted task review reports story criteria that still need separate verif
   assert.ok(Array.isArray(out.result.storyCriteriaPending));
   assert.ok(out.result.storyCriteriaPending.some(item => item.text === 'A works'));
 });
+
+test('code-delivery stories require a bound workspace before starting activities', t => {
+  const f = setup(t, { delivery: { kind: 'review_branch', target: 'feat/x' } });
+  const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id);
+  assert.throws(() => f.run('start_stage', { stageId: s.id }), code('WORKSPACE_MISMATCH'));
+  const workspace = { path: '/project', commonDir: '/project/.git', repository: '/project',
+    branch: 'feat/x', head: 'a'.repeat(40), verifiedAt: 'now' };
+  f.run('_bind_workspace', { storyId: story.id, workspace }, runtime);
+  f.run('start_stage', { stageId: s.id });
+  assert.equal(f.r().stages.find(item => item.id === s.id).status, 'active');
+});

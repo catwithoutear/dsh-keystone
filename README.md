@@ -34,12 +34,13 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 ### 流程顺序与失效边界（0.7.1 明确）
 
-- **先绑工作区，再推进 Story**：`bind_workspace` 会递增该 Story 所有阶段的 `contentVersion`，已完成的汇报、成果与 Story 级验证因此不再 current，需要在绑定后重做。
+- **先绑工作区，再推进 Story**：代码交付类（`review_branch` / `pull_request` / `integrated_branch`）的 Story，`start_stage` 在未绑定时直接返回 `WORKSPACE_MISMATCH` 并提示先 `bind_workspace`；绑定会递增该 Story 所有阶段的 `contentVersion`，已完成的汇报、成果与 Story 级验证因此不再 current，需要在绑定后重做。
 - **Story 级验证先记，最后报最终阶段**：`record_verification` 指向 Story 时会递增该 Story 最终阶段的 `evidenceVersion`；先记完 Story 级验证，再对最终阶段 `report_stage`，然后 `advance_stage`。
 - **`report_stage` 的 `verificationIds` 必须包含该阶段全部 current 验证**：同一验收项如果既有 `agent_report` 又被 `review_task` 覆盖，两条都要列；漏项会在 `advance_stage` 报 `STALE_REPORT`。
 - **`complete_story` 需要 `summary`**，且完成前必须已绑定工作区（文档型 Story 同样）；绑定晚于阶段完成会触发上面的重做。
 - **`review_task` 的 `check` 必须与任务验收项逐字一致（含反引号）**，也可以直接传 `criterionId`；文本不匹配返回 `INVALID_INPUT`。
 - **`update_task` 允许只带 `reason`**：不递增任务版本，但仍记录 `task.updated` 事件；带字段时按字段更新。
+- **`keystone_mutate` 可选 `projection: "compact"`**：只返回 `requirementId`、`revision` 与变更实体（requirement 实体压缩为 id/revision/status/title），省略完整工程；默认 `full` 保持兼容。
 - 宿主 token `--dsw-alias-bg-elevated` 未被本轮审计确认定义；插件语义层不使用它，后续若使用必须提供 `var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-layer-3))` 兜底。
 
 普通表单以居中弹窗呈现，用业务问题区分目标、范围、不做什么、完成条件与检查办法；确认和交付策略仍由创建者明确选择。JSON、工作流与结构编辑在高级入口。编辑中的输入、捕获版本、版本冲突与重试身份继续保留，导航不会悄悄重建业务请求。

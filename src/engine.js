@@ -864,6 +864,11 @@ export class KeystoneEngine {
     const s = entity(r, 'stage', data.stageId);
     ensure(s.status === 'pending' && !s.needsReassessment, 'STAGE_BLOCKED', 'Activity is not a fresh pending activity.', { stageId: s.id, status: s.status });
     assertStagePrerequisites(r, s);
+    if (s.storyId && ['review_branch', 'pull_request', 'integrated_branch'].includes(r.delivery.kind)) {
+      const story = entity(r, 'story', s.storyId);
+      ensure(story.workspaceId, 'WORKSPACE_MISMATCH', 'Bind the verified workspace before starting this Story activity, then start it again.',
+        { storyId: story.id, stageId: s.id, action: 'bind_workspace', delivery: r.delivery.kind });
+    }
     s.status = 'active';
     if (s.storyId) entity(r, 'story', s.storyId).status = 'active';
     return outcome(r, s, 'stage');

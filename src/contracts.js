@@ -202,7 +202,7 @@ export function validateExecute(request) {
   checkJson(request);
   const envelope = { ...request, data: {} };
   validate(envelope, object({ action: id, requirementId: id, expectedRevision: integer, requestId: id,
-    data: object({}) }, ['action', 'requestId', 'data']), '$');
+    projection: enumeration('full', 'compact'), data: object({}) }, ['action', 'requestId', 'data']), '$');
   validate(request.data, getContract(request.action).schema, '$.data');
   if (request.action === 'create_requirement') {
     ensure(request.requirementId === undefined && request.expectedRevision === undefined, 'INVALID_INPUT', 'Creation does not take a requirement id or revision.');

@@ -23,6 +23,7 @@ export const MUTATE_PARAMETERS = {
     requirementId: { type: 'string', description: '新建需求时不传；其他操作来自查询结果。' },
     expectedRevision: { type: 'integer', minimum: 1, description: '新建可不传；若工具传输要求占位，填 1。其他写入使用最近读取的 revision，冲突后先重读。' },
     requestId: { type: 'string', description: '每个新业务意图使用唯一标识；结果不明或重试保留同一标识，不盲换 key。' },
+    projection: { type: 'string', enum: ['full', 'compact'], description: 'compact 只回 requirementId、revision 与变更实体，省略完整 requirement；默认 full。' },
     data: { type: 'object', additionalProperties: true, description: '动作参数；先用 keystone_query view=contract action=所选动作取得精确 schema。' },
   }, required: ['action', 'requestId', 'data'],
 };
