@@ -12,6 +12,7 @@ export const QUERY_PARAMETERS = {
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
     offset: { type: 'integer', minimum: 0, description: '续页偏移，从上次 nextOffset 继续。' },
     limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+    parts: { type: 'array', items: { type: 'string', enum: ['summary', 'status', 'graph', 'coverage', 'timeline'] }, minItems: 1, uniqueItems: true, description: 'view=insight 时按节返回；省略返回全部。' },
   }, required: ['view'],
 };
 
@@ -96,43 +97,53 @@ function modelText(value) {
       dailyTruncated: daily.length < model.daily.length, ganttTruncated: gantt.length < model.gantt.length },
       bounded: true, note: 'Flow returns the last 30 days and last 80 tracks; use insight/events for detail.' }, null, 2);
   }
-  if (value.ok && value.result?.graph && value.result?.summary) {
+  if (value.ok && value.result?.schemaVersion === 1 && value.result?.requirementId) {
     const model = value.result;
-    const clip = (text, max = 256) => clipBytes(text, Math.max(8, Math.floor(max * limits.scale)));
-    const build = limits => {
-      const nodes = model.graph.nodes.slice(0, limits.nodes).map(item => ({ id: item.id, type: item.type,
-        title: clip(item.title), status: item.status, version: item.version, parentId: item.parentId,
-        ownerType: item.ownerType, kind: item.kind }));
-      const ids = new Set(nodes.map(item => item.id));
-      const edges = [];
-      for (const edge of model.graph.edges) {
-        if (edges.length >= limits.edges) break;
-        if (!ids.has(edge.from) || !ids.has(edge.to)) continue;
-        edges.push({ id: edge.id, kind: edge.kind, from: edge.from, to: edge.to, status: edge.status,
-          condition: edge.condition?.stageKey ? { stageKey: clip(edge.condition.stageKey) } : null,
-          reason: clip(edge.reason), revision: edge.revision, fromType: edge.fromType, toType: edge.toType,
-          derived: edge.derived });
-      }
-      const coverage = model.coverage.slice(0, limits.coverage).map(row => ({ criterionId: row.criterionId,
-        criterionRevision: row.criterionRevision, scope: row.scope, targetId: row.targetId, storyId: row.storyId,
-        taskId: row.taskId, check: clip(row.check, 512), checkTruncated: row.checkTruncated || clip(row.check, 512) !== row.check, result: row.result,
-        current: row.current, basis: row.basis, verificationId: row.verificationId, verifiedVersion: row.verifiedVersion,
-        currentVersion: row.currentVersion, targetStatus: row.targetStatus,
-        coveredBy: row.coveredBy.slice(0, limits.coveredBy).map(item => ({ type: item.type, id: item.id, title: clip(item.title), status: item.status })),
-        coveredByTruncated: row.coveredBy.length > limits.coveredBy }));
-      const timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
-        revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt,
-        actor: event.actor, entityType: event.entityType, entityId: event.entityId, reason: clip(event.reason) }));
-      const status = { ...model.status, delivery: { ...model.status.delivery,
-        target: clip(model.status.delivery?.target, 512) } };
-      const result = { ...model, status, graph: { ...model.graph, nodes, edges,
-        nodesTruncated: nodes.length < model.graph.nodes.length,
-        edgesTruncated: edges.length < model.graph.edges.length },
-        coverage, coverageTruncated: coverage.length < model.coverage.length, timeline };
-      return { result, text: JSON.stringify({ ...value, result, bounded: true,
-        note: 'insight 只返回截断的图/覆盖和当前时间线页；大量对象用 requirement、relations、trace、events 查询。' }, null, 2) };
-    };
     let limits = { nodes: 120, edges: 240, coverage: 120, coveredBy: 20, scale: 1 };
+    const clip = (text, max = 256) => clipBytes(text, Math.max(8, Math.floor(max * limits.scale)));
+    const build = current => {
+      const result = { ...model };
+      if (model.status !== undefined) {
+        result.status = { ...model.status, ...(model.status.delivery ? { delivery: { ...model.status.delivery,
+          target: clip(model.status.delivery.target, 512) } } : {}) };
+      }
+      if (model.graph !== undefined) {
+        const nodes = model.graph.nodes.slice(0, current.nodes).map(item => ({ id: item.id, type: item.type,
+          title: clip(item.title), status: item.status, version: item.version, parentId: item.parentId,
+          ownerType: item.ownerType, kind: item.kind }));
+        const ids = new Set(nodes.map(item => item.id));
+        const edges = [];
+        for (const edge of model.graph.edges) {
+          if (edges.length >= current.edges) break;
+          if (!ids.has(edge.from) || !ids.has(edge.to)) continue;
+          edges.push({ id: edge.id, kind: edge.kind, from: edge.from, to: edge.to, status: edge.status,
+            condition: edge.condition?.stageKey ? { stageKey: clip(edge.condition.stageKey) } : null,
+            reason: clip(edge.reason), revision: edge.revision, fromType: edge.fromType, toType: edge.toType,
+            derived: edge.derived });
+        }
+        result.graph = { ...model.graph, nodes, edges,
+          nodesTruncated: nodes.length < model.graph.nodes.length,
+          edgesTruncated: edges.length < model.graph.edges.length };
+      }
+      if (model.coverage !== undefined) {
+        const coverage = model.coverage.slice(0, current.coverage).map(row => ({ criterionId: row.criterionId,
+          criterionRevision: row.criterionRevision, scope: row.scope, targetId: row.targetId, storyId: row.storyId,
+          taskId: row.taskId, check: clip(row.check, 512), checkTruncated: row.checkTruncated || clip(row.check, 512) !== row.check,
+          result: row.result, current: row.current, basis: row.basis, verificationId: row.verificationId,
+          verifiedVersion: row.verifiedVersion, currentVersion: row.currentVersion, targetStatus: row.targetStatus,
+          coveredBy: (row.coveredBy ?? []).slice(0, current.coveredBy).map(item => ({ type: item.type, id: item.id,
+            title: clip(item.title), status: item.status })), coveredByTruncated: (row.coveredBy ?? []).length > current.coveredBy }));
+        result.coverage = coverage;
+        result.coverageTruncated = coverage.length < model.coverage.length;
+      }
+      if (model.timeline !== undefined) {
+        result.timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+          revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt, actor: event.actor,
+          entityType: event.entityType, entityId: event.entityId, reason: clip(event.reason) }));
+      }
+      return { result, text: JSON.stringify({ ...value, result, bounded: true,
+        note: 'insight 只返回请求的节并截断大对象；大量对象用 requirement、relations、trace、events 查询。' }, null, 2) };
+    };
     let rendered = build(limits);
     while (Buffer.byteLength(rendered.text) > 128 * 1024 && (limits.nodes > 10 || limits.edges > 20 || limits.coverage > 10 || limits.coveredBy > 1)) {
       limits = { ...limits, nodes: Math.max(10, Math.floor(limits.nodes / 2)), edges: Math.max(20, Math.floor(limits.edges / 2)),
@@ -144,13 +155,15 @@ function modelText(value) {
       rendered = build(limits);
     }
     if (Buffer.byteLength(rendered.text) > 128 * 1024) {
-      const minimal = { ...model, status: { ...model.status, delivery: { ...model.status.delivery,
-        target: clipBytes(model.status.delivery?.target, 256) } }, graph: { ...model.graph, nodes: [], edges: [],
-        nodesTruncated: true, edgesTruncated: true }, coverage: [], coverageTruncated: true,
-        timeline: model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
-          occurredAt: event.occurredAt })) };
+      const minimal = { ...model };
+      if (model.status !== undefined) minimal.status = { ...model.status, ...(model.status.delivery
+        ? { delivery: { ...model.status.delivery, target: clipBytes(model.status.delivery.target, 256) } } : {}) };
+      if (model.graph !== undefined) minimal.graph = { ...model.graph, nodes: [], edges: [], nodesTruncated: true, edgesTruncated: true };
+      if (model.coverage !== undefined) { minimal.coverage = []; minimal.coverageTruncated = true; }
+      if (model.timeline !== undefined) minimal.timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId,
+        type: event.type, occurredAt: event.occurredAt }));
       rendered = { result: minimal, text: JSON.stringify({ ...value, result: minimal, bounded: true,
-        note: 'insight 超出投影上限，已降级为摘要、空图/覆盖和精简时间线；用 requirement、relations、trace、events 查询详情。' }, null, 2) };
+        note: 'insight 超出投影上限，已降级为摘要与精简时间线；用 requirement、relations、trace、events 查询详情。' }, null, 2) };
     }
     return rendered.text;
   }

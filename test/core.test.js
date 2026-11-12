@@ -6,6 +6,7 @@ import { KeystoneError } from '../src/errors.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate } from '../src/templates.js';
 import { normalizeAggregateVerifications } from '../src/criteria.js';
 import { buildFlow } from '../src/analytics.js';
+import { registerTools } from '../src/tools.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -435,6 +436,26 @@ test('duplicate criterion text across acceptance and quality remains verifiable 
   const rows = f.engine.query({ view: 'trace', requirementId: f.requirementId }).result.trace.rows
     .filter(row => row.scope === 'task' && row.targetId === task.id);
   assert.equal(rows.length, 2); assert.ok(rows.every(row => row.current && row.result === 'passed'));
+});
+
+test('review text mismatch returns lossless candidates and criterionId still works', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Alpha works', 'Beta works', 'Gamma works', 'Delta works', 'Task works', 'Zeta works'], qualityChecks: [] });
+  const artifact = f.artifact(s.id, task.id); f.run('submit_task', { taskId: task.id, summary: 'result', artifactIds: [artifact.id] });
+  const criteria = f.r().criteria.filter(item => item.ownerType === 'task' && item.ownerId === task.id && item.status === 'active');
+  let error;
+  try { f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'typo', checks: [
+    { criterion: 'Task work', result: 'passed', evidence: 'typo text' }] }); } catch (caught) { error = caught; }
+  assert.ok(error instanceof KeystoneError); assert.equal(error.code, 'INVALID_INPUT');
+  assert.ok(Array.isArray(error.details.candidates) && error.details.candidates.length >= 1);
+  assert.equal(error.details.candidates.length, 5);
+  assert.equal(error.details.candidates[0].criterionId, criteria.find(item => item.text === 'Task works').id);
+  assert.equal(error.details.candidates[0].text, 'Task works');
+  assert.equal(Object.hasOwn(error.details, 'criterionId'), false);
+  assert.doesNotThrow(() => JSON.stringify(error.details));
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'by id', checks: criteria.map(criterion => ({
+    criterionId: criterion.id, result: 'passed', evidence: 'explicit identity' })) });
+  assert.equal(f.r().tasks[0].status, 'accepted');
 });
 
 test('legacy text verification links to criteria so newer passed evidence supersedes an old failure', t => {
@@ -1394,4 +1415,79 @@ test('flow analytics is derived from events and remains read-only', t => {
       { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
     ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
   assert.equal(current.daily.at(-1).stories.active, 2); assert.equal(current.daily.at(-1).remainingStories, 2);
+});
+
+test('update_task accepts a reason-only reassessment without bumping the task', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Task works'], qualityChecks: [] });
+  const before = f.r().tasks.find(item => item.id === task.id).version;
+  const eventsBefore = f.engine.query({ view: 'events', requirementId: f.requirementId, limit: 100 }).result.events.length;
+  f.run('update_task', { taskId: task.id, reason: 'Reassessed without input change' });
+  assert.equal(f.r().tasks.find(item => item.id === task.id).version, before);
+  const events = f.engine.query({ view: 'events', requirementId: f.requirementId, limit: 100 }).result.events;
+  assert.equal(events.length, eventsBefore + 1);
+  assert.ok(events.some(event => event.type === 'task.updated'));
+});
+
+test('supersedes can replace the previous iteration artifact after reopen', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Task works'], qualityChecks: [] });
+  const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'done', artifactIds: [artifact.id] });
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'ok', checks: [{ criterion: 'Task works', result: 'passed', evidence: 'checked' }] });
+  const reviewIds = f.r().verifications.filter(item => item.targetType === 'task' && item.targetId === task.id).map(item => item.id);
+  f.run('report_stage', { stageId: s.id, summary: 'done', results: 'done', artifactIds: [artifact.id], verificationIds: reviewIds, risks: [], nextSteps: 'next' });
+  f.run('advance_stage', { stageId: s.id });
+  f.run('reopen_stage', { stageId: s.id, reason: 'redo the result' });
+  f.run('acknowledge_task', { taskId: task.id, reason: 'reassessed after reopen' });
+  const replacement = f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'v2',
+    uri: 'file:///v2.txt', content: 'v2', supersedes: artifact.id }).result.entity;
+  assert.equal(replacement.version, 2);
+  assert.throws(() => f.run('register_artifact', { stageId: s.id, taskId: task.id, kind: 'document', title: 'v3',
+    uri: 'file:///v3.txt', content: 'v3', supersedes: artifact.id }), code('INVALID_INPUT'));
+  const current = f.r().artifacts.filter(item => item.stageId === s.id && item.taskId === task.id
+    && !f.r().artifacts.some(other => other.supersedes === item.id));
+  assert.deepEqual(current.map(item => item.id), [replacement.id]);
+});
+
+test('insight parts returns only requested sections and rejects unknown parts', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const partial = f.engine.query({ view: 'insight', requirementId: f.requirementId, parts: ['summary', 'status'] }).result;
+  assert.ok(partial.summary); assert.ok(partial.status);
+  assert.equal(partial.graph, undefined); assert.equal(partial.coverage, undefined); assert.equal(partial.timeline, undefined);
+  assert.throws(() => f.engine.query({ view: 'insight', requirementId: f.requirementId, parts: ['nope'] }), code('INVALID_INPUT'));
+  const full = f.engine.query({ view: 'insight', requirementId: f.requirementId }).result;
+  assert.ok(full.graph && full.coverage && full.timeline);
+});
+
+test('insight parts projection tolerates every subset and stays bounded', t => {
+  const f = setup(t); f.story('A'); f.shared();
+  const projection = value => {
+    let definition;
+    registerTools({ tools: { register(item) { definition = item; } } }, {});
+    return definition.output.render({}, value)[0].text;
+  };
+  for (const parts of [['summary'], ['status'], ['summary', 'status'], ['summary', 'graph'], ['coverage'],
+    ['summary', 'coverage'], ['timeline'], ['summary', 'status', 'graph', 'coverage', 'timeline']]) {
+    const value = { ok: true, result: f.engine.query({ view: 'insight', requirementId: f.requirementId, parts }).result,
+      requirementId: f.requirementId, revision: f.r().revision };
+    const text = projection(value);
+    assert.ok(Buffer.byteLength(text) <= 128 * 1024 + 4096, `${parts.join('+')} exceeds budget`);
+    const parsed = JSON.parse(text);
+    assert.equal(parsed.bounded, true);
+    if (!parts.includes('timeline')) assert.equal(Object.hasOwn(parsed.result, 'timeline'), false);
+    if (!parts.includes('graph')) assert.equal(Object.hasOwn(parsed.result, 'graph'), false);
+  }
+});
+
+test('accepted task review reports story criteria that still need separate verification', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Task works'], qualityChecks: [] });
+  const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'result', artifactIds: [artifact.id] });
+  const out = f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'ok',
+    checks: [{ criterion: 'Task works', result: 'passed', evidence: 'checked' }] });
+  assert.ok(Array.isArray(out.result.storyCriteriaPending));
+  assert.ok(out.result.storyCriteriaPending.some(item => item.text === 'A works'));
 });

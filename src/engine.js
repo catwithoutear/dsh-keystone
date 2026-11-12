@@ -429,8 +429,15 @@ export class KeystoneEngine {
     } else if (view === 'insight') {
       const requirement = this.store.get(requirementId);
       const events = this.store.events(requirementId, { offset, limit });
-      result = buildInsight({ requirement, events, trace: this.trace(requirement, { offset: 0, limit: 100000 }),
+      const model = buildInsight({ requirement, events, trace: this.trace(requirement, { offset: 0, limit: 100000 }),
         relations: this.relations(requirement, { offset: 0, limit: 100000 }) });
+      if (request.parts) {
+        const allowed = ['summary', 'status', 'graph', 'coverage', 'timeline'];
+        ensure(Array.isArray(request.parts) && request.parts.length > 0, 'INVALID_INPUT', 'insight parts must be a non-empty array.');
+        for (const part of request.parts) ensure(allowed.includes(part), 'INVALID_INPUT', 'Unknown insight part.', { part, allowed });
+        result = Object.fromEntries(Object.entries(model).filter(([key]) => key === 'schemaVersion' || key === 'requirementId'
+          || key === 'requirementRevision' || key === 'generatedAt' || request.parts.includes(key)));
+      } else result = model;
     }
     else if (view === 'context') result = { context: this.context(r, request.taskId, request.storyId) };
     else if (view === 'trace') result = { trace: this.trace(r, { offset, limit }) };
@@ -813,7 +820,9 @@ export class KeystoneEngine {
     editableStage(stageOf(r, task));
     noActiveAttempt(r, task);
     ensure(task.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled task cannot be silently revived.');
-    ensure([...taskFields, 'dependencies'].some(key => Object.hasOwn(data, key)), 'INVALID_INPUT', 'A task change is required.');
+    const changed = [...taskFields, 'dependencies', 'acceptanceIds', 'qualityCheckIds'].some(key => Object.hasOwn(data, key));
+    ensure(changed || (typeof data.reason === 'string' && data.reason.trim()), 'INVALID_INPUT', 'A task change or a reason is required.');
+    if (!changed) return outcome(r, task, 'task');
     assignFields(task, data, taskFields);
     if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'task', task, criterionIdsFor(data));
     if (data.dependencies) {
@@ -917,7 +926,10 @@ export class KeystoneEngine {
     const task = data.taskId ? entity(r, 'task', data.taskId) : null;
     if (task) ensure(task.stageId === s.id && task.status !== 'cancelled' && !task.needsReassessment, 'STAGE_BLOCKED', 'Artifact task is cancelled, stale or belongs to another activity.');
     const previous = data.supersedes ? entity(r, 'artifact', data.supersedes) : null;
-    if (previous) ensure(previous.stageId === s.id && previous.taskId === data.taskId && currentArtifact(r, previous), 'INVALID_INPUT', 'Superseded artifact must be the current version of the same owner.');
+    if (previous) ensure(previous.stageId === s.id && previous.taskId === data.taskId
+      && (currentArtifact(r, previous) || previous.iteration === s.iteration - 1)
+      && !r.artifacts.some(item => item.supersedes === previous.id && item.applicable !== false),
+      'INVALID_INPUT', 'Superseded artifact must be the unsuperseded head of the previous or current iteration of the same owner.');
     const designKind = ['design', 'design-render'].includes(data.kind);
     const designFields = data.designFormat || data.designSource || data.designRenderOf;
     if (designFields || data.kind === 'design-render') {
@@ -935,7 +947,9 @@ export class KeystoneEngine {
       }
     }
     const producingAttempt = task ? taskAttempts(r, task).findLast(activeAttempt) : null;
-    const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version: (previous?.version ?? 0) + 1,
+    const version = Math.max(0, ...r.artifacts.filter(item => item.stageId === s.id && (item.taskId ?? null) === (data.taskId ?? null))
+      .map(item => item.version ?? 0)) + 1;
+    const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version,
       taskVersion: task?.version ?? null, attemptOrdinal: task?.attemptIds.length ?? null,
       ...(producingAttempt ? { attemptId: producingAttempt.id } : {}),
       iteration: s.iteration, author: structuredClone(actor), createdAt: now(), applicable: true };
@@ -999,6 +1013,29 @@ export class KeystoneEngine {
     return outcome(r, task, 'task');
   }
 
+  reviewCandidates(criteria, text) {
+    const normalize = value => String(value ?? '').toLowerCase().replace(/[`\s]+/g, '');
+    const grams = value => {
+      const source = normalize(value); const out = new Set();
+      for (let index = 0; index < source.length - 1; index++) out.add(source.slice(index, index + 2));
+      return out;
+    };
+    const target = normalize(text); const targetGrams = grams(text);
+    return criteria.map(criterion => {
+      const candidate = normalize(criterion.text);
+      let score = 0;
+      if (target && candidate === target) score = 1;
+      else if (target && (candidate.includes(target) || target.includes(candidate))) score = 0.8;
+      else {
+        const other = grams(criterion.text); let shared = 0;
+        for (const gram of targetGrams) if (other.has(gram)) shared++;
+        score = targetGrams.size ? shared / Math.max(targetGrams.size, other.size) : 0;
+      }
+      return { criterionId: criterion.id, text: criterion.text, score };
+    }).sort((left, right) => right.score - left.score).slice(0, 5)
+      .map(({ criterionId, text }) => ({ criterionId, text }));
+  }
+
   review_task(r, data, actor) {
     const task = entity(r, 'task', data.taskId);
     editableStage(stageOf(r, task), true);
@@ -1006,9 +1043,11 @@ export class KeystoneEngine {
     ensure(task.status === 'submitted' && currentTaskInput(r, task, task.submittedInputVersion), 'STAGE_BLOCKED', 'Only a current submitted result can be reviewed.');
     const criteria = activeCriteria(r, 'task', task.id);
     const resolved = data.checks.map(check => {
+      ensure(check.criterion || check.criterionId, 'INVALID_INPUT', 'Review check needs criterion text or criterionId.');
       const candidates = check.criterionId ? criteria.filter(item => item.id === check.criterionId)
         : criteria.filter(item => item.text === check.criterion);
-      ensure(candidates.length === 1, 'INVALID_INPUT', 'Review check must uniquely name a current task criterion.', { criterion: check.criterion, criterionId: check.criterionId });
+      ensure(candidates.length === 1, 'INVALID_INPUT', 'Review check must uniquely name a current task criterion.', { criterion: check.criterion, criterionId: check.criterionId,
+        ...(check.criterion ? { candidates: this.reviewCandidates(criteria, check.criterion) } : {}) });
       return { check, criterion: candidates[0] };
     });
     ensure(new Set(resolved.map(item => item.criterion.id)).size === resolved.length, 'INVALID_INPUT', 'Review checks must uniquely name declared criteria.');
@@ -1027,7 +1066,10 @@ export class KeystoneEngine {
     if (data.decision === 'accepted') assertCriteria(r, 'task', task);
     else { task.version++; task.submittedInputVersion = null; touchContent(stageOf(r, task)); invalidateTaskDependents(r, [task.id]); }
     stageOf(r, task).evidenceVersion++;
-    return outcome(r, task, 'task');
+    const storyPending = data.decision === 'accepted' ? activeCriteria(r, 'story', task.storyId).filter(criterion =>
+      !verificationsFor(r, 'story', entity(r, 'story', task.storyId)).some(verification => verification.criterionId === criterion.id && passing(verification, true)))
+      .map(criterion => ({ criterionId: criterion.id, text: criterion.text })) : [];
+    return { ...outcome(r, task, 'task'), ...(storyPending.length ? { storyCriteriaPending: storyPending } : {}) };
   }
 
   saveReport(r, s, data) {
@@ -1059,7 +1101,12 @@ export class KeystoneEngine {
   assertStageExit(r, s) {
     assertStagePrerequisites(r, s);
     assertIssues(r, { stage: s });
-    ensure(freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions.', { stageId: s.id, contentVersion: s.contentVersion, evidenceVersion: s.evidenceVersion });
+    const currentReport = stageReport(r, s);
+    ensure(freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions before advancing.',
+      { stageId: s.id, contentVersion: s.contentVersion, evidenceVersion: s.evidenceVersion,
+        reportId: currentReport?.id ?? null, reportContentVersion: currentReport?.contentVersion ?? null,
+        reportEvidenceVersion: currentReport?.evidenceVersion ?? null,
+        reason: currentReport ? 'The report was created for an older content or evidence version.' : 'No report exists for this activity.' });
     const report = stageReport(r, s);
     if (s.skipRequested) {
       ensure(s.optional && s.skipReason && r.tasks.filter(t => t.stageId === s.id).every(t => t.status === 'cancelled'), 'STAGE_BLOCKED', 'N/A no longer satisfies the optional-activity constraints.');
@@ -1075,10 +1122,14 @@ export class KeystoneEngine {
     for (const key of report.artifactIds) ensure(currentArtifact(r, entity(r, 'artifact', key)), 'STALE_REPORT', 'Report references a superseded artifact.', { artifactId: key });
     // Stage checks are contract gates: N/A applies to the whole optional activity via skip_stage, not to a named check.
     assertCriteria(r, 'stage', s, s.checks, []);
+    const missingEvidence = [];
     for (const verification of verificationsForStage(r, s)) {
       ensure(passing(verification), 'CHECK_FAILED', 'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
-      ensure(report.verificationIds.includes(verification.id), 'STALE_REPORT', 'Report omits current applicable verification evidence.', { verificationId: verification.id });
+      if (!report.verificationIds.includes(verification.id)) missingEvidence.push({ verificationId: verification.id,
+        target: verification.targetType, targetId: verification.targetId, check: verification.check });
     }
+    ensure(missingEvidence.length === 0, 'STALE_REPORT', 'Report omits current applicable verification evidence; add every listed verificationId to report_stage.verificationIds.',
+      { stageId: s.id, verificationIds: missingEvidence.map(item => item.verificationId), missing: missingEvidence });
   }
 
   advance_stage(r, data) {

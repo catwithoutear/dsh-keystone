@@ -19,12 +19,28 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 | **洞察** | 依赖图（G6）、验收追踪表、事件时间线与 Flow 剩余工作/活动轨道；只读，不改变工程状态。 |
 
 顶部五个页签是导航层级，不是新的业务状态；原功能（阶段、汇报、集成、活动等）都保留在二级分段里。
+界面按容器宽度适配（1440/820/480/390 无页面级横向溢出），支持键盘操作与 `prefers-reduced-motion`；渲染与场景证据见 `docs/verification.md` 的 0.7.0 节；0.7.1 修复见 0.7.1 节。
 
 **需要你处理**只列已登记事实：待确认的阶段汇报、待验收任务、需注意的任务与已登记问题。没有记录时只显示一句事实，不表示工程没有风险。阶段推进按真实的公共工作与交付项分组显示，多个 Story 可以各自处于不同阶段；不生成全局百分比或健康度。
 
 **计划交付**说明要完成什么，**已有成果**说明实际登记了什么。成果先给名称、已登记内容、关联工作与检查依据；内部编号、作者对象、路径、原始 JSON 与校验值只在折叠的技术信息中。有本地文件时，按当前会话的文件权限预览或下载原文件；部分预览有明确标识，完整下载保留原始字节，缺失、权限不足、超限或读取期间变化都会显示原因。
 
 新建工程可以先写一段原始需求：Keystone 会在当前工作区启动一个 quickstart 草稿会话，由 Agent 生成工程草案；确认后才创建，创建前没有 leader。草稿不会自动创建 Task，也不会替用户验收。需要精确控制时仍可使用“手动填写”进入完整表单。
+
+### 术语：任务验收与需求验收
+
+- **任务验收**：`review_task` 对单个 Task 的验收条件逐项检查并记录 `review` 证据。
+- **需求验收**：requirement 的 acceptance / qualityChecks 在交付阶段统一核验，最终体现为 `deliver_requirement`；它不等同于任何一次任务验收。
+
+### 流程顺序与失效边界（0.7.1 明确）
+
+- **先绑工作区，再推进 Story**：`bind_workspace` 会递增该 Story 所有阶段的 `contentVersion`，已完成的汇报、成果与 Story 级验证因此不再 current，需要在绑定后重做。
+- **Story 级验证先记，最后报最终阶段**：`record_verification` 指向 Story 时会递增该 Story 最终阶段的 `evidenceVersion`；先记完 Story 级验证，再对最终阶段 `report_stage`，然后 `advance_stage`。
+- **`report_stage` 的 `verificationIds` 必须包含该阶段全部 current 验证**：同一验收项如果既有 `agent_report` 又被 `review_task` 覆盖，两条都要列；漏项会在 `advance_stage` 报 `STALE_REPORT`。
+- **`complete_story` 需要 `summary`**，且完成前必须已绑定工作区（文档型 Story 同样）；绑定晚于阶段完成会触发上面的重做。
+- **`review_task` 的 `check` 必须与任务验收项逐字一致（含反引号）**，也可以直接传 `criterionId`；文本不匹配返回 `INVALID_INPUT`。
+- **`update_task` 允许只带 `reason`**：不递增任务版本，但仍记录 `task.updated` 事件；带字段时按字段更新。
+- 宿主 token `--dsw-alias-bg-elevated` 未被本轮审计确认定义；插件语义层不使用它，后续若使用必须提供 `var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-layer-3))` 兜底。
 
 普通表单以居中弹窗呈现，用业务问题区分目标、范围、不做什么、完成条件与检查办法；确认和交付策略仍由创建者明确选择。JSON、工作流与结构编辑在高级入口。编辑中的输入、捕获版本、版本冲突与重试身份继续保留，导航不会悄悄重建业务请求。
 
@@ -63,7 +79,7 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 
 ## 安装与兼容
 
-版本 **0.6.5** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.6.5 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
+版本 **0.7.1** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.7.1 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
 
 **desktop 崩溃因果未证实**：0.4.1 安装后 Keystone 已正常打开并返回工程（14:29），崩溃发生在约 12 分钟后的一次宿主 CDP 探测期间；崩溃日志只有宿主停止与 GLib 断言，没有插件栈。现有证据既不足以把崩溃归因于插件，也不足以排除热应用或 UI 交互；详见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。本版不重复该高危探测，也不把安装成功当作崩溃归因。
 

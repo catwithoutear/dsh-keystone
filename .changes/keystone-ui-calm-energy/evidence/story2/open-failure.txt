@@ -1,0 +1,3 @@
+--- AGENT_BROWSER_PAGE_CONTENT nonce=8e0876b17d067aaad48d306d8d9be6cf origin=http://127.0.0.1:3080/ ---
+""
+--- END_AGENT_BROWSER_PAGE_CONTENT nonce=8e0876b17d067aaad48d306d8d9be6cf ---

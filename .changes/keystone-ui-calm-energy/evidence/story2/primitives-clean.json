@@ -1,0 +1,94 @@
+[
+  {
+    "theme": "light",
+    "items": [
+      {
+        "background": "rgb(255, 255, 255)",
+        "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
+        "color": "rgb(97, 102, 107)",
+        "fontSize": "12px",
+        "name": "root",
+        "ratio": 5.8,
+        "title": ""
+      },
+      {
+        "missing": true,
+        "name": "meta"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "className": "ks-button ghost small",
+        "color": "rgb(97, 102, 107)",
+        "fontSize": "12px",
+        "name": "button",
+        "ratio": 5.8,
+        "title": ""
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "className": "ks-badge idle",
+        "color": "rgb(97, 102, 107)",
+        "fontSize": "12px",
+        "name": "badge",
+        "ratio": 5.8,
+        "title": "active"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "className": "ks-button",
+        "color": "rgb(97, 102, 107)",
+        "fontSize": "12px",
+        "name": "disabled",
+        "ratio": 5.8,
+        "title": ""
+      }
+    ],
+    "surface": "rgb(255, 255, 255)"
+  },
+  {
+    "theme": "dark",
+    "items": [
+      {
+        "background": "rgb(35, 35, 36)",
+        "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
+        "color": "rgb(207, 211, 214)",
+        "fontSize": "12px",
+        "name": "root",
+        "ratio": 10.42,
+        "title": ""
+      },
+      {
+        "missing": true,
+        "name": "meta"
+      },
+      {
+        "background": "rgb(35, 35, 36)",
+        "className": "ks-button ghost small",
+        "color": "rgb(207, 211, 214)",
+        "fontSize": "12px",
+        "name": "button",
+        "ratio": 10.42,
+        "title": ""
+      },
+      {
+        "background": "rgb(35, 35, 36)",
+        "className": "ks-badge idle",
+        "color": "rgb(207, 211, 214)",
+        "fontSize": "12px",
+        "name": "badge",
+        "ratio": 10.42,
+        "title": "active"
+      },
+      {
+        "background": "rgb(255, 255, 255)",
+        "className": "ks-button",
+        "color": "rgb(97, 102, 107)",
+        "fontSize": "12px",
+        "name": "disabled",
+        "ratio": 5.8,
+        "title": ""
+      }
+    ],
+    "surface": "rgb(35, 35, 36)"
+  }
+]

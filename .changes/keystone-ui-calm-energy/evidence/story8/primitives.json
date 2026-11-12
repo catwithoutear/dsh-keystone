@@ -1,0 +1,36 @@
+[
+  {
+    "theme": "light",
+    "data": {
+      "_boundary": {
+        "nonce": "d0a0bf509473ababafb5b09056777181",
+        "origin": "http://127.0.0.1:3080/"
+      },
+      "data": {
+        "origin": "http://127.0.0.1:3080/",
+        "result": {
+          "error": "no visible .ks-root"
+        }
+      },
+      "error": null,
+      "success": true
+    }
+  },
+  {
+    "theme": "dark",
+    "data": {
+      "_boundary": {
+        "nonce": "ad0b73e1b23035b3e9ec54fe2694dbf0",
+        "origin": "http://127.0.0.1:3080/"
+      },
+      "data": {
+        "origin": "http://127.0.0.1:3080/",
+        "result": {
+          "error": "no visible .ks-root"
+        }
+      },
+      "error": null,
+      "success": true
+    }
+  }
+]

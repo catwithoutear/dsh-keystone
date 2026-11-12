@@ -2,7 +2,44 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.5.0。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.0。
+
+## 0.7.1 插件缺陷修复（A 批）
+
+来源：UI 工程实证的 14 项问题（`.changes/keystone-ui-calm-energy/evidence/plugin-findings.md`）。本批只改契约描述与文档，不改状态机。
+
+| 项 | 结果 |
+|---|---|
+| 文档 | README 新增「流程顺序与失效边界」；docs/usage 增补同组规则；5 个动作描述更新 |
+| 自动化 | `check.mjs` 通过；`node --test` **285 通过** |
+| 未覆盖 | 渲染诊断脚本未改；B 批行为见下方 0.7.1 A/B 节（已完成） |
+
+## 0.7.1 插件缺陷修复（A/B 批）
+
+来源：UI 工程实证的 14 项问题（`.changes/keystone-ui-calm-energy/evidence/plugin-findings.md`）。
+
+| 项 | 结果 |
+|---|---|
+| A 批 | README「流程顺序与失效边界」、docs/usage 同组规则、5 个动作描述更新；`check.mjs` 通过、285 tests |
+| B1 | `review_task` 错误 details 做 lossless 清洗并返回最多 5 条候选；`checks` 允许仅传 `criterionId`；新增测试 |
+| B2 | `update_task` 允许仅 `reason`（不 bump 版本，仍记录事件）；`supersedes` 可指向上一 iteration 成果；新增测试 |
+| B3 | `insight` 支持 `parts` 分节返回，未知 part 返回 `INVALID_INPUT`，默认全量兼容；新增测试 |
+| 自动化 | `check.mjs` 通过；`node --test` **289 通过 0 失败** |
+| 未覆盖 | C 批（批量验证、mutate 投影）未做；渲染诊断脚本未改 |
+
+## 0.7.0 界面刷新（本地容器）
+
+需求与设计：`.changes/keystone-ui-calm-energy/`（requirements、design、design-system、plan、evidence）。
+
+| 项 | 值 |
+|---|---|
+| 自动化 | `check.mjs` 通过；`node --test test/*.js` **285 项通过**；`build-client --check` 通过；仅新增测试未引入运行时依赖，G6 仍为 5.1.1 |
+| 真实渲染 | 隔离 desktop 容器（`dsh-keystone-verify:0.2.2-rc.1-desktop`）离线安装归档；亮/暗 × 1440/820/480/390 共 40 张页签截图；`overflow.jsonl` 显示 8 组页面与根容器横向溢出均为 **0** |
+| 键盘 | `keyboard.jsonl`：聚焦页签后 ArrowRight 将 `aria-selected` 移到 Work，焦点保留在 `.ks-tab`；编辑/详情弹窗的 Tab 陷阱与 Esc 归焦**仅代码核对**，只读会话无法打开表单或详情弹窗，未实测 |
+| 减少动画 | `reduced-motion.json`：`matchMedia('(prefers-reduced-motion: reduce)')` 为 true 时页签 `transition-duration: 0s`，`scenario-G-reduced-motion.png` 功能可用 |
+| 场景 | A 空工程（`evidence/story8/empty/`）、B 多 Story seed、D 失效（Inputs changed）、E 只读横幅、F 四宽度矩阵、G 键盘与减少动画有截图/测量与构造说明；**C（执行中/未知）未取得实时截图**，由 `test/client-data` 的 lane/reason 断言覆盖 |
+| 未覆盖 | 场景 C 实时走查；780–820 中间宽度；真实模型质量与完整端到端验收不在本轮渲染证据内 |
+| 证据位置 | `.changes/keystone-ui-calm-energy/evidence/{baseline,story2,story3,story4,story5,story6,story7,story8}/`；`story8/capture.sh` 是采集脚本，`story8/manifest.json` 记录 0.7.0 包与 44 个文件 |
 
 ## 0.6.5 Quickstart 工作区归属（本地试用）
 

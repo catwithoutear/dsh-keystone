@@ -1,0 +1,122 @@
+[
+  {
+    "theme": "light",
+    "data": {
+      "_boundary": {
+        "nonce": "47297f96c77a1a4d1d0a1f9c414c8700",
+        "origin": "http://127.0.0.1:3080/"
+      },
+      "data": {
+        "origin": "http://127.0.0.1:3080/",
+        "result": {
+          "items": [
+            {
+              "background": "rgb(255, 255, 255)",
+              "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
+              "color": "rgb(15, 17, 21)",
+              "fontSize": "14px",
+              "name": "root",
+              "ratio": 18.9,
+              "title": ""
+            },
+            {
+              "missing": true,
+              "name": "meta"
+            },
+            {
+              "background": "rgb(255, 255, 255)",
+              "className": "ks-button ghost small",
+              "color": "rgb(15, 17, 21)",
+              "fontSize": "12px",
+              "name": "button",
+              "ratio": 18.9,
+              "title": ""
+            },
+            {
+              "background": "rgb(255, 255, 255)",
+              "className": "ks-badge idle",
+              "color": "rgb(97, 102, 107)",
+              "fontSize": "12px",
+              "name": "badge",
+              "ratio": 5.8,
+              "title": "active"
+            },
+            {
+              "background": "rgb(255, 255, 255)",
+              "className": "ks-button",
+              "color": "rgb(97, 102, 107)",
+              "fontSize": "14px",
+              "name": "disabled",
+              "ratio": 5.8,
+              "title": ""
+            }
+          ],
+          "surface": "rgb(255, 255, 255)",
+          "theme": "light"
+        }
+      },
+      "error": null,
+      "success": true
+    }
+  },
+  {
+    "theme": "dark",
+    "data": {
+      "_boundary": {
+        "nonce": "a33de379440be2107f5c7e0fad58bb51",
+        "origin": "http://127.0.0.1:3080/"
+      },
+      "data": {
+        "origin": "http://127.0.0.1:3080/",
+        "result": {
+          "items": [
+            {
+              "background": "rgb(21, 21, 23)",
+              "className": "ks-root ks-density-comfortable ks-selected-workspace ks-readonly",
+              "color": "rgb(249, 250, 251)",
+              "fontSize": "14px",
+              "name": "root",
+              "ratio": 17.45,
+              "title": ""
+            },
+            {
+              "missing": true,
+              "name": "meta"
+            },
+            {
+              "background": "rgb(21, 21, 23)",
+              "className": "ks-button ghost small",
+              "color": "rgb(249, 250, 251)",
+              "fontSize": "12px",
+              "name": "button",
+              "ratio": 17.45,
+              "title": ""
+            },
+            {
+              "background": "rgb(35, 35, 36)",
+              "className": "ks-badge idle",
+              "color": "rgb(207, 211, 214)",
+              "fontSize": "12px",
+              "name": "badge",
+              "ratio": 10.42,
+              "title": "active"
+            },
+            {
+              "background": "rgb(255, 255, 255)",
+              "className": "ks-button",
+              "color": "rgb(97, 102, 107)",
+              "fontSize": "14px",
+              "name": "disabled",
+              "ratio": 5.8,
+              "title": ""
+            }
+          ],
+          "surface": "rgb(21, 21, 23)",
+          "theme": "dark"
+        }
+      },
+      "error": null,
+      "success": true
+    }
+  }
+]

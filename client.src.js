@@ -17,6 +17,9 @@ window.__ModuleLoader__.load({
       "refresh": ["Refresh","刷新"],
       "loading": ["Loading saved records…","正在读取工程记录…"],
       "busy": ["An operation is in progress","操作进行中"],
+      "disabledRebase": ["The captured revision changed; review the new snapshot first.","捕获版本已变化，请先核对新快照。"],
+      "disabledContext": ["This action lacks a complete context and cannot be submitted.","当前上下文不完整，无法提交。"],
+      "disabledStale": ["The captured revision is stale; refresh or rebind before submitting.","捕获版本已过期，请刷新或重新绑定后再提交。"],
       "saving": ["Submitting…","正在提交…"],
       "saved": ["Operation recorded. Completion still depends on the applicable checks.","操作已记录；是否完成仍以适用检查为准。"],
       "dispatched": ["Execution has been arranged. Its result will still require acceptance.","已安排执行，成果返回后仍需验收。"],
@@ -202,7 +205,7 @@ window.__ModuleLoader__.load({
       "action.register_artifact": ["Register result","登记成果"],
       "action.record_verification": ["Record verification","登记验证"],
       "action.submit_task": ["Submit existing results","提交已有成果"],
-      "action.review_task": ["Review and accept results","验收成果"],
+      "action.review_task": ["Review and accept results","任务验收"],
       "action.report_stage": ["Submit stage report","提交阶段汇报"],
       "action.advance_stage": ["Check and advance stage","检查并推进阶段"],
       "action.checkpoint_decide": ["Review report and confirm","查看汇报并确认"],
@@ -363,6 +366,12 @@ window.__ModuleLoader__.load({
       "pendingStages": ["{count} awaiting confirmation","{count} 个阶段待确认"],
       "uncertainRuns": ["{count} executions to check","{count} 次执行待核对"],
       "countsUnavailable": ["Counts are not available for this project.","此工程暂无可用计数。"],
+      "needsYouCount": ["{count} need your decision","{count} 项待你处理"],
+      "nothingNeedsYou": ["No decision is waiting on you","暂无待你处理"],
+      "deliveryPlanned": ["Planned delivery","计划交付"],
+      "deliveryRecorded": ["Delivery record on file","已登记交付记录"],
+      "deliveryNextStep": ["After the delivery stage reports, the receipt appears here.","交付阶段汇报后，回执会显示在这里。"],
+      "existingResults": ["Existing results","已有成果"],
       "searchProjects": ["Search projects…","搜索工程标题或目标…"],
       "searchTasks": ["Search tasks…","搜索任务标题或摘要…"],
       "filterStatus": ["Filter by status","按状态筛选"],
@@ -385,7 +394,7 @@ window.__ModuleLoader__.load({
       "lane.planned": ["To execute","待执行"],
       "lane.running": ["Executing","执行中"],
       "lane.submitted": ["Awaiting acceptance","待验收"],
-      "lane.accepted": ["Accepted","已验收"],
+      "lane.accepted": ["Accepted","任务已验收"],
       "lane.attention": ["Needs attention","需处理"],
       "laneEmpty": ["No tasks here","此列暂无任务"],
       "cancelledTasks": ["Cancelled tasks ({count})","已取消任务（{count}）"],
@@ -414,7 +423,7 @@ window.__ModuleLoader__.load({
       "taskStatus.planned": ["To execute","待执行"],
       "taskStatus.running": ["Executing","执行中"],
       "taskStatus.submitted": ["Awaiting acceptance","待验收"],
-      "taskStatus.accepted": ["Accepted","已验收"],
+      "taskStatus.accepted": ["Accepted","任务已验收"],
       "attemptStatus.dispatching": ["Arranging execution","正在安排执行"],
       "attemptStatus.running": ["Executing","正在执行"],
       "attemptStatus.completed": ["Execution ended","本次执行已结束"],
@@ -497,6 +506,12 @@ window.__ModuleLoader__.load({
       "stageName.delivery": ["Deliver the results","交付成果"],
       "stageNotRecorded": ["Stage not recorded here","当前未登记关联阶段"],
       "overview.currentWork": ["In progress","正在做"],
+      "overview.facts": ["Key facts","关键事实"],
+      "stageState.pending": ["Not started","未开始"],
+      "stageState.current": ["Current","当前"],
+      "stageState.confirm": ["Awaiting decision","待确认"],
+      "stageState.blocked": ["Blocked","阻塞"],
+      "stageState.done": ["Done","已完成"],
       "overview.noActiveStage": ["No stage is active in this scope.","此范围没有正在推进的阶段。"],
       "overview.heldCount": ["{count} tasks still hold execution responsibility.","{count} 个任务仍有执行责任占用。"],
       "overview.viewTasks": ["All tasks","全部任务"],
@@ -726,6 +741,26 @@ window.__ModuleLoader__.load({
       "insight.current": ["Current","当前"],
       "insight.stale": ["Not current","非当前"],
       "insight.timelineHelp": ["Events from the current page, without before/after payloads.","当前页事件，不含 before/after 快照。"],
+      "insight.search": ["Find a node","查找节点"],
+      "insight.reset": ["Reset view","重置视图"],
+      "insight.type.requirement": ["Requirement","需求"],
+      "insight.type.story": ["Story","Story"],
+      "insight.type.stage": ["Stage","阶段"],
+      "insight.type.task": ["Task","任务"],
+      "insight.type.criterion": ["Criterion","验收项"],
+      "insight.edgeKinds": ["Edges: depends_on / implements / contains","边：depends_on / implements / contains"],
+      "insight.dense": ["The graph is dense ({count} nodes); showing the node list instead.","图形过密（{count} 个节点），已切换为节点列表。"],
+      "insight.showGraph": ["Show the graph anyway","仍要查看图形"],
+      "insight.picked": ["Located: {id}","已定位：{id}"],
+      "trace.state.covered": ["Covered","已覆盖"],
+      "trace.state.stale": ["Stale evidence","证据过期"],
+      "trace.state.missing": ["Missing evidence","缺少证据"],
+      "trace.state.unknown": ["Unknown","未知"],
+      "flow.source": ["Derived from events; range {from} to {to}. Missing days are not interpolated.","由事件推导；范围 {from} 至 {to}。缺失日期不做插值。"],
+      "flow.legend": ["Bars: tasks vs stories; the table lists tracks with start/end and days.","柱：任务与 Story；表列出轨道及起止日期与天数。"],
+      "flow.tasksLabel": ["Tasks remaining","剩余任务"],
+      "flow.storiesLabel": ["Stories remaining","剩余 Story"],
+      "flow.table": ["Daily values","每日数值"],
       "insight.loadingShort": ["Loading…","加载中…"],
       "insight.result.passed": ["Passed","已通过"],
       "insight.result.failed": ["Failed","未通过"],
@@ -778,7 +813,7 @@ window.__ModuleLoader__.load({
       zh: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[1]])),
     };
 
-    const ENTRY_CSS = ".ks-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;border-radius:6px;color:var(--dsw-alias-label-secondary);padding:6px;cursor:pointer;font:inherit}.ks-shortcut:hover{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}.ks-shortcut:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.ks-shortcut svg{display:block;flex:none}";
+    const ENTRY_CSS = ".ks-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;border-radius:6px;color:var(--dsw-alias-label-secondary);padding:6px;cursor:pointer;font:inherit}.ks-shortcut:hover{background:var(--ks-surface-2);color:var(--dsw-alias-label-primary)}.ks-shortcut:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.ks-shortcut svg{display:block;flex:none}";
     const CSS = `
 .ks-menu{position:relative;margin:0}
 .ks-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
@@ -788,41 +823,67 @@ window.__ModuleLoader__.load({
 .ks-menu>div .ks-button{justify-content:flex-start;width:100%}
 .ks-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;background:var(--dsw-alias-bg-mask-1);overflow:auto}
 .ks-modal.ks-modal-top{z-index:90}
-.ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
+.ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-panel);box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
 .ks-dialog:focus-visible{outline:none}
 .ks-quickstart .ks-field + .ks-field{margin-top:10px}
-.ks-dialog .ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
+.ks-dialog .ks-form-blocked{margin:0 0 6px;width:100%}
+.ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
 .ks-feedback-success{color:var(--dsw-alias-state-success-primary)}
 .ks-focus-row p{margin:1px 0}
-.ks-focus-empty{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l1)}
+.ks-focus-empty{background:var(--ks-surface-2);border-color:var(--dsw-alias-border-l1)}
 .ks-focus-empty .ks-empty-line{margin:2px 0 6px}
 .ks-linkbtn{border:0;background:none;padding:0;color:var(--dsw-alias-link);font:inherit;font-size:inherit;cursor:pointer;text-align:left}
 .ks-linkbtn:hover{text-decoration:underline;text-underline-offset:2px}
-.ks-root.ks-readonly .ks-button.primary:disabled{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1);opacity:.75}
+.ks-root.ks-readonly .ks-button.primary:disabled{background:var(--ks-surface-2);color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1);opacity:.75}
 .ks-top .ks-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.55;isolation:isolate;-webkit-font-smoothing:antialiased}
+/* Keystone semantic layer: maps Host --dsw-alias-* tokens to --ks-* aliases; no literal colors. */
+.ks-root{
+--ks-surface-1:var(--dsw-alias-bg-base);
+--ks-surface-2:var(--dsw-alias-bg-layer-1);
+--ks-surface-3:var(--dsw-alias-bg-layer-2);
+--ks-surface-raised:var(--dsw-alias-bg-layer-3);
+--ks-line:var(--dsw-alias-border-l1);
+--ks-line-strong:var(--dsw-alias-border-l2);
+--ks-line-faint:color-mix(in srgb,var(--dsw-alias-border-l1) 55%,transparent);
+--ks-text:var(--dsw-alias-label-primary);
+--ks-text-muted:var(--dsw-alias-label-secondary);
+--ks-text-quiet:var(--dsw-alias-label-tertiary);
+--ks-text-on-accent:var(--dsw-alias-label-primary-foreground);
+--ks-accent:var(--dsw-alias-brand-primary);
+--ks-accent-fill:var(--dsw-alias-button-primary-fill);
+--ks-accent-soft:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,var(--dsw-alias-bg-layer-1));
+--ks-success:var(--dsw-alias-state-success-primary);
+--ks-warn:var(--dsw-alias-state-warn-primary);
+--ks-danger:var(--dsw-alias-state-error-primary);
+--ks-info:var(--dsw-alias-state-business-primary);
+--ks-idle:var(--dsw-alias-state-idle-primary);
+--ks-focus:var(--dsw-alias-brand-primary);
+--ks-radius-control:8px;--ks-radius-card:10px;--ks-radius-panel:12px;
+--ks-space-1:4px;--ks-space-2:8px;--ks-space-3:12px;--ks-space-4:16px;--ks-space-5:24px;
+--ks-motion:140ms}
+.ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.6;isolation:isolate;-webkit-font-smoothing:antialiased}
 .ks-root *{box-sizing:border-box}
 .ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}
 .ks-root h1,.ks-root h2,.ks-root h3,.ks-root h4,.ks-root p{margin:0}
 .ks-icon{display:block;flex:none}
-.ks-muted,.ks-help{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;font-weight:400}
-.ks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-muted,.ks-help{color:var(--ks-text-muted);font-size:12.5px;line-height:1.55;font-weight:400}
+.ks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--ks-text-muted)}
 .ks-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ks-spacer{flex:1;min-width:0}
-.ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);padding:0 10px;height:30px;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none}
-.ks-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-border-l2)}
-.ks-button.primary{background:var(--dsw-alias-button-info-fill);color:var(--dsw-static-neutral-00);border-color:transparent;font-weight:600}
+.ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);color:var(--ks-text);padding:0 12px;height:32px;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}
+.ks-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--ks-line-strong)}
+.ks-button.primary{background:var(--ks-accent-fill);color:var(--ks-text-on-accent);border-color:transparent;font-weight:600}
 .ks-button.primary:hover:not(:disabled){background:var(--dsw-alias-button-info-hover);opacity:.96}
 .ks-button.ghost{border-color:transparent;background:none}
 .ks-button.ghost:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .ks-button.danger{color:var(--dsw-alias-state-error-primary)}
-.ks-button.small{height:26px;padding:0 8px;font-size:12px;border-radius:6px}
-.ks-button:disabled{opacity:.45;cursor:not-allowed}
-.ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid transparent;border-radius:7px;background:none;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.ks-button.small{height:28px;padding:0 10px;font-size:12px;border-radius:6px}
+.ks-button:disabled{opacity:.5;cursor:not-allowed;background:var(--ks-surface-3);color:var(--ks-text-muted)}
+.ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:var(--ks-radius-control);background:none;color:var(--ks-text-muted);cursor:pointer;flex:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out}
 .ks-iconbtn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .ks-iconbtn:disabled{opacity:.4;cursor:not-allowed}
-.ks-root :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.ks-badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;white-space:nowrap;flex:none}
+.ks-root :focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
+.ks-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border:1px solid var(--ks-line);border-radius:999px;background:var(--ks-surface-2);color:var(--ks-text-muted);font-size:12px;line-height:1;white-space:nowrap;flex:none}
 .ks-badge .ks-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .ks-badge.success{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 9%,var(--dsw-alias-bg-layer-1))}
 .ks-badge.success .ks-dot{background:var(--dsw-alias-state-success-primary)}
@@ -833,79 +894,85 @@ window.__ModuleLoader__.load({
 .ks-badge.info{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 9%,var(--dsw-alias-bg-layer-1))}
 .ks-badge.info .ks-dot{background:var(--dsw-alias-state-business-primary)}
 .ks-badge.idle{color:var(--dsw-alias-label-secondary)}
-.ks-pill{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;font-weight:500}
+.ks-pill{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 7px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--ks-text-muted);font-size:12px;line-height:1;font-weight:500}
 .ks-pill.warn{color:var(--dsw-alias-state-warn-label);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent)}
-.ks-note{padding:9px 12px;border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-border-l3);border-radius:7px;background:var(--dsw-alias-bg-layer-1);margin:10px 0;overflow-wrap:anywhere;font-size:12.5px}
+.ks-note{padding:9px 12px;border:1px solid var(--ks-line);border-left:3px solid var(--dsw-alias-border-l3);border-radius:7px;background:var(--ks-surface-2);margin:10px 0;overflow-wrap:anywhere;font-size:12.5px}
 .ks-note.warning{border-left-color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note.error{border-left-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note.success{border-left-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note p{margin:2px 0}
-.ks-empty{padding:26px 14px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12.5px}
-.ks-empty-line{margin:0 0 16px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-empty{padding:26px 14px;text-align:center;color:var(--ks-text-muted);font-size:13px}
+.ks-empty-line{margin:0 0 16px;color:var(--ks-text-muted);font-size:12px}
 .ks-error{color:var(--dsw-alias-state-error-primary)}
 .ks-warnline{color:var(--dsw-alias-label-primary);font-weight:600;font-size:12px;margin:6px 0}
 .ks-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-.ks-heading h2,.ks-heading h3{margin:0;font-size:13px;font-weight:650;line-height:1.4}
-.ks-heading h1{margin:0;font-size:18px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.ks-heading h2,.ks-heading h3{margin:0;font-size:15px;font-weight:650;line-height:1.4}
+.ks-heading h1{margin:0;font-size:20px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 .ks-list{padding-left:18px;margin:4px 0 10px;font-size:12.5px}
 .ks-list li{margin:2px 0;overflow-wrap:anywhere}
 .ks-keyvalues{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:12px}
 .ks-keyvalues dt{color:var(--dsw-alias-label-secondary);font-weight:400}
 .ks-keyvalues dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.ks-code{padding:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;max-height:380px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ks-code{padding:10px;background:var(--ks-surface-2);border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);max-height:380px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ks-json,.ks-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .ks-root details{margin:6px 0}
 .ks-root summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:12px}
 .ks-root a{color:var(--dsw-alias-link);text-underline-offset:2px}
 .ks-tech{font-size:12px;margin:6px 0}
-.ks-tech>summary{cursor:pointer;color:var(--dsw-alias-label-secondary);padding:2px 0;font-size:11.5px}
+.ks-tech>summary{cursor:pointer;color:var(--ks-text-muted);padding:2px 0;font-size:12px}
 .ks-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .ks-field.wide{grid-column:1/-1}
 .ks-label{font-weight:550;font-size:12px}
 .ks-required{color:var(--dsw-alias-state-warn-label)}
-.ks-field input:not([type=checkbox]):not([type=radio]),.ks-field select,.ks-field textarea,.ks-filter,.ks-searchrow input,.ks-searchrow select{width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-base);padding:6px 9px;min-height:32px;font-size:12.5px}
+.ks-field input:not([type=checkbox]):not([type=radio]),.ks-field select,.ks-field textarea,.ks-filter,.ks-searchrow input,.ks-searchrow select{width:100%;border:1px solid var(--ks-line);border-radius:7px;background:var(--dsw-alias-bg-base);padding:6px 9px;min-height:32px;font-size:12.5px}
 .ks-field input:read-only,.ks-field textarea:read-only{background:var(--dsw-alias-bg-layer-2)}
 .ks-field input:focus-visible,.ks-field select:focus-visible,.ks-field textarea:focus-visible,.ks-searchrow input:focus-visible,.ks-searchrow select:focus-visible{border-color:var(--dsw-alias-brand-primary)}
 .ks-field textarea{resize:vertical;line-height:1.55;min-height:74px}
-.ks-fieldset{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;min-width:0;margin:0}
+.ks-fieldset{border:1px solid var(--ks-line);border-radius:8px;padding:10px;min-width:0;margin:0}
 .ks-fieldset legend{font-size:12px;font-weight:550;padding:0 4px}
 .ks-choice{display:flex;align-items:flex-start;gap:7px;margin:4px 0;font-size:12px}
 .ks-choice input{accent-color:var(--dsw-alias-brand-primary);margin-top:3px;flex:0 0 auto}
 .ks-choices{max-height:230px;overflow:auto}
 .ks-choice-copy{display:flex;flex-direction:column}
-.ks-choice-copy small{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.ks-choice-copy small{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ks-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0}
 .ks-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}
 .ks-form-group{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .ks-form-group>h3{font-size:13px;line-height:1.5;margin:0 0 8px}
 .ks-form-group:last-child{border-bottom:0}
-.ks-field-hint{color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5}
-.ks-form-intro{background:var(--dsw-alias-bg-layer-1);border-radius:8px;padding:8px 10px;line-height:1.55;font-size:12px;color:var(--dsw-alias-label-secondary);margin:0 0 12px}
+.ks-field-hint{color:var(--ks-text-muted);font-size:12px;line-height:1.55}
+.ks-form-intro{background:var(--ks-surface-2);border-radius:8px;padding:8px 10px;line-height:1.55;font-size:12px;color:var(--dsw-alias-label-secondary);margin:0 0 12px}
 .ks-editor{padding:0;border:0;background:none;margin:0}
 .ks-editor-context{margin:0 0 8px;font-weight:600;font-size:13px}
 .ks-form-advanced{margin-top:10px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px}
-.ks-form-advanced>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary)}
+.ks-form-advanced>summary{cursor:pointer;color:var(--ks-text-muted)}
 .ks-form-advanced>.ks-toolbar{margin:8px 0}
 .ks-form-advanced .ks-field{margin:8px 0}
 .ks-editor textarea.ks-json{min-height:220px}
-.ks-field .ks-identity{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
-.ks-inline-editor{padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin:6px 0;background:var(--dsw-alias-bg-layer-1)}
+.ks-field .ks-identity{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.ks-inline-editor{padding:10px;border:1px solid var(--ks-line);border-radius:8px;margin:6px 0;background:var(--ks-surface-2)}
+.ks-button,.ks-iconbtn,.ks-badge,.ks-pill{transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}
+@media (prefers-reduced-motion:reduce){.ks-root *,.ks-root *::before,.ks-root *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 `;
     const WORKBENCH_CSS = `
-.ks-insight-graph{height:420px;min-height:320px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);overflow:hidden;margin:8px 0}
-.ks-insight-table{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;overflow:hidden;margin:8px 0;font-size:12px}
+.ks-insight-graph{height:420px;min-height:320px;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base);overflow:hidden;margin:8px 0}
+.ks-insight-table{border:1px solid var(--ks-line);border-radius:8px;overflow:hidden;margin:8px 0;font-size:12px}
 .ks-insight-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 9px;border-top:1px solid var(--dsw-alias-border-l1);align-items:start}
 .ks-insight-row:first-child{border-top:0}
 .ks-insight-row span{min-width:0;overflow-wrap:anywhere}
-.ks-insight-head{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);font-weight:600}
+.ks-insight-head{color:var(--dsw-alias-label-secondary);background:var(--ks-surface-2);font-weight:600}
 .ks-insight-coverage .ks-insight-row{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(0,1.2fr) minmax(110px,.8fr)}
 .ks-insight-timeline{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--dsw-alias-border-l2)}
-.ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--dsw-alias-bg-layer-1);border-radius:0 6px 6px 0}
-.ks-flow-chart{display:flex;align-items:end;gap:6px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:8px;overflow-x:auto}
+.ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--ks-surface-2);border-radius:0 6px 6px 0}
+.ks-flow-chart{display:flex;align-items:end;gap:6px;border:1px solid var(--ks-line);border-radius:8px;padding:8px;overflow-x:auto}
 .ks-flow-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px}
 .ks-flow-bars{display:flex;align-items:end;gap:2px;height:84px}
 .ks-flow-bar{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--dsw-alias-state-business-primary)}
 .ks-flow-bar.story{background:var(--dsw-alias-state-success-primary)}
+.ks-flow-legend{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ks-text-muted);margin:0 0 6px}
+.ks-flow-swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.ks-flow-swatch.task{background:var(--dsw-alias-state-business-primary)}
+.ks-flow-swatch.story{background:var(--dsw-alias-state-success-primary)}
 .ks-shell{display:flex;flex-direction:column;flex:1 1 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
@@ -913,7 +980,7 @@ window.__ModuleLoader__.load({
 .ks-welcome p{margin:0 0 14px;line-height:1.6}
 .ks-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;padding:10px 0;background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dsw-alias-border-l1)}
 .ks-top .ks-title{font-size:16px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}
-.ks-top .ks-title-hint{font-size:11.5px;color:var(--dsw-alias-label-tertiary);font-weight:400;margin-left:2px}
+.ks-top .ks-title-hint{font-size:12px;color:var(--dsw-alias-label-tertiary);font-weight:400;margin-left:2px}
 .ks-top .ks-spacer{flex:1}
 .ks-project-header{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 0 4px}
 .ks-project-header h1{font-size:19px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}
@@ -923,14 +990,14 @@ window.__ModuleLoader__.load({
 .ks-statline strong{color:var(--dsw-alias-label-primary);font-weight:600}
 .ks-statline .ks-grow{flex:1;min-width:8px}
 .ks-scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.ks-scope select{border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);height:26px;padding:0 6px;max-width:230px;font-size:12px}
-.ks-readonly{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;margin:8px 0 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);font-size:12px;color:var(--dsw-alias-label-secondary)}
-.ks-readonly .ks-spacer{flex:1}
+.ks-scope select{border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);height:26px;padding:0 6px;max-width:230px;font-size:12px}
+.ks-readonly-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;margin:8px 0 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-readonly-banner .ks-spacer{flex:1}
 .ks-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
 .ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
 .ks-tab:hover{color:var(--dsw-alias-label-primary)}
 .ks-tab[aria-selected=true]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
-.ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);margin:0 0 12px;max-width:100%;overflow-x:auto}
+.ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);margin:0 0 12px;max-width:100%;overflow-x:auto}
 .ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
 .ks-panel{min-width:0;width:100%}
@@ -947,9 +1014,9 @@ window.__ModuleLoader__.load({
 .ks-block{margin:0 0 18px}
 .ks-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 7px}
 .ks-block-head h2{font-size:13px;font-weight:650;margin:0}
-.ks-block-head .ks-meta{font-size:11.5px}
+.ks-block-head .ks-meta{font-size:12px}
 .ks-statline+.ks-focus,.ks-focus+section{margin-top:0}
-.ks-focus{border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 30%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1));border-radius:10px;padding:10px 13px 4px;margin:0 0 16px}
+.ks-focus{border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 30%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1));border-radius:var(--ks-radius-card);padding:10px 13px 4px;margin:0 0 16px}
 .ks-focus-head{display:flex;align-items:center;gap:8px;margin:0 0 4px}
 .ks-focus-head h2{font-size:13px;font-weight:650;margin:0}
 .ks-focus-head .ks-spacer{flex:1}
@@ -957,13 +1024,13 @@ window.__ModuleLoader__.load({
 .ks-focus-row:first-of-type{border-top:0}
 .ks-focus-row .ks-grow{flex:1;min-width:0}
 .ks-focus-row strong{font-weight:600}
-.ks-focus-row .ks-help{font-size:11.5px}
+.ks-focus-row .ks-help{font-size:12px}
 .ks-pipe{display:flex;flex-direction:column;gap:1px;margin:0 0 18px}
 .ks-pipe-group{display:grid;grid-template-columns:minmax(88px,128px) minmax(0,1fr);gap:10px;align-items:start;padding:6px 0}
 .ks-pipe-label{font-size:12px;color:var(--dsw-alias-label-secondary);padding-top:5px;overflow-wrap:anywhere;line-height:1.4}
 .ks-pipe-steps{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .ks-pipe-arrow{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1;padding:0 1px;user-select:none}
-.ks-step{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);padding:2px 9px;height:24px;font-size:11.5px;line-height:1;cursor:pointer;white-space:nowrap}
+.ks-step{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--ks-line);border-radius:999px;background:var(--ks-surface-2);color:var(--dsw-alias-label-secondary);padding:2px 9px;height:24px;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}
 .ks-step:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
 .ks-step[data-state=active]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 8%,var(--dsw-alias-bg-layer-1));font-weight:600}
 .ks-step[data-state=waiting_confirmation]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1));font-weight:600}
@@ -973,33 +1040,35 @@ window.__ModuleLoader__.load({
 .ks-step[data-state=active] .ks-step-dot{background:var(--dsw-alias-state-business-primary)}
 .ks-step[data-state=skipped]{color:var(--dsw-alias-label-tertiary);text-decoration:line-through}
 .ks-step-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-.ks-step-status{font-size:10px;opacity:.8}
+.ks-step-status{font-size:12px;opacity:.85}
 .ks-result-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}
 .ks-result-row:first-child{border-top:0;padding-top:0}
 .ks-result-main{flex:1;min-width:0}
 .ks-result-title{font-weight:600;margin:0;line-height:1.45;overflow-wrap:anywhere}
-.ks-result-note{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5}
+.ks-result-note{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}
 .ks-work-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}
 .ks-work-row:first-child{border-top:0;padding-top:0}
 .ks-work-row .ks-grow{flex:1;min-width:0}
 .ks-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 14px}
-.ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-project-card:hover{border-color:var(--dsw-alias-border-l2)}
+.ks-project-status{display:flex;align-items:center;gap:8px;font-size:12px}
+.ks-project-status .ks-grow{flex:1;min-width:0}
 .ks-project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .ks-project-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;min-width:0}
 .ks-card-title{border:0;background:none;padding:0;text-align:left;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;line-height:inherit;overflow-wrap:anywhere}
 .ks-card-title:hover{color:var(--dsw-alias-link)}
 .ks-card-goal{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ks-chips{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-chips{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ks-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:2px}
 .ks-searchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .ks-searchrow input[type=search]{flex:1;min-width:160px}
 .ks-searchrow select{width:auto;min-width:120px}
-.ks-skeleton{min-height:118px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:14px;color:var(--dsw-alias-label-tertiary);font-size:12px}
-.ks-viewtoggle{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.ks-skeleton{min-height:118px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.ks-viewtoggle{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}
 .ks-viewtoggle .ks-subtab{height:24px}
 .ks-lanes{display:grid;grid-template-columns:repeat(var(--ks-lane-count,3),minmax(0,1fr));gap:9px;align-items:start}
-.ks-lane{min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+.ks-lane{min-width:0;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);overflow:hidden}
 .ks-lane-head{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .ks-lane-head .ks-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-state-idle-primary);flex:none}
 .ks-lane[data-lane=attention] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-error-primary)}
@@ -1008,14 +1077,14 @@ window.__ModuleLoader__.load({
 .ks-lane[data-lane=accepted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-success-primary)}
 .ks-lane-head .ks-pill{margin-left:auto}
 .ks-lane-list{display:flex;flex-direction:column;gap:7px;padding:7px;max-height:64vh;overflow-y:auto}
-.ks-lane-empty{padding:22px 8px;text-align:center;color:var(--dsw-alias-label-tertiary);font-size:11.5px}
-.ks-task-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}
+.ks-lane-empty{padding:22px 8px;text-align:center;color:var(--ks-text-muted);font-size:12px}
+.ks-task-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base)}
 .ks-task-card h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
 .ks-card-summary{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ks-task-card .ks-toolbar{gap:5px}
-.ks-task-notices .ks-note{padding:6px 8px;margin:0;font-size:11.5px}
+.ks-task-notices .ks-note{padding:6px 8px;margin:0;font-size:12px}
 .ks-task-notices .ks-help{margin:2px 0}
-.ks-stage-guidance{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ks-stage-guidance{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ks-stage-guidance .ks-button{margin-top:4px}
 .ks-list-view{display:flex;flex-direction:column;gap:8px}
 .ks-list-view .ks-lane-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));max-height:none;overflow:visible}
@@ -1026,33 +1095,33 @@ window.__ModuleLoader__.load({
 .ks-task-detail{max-width:100%}
 .ks-task-detail .ks-heading h2{font-size:15px}
 .ks-task-result{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:12.5px}
-.ks-review-facts{margin:10px 0;padding:9px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.ks-review-facts{margin:10px 0;padding:9px 10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}
 .ks-review-facts h3{font-size:12.5px;margin:0 0 4px}
 .ks-stage-links{display:flex;flex-direction:column;gap:4px;margin:4px 0}
 .ks-stage-link,.ks-recovery-target{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px}
-.ks-stage-link .ks-help{font-size:11.5px}
-.ks-stage-link .ks-button{height:24px;padding:0 7px;font-size:11.5px}
+.ks-stage-link .ks-help{font-size:12px}
+.ks-stage-link .ks-button{height:24px;padding:0 7px;font-size:12px}
 .ks-prerequisites{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:4px 0}
-.ks-story-card{display:flex;flex-direction:column;gap:7px;padding:12px 14px;margin:0 0 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.ks-story-card{display:flex;flex-direction:column;gap:7px;padding:12px 14px;margin:0 0 9px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-story-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .ks-story-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
-.ks-artifact-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;margin:0 0 9px;min-width:0}
+.ks-artifact-card{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:12px 14px;margin:0 0 9px;min-width:0}
 .ks-artifact-history{opacity:.82}
 .ks-artifact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ks-artifact-head h3{margin:0 0 3px;font-size:13px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
-.ks-artifact-body{margin:8px 0 0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:8px 10px}
-.ks-artifact-body h4{margin:0 0 4px;font-size:11.5px;color:var(--dsw-alias-label-secondary);font-weight:500}
+.ks-artifact-body{margin:8px 0 0;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:8px 10px}
+.ks-artifact-body h4{margin:0 0 4px;font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:500}
 .ks-file-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;line-height:1.55;max-height:240px;overflow:auto}
 .ks-artifact-file{margin:8px 0 0;border-top:1px dashed var(--dsw-alias-border-l1);padding-top:8px}
 .ks-file-actions{margin:0 0 4px}
-.ks-file-preview{margin:8px 0 0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);padding:9px 10px}
+.ks-file-preview{margin:8px 0 0;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base);padding:9px 10px}
 .ks-file-preview>strong{font-size:12px}
 .ks-result-context{margin:8px 0;color:var(--dsw-alias-label-secondary);font-size:12px}
 .ks-result-context p{margin:3px 0}
 .ks-result-context strong{color:var(--dsw-alias-label-primary)}
 .ks-result-history{margin:12px 0}
 .ks-result-history>summary{font-weight:600}
-.ks-verification-card{border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px;margin:0 0 8px}
+.ks-verification-card{border:1px solid var(--ks-line);border-radius:9px;background:var(--ks-surface-2);padding:10px 12px;margin:0 0 8px}
 .ks-verification-card h3{margin:0;font-size:12.5px;font-weight:600}
 .ks-verification-evidence,.ks-report-summary{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;margin:5px 0;max-height:160px;overflow:auto}
 .ks-report-card{padding:9px 0;border-top:1px solid var(--dsw-alias-border-l1)}
@@ -1060,15 +1129,15 @@ window.__ModuleLoader__.load({
 .ks-report-card h3{margin:0;font-size:12.5px;font-weight:600}
 .ks-record-list{display:flex;flex-direction:column;gap:0}
 .ks-settings-page{max-width:none;margin:0;width:100%}
-.ks-settings-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:14px;margin:0 0 12px}
+.ks-settings-card{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;margin:0 0 12px}
 .ks-settings-card h3{margin:0 0 8px;font-size:13px}
-.ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere;margin:4px 0}
+.ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;margin:4px 0}
 .ks-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ks-settings-card .ks-toolbar{margin-top:10px}
 .ks-note+.ks-note{margin-top:8px}
 .ks-technical{font-size:12px;margin-top:8px}
 .ks-technical>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary);padding:4px 0}
-.ks-copyline{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin:2px 0}
+.ks-copyline{font-size:12px;color:var(--dsw-alias-label-secondary);margin:2px 0}
 .ks-root .ks-results .ks-section{margin:14px 0}
 .ks-root .ks-scope-bar{margin:0}
 .ks-detailed-list{display:flex;flex-direction:column;gap:0}
@@ -1078,6 +1147,36 @@ window.__ModuleLoader__.load({
 @container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid{grid-template-columns:1fr}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}
 @container (max-width:560px){.ks-shell{padding:0 10px 30px}.ks-lanes{grid-template-columns:1fr}.ks-top{flex-wrap:wrap}.ks-top .ks-toolbar{margin-left:0;width:100%}.ks-project-header h1{font-size:17px}.ks-tabs{gap:0}.ks-tab{padding:7px 8px}.ks-focus-row{align-items:flex-start;flex-direction:column;gap:4px}.ks-list-view .ks-lane-list{grid-template-columns:1fr}.ks-project-grid{grid-template-columns:1fr}}
 @media (max-height:640px){.ks-welcome{margin-top:8vh}}
+.ks-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:0 0 16px}
+.ks-fact{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}
+.ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}
+.ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
+.ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}
+.ks-fact-label{font-size:12px;color:var(--ks-text-muted)}
+.ks-fact[data-tone="attention"]{border-color:color-mix(in srgb,var(--ks-warn) 34%,var(--ks-line))}
+.ks-fact[data-tone="attention"] .ks-fact-value{color:var(--ks-text)}
+.ks-result-main{flex:1;min-width:0}
+.ks-result-title{overflow-wrap:anywhere;margin:0}
+.ks-task-card h3{font-size:14px;line-height:1.4}
+.ks-task-card .ks-card-summary{font-size:12.5px}
+.ks-task-card .ks-task-notices{margin-top:2px}
+.ks-stage-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ks-text-muted);margin:0 0 2px}
+.ks-stage-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-stage-state[data-state="done"] .ks-stage-dot{background:var(--ks-success)}
+.ks-stage-state[data-state="current"] .ks-stage-dot{background:var(--ks-info)}
+.ks-stage-state[data-state="confirm"] .ks-stage-dot{background:var(--ks-warn)}
+.ks-stage-state[data-state="blocked"] .ks-stage-dot{background:var(--ks-danger)}
+.ks-stage-state[data-state="pending"] .ks-stage-dot{background:var(--ks-idle)}
+.ks-insight-tools{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.ks-insight-tools input{flex:1;min-width:140px;padding:5px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);color:var(--ks-text);font-size:12.5px}
+.ks-insight-legend{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px;color:var(--ks-text-muted)}
+.ks-insight-legend-item{display:inline-flex;align-items:center;gap:5px}
+.ks-insight-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-insight-dot[data-type="requirement"]{background:var(--dsw-alias-state-business-primary)}
+.ks-insight-dot[data-type="story"]{background:var(--ks-info)}
+.ks-insight-dot[data-type="stage"]{background:var(--ks-warn)}
+.ks-insight-dot[data-type="task"]{background:var(--ks-idle)}
+.ks-insight-dot[data-type="criterion"]{background:var(--ks-success)}
 `;
 
     function Icon({ size = 22 } = {}) {
@@ -1480,11 +1579,13 @@ window.__ModuleLoader__.load({
       return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'ks-icon' },
         h('path', { d: ICON_PATHS[name] || ICON_PATHS.arrow }));
     }
-    function Button({ children, onClick, disabled = false, primary = false, danger = false, ghost = false, small = false, title, type = 'button', ...rest }) {
-      return h('button', { type, className: 'ks-button' + (primary ? ' primary' : '') + (danger ? ' danger' : '') + (ghost ? ' ghost' : '') + (small ? ' small' : ''), onClick, disabled, title, ...rest }, children);
+    function Button({ children, onClick, disabled = false, primary = false, danger = false, ghost = false, small = false, title, disabledReason, type = 'button', ...rest }) {
+      const hint = disabled && disabledReason ? disabledReason : title;
+      return h('button', { type, className: 'ks-button' + (primary ? ' primary' : '') + (danger ? ' danger' : '') + (ghost ? ' ghost' : '') + (small ? ' small' : ''), onClick, disabled, title: hint, 'aria-disabled': disabled || undefined, ...rest }, children);
     }
-    function IconButton({ label, onClick, disabled = false, children, ...rest }) {
-      return h('button', { type: 'button', className: 'ks-iconbtn', onClick, disabled, 'aria-label': label, title: label, ...rest }, children);
+    function IconButton({ label, onClick, disabled = false, children, disabledReason, ...rest }) {
+      const hint = disabled && disabledReason ? disabledReason : label;
+      return h('button', { type: 'button', className: 'ks-iconbtn', onClick, disabled, 'aria-label': label, title: hint, 'aria-disabled': disabled || undefined, ...rest }, children);
     }
     function Status({ value, kind, t }) {
       if (value === undefined || value === null || value === '') return h('span', { className: 'ks-muted' }, t('notRecorded'));
@@ -2244,6 +2345,7 @@ window.__ModuleLoader__.load({
       const [flowMode, setFlowMode] = React.useState('builtin');
       const [templateJson, setTemplateJson] = React.useState(pretty(arr(spec.templates)[0] || {}));
       const [initial, setInitial] = React.useState(null);
+      const formRef = React.useRef(null);
       React.useEffect(() => {
         const ac = new AbortController();
         void rpc(ctx, spec.sessionId, { type: 'query', view: 'contract', action: spec.action }, ac.signal).then(envelope => {
@@ -2261,6 +2363,13 @@ window.__ModuleLoader__.load({
       const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
       const permission = spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
         : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      React.useEffect(() => {
+        if (!contract || !draft || !formRef.current) return;
+        const form = formRef.current;
+        if (form.contains(document.activeElement)) return;
+        const field = form.querySelector('input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled)');
+        (field || form).focus();
+      }, [contract, draft]);
       const stale = spec.action !== 'create_requirement' && contextValid && baseRevision !== requirement?.revision;
       const disabled = writeBusy || unresolved || !contextValid || !permission;
       const update = (path, value) => {
@@ -2340,7 +2449,7 @@ window.__ModuleLoader__.load({
         if (outcome && outcome.ok === false && outcome.error) setFormError(outcome.error);
       };
       return h('section', { className: 'ks-editor', 'aria-label': t('action.' + spec.action) },
-        h(Heading, { title: t('action.' + spec.action) }, h(Button, { disabled: writeBusy, onClick: onClose }, t('close'))),
+        h(Heading, { title: t('action.' + spec.action) }, h(Button, { disabled: writeBusy, disabledReason: t('saving'), onClick: onClose }, t('close'))),
         spec.action === 'checkpoint_decide' && h(Note, { tone: 'warning' }, t('decisionBinding')),
         !contextValid && h(Note, { tone: 'warning' }, t('contextChanged')),
         !permission && h(Note, { tone: 'warning' }, h('p', null, t('browse.explanation')),
@@ -2348,14 +2457,14 @@ window.__ModuleLoader__.load({
         formSnapshot?.title && h('p', { className: 'ks-editor-context' }, formSnapshot.title),
         own(MESSAGES, 'formIntro.' + spec.action) && h('p', { className: 'ks-form-intro' }, t('formIntro.' + spec.action)),
         stale && h(Note, { tone: 'warning' }, h('p', null, t('staleDraft', { draft: baseRevision, current: requirement.revision })),
-          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, onClick: rebase }, t('rebase'))),
+          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, disabledReason: writeBusy ? t('saving') : !contract || !draft ? t('disabledContext') : t('disabledRebase'), onClick: rebase }, t('rebase'))),
         rebaseInfo && h(Note, { tone: rebaseInfo.targetMissing ? 'warning' : '' },
           h('p', null, t(spec.action === 'checkpoint_decide' ? 'rebaseCheckpointUnchanged' : 'rebaseRefreshed', { revision: rebaseInfo.revision })),
           rebaseInfo.targetVersionChange && h('p', null, t('rebaseTargetVersionChanged', { before: rebaseInfo.targetVersionChange.before ?? t('notRecorded'), after: rebaseInfo.targetVersionChange.after })),
           rebaseInfo.targetMissing && h('p', null, t('rebaseTargetMissing'))),
         h(ErrorBox, { error: formError, t, onClear: () => setFormError(null), req: formSnapshot, onNavigate }),
         !contract || !draft ? h('p', { className: 'ks-muted', role: 'status' }, t(formError ? 'contractUnavailable' : 'contractLoading'))
-          : h('form', { onSubmit: submit, noValidate: true },
+          : h('form', { ref: formRef, onSubmit: submit, noValidate: true },
             jsonMode ? h('div', { className: 'ks-field wide' }, h('p', { className: 'ks-help' }, t('advancedHint')),
               h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),
               h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => setJsonText(event.target.value) }))
@@ -2375,7 +2484,12 @@ window.__ModuleLoader__.load({
                   h('textarea', { id: 'ks-template-' + spec.id, className: 'ks-json', rows: 10, value: templateJson, disabled: writeBusy, onChange: event => { const value = event.target.value; setTemplateJson(value); try { const template = JSON.parse(value); if (isObject(template)) setDraft(previous => ({ ...previous, template })); } catch { /* Keep the last valid checkpoint catalog until corrected. */ } } })),
                 flowMode === 'builtin' && h('details', null, h('summary', null, t('builtinFlow')), h('pre', { className: 'ks-code' }, pretty(spec.templates)))),
               h('details', null, h('summary', null, t('schema')), h('pre', { className: 'ks-code' }, pretty(contract.schema)))),
-            h('div', { className: 'ks-form-actions' }, h(Button, { type: 'submit', primary: true, disabled: disabled || stale }, t(writeBusy ? 'saving' : 'action.' + spec.action)),
+            h('div', { className: 'ks-form-actions' },
+              (disabled || stale) && h('p', { className: 'ks-help ks-form-blocked', role: 'status' },
+                t(writeBusy ? 'saving' : !permission ? 'readOnly' : unresolved ? 'disabledRebase' : !contextValid ? 'disabledContext' : 'disabledStale')),
+              h(Button, { type: 'submit', primary: true, disabled: disabled || stale,
+                disabledReason: writeBusy ? t('saving') : !permission ? t('readOnly') : unresolved ? t('disabledRebase') : !contextValid ? t('disabledContext') : stale ? t('disabledStale') : undefined },
+                t(writeBusy ? 'saving' : 'action.' + spec.action)),
               h(Button, { disabled: writeBusy, onClick: onClose }, t('cancel')))));
     }
 
@@ -2441,10 +2555,13 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-block-head' }, h('h2', null, group.label || t('sharedStages')), h('span', { className: 'ks-meta' }, t('stageCount', { count: group.stages.length }))),
           group.stages.map(stage => {
             const projection = stagePrerequisites(req, stage), blockers = knownStageBlockers(req, stage);
-            return h('article', { className: 'ks-story-card', key: stage.id },
+            const state = stage.status === 'waiting_confirmation' ? 'confirm' : blockers.length ? 'blocked'
+              : ['completed', 'skipped'].includes(stage.status) ? 'done' : stage.status === 'active' ? 'current' : 'pending';
+            return h('article', { className: 'ks-story-card', key: stage.id, 'data-stage-state': state },
               h('div', { className: 'ks-story-head' },
                 h('h3', null, displayStageTitle(req, stage, t)),
                 h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(stage.optional ? 'optional' : 'required')), h(Status, { value: stage.status, kind: 'stage', t }))),
+              h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('stageState.' + state)),
               stage.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
               blockers.length > 0 ? h('p', { className: 'ks-warnline' }, t('stageBlocked')) : null,
               blockers.length > 0 ? h(StageLinks, { req, stages: blockers, onNavigate, t }) : null,
@@ -2519,11 +2636,11 @@ window.__ModuleLoader__.load({
         onClick: () => void run('dispatch', seed) }, t('run'));
       return h('article', { className: 'ks-task-card' + (view === 'list' ? ' ks-task-row' : ''), 'data-task-status': task.status, 'data-compact-summary': canCompactTaskSummary(req, task) ? 'true' : undefined },
         h('h3', null, h('button', { type: 'button', className: 'ks-card-title', 'aria-expanded': expanded, 'aria-controls': detailId, ref: buttonRef, onClick: () => onDetails(expanded ? null : task.id) }, task.title)),
+        h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
+        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
         h('div', { className: 'ks-meta' }, h(StoryName, { req, storyId: task.storyId, t }), stage && h('span', null, displayStageTitle(req, stage, t)),
           h('span', null, task.assignee ? t(task.assignee === sessionId ? 'currentResponsible' : 'taskResponsible') : t('notAssigned'))),
         (task.summary || task.goal || task.outputs) && h('p', { className: 'ks-card-summary' }, text(task.summary || task.goal || task.outputs)),
-        h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
-        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
         !held.length && task.status === 'planned' && !task.needsReassessment && !stageReady && h('div', { className: 'ks-stage-guidance' },
           h('p', { className: 'ks-help' }, stage ? t('taskStageGuidance', { stage: displayStageTitle(req, stage, t), status: t('stageStatus.' + stage.status) }) : t('reason.stage')),
           stage && h('Button', { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage'))),
@@ -3004,6 +3121,12 @@ window.__ModuleLoader__.load({
       const facts = overviewFacts(req, scope);
       const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;
       const accepted = facts.tasks.filter(task => task.status === 'accepted').length;
+      const running = facts.tasks.filter(task => ['running', 'dispatching', 'cancelling'].includes(task.status)).length;
+      const submitted = facts.submittedTasks.length;
+      const storyTitle = id => (arr(req.stories).find(story => story.id === id) || {}).title || t('sharedStages');
+      const summarize = rows => rows.slice(0, 3).map(item => item.title).join(' · ') + (rows.length > 3 ? ' …' : '');
+      const summarizeTasks = rows => rows.slice(0, 2).map(task => [task.title, storyTitle(task.storyId),
+        taskAttentionReason(req, task) ? t(taskAttentionReason(req, task)) : ''].filter(Boolean).join(' · ')).join(' | ');
       const groups = [];
       for (const stage of facts.stages) {
         const key = stage.storyId || '';
@@ -3012,46 +3135,64 @@ window.__ModuleLoader__.load({
         group.stages.push(stage);
       }
       const active = facts.stages.filter(stage => stage.status === 'active');
+      const focusRow = ({ key, title, detail, action, onClick, primary = false }) => h('div', { className: 'ks-focus-row', key },
+        h('span', { className: 'ks-grow' }, h('strong', null, title), detail && h('p', { className: 'ks-help' }, detail)),
+        action && h(Button, { small: true, primary, onClick }, action));
+      const metrics = [
+        { key: 'attention', label: t('overview.needsAction'), value: attention, focus: 'attention', tone: attention > 0 ? 'attention' : '' },
+        { key: 'running', label: t('lane.running'), value: running, focus: 'running', tone: '' },
+        { key: 'submitted', label: t('lane.submitted'), value: submitted, focus: 'submitted', tone: '' },
+        { key: 'accepted', label: t('lane.accepted'), value: accepted, focus: 'accepted', tone: '' },
+      ];
       const focus = h('section', { className: 'ks-focus' + (attention === 0 ? ' ks-focus-empty' : ''), 'aria-label': t('overview.needsAction') },
         h('div', { className: 'ks-focus-head' }, h('h2', null, t('overview.needsAction')), attention > 0 && h('span', { className: 'ks-pill warn' }, attention)),
-        facts.attentionTasks.length > 0 && h('div', { className: 'ks-focus-row' },
-          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.attentionCount', { count: facts.attentionTasks.length })), h('p', { className: 'ks-help' }, facts.attentionTasks.map(task => task.title).join(' · '))),
-          h(Button, { small: true, onClick: () => onTasks('attention') }, t('overview.checkAttention'))),
-        facts.submittedTasks.length > 0 && h('div', { className: 'ks-focus-row' },
-          h('span', { className: 'ks-grow' }, h('strong', null, t('overview.reviewCount', { count: facts.submittedTasks.length })), h('p', { className: 'ks-help' }, facts.submittedTasks.map(task => task.title).join(' · '))),
-          h(Button, { small: true, onClick: () => onTasks('submitted') }, t('overview.reviewTasks'))),
+        facts.checkpoints.map(checkpoint => {
+          const stage = facts.stages.find(item => item.id === checkpoint.stageId);
+          return focusRow({ key: checkpoint.id, primary: true,
+            title: t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation'),
+            detail: [displayStageTitle(req, stage, t), stage?.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),
+            action: t('overview.viewConfirmation'), onClick: () => onNavigate('reports', stage?.storyId || '') });
+        }),
+        facts.attentionTasks.length > 0 && focusRow({ key: 'attention-tasks',
+          title: t('overview.attentionCount', { count: facts.attentionTasks.length }),
+          detail: summarizeTasks(facts.attentionTasks), action: t('overview.checkAttention'), onClick: () => onTasks('attention') }),
+        facts.submittedTasks.length > 0 && focusRow({ key: 'submitted-tasks',
+          title: t('overview.reviewCount', { count: facts.submittedTasks.length }),
+          detail: summarizeTasks(facts.submittedTasks), action: t('overview.reviewTasks'), onClick: () => onTasks('submitted') }),
         facts.attentionStages.map(stage => {
           const reason = stageAttentionReason(req, stage);
-          return h('div', { className: 'ks-focus-row', key: stage.id },
-            h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, t(reason)), stage.storyId && h('p', { className: 'ks-help' }, h(StoryName, { req, storyId: stage.storyId, t }))),
-            h(Button, { small: true, onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') }, t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport')));
+          return focusRow({ key: stage.id, title: displayStageTitle(req, stage, t),
+            detail: [t(reason), stage.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),
+            action: t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport'),
+            onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') });
         }),
-        facts.checkpoints.map(checkpoint => {
-          const stage = facts.stages.find(row => row.id === checkpoint.stageId);
-          return h('div', { className: 'ks-focus-row', key: checkpoint.id },
-            h('span', { className: 'ks-grow' }, h('strong', null, t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation')), h('p', { className: 'ks-help' }, displayStageTitle(req, stage, t))),
-            h(Button, { small: true, primary: true, onClick: () => onNavigate('reports', stage?.storyId || '') }, t('overview.viewConfirmation')));
-        }),
-        facts.issues.map(issue => h('div', { className: 'ks-focus-row', key: issue.id },
-          h('span', { className: 'ks-grow' }, h('strong', null, issue.title), h('p', { className: 'ks-help' }, enumLabel(issue.severity, t))),
-          h(Button, { small: true, onClick: () => onNavigate('reports', scope) }, t('overview.viewIssue'))))
-        , attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
+        facts.issues.map(issue => focusRow({ key: issue.id, title: issue.title, detail: enumLabel(issue.severity, t),
+          action: t('overview.viewIssue'), onClick: () => onNavigate('reports', scope) })),
+        attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
+      const factsBand = h('section', { className: 'ks-facts', 'aria-label': t('overview.facts') }, metrics.map(metric => h('button', {
+        key: metric.key, type: 'button', className: 'ks-fact', 'data-tone': metric.tone, onClick: () => onTasks(metric.focus) },
+        h('span', { className: 'ks-fact-value' }, metric.value), h('span', { className: 'ks-fact-label' }, metric.label))));
       const results = facts.recentArtifacts;
       return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },
         focus,
+        factsBand,
         h('section', { className: 'ks-block' },
           h('div', { className: 'ks-block-head' }, h('h2', null, t('stages')), h(Button, { small: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),
           h('p', { className: 'ks-help', style: { margin: '-2px 0 6px' } }, t('pipelineHelp')),
           groups.length ? h('div', { className: 'ks-pipe' }, groups.map(group => h('div', { className: 'ks-pipe-group', key: group.key || 'shared' },
             h('div', { className: 'ks-pipe-label' }, group.key ? h(StoryName, { req, storyId: group.key, t }) : t('sharedStages')),
-            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => h(React.Fragment, { key: stage.id },
-              index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
-              h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status, title: t('stageStatus.' + stage.status) || stage.status,
-                onClick: () => onNavigate('stages', group.key) },
-                h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status)))))))))
+            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => {
+              const reason = stageAttentionReason(req, stage);
+              return h(React.Fragment, { key: stage.id },
+                index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
+                h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status,
+                  title: [t('stageStatus.' + stage.status) || stage.status, reason ? t(reason) : ''].filter(Boolean).join(' · '),
+                  onClick: () => onNavigate('stages', group.key) },
+                  h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status))));
+            })))))
             : h('p', { className: 'ks-empty-line' }, t('overview.noStages'))),
         h('section', { className: 'ks-block' },
-          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h('Button', { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h(Button, { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
           active.length ? h('div', null, active.map(stage => {
             const rows = facts.tasks.filter(task => task.stageId === stage.id);
             const done = rows.filter(task => task.status === 'accepted').length;
@@ -3062,7 +3203,7 @@ window.__ModuleLoader__.load({
           })) : h('p', { className: 'ks-empty-line' }, t('overview.noActiveStage')),
           facts.heldTasks.length > 0 && h('p', { className: 'ks-help' }, t('overview.heldCount', { count: facts.heldTasks.length }))),
         h('section', { className: 'ks-block' },
-          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h('Button', { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),
+          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),
           results.length ? results.map(artifact => h('div', { className: 'ks-result-row', key: artifact.id },
             h('div', { className: 'ks-result-main' }, h('p', { className: 'ks-result-title' }, artifact.title),
               h('p', { className: 'ks-result-note' }, artifactRecordContext(req, artifact).history ? t(artifactRecordContext(req, artifact).history) : t('result.registered'))),
@@ -3082,14 +3223,15 @@ window.__ModuleLoader__.load({
         h('article', { className: 'ks-story-card' },
           h('div', { className: 'ks-story-head' }, h('h3', null, deliveryLabel(req.delivery, t)),
             result?.deliveredAt && h('span', { className: 'ks-meta' }, when(result.deliveredAt))),
+          h('span', { className: 'ks-stage-state', 'data-state': result ? 'done' : 'pending' }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t(result ? 'deliveryRecorded' : 'deliveryPlanned')),
           result?.summary && h('p', { className: 'ks-report-summary' }, result.summary),
           result ? h('div', { className: 'ks-meta' },
             result.version != null && h('span', null, t('deliveryVersion', { version: result.version })),
             arr(result.artifactIds).length > 0 && h('span', null, t('deliveryArtifacts', { count: arr(result.artifactIds).length })),
             arr(result.verificationIds).length > 0 && h('span', null, t('deliveryVerifications', { count: arr(result.verificationIds).length })))
-            : h('p', { className: 'ks-help' }, t('deliveryRecordMissing')),
-          arr(result?.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
-            arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable'))))));
+            : h(React.Fragment, null, h('p', { className: 'ks-help' }, t('deliveryRecordMissing')), h('p', { className: 'ks-help' }, t('deliveryNextStep'))),
+          arr(result?.artifactIds).length > 0 && h('div', null, h('p', { className: 'ks-help' }, t('existingResults')), h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
+            arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))))));
     }
     function LeaderContinue({ ctx, req, sessionId, disabled, canDecide = false, t }) {
       const [failure, setFailure] = React.useState(null);
@@ -3105,7 +3247,7 @@ window.__ModuleLoader__.load({
           setFailureDetail(error?.message || String(error));
         }
       };
-      return h('div', { className: 'ks-readonly' },
+      return h('div', { className: 'ks-readonly-banner' },
         h('span', null, t('browse.heading'), h('span', { className: 'ks-help' }, ' · ' + t(req.leaderSessionId === sessionId ? 'browse.sameSession' : (canDecide ? 'browse.decisionException' : 'browse.explanation')))),
         h('span', { className: 'ks-spacer' }),
         disabled && h('span', { className: 'ks-help' }, t('browse.finishDraft')),
@@ -3138,14 +3280,22 @@ window.__ModuleLoader__.load({
       const max = Math.max(1, ...days.map(day => day.remainingTasks + day.remainingStories));
       return h('section', { className: 'ks-panel' },
         h('p', { className: 'ks-help' }, t('flow.intro')),
+        h('p', { className: 'ks-help' }, t('flow.source', { from: days[0]?.day || '—', to: days.at(-1)?.day || '—' })),
+        h('p', { className: 'ks-help' }, t('flow.legend')),
         h('div', { className: 'ks-statline' }, h('span', null, t('flow.days', { count: flow.days.length })),
           h('span', null, t('flow.events', { count: flow.summary.events })), h('span', null, t('flow.tracks', { count: flow.summary.tracks }))),
         h('h3', null, t('flow.burndown')),
+        h('div', { className: 'ks-flow-legend' },
+          h('span', null, h('span', { className: 'ks-flow-swatch task', 'aria-hidden': 'true' }), t('flow.tasksLabel')),
+          h('span', null, h('span', { className: 'ks-flow-swatch story', 'aria-hidden': 'true' }), t('flow.storiesLabel'))),
         h('div', { className: 'ks-flow-chart' }, days.map(day => h('div', { className: 'ks-flow-day', key: day.day },
           h('div', { className: 'ks-flow-bars' },
-            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }) }),
-            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }) })),
+            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }), 'aria-label': day.day + ' ' + t('flow.tasks', { count: day.remainingTasks }) }),
+            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }), 'aria-label': day.day + ' ' + t('flow.stories', { count: day.remainingStories }) })),
           h('span', { className: 'ks-help' }, day.day.slice(5))))),
+        h('details', { className: 'ks-tech' }, h('summary', null, t('flow.table')),
+          h('div', { className: 'ks-insight-table' }, days.map(day => h('div', { className: 'ks-insight-row', key: day.day },
+            h('span', null, day.day), h('span', null, t('flow.tasks', { count: day.remainingTasks })), h('span', null, t('flow.stories', { count: day.remainingStories })))))),
         h('h3', null, t('flow.gantt')),
         h('div', { className: 'ks-insight-table' }, flow.gantt.slice(-80).map(track => h('div', { className: 'ks-insight-row', key: track.id },
           h('span', null, track.type + ' · ' + track.title), h('span', null, track.status || '—'),
@@ -3154,7 +3304,11 @@ window.__ModuleLoader__.load({
 
     function InsightDependencies({ state, t }) {
       const box = React.useRef(null);
+      const graphRef = React.useRef(null);
       const [graphError, setGraphError] = React.useState(false);
+      const [query, setQuery] = React.useState('');
+      const [showGraph, setShowGraph] = React.useState(false);
+      const [picked, setPicked] = React.useState(null);
       const model = state.status === 'ready' ? state.data : null;
       React.useEffect(() => {
         if (!model || !box.current) return undefined;
@@ -3162,8 +3316,8 @@ window.__ModuleLoader__.load({
         if (!Graph) { setGraphError(true); return undefined; }
         const style = getComputedStyle(box.current);
         const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-bg-layer-2', 'Canvas'),
-          stage: token('--dsw-alias-bg-layer-1', 'Canvas'), task: token('--dsw-alias-bg-layer-1', 'Canvas'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
+        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-state-business-primary', 'CanvasText'),
+          stage: token('--dsw-alias-state-warn-primary', 'CanvasText'), task: token('--dsw-alias-state-idle-primary', 'CanvasText'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
         const graph = new Graph({
           container: box.current,
           autoFit: 'view',
@@ -3172,7 +3326,7 @@ window.__ModuleLoader__.load({
             edges: model.graph.edges.map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })),
           },
           node: { style: { size: [150, 38], radius: 8, fill: datum => fills[datum.data?.type] || token('--dsw-alias-bg-layer-1', 'Canvas'),
-            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => String(datum.data?.title || datum.data?.id || '').slice(0, 42),
+            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => ([t('insight.type.' + (datum.data?.type || 'task')), datum.data?.title || datum.data?.id || ''].join(' · ')).slice(0, 42),
             labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11, labelPlacement: 'center' } },
           edge: { style: { stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, endArrow: true,
             labelText: datum => datum.data?.kind || '', labelFontSize: 9, labelFill: token('--dsw-alias-label-secondary', 'CanvasText') } },
@@ -3180,18 +3334,42 @@ window.__ModuleLoader__.load({
           behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
         });
         let alive = true;
+        graphRef.current = graph;
         graph.render().catch(() => { if (alive) setGraphError(true); });
-        return () => { alive = false; graph.destroy(); };
-      }, [model]);
+        return () => { alive = false; graphRef.current = null; graph.destroy(); };
+      }, [model, showGraph]);
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       if (!model || !model.graph.nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
+      const nodes = model.graph.nodes;
+      const edges = model.graph.edges;
+      const needle = query.trim().toLowerCase();
+      const matches = needle ? nodes.filter(node => `${node.title || ''} ${node.type || ''} ${node.id}`.toLowerCase().includes(needle)).slice(0, 8) : [];
+      const dense = nodes.length > 80 && !showGraph;
+      const reset = () => { setQuery(''); setPicked(null); graphRef.current?.fitView?.(); };
       return h('div', null,
-        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length })),
-        graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback')),
-        h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: model.graph.nodes.length, edges: model.graph.edges.length }) }),
+        h('div', { className: 'ks-insight-tools' },
+          h('input', { type: 'search', placeholder: t('insight.search'), 'aria-label': t('insight.search'), value: query, onChange: event => setQuery(event.target.value) }),
+          h(Button, { small: true, onClick: reset }, t('insight.reset'))),
+        h('div', { className: 'ks-insight-legend' },
+          ['requirement', 'story', 'stage', 'task', 'criterion'].map(type => h('span', { className: 'ks-insight-legend-item', key: type },
+            h('span', { className: 'ks-insight-dot', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
+          h('span', { className: 'ks-help' }, t('insight.edgeKinds'))),
+        matches.length > 0 && h('div', { className: 'ks-insight-table' }, matches.map(node => h('div', { className: 'ks-insight-row', key: node.id },
+          h('button', { type: 'button', className: 'ks-card-title', onClick: () => { setPicked(node.id); graphRef.current?.focusElement?.(node.id); } }, node.title || node.id),
+          h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
+        picked && h('p', { className: 'ks-help' }, t('insight.picked', { id: picked })),
+        dense ? h('div', null,
+          h(Note, { tone: 'info' }, t('insight.dense', { count: nodes.length })),
+          h('div', { className: 'ks-insight-table' }, nodes.slice(0, 120).map(node => h('div', { className: 'ks-insight-row', key: node.id },
+            h('span', null, node.title || node.id), h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
+          h(Button, { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
+          : h(React.Fragment, null,
+            h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length }) }),
+            graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback'))),
+        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length })),
         h('details', { className: 'ks-tech' }, h('summary', null, t('insight.graphTable')),
-          h('div', { className: 'ks-insight-table' }, model.graph.edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
+          h('div', { className: 'ks-insight-table' }, edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
             h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
     }
 
@@ -3204,11 +3382,14 @@ window.__ModuleLoader__.load({
         h('p', { className: 'ks-help' }, t('insight.traceabilityHelp')),
         h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
           h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
-          rows.map((row, index) => h('div', { className: 'ks-insight-row', key: row.criterionId || index },
-            h('span', { title: row.check }, row.check),
-            h('span', null, row.scope || '—'),
-            h('span', null, (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')),
-            h('span', { className: row.current && row.result === 'passed' ? 'ks-warnline' : '' }, row.current ? t('insight.current') : t('insight.stale'), ' · ', t('insight.result.' + (row.result || 'missing')))))));
+          rows.map((row, index) => {
+            const state = row.current ? 'covered' : row.result === 'passed' ? 'stale' : row.result === 'missing' ? 'missing' : 'unknown';
+            return h('div', { className: 'ks-insight-row', key: row.criterionId || index },
+              h('span', { title: row.check }, row.check),
+              h('span', null, row.scope || '—'),
+              h('span', null, [row.targetId ? shortId(row.targetId) : '', row.verifiedVersion != null ? 'v' + row.verifiedVersion : '', (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')].filter(Boolean).join(' · ')),
+              h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('trace.state.' + state), ' · ', t('insight.result.' + (row.result || 'missing'))));
+          })));
     }
 
     function InsightTimeline({ state, t, onPage }) {
@@ -3392,6 +3573,8 @@ window.__ModuleLoader__.load({
           snapshot: deepCopy(req), revision: req?.revision, requirementId: req?.id,
           sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });
       }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates]);
+      const panelRef = React.useRef(null);
+      React.useEffect(() => { if (req) panelRef.current?.focus(); }, [tab, req?.id]);
       const choose = id => { data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); };
       const back = React.useCallback(() => {
         if (editor && !window.confirm(t('discardDraft'))) return;
@@ -3402,7 +3585,12 @@ window.__ModuleLoader__.load({
         if (data.writeBusy) return;
         if (window.confirm(t('discardDraft'))) setEditor(null);
       }, [data.writeBusy, t]);
-      React.useEffect(() => { if (editor) editorPane.current?.focus(); }, [editor?.id]);
+      React.useEffect(() => {
+        if (!editor || !editorPane.current) return;
+        const pane = editorPane.current;
+        const field = pane.querySelector('input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled)');
+        (field || pane).focus();
+      }, [editor?.id]);
       React.useEffect(() => {
         if (editor || !opener.current) return;
         const node = opener.current;
@@ -3421,6 +3609,11 @@ window.__ModuleLoader__.load({
           .filter(node => node.offsetParent !== null);
         if (!nodes.length) return;
         const first = nodes[0], last = nodes.at(-1);
+        if (!editorPane.current.contains(document.activeElement) || document.activeElement === editorPane.current) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+          return;
+        }
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       };
@@ -3591,15 +3784,16 @@ window.__ModuleLoader__.load({
                 h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement')))
                 : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {
                   const summary = projectCounts(row), rowProgress = taskProgress(row);
+                  const need = summary ? summary.waitingConfirmations + summary.submittedTasks : 0;
                   return h('article', { className: 'ks-project-card', key: row.id },
                     h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)), h(Status, { value: row.status, kind: 'requirement', t })),
+                    summary ? h('div', { className: 'ks-project-status' },
+                      h('span', { className: 'ks-grow' }, need > 0 ? h('span', { className: 'ks-warnline' }, t('needsYouCount', { count: need })) : h('span', { className: 'ks-help' }, t('nothingNeedsYou'))),
+                      h('span', { className: 'ks-help' }, t('acceptedCount', rowProgress))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
                     h('p', { className: 'ks-card-goal' }, row.goal || t('noSummary')),
                     summary ? h('div', { className: 'ks-chips' },
-                      h('span', null, t('acceptedCount', rowProgress)),
                       h('span', null, t('storyCount', { count: summary.stories })),
-                      summary.submittedTasks > 0 && h('span', null, t('pendingTasks', { count: summary.submittedTasks })),
-                      summary.waitingConfirmations > 0 && h('span', { className: 'ks-warnline' }, t('pendingStages', { count: summary.waitingConfirmations })),
-                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
+                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : null,
                     h('div', { className: 'ks-card-foot' },
                       h('span', { className: 'ks-help' }, row.project?.workspaceRoot?.split(/[\\\\/]/).filter(Boolean).at(-1) || ''),
                       h(Button, { small: true, disabled: locked, onClick: () => choose(row.id) }, t('openProject'))),
@@ -3633,7 +3827,7 @@ window.__ModuleLoader__.load({
                 ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name))))
                 : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),
               currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
-              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
+              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, ref: panelRef, tabIndex: -1, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
               tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
               currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled, t })))));
     }
