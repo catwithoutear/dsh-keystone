@@ -127,6 +127,15 @@ export class KeystoneService {
   }
 
   response(result, entry, actor, binding, request) {
+    if (request?.projection === 'compact' && result?.result?.requirement) {
+      const outcome = result.result;
+      const requirement = outcome.requirement;
+      const entity = outcome.entityType === 'requirement'
+        ? { id: requirement.id, revision: requirement.revision, status: requirement.status, title: requirement.title }
+        : outcome.entity;
+      result = { ...result, result: { requirementId: requirement.id, revision: requirement.revision, entity,
+        entityType: outcome.entityType, ...(outcome.storyCriteriaPending ? { storyCriteriaPending: outcome.storyCriteriaPending } : {}) } };
+    }
     const id = result.requirementId ?? request.requirementId;
     const current = id ? this.store.get(id) : null;
     const project = id ? this.storage.project(this.store, id) : null;

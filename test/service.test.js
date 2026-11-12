@@ -458,3 +458,21 @@ test('desktop AgentRegistry without roots() still authorizes the top-level sessi
   assert.equal(transfer.ok, false);
   assert.equal(transfer.error.code, 'FORBIDDEN');
 });
+
+test('compact mutate responses omit the full requirement and keep entity plus revision', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const requirement = await f.read();
+  const full = await f.raw({ type: 'mutate', action: 'update_requirement', requirementId: f.requirementId,
+    expectedRevision: requirement.revision, requestId: randomUUID(), data: { title: 'Full projection title', reason: 'projection test' } });
+  assert.equal(full.ok, true, JSON.stringify(full));
+  assert.ok(full.result.requirement);
+  const compact = await f.raw({ type: 'mutate', action: 'update_requirement', requirementId: f.requirementId,
+    expectedRevision: full.result.requirement.revision, requestId: randomUUID(), projection: 'compact',
+    data: { title: 'Compact projection title', reason: 'projection test' } });
+  assert.equal(compact.ok, true, JSON.stringify(compact));
+  assert.equal(compact.result.requirement, undefined);
+  assert.equal(compact.result.revision, compact.revision);
+  assert.deepEqual(Object.keys(compact.result.entity).sort(), ['id', 'revision', 'status', 'title']);
+  assert.equal(compact.result.entity.title, 'Compact projection title');
+});
