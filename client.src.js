@@ -1532,11 +1532,26 @@ window.__ModuleLoader__.load({
     }
     async function rpc(ctx, sessionId, payload, signal) {
       let remote;
-      try {
-        remote = await ctx.remote.commands.execute(sessionId, '/keystone ' + JSON.stringify(payload), [], signal);
-      } catch (error) {
-        if (signal.aborted) throw error;
-        throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query' && payload.action !== 'wait');
+      const userOnly = payload.action === 'checkpoint_decide' || payload.action === 'transfer_leader';
+      if (!userOnly) {
+        try {
+          const response = await fetch('/api/keystone/action', { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ sessionId, payload }), signal });
+          if (response.ok) remote = await response.json();
+          else if (![404, 405].includes(response.status)) throw uiError('rpc', 'RPC_FAILED', `HTTP ${response.status}`);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          if (error?.layer === 'rpc') throw error;
+          remote = undefined;
+        }
+      }
+      if (!remote) {
+        try {
+          remote = await ctx.remote.commands.execute(sessionId, '/keystone ' + JSON.stringify(payload), [], signal);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query' && payload.action !== 'wait');
+        }
       }
       if (!remote || remote.ok !== true) {
         throw uiError('rpc', remote?.error?.code || 'RPC_FAILED', remote?.error?.message || pretty(remote?.error) || 'err.remoteUnavailable', remote?.error, payload.type !== 'query' && payload.action !== 'wait');
