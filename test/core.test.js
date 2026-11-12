@@ -1492,14 +1492,26 @@ test('accepted task review reports story criteria that still need separate verif
   assert.ok(out.result.storyCriteriaPending.some(item => item.text === 'A works'));
 });
 
-test('code-delivery stories require a bound workspace before starting activities', t => {
-  const f = setup(t, { delivery: { kind: 'review_branch', target: 'feat/x' } });
-  const story = f.story('A'); f.shared();
-  const s = f.stage('implementation', story.id);
-  assert.throws(() => f.run('start_stage', { stageId: s.id }), code('WORKSPACE_MISMATCH'));
-  const workspace = { path: '/project', commonDir: '/project/.git', repository: '/project',
-    branch: 'feat/x', head: 'a'.repeat(40), verifiedAt: 'now' };
-  f.run('_bind_workspace', { storyId: story.id, workspace }, runtime);
-  f.run('start_stage', { stageId: s.id });
-  assert.equal(f.r().stages.find(item => item.id === s.id).status, 'active');
+test('code-delivery stories require a bound workspace on start and reopen', t => {
+  for (const kind of ['review_branch', 'pull_request', 'integrated_branch']) {
+    const f = setup(t, { delivery: { kind, target: 'feat/x' } });
+    const story = f.story('A'); f.shared();
+    const s = f.stage('implementation', story.id);
+    let error;
+    try { f.run('start_stage', { stageId: s.id }); } catch (caught) { error = caught; }
+    assert.equal(error?.code, 'WORKSPACE_MISMATCH');
+    assert.equal(error.details.action, 'bind_workspace');
+    assert.equal(error.details.storyId, story.id);
+    assert.equal(error.details.stageId, s.id);
+    const workspace = { path: '/project', commonDir: '/project/.git', repository: '/project',
+      branch: 'feat/x', head: 'a'.repeat(40), verifiedAt: 'now' };
+    f.run('_bind_workspace', { storyId: story.id, workspace }, runtime);
+    f.run('start_stage', { stageId: s.id });
+    assert.equal(f.r().stages.find(item => item.id === s.id).status, 'active');
+  }
+  const release = setup(t, { delivery: { kind: 'release', target: 'release-2026.11' } });
+  const story = release.story('A'); release.shared();
+  const stage = release.stage('implementation', story.id);
+  release.run('start_stage', { stageId: stage.id });
+  assert.equal(release.r().stages.find(item => item.id === stage.id).status, 'active');
 });

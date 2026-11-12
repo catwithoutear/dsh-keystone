@@ -5,6 +5,17 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.7.2] - 2026-11-12
+
+### Added
+
+- `keystone_mutate` accepts an optional `projection: "compact"`: the response keeps `requirementId`, `revision` and the changed entity (requirement entities are compressed to id/revision/status/title) instead of the full aggregate; the default stays `full`.
+
+### Fixed
+
+- Code-delivery Stories (`review_branch`, `pull_request`, `integrated_branch`) now fail `start_stage`, `reopen_stage` and a `changes_requested` checkpoint with `WORKSPACE_MISMATCH` until a verified workspace is bound, instead of failing only at completion.
+- `start_stage`'s contract description states the workspace prerequisite and the `bind_workspace` remedy.
+
 ## [0.7.1] - 2026-11-12
 
 ### Fixed

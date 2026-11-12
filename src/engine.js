@@ -33,6 +33,13 @@ function storyOf(r, task) { return task.storyId ? entity(r, 'story', task.storyI
 function outcome(r, value = r, type = 'requirement') { return { requirement: r, entity: value, entityType: type }; }
 function assignFields(target, data, fields) { for (const key of fields) if (Object.hasOwn(data, key)) target[key] = structuredClone(data[key]); }
 function requireActive(r) { ensure(r.status === 'active', 'STAGE_BLOCKED', 'Requirement is not active.', { status: r.status, reason: r.pauseReason }); }
+const CODE_DELIVERY_KINDS = ['review_branch', 'pull_request', 'integrated_branch'];
+function assertStoryWorkspaceReady(r, s) {
+  if (!s.storyId || !CODE_DELIVERY_KINDS.includes(r.delivery.kind)) return;
+  const story = entity(r, 'story', s.storyId);
+  ensure(story.workspaceId, 'WORKSPACE_MISMATCH', 'Bind the verified workspace before starting or reopening this Story activity.',
+    { storyId: story.id, stageId: s.id, action: 'bind_workspace', delivery: r.delivery.kind });
+}
 function editableStage(s, active = false) {
   ensure(!s.skipRequested, 'STAGE_BLOCKED', 'Reopen the N/A activity before introducing applicable work.', { stageId: s.id });
   ensure(!terminalStage(s), 'STAGE_BLOCKED', 'Reopen the completed activity before changing its content.', { stageId: s.id });
@@ -864,11 +871,7 @@ export class KeystoneEngine {
     const s = entity(r, 'stage', data.stageId);
     ensure(s.status === 'pending' && !s.needsReassessment, 'STAGE_BLOCKED', 'Activity is not a fresh pending activity.', { stageId: s.id, status: s.status });
     assertStagePrerequisites(r, s);
-    if (s.storyId && ['review_branch', 'pull_request', 'integrated_branch'].includes(r.delivery.kind)) {
-      const story = entity(r, 'story', s.storyId);
-      ensure(story.workspaceId, 'WORKSPACE_MISMATCH', 'Bind the verified workspace before starting this Story activity, then start it again.',
-        { storyId: story.id, stageId: s.id, action: 'bind_workspace', delivery: r.delivery.kind });
-    }
+    assertStoryWorkspaceReady(r, s);
     s.status = 'active';
     if (s.storyId) entity(r, 'story', s.storyId).status = 'active';
     return outcome(r, s, 'stage');
@@ -877,6 +880,7 @@ export class KeystoneEngine {
   reopen_stage(r, data) {
     const s = entity(r, 'stage', data.stageId);
     ensure(terminalStage(s) || s.status === 'waiting_confirmation' || s.needsReassessment || s.skipRequested, 'STAGE_BLOCKED', 'Only a completed, waiting, N/A or invalidated activity can be reopened.');
+    assertStoryWorkspaceReady(r, s);
     for (const task of r.tasks.filter(t => t.stageId === s.id)) noActiveAttempt(r, task);
     const affected = new Set([s.id]);
     let changed;
@@ -1177,6 +1181,7 @@ export class KeystoneEngine {
       s.status = s.skipRequested ? 'skipped' : 'completed';
       s.completionBasis = { kind: 'user', checkpointId: checkpoint.id, source: checkpoint.source };
     } else if (data.decision === 'changes_requested') {
+      assertStoryWorkspaceReady(r, s);
       s.status = 'active';
       s.skipRequested = false;
       touchContent(s);

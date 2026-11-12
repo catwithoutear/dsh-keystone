@@ -66,7 +66,7 @@ define('update_task', 'Change non-running task inputs without overwriting previo
   ...taskFields, taskId: id, reason: text,
 }, ['taskId', 'reason']);
 define('acknowledge_task', 'Reassess stale task inputs against the current baseline, not its old result.', { taskId: id, reason: text }, ['taskId', 'reason']);
-define('start_stage', 'Start an activity only after its real prerequisites are satisfied.', { stageId: id }, ['stageId']);
+define('start_stage', 'Start an activity only after its real prerequisites are satisfied. Code-delivery Story activities require a verified bound workspace; the remedy is bind_workspace.', { stageId: id }, ['stageId']);
 define('skip_stage', 'Request N/A for an optional activity; selected human checkpoints still apply.', { stageId: id, reason: text }, ['stageId', 'reason']);
 define('reopen_stage', 'Reopen an activity while retaining old reports, decisions and evidence.', { stageId: id, reason: text }, ['stageId', 'reason']);
 define('register_artifact', 'Register an immutable artifact version in an open activity; design sources/renders use the design fields.', {

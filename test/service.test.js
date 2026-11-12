@@ -475,4 +475,16 @@ test('compact mutate responses omit the full requirement and keep entity plus re
   assert.equal(compact.result.revision, compact.revision);
   assert.deepEqual(Object.keys(compact.result.entity).sort(), ['id', 'revision', 'status', 'title']);
   assert.equal(compact.result.entity.title, 'Compact projection title');
+  const requirement2 = await f.read();
+  const story = await f.raw({ type: 'mutate', action: 'add_story', requirementId: f.requirementId,
+    expectedRevision: requirement2.revision, requestId: randomUUID(), projection: 'compact',
+    data: { title: 'Compact story', goal: 'Story goal', scope: 'Story scope', nonGoals: [],
+      acceptance: ['Story works'], qualityChecks: [] } });
+  assert.equal(story.ok, true, JSON.stringify(story));
+  assert.equal(story.result.requirement, undefined);
+  assert.equal(story.result.entityType, 'story');
+  assert.equal(story.result.entity.title, 'Compact story');
+  const rejected = await f.raw({ type: 'query', view: 'overview', projection: 'compact' });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.error.code, 'INVALID_INPUT');
 });
