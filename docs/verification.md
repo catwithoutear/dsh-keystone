@@ -4,6 +4,16 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.0。
 
+## 0.7.1 插件缺陷修复（A 批）
+
+来源：UI 工程实证的 14 项问题（`.changes/keystone-ui-calm-energy/evidence/plugin-findings.md`）。本批只改契约描述与文档，不改状态机。
+
+| 项 | 结果 |
+|---|---|
+| 文档 | README 新增「流程顺序与失效边界」；docs/usage 增补同组规则；5 个动作描述更新 |
+| 自动化 | `check.mjs` 通过；`node --test` **285 通过** |
+| 未覆盖 | B 批引擎行为（review_task 错误、reason-only、跨 iteration supersedes、insight 分节）仍在实施；渲染诊断脚本未改 |
+
 ## 0.7.0 界面刷新（本地容器）
 
 需求与设计：`.changes/keystone-ui-calm-energy/`（requirements、design、design-system、plan、evidence）。

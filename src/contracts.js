@@ -62,7 +62,7 @@ define('remove_relation', 'Retire a semantic relation without deleting its recor
 define('add_task', 'Plan a single-owner task with explicit inputs, outputs and boundaries.', {
   ...taskFieldsCore, stageId: id, storyId: id,
 }, [...scopeRequired, 'stageId', 'inputs', 'outputs', 'assignee']);
-define('update_task', 'Change non-running task inputs without overwriting previous attempts.', {
+define('update_task', 'Change non-running task inputs without overwriting previous attempts; at least one field must actually change (a reason alone is rejected, see 0.7.1 findings).', {
   ...taskFields, taskId: id, reason: text,
 }, ['taskId', 'reason']);
 define('acknowledge_task', 'Reassess stale task inputs against the current baseline, not its old result.', { taskId: id, reason: text }, ['taskId', 'reason']);
@@ -77,17 +77,17 @@ define('register_artifact', 'Register an immutable artifact version in an open a
 define('review_design', 'Record a review of a current design artifact.', {
   artifactId: id, decision: enumeration('approved', 'changes_requested'), notes: text,
 }, ['artifactId', 'decision', 'notes']);
-define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason.', {
+define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason. Story-level checks also touch the Story final stage evidenceVersion, so record them before the final stage report.', {
   targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
   targetVersion: integer, check: text, criterionId: id, result, basis, evidence: optionalText, reason: text,
 }, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'basis', 'evidence']);
 define('submit_task', 'Submit current task results; submission is not acceptance.', {
   taskId: id, summary: text, artifactIds: ids, attemptId: id,
 }, ['taskId', 'summary', 'artifactIds']);
-define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence.', {
+define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence. checks must match task criteria verbatim (including backticks) or pass criterionId.', {
   taskId: id, decision: enumeration('accepted', 'changes_requested'), summary: text, checks,
 }, ['taskId', 'decision', 'summary', 'checks']);
-define('report_stage', 'Freeze a report of the current content and evidence versions.', {
+define('report_stage', 'Freeze a report of the current content and evidence versions. verificationIds must include every current verification of the stage, including rows superseded by review.', {
   stageId: id, summary: text, results: text, artifactIds: ids, verificationIds: ids, risks: texts, nextSteps: text,
 }, ['stageId', 'summary', 'results', 'artifactIds', 'verificationIds', 'risks', 'nextSteps']);
 define('advance_stage', 'Run shared exit guards and apply the frozen human acceptance policy.', { stageId: id }, ['stageId']);
@@ -106,7 +106,7 @@ define('record_decision', 'Retain the leader coordination decision and its affec
 define('bind_workspace', 'Host operation: verify an existing Git worktree before binding.', { storyId: id, path: text, expectedBranch: text }, ['storyId', 'path']);
 define('queue_integration', 'Host operation: freeze actual source and target Git versions.', { storyId: id, sourceCommit: text, targetBranch: text }, ['storyId', 'sourceCommit', 'targetBranch']);
 define('record_integration', 'Host operation: verify ancestry and checks for the frozen target.', { integrationId: id, verificationIds: ids }, ['integrationId', 'verificationIds']);
-define('complete_story', 'Complete a Story only after its own activities, criteria and delivery are satisfied.', { storyId: id, summary: text }, ['storyId', 'summary']);
+define('complete_story', 'Complete a Story only after its own activities, criteria and delivery are satisfied; summary is required and the Story workspace must be bound first (documents Stories included).', { storyId: id, summary: text }, ['storyId', 'summary']);
 define('deliver_requirement', 'Deliver the configured result, not an implicit release or production merge.', {
   summary: text, artifactIds: ids, verificationIds: ids,
 }, ['summary', 'artifactIds', 'verificationIds']);
