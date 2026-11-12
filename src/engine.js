@@ -1066,7 +1066,10 @@ export class KeystoneEngine {
     if (data.decision === 'accepted') assertCriteria(r, 'task', task);
     else { task.version++; task.submittedInputVersion = null; touchContent(stageOf(r, task)); invalidateTaskDependents(r, [task.id]); }
     stageOf(r, task).evidenceVersion++;
-    return outcome(r, task, 'task');
+    const storyPending = data.decision === 'accepted' ? activeCriteria(r, 'story', task.storyId).filter(criterion =>
+      !verificationsFor(r, 'story', entity(r, 'story', task.storyId)).some(verification => verification.criterionId === criterion.id && passing(verification, true)))
+      .map(criterion => ({ criterionId: criterion.id, text: criterion.text })) : [];
+    return { ...outcome(r, task, 'task'), ...(storyPending.length ? { storyCriteriaPending: storyPending } : {}) };
   }
 
   saveReport(r, s, data) {
@@ -1098,7 +1101,12 @@ export class KeystoneEngine {
   assertStageExit(r, s) {
     assertStagePrerequisites(r, s);
     assertIssues(r, { stage: s });
-    ensure(freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions.', { stageId: s.id, contentVersion: s.contentVersion, evidenceVersion: s.evidenceVersion });
+    const currentReport = stageReport(r, s);
+    ensure(freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions before advancing.',
+      { stageId: s.id, contentVersion: s.contentVersion, evidenceVersion: s.evidenceVersion,
+        reportId: currentReport?.id ?? null, reportContentVersion: currentReport?.contentVersion ?? null,
+        reportEvidenceVersion: currentReport?.evidenceVersion ?? null,
+        reason: currentReport ? 'The report was created for an older content or evidence version.' : 'No report exists for this activity.' });
     const report = stageReport(r, s);
     if (s.skipRequested) {
       ensure(s.optional && s.skipReason && r.tasks.filter(t => t.stageId === s.id).every(t => t.status === 'cancelled'), 'STAGE_BLOCKED', 'N/A no longer satisfies the optional-activity constraints.');
@@ -1114,10 +1122,14 @@ export class KeystoneEngine {
     for (const key of report.artifactIds) ensure(currentArtifact(r, entity(r, 'artifact', key)), 'STALE_REPORT', 'Report references a superseded artifact.', { artifactId: key });
     // Stage checks are contract gates: N/A applies to the whole optional activity via skip_stage, not to a named check.
     assertCriteria(r, 'stage', s, s.checks, []);
+    const missingEvidence = [];
     for (const verification of verificationsForStage(r, s)) {
       ensure(passing(verification), 'CHECK_FAILED', 'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
-      ensure(report.verificationIds.includes(verification.id), 'STALE_REPORT', 'Report omits current applicable verification evidence.', { verificationId: verification.id });
+      if (!report.verificationIds.includes(verification.id)) missingEvidence.push({ verificationId: verification.id,
+        target: verification.targetType, targetId: verification.targetId, check: verification.check });
     }
+    ensure(missingEvidence.length === 0, 'STALE_REPORT', 'Report omits current applicable verification evidence; add every listed verificationId to report_stage.verificationIds.',
+      { stageId: s.id, verificationIds: missingEvidence.map(item => item.verificationId), missing: missingEvidence });
   }
 
   advance_stage(r, data) {

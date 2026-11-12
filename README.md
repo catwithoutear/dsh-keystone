@@ -27,6 +27,11 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 新建工程可以先写一段原始需求：Keystone 会在当前工作区启动一个 quickstart 草稿会话，由 Agent 生成工程草案；确认后才创建，创建前没有 leader。草稿不会自动创建 Task，也不会替用户验收。需要精确控制时仍可使用“手动填写”进入完整表单。
 
+### 术语：任务验收与需求验收
+
+- **任务验收**：`review_task` 对单个 Task 的验收条件逐项检查并记录 `review` 证据。
+- **需求验收**：requirement 的 acceptance / qualityChecks 在交付阶段统一核验，最终体现为 `deliver_requirement`；它不等同于任何一次任务验收。
+
 ### 流程顺序与失效边界（0.7.1 明确）
 
 - **先绑工作区，再推进 Story**：`bind_workspace` 会递增该 Story 所有阶段的 `contentVersion`，已完成的汇报、成果与 Story 级验证因此不再 current，需要在绑定后重做。

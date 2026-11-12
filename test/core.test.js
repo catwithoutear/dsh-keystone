@@ -1480,3 +1480,14 @@ test('insight parts projection tolerates every subset and stays bounded', t => {
     if (!parts.includes('graph')) assert.equal(Object.hasOwn(parsed.result, 'graph'), false);
   }
 });
+
+test('accepted task review reports story criteria that still need separate verification', t => {
+  const f = setup(t); const story = f.story('A'); f.shared(); const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id, { acceptance: ['Task works'], qualityChecks: [] });
+  const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'result', artifactIds: [artifact.id] });
+  const out = f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'ok',
+    checks: [{ criterion: 'Task works', result: 'passed', evidence: 'checked' }] });
+  assert.ok(Array.isArray(out.result.storyCriteriaPending));
+  assert.ok(out.result.storyCriteriaPending.some(item => item.text === 'A works'));
+});
