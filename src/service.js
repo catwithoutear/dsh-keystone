@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { isAbsolute } from 'node:path';
+import { realpath } from 'node:fs/promises';
+import { isAbsolute, resolve } from 'node:path';
 import { SqliteStore } from './store.js';
 import { ProjectStorage } from './storage.js';
-import { configValue, defaultStorageRoot } from './config.js';
+import { configValue, defaultStorageRoot, archivePolicy } from './config.js';
 import { KeystoneEngine } from './engine.js';
 import { KeystoneError, ensure } from './errors.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, LIMITS, validateRunRequest, validateQuery, validateExecute } from './contracts.js';
@@ -12,6 +13,8 @@ import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, queueIntegra
 
 const HOST_ACTIONS = new Set(['bind_workspace', 'queue_integration', 'record_integration']);
 const CHILD_WRITES = new Set(['register_artifact', 'record_verification', 'submit_task', 'record_issue']);
+const ACTIVE_ATTEMPTS = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
+const DAY = 24 * 60 * 60 * 1000;
 
 function plainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -28,10 +31,13 @@ function publicError(cause) {
 export class KeystoneService {
   constructor(ctx, config = {}) {
     this.ctx = ctx;
+    this.config = config;
     this.storage = new ProjectStorage(configValue(config.storageRoot, defaultStorageRoot()));
     this.store = null;
     this.engine = null;
     this.opening = null;
+    this.sweeping = null;
+    this.maintenance = null;
     this.entries = new Map();
     this.children = new Map();
     this.operations = new Set();
@@ -76,6 +82,7 @@ export class KeystoneService {
           let count = 0;
           for (const binding of store.projectBindings()) { this.restoreBindings([binding.id]); count++; }
           ensure(count === store.directory({ limit: 1 }).total, 'STORAGE_CORRUPT', 'HOME 库存在缺少可信执行目录的工程，未从当前会话猜测绑定。');
+          this.startArchiveMaintenance();
           return store;
         } catch (cause) {
           store.close();
@@ -90,6 +97,54 @@ export class KeystoneService {
       opening.catch(() => { if (this.opening === opening) this.opening = null; });
     }
     return this.opening;
+  }
+
+  archiveSettings() {
+    return archivePolicy(this.config);
+  }
+
+  startArchiveMaintenance() {
+    if (this.maintenance || this.closing) return;
+    this.maintenance = setInterval(() => { void this.sweepArchive().catch(() => {}); }, 60_000);
+    this.maintenance.unref?.();
+    void this.sweepArchive().catch(() => {});
+  }
+
+  /** Soft cleanup: remove archived output files, then mark the archive as purged. */
+  async sweepArchive(now = Date.now()) {
+    if (this.closing || !this.store) return;
+    const policy = this.archiveSettings();
+    if (!policy.cleanup || policy.retentionDays <= 0) return;
+    if (this.sweeping) return this.sweeping;
+    this.sweeping = (async () => {
+      try {
+        const page = this.store.directory({ archive: 'only', limit: 10_000 });
+        for (const row of page.requirements) {
+          if (this.closing) break;
+          if (!row.archivedAt || row.purgedAt) continue;
+          const due = Date.parse(row.archivedAt) + policy.retentionDays * DAY;
+          if (!Number.isFinite(due) || due > now) continue;
+          const requirement = this.store.get(row.id);
+          if (!requirement?.archive?.archivedAt || requirement.archive.purgedAt) continue;
+          if (requirement.attempts.some(attempt => ACTIVE_ATTEMPTS.has(attempt.status))) continue;
+          try {
+            await this.storage.purgeOutputs(this.store, row.id);
+            const project = this.storage.project(this.store, row.id);
+            const entry = this.entry(project.workspaceRoot);
+            this.engine.execute({ action: '_purge_archive', requirementId: row.id, expectedRevision: requirement.revision,
+              requestId: `archive:${row.id}:${requirement.revision}`,
+              data: { reason: `Archived outputs cleaned after ${policy.retentionDays} days.` } },
+            { kind: 'runtime', sessionId: 'keystone-archive' });
+            this.notify(entry, row.id);
+          } catch (cause) {
+            this.ctx.logger?.warn?.(`Keystone archive cleanup skipped ${row.id}: ${cause?.message || cause}`);
+          }
+        }
+      } catch (cause) {
+        this.ctx.logger?.warn?.(`Keystone archive cleanup pass failed: ${cause?.message || cause}`);
+      }
+    })();
+    try { await this.sweeping; } finally { this.sweeping = null; }
   }
 
   async open(root) {
@@ -139,22 +194,31 @@ export class KeystoneService {
     const id = result.requirementId ?? request.requirementId;
     const current = id ? this.store.get(id) : null;
     const project = id ? this.storage.project(this.store, id) : null;
+    const policy = this.archiveSettings();
     if (result.result?.requirements) result = { ...result, result: { ...result.result,
-      requirements: result.result.requirements.map(item => ({ ...item, project: this.storage.project(this.store, item.id) })),
+      requirements: result.result.requirements.map(item => {
+        const archivedAt = item.archivedAt ? Date.parse(item.archivedAt) : NaN;
+        const expiresAt = Number.isFinite(archivedAt) && policy.cleanup && policy.retentionDays > 0
+          ? new Date(archivedAt + policy.retentionDays * DAY).toISOString() : null;
+        return { ...item, expiresAt, project: this.storage.project(this.store, item.id) };
+      }),
     } };
-    return { ...result, storage: this.storage.info(), ...(project ? { project } : {}),
+    return { ...result, storage: this.storage.info(), archivePolicy: policy, ...(project ? { project } : {}),
       projectRoot: project?.workspaceRoot ?? entry.root, capabilities: this.capabilities(actor, binding, current) };
   }
 
   capabilities(actor, binding, requirement) {
+    const archived = Boolean(requirement?.archive?.archivedAt);
     return {
-      projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn',
-      canMutate: !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
-      canDecide: actor.kind === 'user' && !binding,
-      canTransfer: actor.kind === 'user' && !binding,
-      ...(binding ? { reason: '专家子会话仅能提交自己当前任务的成果，不能改写整体计划或人工决定。' }
-        : requirement && requirement.leaderSessionId !== actor.sessionId
-          ? { reason: '当前会话不是此需求的有效主会话；用户可显式移交。' } : {}),
+      projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn', archived,
+      canMutate: !archived && !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
+      canDecide: !archived && actor.kind === 'user' && !binding,
+      canTransfer: !archived && actor.kind === 'user' && !binding,
+      canUnarchive: archived && !binding && requirement.leaderSessionId === actor.sessionId,
+      ...(archived ? { reason: '此工程已归档，当前只读；取消归档后才能继续修改。' }
+        : binding ? { reason: '专家子会话仅能提交自己当前任务的成果，不能改写整体计划或人工决定。' }
+          : requirement && requirement.leaderSessionId !== actor.sessionId
+            ? { reason: '当前会话不是此需求的有效主会话；用户可显式移交。' } : {}),
     };
   }
 
@@ -320,6 +384,7 @@ export class KeystoneService {
         if (type === 'query' && !request.requirementId) request.requirementId = binding.requirementId;
         ensure(request.requirementId === binding.requirementId, 'FORBIDDEN', '专家只能访问已绑定需求的工程上下文。');
       }
+      if (binding && request.view === 'workspaces') ensure(false, 'FORBIDDEN', '专家子会话不能列出其他工作区。');
       let result;
       if (type === 'storage') {
         if (request.action === 'inspect') result = { ok: true,
@@ -334,8 +399,16 @@ export class KeystoneService {
           const query = { ...request };
           if (binding) delete query.requirementId;
           validateQuery(query);
+          const scope = request.scope ?? 'workspace';
+          ensure(scope === 'all' || request.workspaceRoot === undefined || isAbsolute(request.workspaceRoot),
+            'INVALID_INPUT', '工作区筛选必须是绝对路径。', { workspaceRoot: request.workspaceRoot });
+          let workspaceRoot = scope === 'all' ? null : resolve(request.workspaceRoot ?? entry.root);
+          if (workspaceRoot) { try { workspaceRoot = await realpath(workspaceRoot); } catch { /* A missing path simply yields no projects. */ } }
+          const archive = request.archive ?? 'exclude';
+          const status = request.status ?? null;
           result = { ok: true, result: { ...this.store.directory({ offset: request.offset, limit: request.limit,
-            ...(binding ? { id: binding.requirementId } : {}) }),
+            id: binding?.requirementId ?? null, workspaceRoot, archive, status }),
+          filters: { scope, workspaceRoot, archive, status },
           templates: binding ? [] : entry.engine.query({ view: 'templates' }).result.templates } };
         } else if (request.view === 'workspaces') {
           result = { ok: true, result: { workspaces: await this.workspaces(entry.root) } };
@@ -377,30 +450,39 @@ export class KeystoneService {
       entries.set(value, { path: value, title: name });
     };
     add(currentRoot);
-    const registry = this.ctx.get('workspaceRegistry');
+    if (this.store) for (const binding of this.store.projectBindings()) add(binding.workspaceRoot);
+    const registry = typeof this.ctx.get === 'function' ? this.ctx.get('workspaceRegistry') : undefined;
     if (registry && typeof registry.list === 'function') {
       try {
         for (const workspace of registry.list()) add(workspace?.path, workspace?.title);
       } catch {}
     }
-    const controller = this.ctx.get('sessionController');
+    const controller = typeof this.ctx.get === 'function' ? this.ctx.get('sessionController') : undefined;
     if (controller && typeof controller.list === 'function') {
       try {
         const value = await controller.list({}, new AbortController().signal);
         for (const item of value?.items ?? []) add(item?.cwd);
       } catch {}
     }
-    return [...entries.values()].slice(0, 50);
+    const result = [];
+    for (const item of entries.values()) {
+      let path = item.path;
+      try { path = await realpath(path); } catch { /* Keep the supplied path when it does not resolve. */ }
+      const existing = result.find(entry => entry.path === path);
+      if (existing) { if (!existing.title && item.title) existing.title = item.title; continue; }
+      result.push({ path, title: item.title, current: path === currentRoot });
+    }
+    return result.slice(0, 50);
   }
 
   async quickstart(agent, request) {
-    const controller = this.ctx.get('sessionController');
+    const controller = typeof this.ctx.get === 'function' ? this.ctx.get('sessionController') : undefined;
     ensure(controller && typeof controller.create === 'function' && typeof controller.prompt === 'function',
       'QUICKSTART_UNAVAILABLE', '宿主没有提供会话控制器，无法启动 quickstart 会话。');
     const current = await canonicalDirectory(this.ctx.workingDirectory.get(agent.session));
     const workspace = request.workspace ? await canonicalDirectory(request.workspace) : current;
     ensure(isAbsolute(workspace), 'INVALID_INPUT', 'quickstart 工作区必须是绝对路径。');
-    const registry = this.ctx.get('workspaceRegistry');
+    const registry = typeof this.ctx.get === 'function' ? this.ctx.get('workspaceRegistry') : undefined;
     let workspaceId = null;
     if (registry && typeof registry.resolveByPath === 'function') {
       try { workspaceId = String((await registry.resolveByPath(workspace))?.id ?? '') || null; }
@@ -441,7 +523,9 @@ export class KeystoneService {
   async close() {
     if (this.closing) return;
     this.closing = true;
+    if (this.maintenance) { clearInterval(this.maintenance); this.maintenance = null; }
     if (this.opening) await this.opening.catch(() => {});
+    if (this.sweeping) await this.sweeping.catch(() => {});
     for (const entry of this.entries.values()) this.notify(entry, null);
     await this.runtime.close();
     await Promise.allSettled([...this.operations]);

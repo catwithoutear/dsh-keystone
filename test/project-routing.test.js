@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixture, scopeData } from './host-fixtures.js';
@@ -41,10 +41,31 @@ test('HOME defaults and stored project identity survive caller workspace changes
   assert.notEqual(next.project.id, first.project.id);
   assert.notEqual(next.project.dataPath, first.project.dataPath);
   const records = await overview(f);
-  assert.equal(records.length, 2);
-  assert.equal(records.find(item => item.id === first.requirementId).project.workspaceRoot, f.root);
-  assert.equal(records.find(item => item.id === next.requirementId).project.workspaceRoot, other);
-  for (const record of records) {
+  assert.deepEqual(records.map(item => item.id), [next.requirementId]);
+  const all = await f.raw({ type: 'query', view: 'overview', scope: 'all' });
+  assert.equal(all.ok, true, JSON.stringify(all));
+  const every = all.result.requirements;
+  assert.equal(every.length, 2);
+  const rootScoped = await f.raw({ type: 'query', view: 'overview', workspaceRoot: f.root });
+  assert.deepEqual(rootScoped.result.requirements.map(item => item.id), [first.requirementId]);
+  const link = path.join(f.root, 'workspace-link');
+  await symlink(f.root, link, 'dir');
+  const linked = await f.raw({ type: 'query', view: 'overview', workspaceRoot: link });
+  assert.deepEqual(linked.result.requirements.map(item => item.id), [first.requirementId]);
+  const relative = await f.raw({ type: 'query', view: 'overview', workspaceRoot: 'relative-workspace' });
+  assert.equal(relative.ok, false);
+  assert.equal(relative.error.code, 'INVALID_INPUT');
+  assert.equal(rootScoped.result.filters.workspaceRoot, f.root);
+  const invalid = await f.raw({ type: 'query', view: 'overview', scope: 'all', workspaceRoot: f.root });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.error.code, 'INVALID_INPUT');
+  const spaces = await f.raw({ type: 'query', view: 'workspaces' });
+  assert.equal(spaces.ok, true, JSON.stringify(spaces));
+  assert.ok(spaces.result.workspaces.some(item => item.path === other && item.current === true));
+  assert.ok(spaces.result.workspaces.some(item => item.path === f.root));
+  assert.equal(every.find(item => item.id === first.requirementId).project.workspaceRoot, f.root);
+  assert.equal(every.find(item => item.id === next.requirementId).project.workspaceRoot, other);
+  for (const record of every) {
     assert.equal(record.tasks, undefined);
     assert.equal(record.attempts, undefined);
     assert.equal(record.artifacts, undefined);

@@ -290,6 +290,26 @@ export class ProjectStorage {
     } catch (cause) { throw storageError(cause); }
   }
 
+  /** Remove only the archived project's outputs; the project directory and database facts stay. */
+  async purgeOutputs(store, id) {
+    const project = this.project(store, id);
+    try {
+      await this.#checkHome();
+      ensure(project.dataPath === join(this.projectsRoot, id), 'WORKSPACE_MISMATCH', '工程数据目录离开了 HOME 工程根。', { projectId: id });
+      const dataInfo = await optionalStat(project.dataPath);
+      if (!dataInfo) return { removed: 0, path: null };
+      ordinary(dataInfo, 'directory', project.dataPath);
+      ensure(await realpath(project.dataPath) === project.dataPath, 'WORKSPACE_MISMATCH', '工程数据目录离开了已核定位置。', { path: project.dataPath });
+      const outputs = join(project.dataPath, 'outputs');
+      const info = await optionalStat(outputs);
+      if (!info) return { removed: 0, path: outputs };
+      ordinary(info, 'directory', outputs);
+      ensure(await realpath(outputs) === outputs, 'WORKSPACE_MISMATCH', '工程输出目录离开了已核定位置。', { path: outputs });
+      await rm(outputs, { recursive: true, force: false });
+      return { removed: 1, path: outputs };
+    } catch (cause) { throw storageError(cause, '无法清理已归档工程的输出文件。'); }
+  }
+
   async inspectLegacy(store, workspaceRoot) {
     this.info();
     const source = await readSnapshot(workspaceRoot);

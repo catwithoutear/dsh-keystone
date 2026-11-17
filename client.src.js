@@ -218,6 +218,7 @@ window.__ModuleLoader__.load({
       "action.complete_story": ["Record deliverable completion","登记交付项完成"],
       "action.deliver_requirement": ["Record delivery","登记交付"],
       "action.set_paused": ["Change project progress","调整工程推进状态"],
+      "action.set_archived": ["Archive or unarchive project","归档或取消归档工程"],
       "action.cancel_task": ["Cancel task","取消任务"],
       "action.transfer_leader": ["Transfer leader session","移交主会话"],
       "field.title": ["Title","标题"],
@@ -373,6 +374,33 @@ window.__ModuleLoader__.load({
       "deliveryNextStep": ["After the delivery stage reports, the receipt appears here.","交付阶段汇报后，回执会显示在这里。"],
       "existingResults": ["Existing results","已有成果"],
       "searchProjects": ["Search projects…","搜索工程标题或目标…"],
+      "catalog.workspace": ["Workspace","工作区"],
+      "catalog.currentWorkspace": ["Current workspace","当前工作区"],
+      "catalog.allWorkspaces": ["All workspaces","全部工作区"],
+      "catalog.archiveFilter": ["Archive","归档"],
+      "catalog.archiveExclude": ["Active projects","未归档"],
+      "catalog.archiveOnly": ["Archived projects","已归档"],
+      "catalog.archiveInclude": ["All projects","全部"],
+      "catalog.currentWorkspaceEmpty": ["No projects in this workspace yet.","当前工作区还没有工程。"],
+      "catalog.archivedHidden": ["This workspace has archived projects only; include archived projects to see them.","此工作区只有已归档工程；纳入归档工程后即可查看。"],
+      "catalog.noMatchScope": ["No projects match this workspace and filter.","当前工作区与筛选条件下没有工程。"],
+      "catalog.viewAllWorkspaces": ["View all workspaces","查看全部工作区"],
+      "catalog.archived": ["Archived","已归档"],
+      "catalog.archivedAt": ["Archived {date}","归档于 {date}"],
+      "catalog.expiresAt": ["Cleanup after {date}","{date} 后清理"],
+      "catalog.purged": ["Outputs cleaned","输出文件已清理"],
+      "catalog.workspaceCount": ["{loaded} / {total} in this scope","此范围 {loaded} / {total}"],
+      "archive.banner": ["This project is archived and read-only. Unarchive it to continue.","此工程已归档，当前只读；取消归档后可继续。"],
+      "archive.unarchive": ["Unarchive project","取消归档"],
+      "archive.project": ["Archive project","归档工程"],
+      "archive.reason": ["Archive reason","归档原因"],
+      "archive.retention": ["Archived project retention","已归档工程保留"],
+      "archive.cleanup": ["Automatically clean expired archived projects","自动清理到期的已归档工程"],
+      "archive.cleanupHelp": ["Cleanup removes the project outputs directory (projects/<id>/outputs) and marks the project cleaned; records, events and evidence stay queryable.","清理删除工程输出目录（projects/<id>/outputs）并标记已清理；工程记录、事件与证据仍可查询。"],
+      "archive.retentionDays": ["Retention days (0: never)","保留天数（0 表示不清理）"],
+      "archive.purgedAt": ["Outputs cleaned at {date}","输出文件清理于 {date}"],
+      "archive.archivedAt": ["Archived at {date}","归档于 {date}"],
+      "archive.reasonLabel": ["Archive reason","归档原因"],
       "searchTasks": ["Search tasks…","搜索任务标题或摘要…"],
       "filterStatus": ["Filter by status","按状态筛选"],
       "allStatuses": ["All statuses","全部状态"],
@@ -441,6 +469,8 @@ window.__ModuleLoader__.load({
       "settings.home": ["Dedicated DSH directory (default)","DSH 专属目录（默认）"],
       "settings.storageHelp": ["Project records share one database; changing display preferences never moves data.","工程记录保存在统一数据库；修改显示偏好不会移动数据。"],
       "settings.appearance": ["Display preferences","显示偏好"],
+      "settings.archive": ["Archive and cleanup","归档与清理"],
+      "settings.archiveHelp": ["Archived projects are hidden from the default catalog. Cleanup keeps all records and evidence and removes only the project outputs directory.","已归档工程默认从目录隐藏；清理保留全部记录与证据，只删除工程输出目录。"],
       "settings.defaultView": ["Default task view","默认任务视图"],
       "settings.density": ["Card density","卡片密度"],
       "settings.save": ["Save settings","保存设置"],
@@ -668,6 +698,10 @@ window.__ModuleLoader__.load({
       "history.type.decision": ["Decision","决定"],
       "history.type.workspace": ["Workspace","工作区"],
       "history.type.integration": ["Integration","集成"],
+      "history.type.archive": ["Archive","归档"],
+      "history.type.gate": ["Confirmation","确认点"],
+      "history.type.dependency": ["Dependency","依赖"],
+      "history.type.leader": ["Responsible session","负责会话"],
       "deliveryRecord": ["Project delivery record","工程交付记录"],
       "deliveryVersion": ["Delivery version {version}","交付版本 v{version}"],
       "deliveryArtifacts": ["{count} results","{count} 项成果"],
@@ -702,6 +736,7 @@ window.__ModuleLoader__.load({
       "actionLabel.queueIntegration": ["Queue integration","排队集成"],
       "actionLabel.recordIntegration": ["Record integration","记录集成"],
       "actionLabel.staleIntegration": ["Check stale integration","核对集成失效"],
+      "actionLabel.purgeArchive": ["Clean archived outputs","清理归档输出"],
       "stopReason.completed": ["Completed","正常结束"],
       "stopReason.failed": ["Failed","执行失败"],
       "stopReason.error": ["Error","执行错误"],
@@ -718,6 +753,7 @@ window.__ModuleLoader__.load({
       "errmsg.emptyText": ["This text cannot be empty.","此字段不能为空。"],
       "errmsg.deliveryVerification": ["Delivery omits applicable overall verification.","交付缺少适用的整体验证。"],
       "errmsg.acceptedNoResult": ["Accepted task has no applicable submitted result artifact.","已验收任务没有适用的已提交成果。"],
+      "errmsg.archived": ["This project is archived and read-only; unarchive it first.","工程已归档且只读，请先取消归档。"],
       "hint.artifactKind": ["Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.","示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。"],
       "example.artifactKind": ["e.g. document","例如 document"],
       "tab.insight": ["Insight","洞察"],
@@ -728,9 +764,31 @@ window.__ModuleLoader__.load({
       "insight.error": ["The insight projection could not be loaded. Refresh and try again.","洞察投影读取失败，请刷新后重试。"],
       "insight.empty": ["No graph objects in this project yet.","此工程尚无图谱对象。"],
       "insight.emptyTimeline": ["No events in this timeline page.","当前时间线页没有事件。"],
-      "insight.dependenciesHelp": ["{nodes} nodes / {edges} edges. Drag to pan, scroll to zoom.","{nodes} 个节点 / {edges} 条边。拖动平移，滚轮缩放。"],
+      "insight.dependenciesHelp": ["{nodes} visible nodes / {edges} edges. Click a node to select and expand it; drag to pan, scroll to zoom.","当前显示 {nodes} 个节点 / {edges} 条边。点击节点可选中并展开；拖动平移，滚轮缩放。"],
       "insight.graphFallback": ["The graph renderer is unavailable; the edge table below remains accessible.","图形渲染器不可用；仍可查看下方边表。"],
       "insight.graphTable": ["Edge list","边列表"],
+      "insight.expandAll": ["Expand all","展开全部"],
+      "insight.collapseAll": ["Collapse all","收起全部"],
+      "insight.center": ["Center on node","居中显示"],
+      "insight.details": ["Node details","节点详情"],
+      "insight.children": ["{count} children","{count} 个子节点"],
+      "insight.expandChildren": ["Expand children","展开子节点"],
+      "insight.collapseChildren": ["Collapse children","收起子节点"],
+      "insight.openObject": ["Open related view","查看对应页面"],
+      "insight.selected": ["Selected: {title}","已选中：{title}"],
+      "insight.shape.requirement": ["Rounded box","圆角框"],
+      "insight.shape.story": ["Box","方框"],
+      "insight.shape.stage": ["Diamond","菱形"],
+      "insight.shape.task": ["Circle","圆形"],
+      "insight.shape.criterion": ["Ellipse","椭圆"],
+      "insight.timelineDay": ["{count} events","{count} 个事件"],
+      "insight.timelineDetails": ["Event details","事件详情"],
+      "insight.timelineActor": ["Actor","操作者"],
+      "insight.timelineEntity": ["Entity","对象"],
+      "insight.timelineRevision": ["Revision","事务版本"],
+      "insight.timelineReason": ["Reason","原因"],
+      "insight.timelineAction": ["Action","动作"],
+      "insight.timelineType": ["Event type","事件类型"],
       "insight.traceabilityHelp": ["Each row is a criterion with its current evidence and explicit coverage.","每行一个验收项，显示当前证据与显式覆盖关系。"],
       "insight.coverage": ["Coverage","覆盖"],
       "insight.noCoverage": ["No explicit coverage","暂无显式覆盖"],
@@ -740,7 +798,7 @@ window.__ModuleLoader__.load({
       "insight.result": ["Result","结果"],
       "insight.current": ["Current","当前"],
       "insight.stale": ["Not current","非当前"],
-      "insight.timelineHelp": ["Events from the current page, without before/after payloads.","当前页事件，不含 before/after 快照。"],
+      "insight.timelineHelp": ["A day-by-day axis for the current event page; before/after snapshots are not expanded.","按天排布当前页事件的时间轴；不展开 before/after 快照。"],
       "insight.search": ["Find a node","查找节点"],
       "insight.reset": ["Reset view","重置视图"],
       "insight.type.requirement": ["Requirement","需求"],
@@ -748,7 +806,7 @@ window.__ModuleLoader__.load({
       "insight.type.stage": ["Stage","阶段"],
       "insight.type.task": ["Task","任务"],
       "insight.type.criterion": ["Criterion","验收项"],
-      "insight.edgeKinds": ["Edges: depends_on / implements / contains","边：depends_on / implements / contains"],
+      "insight.edgeKinds": ["Edges: depends_on / implements / references / contract_with / blocks / supersedes / contains","边：depends_on / implements / references / contract_with / blocks / supersedes / contains"],
       "insight.dense": ["The graph is dense ({count} nodes); showing the node list instead.","图形过密（{count} 个节点），已切换为节点列表。"],
       "insight.showGraph": ["Show the graph anyway","仍要查看图形"],
       "insight.picked": ["Located: {id}","已定位：{id}"],
@@ -756,11 +814,6 @@ window.__ModuleLoader__.load({
       "trace.state.stale": ["Stale evidence","证据过期"],
       "trace.state.missing": ["Missing evidence","缺少证据"],
       "trace.state.unknown": ["Unknown","未知"],
-      "flow.source": ["Derived from events; range {from} to {to}. Missing days are not interpolated.","由事件推导；范围 {from} 至 {to}。缺失日期不做插值。"],
-      "flow.legend": ["Bars: tasks vs stories; the table lists tracks with start/end and days.","柱：任务与 Story；表列出轨道及起止日期与天数。"],
-      "flow.tasksLabel": ["Tasks remaining","剩余任务"],
-      "flow.storiesLabel": ["Stories remaining","剩余 Story"],
-      "flow.table": ["Daily values","每日数值"],
       "insight.loadingShort": ["Loading…","加载中…"],
       "insight.result.passed": ["Passed","已通过"],
       "insight.result.failed": ["Failed","未通过"],
@@ -783,16 +836,6 @@ window.__ModuleLoader__.load({
       "field.designSource": ["Design source text","设计源文本"],
       "field.designRenderOf": ["Render of source artifact","对应源成果"],
       "action.review_design": ["Review design","评审设计"],
-      "sub.flow": ["Flow","流动"],
-      "flow.intro": ["Read-only flow metrics from recorded events: remaining work and active tracks.","来自已记录事件的只读流动指标：剩余工作与活动轨道。"],
-      "flow.empty": ["Not enough events for a flow view yet.","事件不足，暂时无法生成流动视图。"],
-      "flow.days": ["{count} days","{count} 天"],
-      "flow.events": ["{count} events","{count} 个事件"],
-      "flow.tracks": ["{count} tracks","{count} 条轨道"],
-      "flow.burndown": ["Remaining work by day","按天剩余工作"],
-      "flow.gantt": ["Active tracks","活动轨道"],
-      "flow.tasks": ["Tasks: {count}","任务：{count}"],
-      "flow.stories": ["Stories: {count}","交付项：{count}"],
       "quickstart.title": ["Start from a requirement","从需求开始"],
       "quickstart.intro": ["Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.","告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。"],
       "quickstart.label": ["What should this project accomplish?","这次要解决什么？"],
@@ -965,15 +1008,42 @@ window.__ModuleLoader__.load({
 .ks-insight-coverage .ks-insight-row{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(0,1.2fr) minmax(110px,.8fr)}
 .ks-insight-timeline{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--dsw-alias-border-l2)}
 .ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--ks-surface-2);border-radius:0 6px 6px 0}
-.ks-flow-chart{display:flex;align-items:end;gap:6px;border:1px solid var(--ks-line);border-radius:8px;padding:8px;overflow-x:auto}
-.ks-flow-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px}
-.ks-flow-bars{display:flex;align-items:end;gap:2px;height:84px}
-.ks-flow-bar{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--dsw-alias-state-business-primary)}
-.ks-flow-bar.story{background:var(--dsw-alias-state-success-primary)}
-.ks-flow-legend{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ks-text-muted);margin:0 0 6px}
-.ks-flow-swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
-.ks-flow-swatch.task{background:var(--dsw-alias-state-business-primary)}
-.ks-flow-swatch.story{background:var(--dsw-alias-state-success-primary)}
+.ks-timeline{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.ks-timeline-scroll{overflow-x:auto;padding:2px 2px 10px;border:1px solid var(--ks-line);border-radius:10px;background:var(--ks-surface-2)}
+.ks-timeline-track{display:flex;align-items:stretch;gap:10px;min-width:100%;position:relative;padding:0 12px 4px}
+.ks-timeline-track::before{content:"";position:absolute;left:12px;right:12px;top:34px;height:2px;background:var(--dsw-alias-border-l2)}
+.ks-timeline-day{position:relative;display:flex;flex:1 0 240px;flex-direction:column;gap:8px;min-width:240px;padding:0 4px 4px;color:var(--ks-text)}
+.ks-timeline-day-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 2px;font-size:12px;color:var(--ks-text-muted)}
+.ks-timeline-day-head time{font-weight:650;color:var(--ks-text)}
+.ks-timeline-day-head::after{content:"";position:absolute;left:50%;top:27px;width:9px;height:9px;border-radius:50%;background:var(--dsw-alias-brand-primary);transform:translateX(-50%);box-shadow:0 0 0 3px var(--ks-surface-2)}
+.ks-timeline-events{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+.ks-timeline-event{border:1px solid var(--ks-line);border-left:3px solid var(--ks-idle);border-radius:8px;background:var(--dsw-alias-bg-base);padding:6px 8px;font-size:12px;line-height:1.45}
+.ks-timeline-event>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
+.ks-timeline-event>summary::-webkit-details-marker{display:none}
+.ks-timeline-event .ks-timeline-event-type{font-weight:650;color:var(--ks-text);overflow-wrap:anywhere}
+.ks-timeline-event[data-family="requirement"]{border-left-color:var(--dsw-alias-state-business-primary)}
+.ks-timeline-event[data-family="story"]{border-left-color:var(--dsw-alias-brand-primary)}
+.ks-timeline-event[data-family="stage"]{border-left-color:var(--dsw-alias-state-warn-primary)}
+.ks-timeline-event[data-family="task"]{border-left-color:var(--dsw-alias-state-idle-primary)}
+.ks-timeline-event[data-family="verification"],.ks-timeline-event[data-family="artifact"]{border-left-color:var(--dsw-alias-state-success-primary)}
+.ks-timeline-event[data-family="issue"]{border-left-color:var(--dsw-alias-state-error-primary)}
+.ks-timeline-event[data-family="archive"]{border-left-color:var(--ks-text-quiet)}
+.ks-timeline-facts{display:grid;grid-template-columns:1fr;gap:2px 0;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--ks-line-faint);font-size:12px}
+.ks-timeline-facts dt{color:var(--ks-text-muted);font-size:11.5px}
+.ks-timeline-facts dd{margin:0 0 5px;overflow-wrap:anywhere;color:var(--ks-text)}
+.ks-insight-detail{margin:8px 0;padding:10px 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}
+.ks-insight-detail h4{margin:0 0 6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.ks-insight-detail .ks-keyvalues{margin:4px 0}
+.ks-insight-shape{display:inline-block;width:10px;height:10px;border:1px solid var(--ks-line-strong);background:var(--dsw-alias-state-idle-primary);flex:none}
+.ks-insight-shape[data-type="stage"]{transform:rotate(45deg);width:9px;height:9px}
+.ks-insight-shape[data-type="task"]{border-radius:50%}
+.ks-insight-shape[data-type="criterion"]{border-radius:50%;width:12px;height:8px;background:var(--dsw-alias-state-success-primary)}
+.ks-insight-shape[data-type="requirement"]{border-radius:4px;background:var(--dsw-alias-state-business-primary)}
+.ks-insight-shape[data-type="story"]{border-radius:2px;background:var(--dsw-alias-brand-primary)}
+.ks-insight-tools select{padding:5px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);color:var(--ks-text);font-size:12.5px;max-width:180px}
+.ks-project-card.ks-archived{border-style:dashed}
+.ks-archive-banner{border-left-color:var(--ks-text-quiet)}
+
 .ks-shell{display:flex;flex-direction:column;flex:0 0 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}
 .ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}
 .ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}
@@ -1698,10 +1768,14 @@ window.__ModuleLoader__.load({
     function appearanceOf(value) {
       return { defaultView: value?.defaultView === 'list' ? 'list' : 'board', density: value?.density === 'compact' ? 'compact' : 'comfortable' };
     }
+    function archiveOf(value) {
+      const days = Number.isSafeInteger(value?.retentionDays) ? value.retentionDays : 30;
+      return { cleanup: value?.cleanup === true, retentionDays: Math.max(0, Math.min(3650, days)) };
+    }
     function SettingsPage({ ctx, preferences, onClose, closeLabel }) {
       const t = useT(ctx);
       const snapshot = usePreferences(preferences);
-      const [draft, setDraft] = React.useState(() => appearanceOf(snapshot.value?.appearance));
+      const [draft, setDraft] = React.useState(() => ({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive) }));
       const [baseRevision, setBaseRevision] = React.useState(snapshot.revision);
       const [dirty, setDirty] = React.useState(false);
       const [busy, setBusy] = React.useState(false);
@@ -1710,7 +1784,7 @@ window.__ModuleLoader__.load({
       const id = React.useId();
       React.useEffect(() => {
         if (!dirty) {
-          setDraft(appearanceOf(snapshot.value?.appearance));
+          setDraft({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive) });
           setBaseRevision(snapshot.revision);
         }
       }, [snapshot.value, snapshot.revision, dirty]);
@@ -1720,7 +1794,10 @@ window.__ModuleLoader__.load({
         if (snapshot.status !== 'ready' || !snapshot.writable || !dirty || stale || busy) return;
         setBusy(true); setNotice(null); setError(null);
         try {
-          const accepted = await preferences.getForm().mutate([{ op: 'set', path: ['appearance'], value: { ...draft } }], baseRevision);
+          const accepted = await preferences.getForm().mutate([
+            { op: 'set', path: ['appearance'], value: { ...draft.appearance } },
+            { op: 'set', path: ['archive'], value: { ...draft.archive } },
+          ], baseRevision);
           if (!accepted) { setError(uiError('business', 'CONFIG_NOT_SAVED', 'settings.failed')); return; }
           setDirty(false); setNotice('settings.saved');
         } catch (failure) {
@@ -1729,18 +1806,31 @@ window.__ModuleLoader__.load({
           setBusy(false);
         }
       };
-      const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); setDirty(true); setNotice(null); };
+      const change = (group, key, value) => { setDraft(previous => ({ ...previous, [group]: { ...previous[group], [key]: value } })); setDirty(true); setNotice(null); };
       const disabled = busy || snapshot.status !== 'ready' || !snapshot.writable;
       const viewField = h('div', { className: 'ks-field' },
         h('label', { htmlFor: id + '-view' }, t('settings.defaultView')),
-        h('select', { id: id + '-view', value: draft.defaultView, disabled, onChange: event => change('defaultView', event.target.value) },
+        h('select', { id: id + '-view', value: draft.appearance.defaultView, disabled, onChange: event => change('appearance', 'defaultView', event.target.value) },
           h('option', { value: 'board' }, t('view.board')),
           h('option', { value: 'list' }, t('view.list'))));
       const densityField = h('div', { className: 'ks-field' },
         h('label', { htmlFor: id + '-density' }, t('settings.density')),
-        h('select', { id: id + '-density', value: draft.density, disabled, onChange: event => change('density', event.target.value) },
+        h('select', { id: id + '-density', value: draft.appearance.density, disabled, onChange: event => change('appearance', 'density', event.target.value) },
           h('option', { value: 'comfortable' }, t('density.comfortable')),
           h('option', { value: 'compact' }, t('density.compact'))));
+      const cleanupField = h('div', { className: 'ks-field' },
+        h('label', { className: 'ks-choice', htmlFor: id + '-cleanup' },
+          h('input', { type: 'checkbox', id: id + '-cleanup', checked: draft.archive.cleanup, disabled,
+            onChange: event => change('archive', 'cleanup', event.target.checked) }),
+          h('span', null, t('archive.cleanup'))),
+        h('p', { className: 'ks-help' }, t('archive.cleanupHelp')));
+      const retentionField = h('div', { className: 'ks-field' },
+        h('label', { htmlFor: id + '-retention' }, t('archive.retentionDays')),
+        h('input', { id: id + '-retention', type: 'number', min: 0, max: 3650, step: 1, value: draft.archive.retentionDays, disabled,
+          onChange: event => {
+            const value = Number(event.target.value);
+            change('archive', 'retentionDays', Number.isSafeInteger(value) ? Math.max(0, Math.min(3650, value)) : 0);
+          } }));
       const appearanceNotes = [];
       if (snapshot.status === 'loading') appearanceNotes.push(h('p', { key: 'loading', className: 'ks-help', role: 'status' }, t('settings.loading')));
       if (snapshot.status === 'unavailable') appearanceNotes.push(h(Note, { key: 'unavailable', tone: 'warning' }, t('settings.unavailable')));
@@ -1763,12 +1853,17 @@ window.__ModuleLoader__.load({
         h('h3', null, t('settings.appearance')),
         h('div', { className: 'ks-settings-grid' }, viewField, densityField),
         ...appearanceNotes);
+      const archiveCard = h('section', { className: 'ks-settings-card' },
+        h('h3', null, t('settings.archive')),
+        h('p', { className: 'ks-help' }, t('settings.archiveHelp')),
+        h('div', { className: 'ks-settings-grid' }, cleanupField, retentionField));
       return h('div', { className: 'ks-root' },
         h('style', null, CSS + WORKBENCH_CSS),
         h('div', { className: 'ks-shell ks-settings-page' },
           header,
           storageCard,
           appearanceCard,
+          archiveCard,
           h(ErrorBox, { error, t }),
           notice && h(Note, { tone: 'success', role: 'status' }, t(notice))));
     }
@@ -1814,10 +1909,12 @@ window.__ModuleLoader__.load({
     }
 
     function useWorkbench(ctx, sessionId) {
-      const [overview, setOverview] = React.useState({ requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false });
+      const [overview, setOverview] = React.useState({ requirements: [], total: 0, allTotal: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false });
       const [selectedId, setSelectedId] = React.useState(null);
       const [requirement, setRequirement] = React.useState(null);
-      const [metadata, setMetadata] = React.useState({ projectRoot: null, capabilities: null, projectCapabilities: null });
+      const [metadata, setMetadata] = React.useState({ projectRoot: null, capabilities: null, projectCapabilities: null, archivePolicy: null });
+      const [listFilters, setListFilters] = React.useState({ scope: 'workspace', workspaceRoot: null, archive: 'exclude', status: null });
+      const [workspaceChoices, setWorkspaceChoices] = React.useState([]);
       const [listBusy, setListBusy] = React.useState(false);
       const [detailBusy, setDetailBusy] = React.useState(false);
       const [writeBusy, setWriteBusy] = React.useState(false);
@@ -1832,7 +1929,9 @@ window.__ModuleLoader__.load({
       sessionRef.current = sessionId;
       const selectedRef = React.useRef(null);
       const requirementRef = React.useRef(null);
-      const metadataRef = React.useRef({ projectRoot: null, capabilities: null, projectCapabilities: null });
+      const metadataRef = React.useRef({ projectRoot: null, capabilities: null, projectCapabilities: null, archivePolicy: null });
+      const filtersRef = React.useRef(listFilters);
+      filtersRef.current = listFilters;
       const overviewRef = React.useRef(overview);
       const controllers = React.useRef(new Set());
       const epoch = React.useRef(0);
@@ -1860,7 +1959,7 @@ window.__ModuleLoader__.load({
           requirementRef.current = null;
           detailSequence.current++;
           detailController.current?.abort();
-          overviewRef.current = { requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
+          overviewRef.current = { requirements: [], total: 0, allTotal: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
           setOverview(overviewRef.current);
           setSelectedId(null);
           setRequirement(null);
@@ -1875,7 +1974,8 @@ window.__ModuleLoader__.load({
         const forSelection = (!selectedRef.current || source === 'create' || source === selectedRef.current) && freshAuthority;
         const capabilities = reported && forSelection ? reported : switched ? null : previous.capabilities;
         const projectCapabilities = source === 'overview' && reported ? reported : switched ? null : previous.projectCapabilities;
-        const next = { projectRoot: root, project, storage, capabilities, projectCapabilities };
+        const archivePolicy = isObject(envelope.archivePolicy) ? envelope.archivePolicy : switched ? null : previous.archivePolicy;
+        const next = { projectRoot: root, project, storage, capabilities, projectCapabilities, archivePolicy };
         metadataRef.current = next;
         setMetadata(next);
         return !switched;
@@ -1909,8 +2009,12 @@ window.__ModuleLoader__.load({
         listController.current = ac;
         setListBusy(true);
         const offset = append ? overviewRef.current.nextOffset : 0;
+        const filters = filtersRef.current;
+        const payload = { type: 'query', view: 'overview', offset, limit: 50, scope: filters.scope, archive: filters.archive };
+        if (filters.workspaceRoot) payload.workspaceRoot = filters.workspaceRoot;
+        if (filters.status) payload.status = filters.status;
         try {
-          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'overview', offset, limit: 50 }, ac.signal);
+          const envelope = await rpc(ctx, sessionId, payload, ac.signal);
           if (!current(token) || ac.signal.aborted || sequence !== listSequence.current) return;
           const sameProject = acceptMetadata(envelope, 'overview', token.projectRoot);
           if (sameProject === null) return;
@@ -1921,8 +2025,8 @@ window.__ModuleLoader__.load({
           const previous = overviewRef.current;
           const rows = append && sameProject ? [...previous.requirements, ...result.requirements] : result.requirements;
           const unique = [...new Map(rows.map(row => [row.id, row])).values()];
-          const next = { requirements: unique, total: result.total, hasMore: result.hasMore,
-            nextOffset: result.nextOffset, templates: arr(result.templates), loaded: true };
+          const next = { requirements: unique, total: result.total, allTotal: Number.isFinite(result.allTotal) ? result.allTotal : result.total,
+            hasMore: result.hasMore, nextOffset: result.nextOffset, templates: arr(result.templates), loaded: true };
           overviewRef.current = next;
           setOverview(next);
         } catch (failure) {
@@ -1962,19 +2066,34 @@ window.__ModuleLoader__.load({
         void loadOverview(false);
         if (selectedRef.current) void loadRequirement(selectedRef.current);
       }, [loadOverview, loadRequirement]);
+      const loadWorkspaces = React.useCallback(async () => {
+        if (!sessionId) return;
+        const ac = controller();
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'workspaces' }, ac.signal);
+          if (!ac.signal.aborted) setWorkspaceChoices(arr(assertOK(envelope).workspaces));
+        } catch { /* Workspace candidates are optional; current/all remain available. */ }
+        finally { release(ac); }
+      }, [ctx, sessionId, controller, release]);
+      React.useEffect(() => { void loadWorkspaces(); }, [loadWorkspaces]);
+      React.useEffect(() => {
+        if (sessionId) void loadOverview(false);
+      }, [sessionId, listFilters.scope, listFilters.workspaceRoot, listFilters.archive, listFilters.status, loadOverview]);
 
       React.useEffect(() => {
         epoch.current++;
         selectedRef.current = null;
         requirementRef.current = null;
-        metadataRef.current = { projectRoot: null, capabilities: null, projectCapabilities: null };
-        overviewRef.current = { requirements: [], total: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
+        metadataRef.current = { projectRoot: null, capabilities: null, projectCapabilities: null, archivePolicy: null };
+        overviewRef.current = { requirements: [], total: 0, allTotal: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false };
         writeSequence.current++;
         writeLock.current = false;
         setSelectedId(null);
         setRequirement(null);
         setMetadata(metadataRef.current);
         setOverview(overviewRef.current);
+        setListFilters({ scope: 'workspace', workspaceRoot: null, archive: 'exclude', status: null });
+        setWorkspaceChoices([]);
         setError(null);
         setPending(null);
         setNotice(null);
@@ -1982,7 +2101,6 @@ window.__ModuleLoader__.load({
         setWriteBusy(false);
         setDetailBusy(false);
         setWaitError(null);
-        if (sessionId) void loadOverview(false);
         return () => {
           epoch.current++;
           for (const ac of controllers.current) ac.abort();
@@ -2036,8 +2154,9 @@ window.__ModuleLoader__.load({
       const execute = React.useCallback(async payload => {
         if (!sessionId || writeLock.current) return { ok: false };
         const cap = payload.action === 'create_requirement' ? metadataRef.current.projectCapabilities : metadataRef.current.capabilities;
-        const allowed = payload.action === 'checkpoint_decide' ? cap?.canDecide === true
-          : payload.action === 'transfer_leader' ? cap?.canTransfer === true : cap?.canMutate === true;
+        const allowed = payload.action === 'set_archived' && payload.data?.archived === false ? cap?.canUnarchive === true
+          : payload.action === 'checkpoint_decide' ? cap?.canDecide === true
+            : payload.action === 'transfer_leader' ? cap?.canTransfer === true : cap?.canMutate === true;
         if (!allowed) { setError(uiError('local', 'UNAVAILABLE', cap?.reason || 'readOnly')); return { ok: false }; }
         const token = stamp();
         const root = metadataRef.current.projectRoot;
@@ -2094,7 +2213,8 @@ window.__ModuleLoader__.load({
         return Promise.resolve({ ok: false });
       }, [pending, sessionId, execute]);
       return { overview, selectedId, requirement, ...metadata, listBusy, detailBusy, writeBusy, error, pending, notice, contextReceipt,
-        watching, waitError, choose, refresh, loadMore: () => loadOverview(true), mutate, retry, clearError: () => setError(null) };
+        watching, waitError, choose, refresh, loadMore: () => loadOverview(true), mutate, retry,
+        listFilters, setListFilters, workspaceChoices, clearError: () => setError(null) };
     }
 
     const LONG_FIELDS = new Set(['goal', 'scope', 'inputs', 'outputs', 'content', 'designSource', 'summary', 'evidence', 'detail', 'reason', 'results', 'nextSteps', 'resolution', 'decision', 'shared']);
@@ -2377,8 +2497,9 @@ window.__ModuleLoader__.load({
         return () => ac.abort();
       }, [ctx, spec]);
       const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
-      const permission = spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
-        : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      const permission = spec.action === 'set_archived' && spec.seed?.archived === false ? capabilities?.canUnarchive === true
+        : spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
+          : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
       React.useEffect(() => {
         if (!contract || !draft || !formRef.current) return;
         const form = formRef.current;
@@ -2872,6 +2993,7 @@ window.__ModuleLoader__.load({
       'Text cannot be empty.': 'errmsg.emptyText',
       'Delivery omits applicable overall verification.': 'errmsg.deliveryVerification',
       'Accepted task has no applicable submitted result artifact.': 'errmsg.acceptedNoResult',
+      'Archived projects are read-only; unarchive before changing them.': 'errmsg.archived',
     };
     function localizedErrorText(error, t) {
       if (!error) return '';
@@ -2885,7 +3007,7 @@ window.__ModuleLoader__.load({
       const known = { _bind_workspace: 'actionLabel.bindWorkspace', _reserve_attempt: 'actionLabel.reserveAttempt',
         _attempt_status: 'actionLabel.attemptStatus', _settle_attempt: 'actionLabel.settleAttempt',
         _queue_integration: 'actionLabel.queueIntegration', _record_integration: 'actionLabel.recordIntegration',
-        _stale_integration: 'actionLabel.staleIntegration' };
+        _stale_integration: 'actionLabel.staleIntegration', _purge_archive: 'actionLabel.purgeArchive' };
       return known[action] ? t(known[action]) : action.replace(/^_/, '').replace(/_/g, ' ');
     }
     function historyActionLabel(action, t) {
@@ -3249,6 +3371,16 @@ window.__ModuleLoader__.load({
           arr(result?.artifactIds).length > 0 && h('div', null, h('p', { className: 'ks-help' }, t('existingResults')), h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + t('labelSeparator')),
             arr(result.artifactIds).map(id => h('span', { key: id }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))))));
     }
+    function ArchiveBanner({ req, canUnarchive, busy, onUnarchive, t }) {
+      const archive = req.archive ?? {};
+      const details = [archive.archivedAt ? t('archive.archivedAt', { date: when(archive.archivedAt) }) : '',
+        archive.purgedAt ? t('archive.purgedAt', { date: when(archive.purgedAt) }) : ''].filter(Boolean).join(' · ');
+      return h('div', { className: 'ks-readonly-banner ks-archive-banner' },
+        h('span', null, t('archive.banner')),
+        h('span', { className: 'ks-spacer' }),
+        details && h('span', { className: 'ks-help' }, details),
+        canUnarchive && h(Button, { small: true, disabled: busy, onClick: onUnarchive }, t('archive.unarchive')));
+    }
     function LeaderContinue({ ctx, req, sessionId, disabled, canDecide = false, t }) {
       const [failure, setFailure] = React.useState(null);
       const [failureDetail, setFailureDetail] = React.useState('');
@@ -3275,10 +3407,73 @@ window.__ModuleLoader__.load({
         h(Boundary, { entity: req, t }),
         h('div', { className: 'ks-about-grid' },
           h(Values, { t, pairs: [['effectivePolicy', req.policy?.mode ? enumLabel(req.policy.mode, t) : t('notRecorded')], ['field.checkpoints', req.policy?.checkpoints], ['field.delivery', deliveryLabel(req.delivery, t)], ['version', req.version], ['field.pauseReason', req.pauseReason]] }),
-          h(Values, { t, pairs: [['projectId', req.id], ['workspaceRoot', data.project?.workspaceRoot || data.projectRoot], ['dataPath', data.project?.dataPath], ['databasePath', data.storage?.databasePath], ['revision', req.revision], ['session', req.leaderSessionId], ['readOnly', cap?.reason || (cap?.canMutate === true ? t('no') : t('readOnly'))]] })),
+          h(Values, { t, pairs: [['projectId', req.id], ['workspaceRoot', data.project?.workspaceRoot || data.projectRoot], ['dataPath', data.project?.dataPath], ['databasePath', data.storage?.databasePath], ['revision', req.revision], ['session', req.leaderSessionId], ['readOnly', cap?.reason || (cap?.canMutate === true ? t('no') : t('readOnly'))], ['archive.archivedAt', req.archive?.archivedAt], ['archive.reasonLabel', req.archive?.reason], ['archive.purgedAt', req.archive?.purgedAt]] })),
         h('p', { className: 'ks-help' }, t('policyFrozen')),
         h('details', null, h('summary', null, t('flow')), h('pre', { className: 'ks-code' }, pretty(req.template))));
     }
+
+    const GRAPH_NODE_SIZES = Object.freeze({ requirement: [200, 52], story: [180, 46], stage: [150, 100], task: [86, 86], criterion: [240, 34] });
+    /* KEYSTONE_INSIGHT_HELPERS_START */
+    function graphChildren(model) {
+      const children = new Map();
+      for (const node of model?.graph?.nodes ?? []) {
+        const parent = node.parentId || null;
+        if (!children.has(parent)) children.set(parent, []);
+        children.get(parent).push(node);
+      }
+      return children;
+    }
+    function defaultExpanded(model) {
+      const expanded = new Set();
+      if (model?.requirementId) expanded.add(model.requirementId);
+      for (const node of model?.graph?.nodes ?? []) if (node.type === 'story') expanded.add(node.id);
+      return expanded;
+    }
+    function visibleGraphNodes(model, expanded) {
+      const children = graphChildren(model);
+      const visible = [];
+      const visit = parent => {
+        for (const node of children.get(parent) ?? []) {
+          visible.push(node);
+          if (expanded.has(node.id)) visit(node.id);
+        }
+      };
+      visit(null);
+      return visible;
+    }
+    function visibleGraphEdges(model, visibleIds) {
+      return (model?.graph?.edges ?? []).filter(edge => visibleIds.has(edge.from) && visibleIds.has(edge.to));
+    }
+    function ancestorIds(model, id) {
+      const byId = new Map((model?.graph?.nodes ?? []).map(node => [node.id, node]));
+      const result = [];
+      let current = byId.get(id)?.parentId;
+      const seen = new Set();
+      while (current && !seen.has(current)) {
+        seen.add(current);
+        result.push(current);
+        current = byId.get(current)?.parentId;
+      }
+      return result;
+    }
+    function timelineGroups(events) {
+      const groups = new Map();
+      for (const event of events ?? []) {
+        const stamp = typeof event.occurredAt === 'string' ? event.occurredAt : '';
+        const day = /^\d{4}-\d{2}-\d{2}/.test(stamp) ? stamp.slice(0, 10) : 'unknown';
+        if (!groups.has(day)) groups.set(day, []);
+        groups.get(day).push(event);
+      }
+      return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, rows]) => ({
+        day,
+        events: rows.slice().sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt) || a.seq - b.seq),
+      }));
+    }
+    function eventFamily(event) {
+      const family = String(event?.type ?? '').split('.')[0];
+      return family || 'other';
+    }
+    /* KEYSTONE_INSIGHT_HELPERS_END */
 
     function InsightLoading({ state, t }) {
       if (state.status === 'ready' && state.data) return null;
@@ -3287,103 +3482,265 @@ window.__ModuleLoader__.load({
     }
 
 
-    function FlowView({ state, t }) {
-      if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
-      if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
-      const flow = state.data;
-      if (!flow || !flow.daily?.length) return h(Empty, { t }, h('p', null, t('flow.empty')));
-      const days = flow.daily.slice(-14);
-      const max = Math.max(1, ...days.map(day => day.remainingTasks + day.remainingStories));
-      return h('section', { className: 'ks-panel' },
-        h('p', { className: 'ks-help' }, t('flow.intro')),
-        h('p', { className: 'ks-help' }, t('flow.source', { from: days[0]?.day || '—', to: days.at(-1)?.day || '—' })),
-        h('p', { className: 'ks-help' }, t('flow.legend')),
-        h('div', { className: 'ks-statline' }, h('span', null, t('flow.days', { count: flow.days.length })),
-          h('span', null, t('flow.events', { count: flow.summary.events })), h('span', null, t('flow.tracks', { count: flow.summary.tracks }))),
-        h('h3', null, t('flow.burndown')),
-        h('div', { className: 'ks-flow-legend' },
-          h('span', null, h('span', { className: 'ks-flow-swatch task', 'aria-hidden': 'true' }), t('flow.tasksLabel')),
-          h('span', null, h('span', { className: 'ks-flow-swatch story', 'aria-hidden': 'true' }), t('flow.storiesLabel'))),
-        h('div', { className: 'ks-flow-chart' }, days.map(day => h('div', { className: 'ks-flow-day', key: day.day },
-          h('div', { className: 'ks-flow-bars' },
-            h('span', { className: 'ks-flow-bar task', style: { height: Math.max(2, Math.round(80 * day.remainingTasks / max)) + 'px' }, title: t('flow.tasks', { count: day.remainingTasks }), 'aria-label': day.day + ' ' + t('flow.tasks', { count: day.remainingTasks }) }),
-            h('span', { className: 'ks-flow-bar story', style: { height: Math.max(2, Math.round(80 * day.remainingStories / max)) + 'px' }, title: t('flow.stories', { count: day.remainingStories }), 'aria-label': day.day + ' ' + t('flow.stories', { count: day.remainingStories }) })),
-          h('span', { className: 'ks-help' }, day.day.slice(5))))),
-        h('details', { className: 'ks-tech' }, h('summary', null, t('flow.table')),
-          h('div', { className: 'ks-insight-table' }, days.map(day => h('div', { className: 'ks-insight-row', key: day.day },
-            h('span', null, day.day), h('span', null, t('flow.tasks', { count: day.remainingTasks })), h('span', null, t('flow.stories', { count: day.remainingStories })))))),
-        h('h3', null, t('flow.gantt')),
-        h('div', { className: 'ks-insight-table' }, flow.gantt.slice(-80).map(track => h('div', { className: 'ks-insight-row', key: track.id },
-          h('span', null, track.type + ' · ' + track.title), h('span', null, track.status || '—'),
-          h('span', null, track.days + 'd'), h('span', null, track.start.slice(0, 10) + ' → ' + track.end.slice(0, 10))))));
-    }
-
-    function InsightDependencies({ state, t }) {
+    function InsightDependencies({ state, req, onNavigate, t }) {
       const box = React.useRef(null);
       const graphRef = React.useRef(null);
       const [graphError, setGraphError] = React.useState(false);
+      const [graphReady, setGraphReady] = React.useState(0);
       const [query, setQuery] = React.useState('');
       const [showGraph, setShowGraph] = React.useState(false);
-      const [picked, setPicked] = React.useState(null);
+      const [expanded, setExpanded] = React.useState(() => new Set());
+      const [selectedId, setSelectedId] = React.useState(null);
+      const [focusId, setFocusId] = React.useState(null);
       const model = state.status === 'ready' ? state.data : null;
+      const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+      const nodes = model?.graph?.nodes ?? [];
+      const children = graphChildren(model);
+      const visible = model ? visibleGraphNodes(model, expanded) : [];
+      const visibleIds = new Set(visible.map(node => node.id));
+      const edges = model ? visibleGraphEdges(model, visibleIds) : [];
+      const selected = nodes.find(node => node.id === selectedId) ?? null;
+      React.useEffect(() => {
+        if (!model?.requirementId) return;
+        setExpanded(defaultExpanded(model));
+        setSelectedId(null);
+        setFocusId(null);
+        setShowGraph(false);
+        setGraphError(false);
+      }, [model?.requirementId]);
+      React.useEffect(() => {
+        if (!model) return;
+        const ids = new Set(nodes.map(node => node.id));
+        setExpanded(previous => {
+          const next = new Set([...previous].filter(id => ids.has(id)));
+          if (model.requirementId) next.add(model.requirementId);
+          return next.size === previous.size && [...next].every(id => previous.has(id)) ? previous : next;
+        });
+      }, [model]);
+      const buildData = (expandedSet = expanded) => {
+        const current = model ? visibleGraphNodes(model, expandedSet) : [];
+        const ids = new Set(current.map(node => node.id));
+        return { nodes: current.map(node => ({ id: node.id, data: { ...node } })),
+          edges: visibleGraphEdges(model, ids).map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })) };
+      };
+      const screenBox = () => {
+        const graph = graphRef.current;
+        if (!graph) return null;
+        const zoom = graph.getZoom();
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const node of graph.getNodeData()) {
+          const x = node.style?.x, y = node.style?.y;
+          const size = node.style?.size || GRAPH_NODE_SIZES[node.data?.type];
+          if (!Number.isFinite(x) || !Number.isFinite(y) || !Array.isArray(size)) continue;
+          const [sx, sy] = graph.getViewportByCanvas([x, y]);
+          const width = (Number(size[0]) || 0) * zoom, height = (Number(size[1]) || 0) * zoom;
+          minX = Math.min(minX, sx - width / 2); maxX = Math.max(maxX, sx + width / 2);
+          minY = Math.min(minY, sy - height / 2); maxY = Math.max(maxY, sy + height / 2);
+        }
+        return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
+      };
+      const fitGraph = async () => {
+        const graph = graphRef.current, container = box.current;
+        if (!graph || !container) return;
+        const boxes = screenBox();
+        if (!boxes) return;
+        const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
+        const zoom = graph.getZoom();
+        const scale = Math.max(0.15, Math.min(1.2, (width - 64) / Math.max(1, (boxes.maxX - boxes.minX) / zoom), (height - 64) / Math.max(1, (boxes.maxY - boxes.minY) / zoom)));
+        await graph.zoomTo(scale, false);
+        const next = screenBox();
+        if (!next) return;
+        const delta = [width / 2 - (next.minX + next.maxX) / 2, height / 2 - (next.minY + next.maxY) / 2];
+        await graph.translateBy(delta, false);
+      };
+      const centerNode = async id => {
+        const graph = graphRef.current, container = box.current;
+        if (!graph || !container) return;
+        const node = graph.getNodeData(id);
+        const [sx, sy] = graph.getViewportByCanvas([node.style?.x, node.style?.y]);
+        await graph.translateBy([container.clientWidth / 2 - sx, container.clientHeight / 2 - sy], reduceMotion() ? undefined : { duration: 300 });
+      };
       React.useEffect(() => {
         if (!model || !box.current) return undefined;
+        setGraphReady(0);
         const Graph = g6();
         if (!Graph) { setGraphError(true); return undefined; }
         const style = getComputedStyle(box.current);
         const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-        const fills = { requirement: token('--dsw-alias-state-business-primary', 'CanvasText'), story: token('--dsw-alias-state-business-primary', 'CanvasText'),
-          stage: token('--dsw-alias-state-warn-primary', 'CanvasText'), task: token('--dsw-alias-state-idle-primary', 'CanvasText'), criterion: token('--dsw-alias-state-success-primary', 'CanvasText') };
+        const fills = {
+          requirement: '--dsw-alias-state-business-primary', story: '--dsw-alias-brand-primary',
+          stage: '--dsw-alias-state-warn-primary', task: '--dsw-alias-state-idle-primary',
+          criterion: '--dsw-alias-state-success-primary',
+        };
+        const strokes = {
+          completed: '--dsw-alias-state-success-primary', accepted: '--dsw-alias-state-success-primary',
+          delivered: '--dsw-alias-state-success-primary', passed: '--dsw-alias-state-success-primary',
+          active: '--dsw-alias-brand-primary', running: '--dsw-alias-state-business-primary',
+          waiting_confirmation: '--dsw-alias-state-warn-primary', submitted: '--dsw-alias-state-warn-primary',
+          planned: '--dsw-alias-state-idle-primary', pending: '--dsw-alias-state-idle-primary',
+          failed: '--dsw-alias-state-error-primary', cancelled: '--dsw-alias-state-error-primary',
+        };
+        const shapes = { requirement: 'rect', story: 'rect', stage: 'diamond', task: 'circle', criterion: 'ellipse' };
+        const edgeColors = {
+          contains: '--dsw-alias-border-l2', depends_on: '--dsw-alias-state-business-primary',
+          implements: '--dsw-alias-state-success-primary', references: '--dsw-alias-label-tertiary',
+          contract_with: '--dsw-alias-state-warn-primary', blocks: '--dsw-alias-state-error-primary',
+          supersedes: '--dsw-alias-label-tertiary',
+        };
+        const edgeLabels = new Set(['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes']);
         const graph = new Graph({
           container: box.current,
           autoFit: 'view',
-          data: {
-            nodes: model.graph.nodes.map(node => ({ id: node.id, data: { ...node } })),
-            edges: model.graph.edges.map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })),
+          animation: !reduceMotion(),
+          data: buildData(expanded.size ? expanded : defaultExpanded(model)),
+          node: {
+            type: datum => shapes[datum.data?.type] || 'rect',
+            style: {
+              size: datum => GRAPH_NODE_SIZES[datum.data?.type] || [150, 40],
+              radius: datum => datum.data?.type === 'requirement' ? 12 : 8,
+              fill: datum => token(fills[datum.data?.type] || '--dsw-alias-bg-layer-1', 'Canvas'),
+              fillOpacity: 0.18,
+              stroke: datum => token(strokes[datum.data?.status] || '--dsw-alias-border-l2', 'CanvasText'),
+              lineWidth: 1.5,
+              labelText: datum => { const type = datum.data?.type || 'task'; const title = datum.data?.title || datum.data?.id || ''; const label = ['requirement', 'story'].includes(type) ? t('insight.type.' + type) + ' · ' + title : title; return label.slice(0, type === 'task' ? 12 : type === 'criterion' ? 24 : type === 'stage' ? 18 : 30); },
+              labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11,
+              labelPlacement: 'center',
+              labelMaxWidth: 170,
+              badge: datum => (children.get(datum.data?.id) ?? []).length > 0,
+              badges: datum => {
+                const count = (children.get(datum.data?.id) ?? []).length;
+                return count ? [{ text: String(count), placement: 'right-top',
+                  backgroundFill: token('--dsw-alias-state-warn-primary', 'CanvasText'),
+                  fill: token('--dsw-alias-label-primary-foreground', 'Canvas') }] : [];
+              },
+            },
+            state: { selected: { lineWidth: 2.5, stroke: token('--dsw-alias-brand-primary', 'CanvasText') } },
           },
-          node: { style: { size: [150, 38], radius: 8, fill: datum => fills[datum.data?.type] || token('--dsw-alias-bg-layer-1', 'Canvas'),
-            stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, labelText: datum => ([t('insight.type.' + (datum.data?.type || 'task')), datum.data?.title || datum.data?.id || ''].join(' · ')).slice(0, 42),
-            labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11, labelPlacement: 'center' } },
-          edge: { style: { stroke: token('--dsw-alias-border-l2', 'CanvasText'), lineWidth: 1, endArrow: true,
-            labelText: datum => datum.data?.kind || '', labelFontSize: 9, labelFill: token('--dsw-alias-label-secondary', 'CanvasText') } },
-          layout: { type: 'dagre', rankdir: 'LR', nodesep: 24, ranksep: 48 },
+          edge: {
+            style: {
+              stroke: datum => token(edgeColors[datum.data?.kind] || '--dsw-alias-border-l2', 'CanvasText'),
+              lineWidth: 1.2,
+              endArrow: datum => ['depends_on', 'implements', 'blocks'].includes(datum.data?.kind),
+              lineDash: datum => datum.data?.kind === 'contains' ? [5, 4] : datum.data?.kind === 'supersedes' ? [2, 3] : undefined,
+              labelText: datum => edgeLabels.has(datum.data?.kind) ? datum.data?.kind : '',
+              labelFontSize: 9,
+              labelFill: token('--dsw-alias-label-secondary', 'CanvasText'),
+            },
+          },
+          layout: { type: 'dagre', rankdir: 'TB', nodesep: 34, ranksep: 64, nodeSize: datum => GRAPH_NODE_SIZES[datum.data?.type] || [160, 60] },
           behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
         });
         let alive = true;
         graphRef.current = graph;
-        graph.render().catch(() => { if (alive) setGraphError(true); });
+        graph.on('node:click', event => {
+          const id = event.target?.id;
+          if (!id) return;
+          setSelectedId(id);
+          if ((children.get(id) ?? []).length > 0) {
+            setExpanded(previous => {
+              const next = new Set(previous);
+              if (next.has(id)) next.delete(id); else next.add(id);
+              return next;
+            });
+          }
+        });
+        graph.on('canvas:click', () => setSelectedId(null));
+        graph.render().then(() => { if (alive) setGraphReady(value => value + 1); })
+          .catch(() => { if (alive) setGraphError(true); });
         return () => { alive = false; graphRef.current = null; graph.destroy(); };
       }, [model, showGraph]);
+      React.useEffect(() => {
+        const graph = graphRef.current;
+        if (!graph || !graphReady || !model) return;
+        graph.setData(buildData());
+        graph.layout().then(async () => {
+          await graph.draw();
+          await fitGraph();
+        }).catch(() => {});
+      }, [expanded, model, graphReady, showGraph]);
+      React.useEffect(() => {
+        const graph = graphRef.current;
+        if (!graph || !focusId) return undefined;
+        const timer = setTimeout(() => {
+          centerNode(focusId).catch(() => {});
+          setFocusId(null);
+        }, 0);
+        return () => clearTimeout(timer);
+      }, [focusId, graphReady, expanded, model]);
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
-      if (!model || !model.graph.nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
-      const nodes = model.graph.nodes;
-      const edges = model.graph.edges;
+      if (!model || !nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
       const needle = query.trim().toLowerCase();
       const matches = needle ? nodes.filter(node => `${node.title || ''} ${node.type || ''} ${node.id}`.toLowerCase().includes(needle)).slice(0, 8) : [];
-      const dense = nodes.length > 80 && !showGraph;
-      const reset = () => { setQuery(''); setPicked(null); graphRef.current?.fitView?.(); };
+      const dense = visible.length > 80 && !showGraph;
+      const reveal = node => {
+        const ancestors = ancestorIds(model, node.id);
+        setExpanded(previous => new Set([...previous, ...ancestors]));
+        setSelectedId(node.id);
+        setFocusId(node.id);
+      };
+      const hasChildren = id => (children.get(id) ?? []).length > 0;
+      const expandAll = () => setExpanded(new Set(nodes.filter(node => hasChildren(node.id)).map(node => node.id)));
+      const collapseAll = () => setExpanded(new Set([model.requirementId].filter(Boolean)));
+      const reset = () => {
+        setQuery('');
+        setSelectedId(null);
+        setFocusId(null);
+        setExpanded(defaultExpanded(model));
+        void fitGraph();
+      };
+      const center = id => { setFocusId(null); void centerNode(id); };
+      const openSelected = node => {
+        if (!node || !onNavigate) return;
+        if (node.type === 'requirement') onNavigate('projectOverview', '*');
+        else if (node.type === 'story') onNavigate('stories', node.id);
+        else if (node.type === 'criterion') onNavigate('traceability', '*');
+        else if (node.type === 'stage') onNavigate('stages', node.parentId === model.requirementId ? '' : node.parentId || '');
+        else if (node.type === 'task') {
+          const stage = nodes.find(item => item.id === node.parentId);
+          onNavigate('tasks', stage?.parentId && stage.parentId !== model.requirementId ? stage.parentId : '');
+        }
+      };
       return h('div', null,
         h('div', { className: 'ks-insight-tools' },
           h('input', { type: 'search', placeholder: t('insight.search'), 'aria-label': t('insight.search'), value: query, onChange: event => setQuery(event.target.value) }),
+          h(Button, { small: true, onClick: expandAll }, t('insight.expandAll')),
+          h(Button, { small: true, onClick: collapseAll }, t('insight.collapseAll')),
           h(Button, { small: true, onClick: reset }, t('insight.reset'))),
         h('div', { className: 'ks-insight-legend' },
           ['requirement', 'story', 'stage', 'task', 'criterion'].map(type => h('span', { className: 'ks-insight-legend-item', key: type },
-            h('span', { className: 'ks-insight-dot', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
+            h('span', { className: 'ks-insight-shape', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
           h('span', { className: 'ks-help' }, t('insight.edgeKinds'))),
         matches.length > 0 && h('div', { className: 'ks-insight-table' }, matches.map(node => h('div', { className: 'ks-insight-row', key: node.id },
-          h('button', { type: 'button', className: 'ks-card-title', onClick: () => { setPicked(node.id); graphRef.current?.focusElement?.(node.id); } }, node.title || node.id),
+          h('button', { type: 'button', className: 'ks-card-title', onClick: () => reveal(node) }, node.title || node.id),
           h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
-        picked && h('p', { className: 'ks-help' }, t('insight.picked', { id: picked })),
         dense ? h('div', null,
-          h(Note, { tone: 'info' }, t('insight.dense', { count: nodes.length })),
-          h('div', { className: 'ks-insight-table' }, nodes.slice(0, 120).map(node => h('div', { className: 'ks-insight-row', key: node.id },
-            h('span', null, node.title || node.id), h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
-          h(Button, { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
+          h(Note, { tone: 'info' }, t('insight.dense', { count: visible.length })),
+          h('div', { className: 'ks-insight-table' }, visible.slice(0, 120).map(node => h('div', { className: 'ks-insight-row', key: node.id },
+            h('button', { type: 'button', className: 'ks-card-title', onClick: () => reveal(node) }, node.title || node.id),
+            h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
+          h('Button', { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
           : h(React.Fragment, null,
-            h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length }) }),
+            h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length }) }),
             graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback'))),
-        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: nodes.length, edges: edges.length })),
+        selected && h('div', { className: 'ks-insight-detail' },
+          h('h4', null, selected.title || selected.id),
+          h('div', { className: 'ks-meta' },
+            h(Status, { value: selected.status, kind: ['story', 'stage', 'task', 'requirement'].includes(selected.type) ? selected.type : undefined, t }),
+            h('span', null, t('insight.type.' + (selected.type || 'task'))),
+            selected.version != null && h('span', null, t('version') + ' ' + selected.version),
+            hasChildren(selected.id) && h('span', null, t('insight.children', { count: (children.get(selected.id) ?? []).length }))),
+          h(Values, { t, pairs: [['field.id', selected.id],
+            ['insight.timelineEntity', (nodes.find(node => node.id === selected.parentId)?.title || selected.parentId)]] }),
+          h('div', { className: 'ks-toolbar' },
+            hasChildren(selected.id) && h(Button, { small: true, onClick: () => setExpanded(previous => {
+              const next = new Set(previous);
+              if (next.has(selected.id)) next.delete(selected.id); else next.add(selected.id);
+              return next;
+            }) }, t(expanded.has(selected.id) ? 'insight.collapseChildren' : 'insight.expandChildren')),
+            h(Button, { small: true, onClick: () => center(selected.id) }, t('insight.center')),
+            onNavigate && h(Button, { small: true, onClick: () => openSelected(selected) }, t('insight.openObject')))),
+        h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length })),
         h('details', { className: 'ks-tech' }, h('summary', null, t('insight.graphTable')),
           h('div', { className: 'ks-insight-table' }, edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
             h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
@@ -3416,6 +3773,7 @@ window.__ModuleLoader__.load({
       const page = state.data.summary.events;
       const start = page.offset + 1;
       const end = page.offset + events.length;
+      const groups = timelineGroups(events);
       return h('div', null,
         h('p', { className: 'ks-help' }, t('insight.timelineHelp')),
         h('div', { className: 'ks-toolbar ks-insight-pager' },
@@ -3423,11 +3781,31 @@ window.__ModuleLoader__.load({
           h(Button, { small: true, disabled: page.offset <= 0, onClick: () => onPage(Math.max(0, page.offset - page.limit)) }, t('insight.older')),
           h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.offset + page.limit) }, t('insight.newer')),
           h(Button, { small: true, disabled: page.offset + page.limit >= page.total, onClick: () => onPage(Math.max(0, page.total - page.limit)) }, t('insight.latest'))),
-        h('ol', { className: 'ks-insight-timeline' }, events.map(event => h('li', { key: event.seq },
-          h('div', null, h('strong', null, event.type), h('span', { className: 'ks-help' }, ' · ', event.occurredAt)),
-          h('div', { className: 'ks-help' }, event.actor?.kind || '', event.entityType ? ' · ' + event.entityType : '', event.reason ? ' · ' + event.reason : '')))));
+        h('div', { className: 'ks-timeline' },
+          h('div', { className: 'ks-timeline-scroll' },
+            h('div', { className: 'ks-timeline-track' }, groups.map(group => h('section', { className: 'ks-timeline-day', key: group.day },
+              h('header', { className: 'ks-timeline-day-head' },
+                h('time', { dateTime: group.day }, group.day),
+                h('span', null, t('insight.timelineDay', { count: group.events.length }))),
+              h('div', { className: 'ks-timeline-events' }, group.events.map(event => h('details', {
+                className: 'ks-timeline-event', 'data-family': eventFamily(event), key: event.seq },
+                h('summary', null,
+                  h('span', { className: 'ks-timeline-event-type' }, event.type),
+                  h('span', { className: 'ks-help' }, when(event.occurredAt))),
+                h('div', { className: 'ks-meta' },
+                  h('span', null, own(MESSAGES, 'insight.type.' + event.entityType) ? t('insight.type.' + event.entityType) : (event.entityType || t('notRecorded'))),
+                  event.action && h('span', null, event.action)),
+                h('dl', { className: 'ks-timeline-facts' },
+                  [
+                    ['insight.timelineAction', event.action],
+                    ['insight.timelineEntity', [event.entityType, event.entityId ? shortId(event.entityId) : ''].filter(Boolean).join(' · ')],
+                    ['insight.timelineRevision', event.revision],
+                    ['insight.timelineActor', actorLabel(event.actor, t)],
+                    ['insight.timelineReason', event.reason],
+                  ].filter(([, value]) => value !== null && value !== undefined && value !== '').flatMap(([key, value], index) => [
+                    h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, text(value)),
+                  ])))))))))));
     }
-
 
     function DesignView({ ctx, sessionId, req, scope, open, disabled, t }) {
       const artifacts = arr(req.artifacts).filter(artifact => ['design', 'design-render'].includes(artifact.kind)
@@ -3561,14 +3939,11 @@ window.__ModuleLoader__.load({
       const [focus, setFocus] = React.useState('*');
       const [settingsOpen, setSettingsOpen] = React.useState(false);
       const [query, setQuery] = React.useState('');
-      const [statusFilter, setStatusFilter] = React.useState('*');
       const [importWarnings, setImportWarnings] = React.useState([]);
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
       const [editor, setEditor] = React.useState(null);
       const [quickstart, setQuickstart] = React.useState(false);
       const [insight, setInsight] = React.useState({ status: 'idle', data: null, error: null });
-      const [flow, setFlow] = React.useState({ status: 'idle', data: null, error: null });
-      const flowSequence = React.useRef(0);
       const [insightOffset, setInsightOffset] = React.useState(0);
       const [insightKey, setInsightKey] = React.useState(0);
       const insightSequence = React.useRef(0);
@@ -3676,16 +4051,6 @@ window.__ModuleLoader__.load({
           setInsightOffset(Math.max(0, page.total - page.limit));
         }
       }, [tab, insight]);
-      React.useEffect(() => {
-        if (!req || tab !== 'flow') return undefined;
-        const sequence = ++flowSequence.current;
-        const ac = new AbortController();
-        setFlow({ status: 'loading', data: null, error: null });
-        rpc(ctx, sessionId, { type: 'query', view: 'flow', requirementId: req.id }, ac.signal)
-          .then(envelope => { if (sequence === flowSequence.current && !ac.signal.aborted) setFlow({ status: 'ready', data: assertOK(envelope), error: null }); })
-          .catch(error => { if (sequence === flowSequence.current && !ac.signal.aborted) setFlow({ status: 'error', data: null, error }); });
-        return () => ac.abort();
-      }, [ctx, sessionId, req?.id, req?.revision, tab]);
       const onSubmit = async (spec, payload, revision) => {
         const result = await data.mutate(spec.action, payload, revision);
         if (result.ok) {
@@ -3714,14 +4079,27 @@ window.__ModuleLoader__.load({
         reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, onNavigate, t }),
         integration: () => h(IntegrationView, { req, scope, open, disabled, onNavigate, t }),
         history: () => h(HistoryView, { ctx, sessionId, req, t }),
-        dependencies: () => h(InsightDependencies, { state: insight, t }),
+        dependencies: () => h(InsightDependencies, { state: insight, req, onNavigate, t }),
         traceability: () => h(InsightTraceability, { state: insight, t }),
         timeline: () => h(InsightTimeline, { state: insight, t, onPage: setInsightOffset }),
         design: () => h(DesignView, { ctx, sessionId, req, scope, open, disabled, t }),
-        flow: () => h(FlowView, { state: flow, t }),
       };
-      const listed = data.overview.requirements.filter(row => (statusFilter === '*' || row.status === statusFilter)
-        && (!query.trim() || [row.title, row.goal].some(value => text(value).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))));
+      const listed = data.overview.requirements.filter(row =>
+        !query.trim() || [row.title, row.goal].some(value => text(value).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+      const catalogFilters = data.listFilters;
+      const workspaceValue = catalogFilters.scope === 'all' ? 'all' : catalogFilters.workspaceRoot || 'current';
+      const currentWorkspace = data.project?.workspaceRoot || data.projectRoot;
+      const workspaceLabel = path => path?.split(/[\\\\/]/).filter(Boolean).at(-1) || path;
+      const workspaceOptions = data.workspaceChoices.filter(item => item.path !== currentWorkspace
+        && (catalogFilters.workspaceRoot === null || item.path !== catalogFilters.workspaceRoot));
+      const changeWorkspace = value => {
+        if (value === 'all') data.setListFilters({ ...catalogFilters, scope: 'all', workspaceRoot: null });
+        else if (value === 'current') data.setListFilters({ ...catalogFilters, scope: 'workspace', workspaceRoot: null });
+        else data.setListFilters({ ...catalogFilters, scope: 'workspace', workspaceRoot: value });
+      };
+      const changeArchive = value => data.setListFilters({ ...catalogFilters, archive: value });
+      const changeStatus = value => data.setListFilters({ ...catalogFilters, status: value === '*' ? null : value });
+      const clearListFilters = () => { setQuery(''); data.setListFilters({ scope: 'workspace', workspaceRoot: null, archive: 'exclude', status: null }); };
       const locked = data.writeBusy || !!data.pending || !!editor;
       const retainImportWarning = warning => setImportWarnings(previous => previous.some(item => item.code === warning.code && item.stagePath === warning.stagePath)
         ? previous : [...previous, { ...warning }]);
@@ -3730,9 +4108,9 @@ window.__ModuleLoader__.load({
         ['work', 'tab.work', ['tasks', 'stages']],
         ['delivery', 'tab.delivery', ['stories', 'evidence', 'design']],
         ['records', 'tab.records', ['reports', 'integration', 'history']],
-        ['insight', 'tab.insight', ['dependencies', 'traceability', 'timeline', 'flow']],
+        ['insight', 'tab.insight', ['dependencies', 'traceability', 'timeline']],
       ];
-      const SUB_LABELS = { tasks: 'sub.tasks', stages: 'sub.stages', stories: 'sub.stories', evidence: 'sub.evidence', design: 'sub.design', reports: 'sub.reports', integration: 'sub.integration', history: 'sub.history', dependencies: 'sub.dependencies', traceability: 'sub.traceability', timeline: 'sub.timeline', flow: 'sub.flow' };
+      const SUB_LABELS = { tasks: 'sub.tasks', stages: 'sub.stages', stories: 'sub.stories', evidence: 'sub.evidence', design: 'sub.design', reports: 'sub.reports', integration: 'sub.integration', history: 'sub.history', dependencies: 'sub.dependencies', traceability: 'sub.traceability', timeline: 'sub.timeline' };
       const groupOf = name => GROUPS.find(group => group[2].includes(name)) || GROUPS[0];
       const currentGroup = groupOf(tab);
       const switchGroup = group => {
@@ -3766,6 +4144,8 @@ window.__ModuleLoader__.load({
               h('div', null,
                 h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
                 h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
+                ['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && h(Button, { small: true, ghost: true, disabled,
+                  onClick: () => open('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) }, t('archive.project')),
                 h(ActionButton, { action: 'deliver_requirement', open, disabled, t }))))),
         importWarnings.map((warning, index) => h(Note, { key: warning.code + ':' + (warning.stagePath || index), tone: 'warning', role: 'alert' },
           h('p', null, h('strong', null, t('import.cleanupWarning'))),
@@ -3792,17 +4172,39 @@ window.__ModuleLoader__.load({
             !data.selectedId && h(React.Fragment, null,
               h('div', { className: 'ks-searchrow' },
                 h('input', { type: 'search', placeholder: t('searchProjects'), 'aria-label': t('searchProjects'), value: query, onChange: event => setQuery(event.target.value) }),
-                h('select', { 'aria-label': t('filterStatus'), value: statusFilter, onChange: event => setStatusFilter(event.target.value) }, h('option', { value: '*' }, t('allStatuses')), ['active', 'paused', 'delivered', 'cancelled'].map(value => h('option', { key: value, value }, t('requirementStatus.' + value)))),
+                h('select', { 'aria-label': t('catalog.workspace'), value: workspaceValue, onChange: event => changeWorkspace(event.target.value) },
+                  h('option', { value: 'current' }, t('catalog.currentWorkspace') + (currentWorkspace ? ' · ' + workspaceLabel(currentWorkspace) : '')),
+                  h('option', { value: 'all' }, t('catalog.allWorkspaces')),
+                  workspaceOptions.map(item => h('option', { key: item.path, value: item.path }, item.title || workspaceLabel(item.path))),
+                  catalogFilters.workspaceRoot && !workspaceOptions.some(item => item.path === catalogFilters.workspaceRoot)
+                    && h('option', { value: catalogFilters.workspaceRoot }, workspaceLabel(catalogFilters.workspaceRoot))),
+                h('select', { 'aria-label': t('catalog.archiveFilter'), value: catalogFilters.archive, onChange: event => changeArchive(event.target.value) },
+                  h('option', { value: 'exclude' }, t('catalog.archiveExclude')),
+                  h('option', { value: 'only' }, t('catalog.archiveOnly')),
+                  h('option', { value: 'include' }, t('catalog.archiveInclude'))),
+                h('select', { 'aria-label': t('filterStatus'), value: catalogFilters.status || '*', onChange: event => changeStatus(event.target.value) },
+                  h('option', { value: '*' }, t('allStatuses')), ['active', 'paused', 'delivered', 'cancelled'].map(value => h('option', { key: value, value }, t('requirementStatus.' + value)))),
                 h('span', { className: 'ks-spacer' }),
                 data.overview.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: listed.length, total: data.overview.total }))),
               data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h('div', { className: 'ks-skeleton', key }, t('loading')))),
-              data.overview.loaded && !data.overview.requirements.length ? h('section', { className: 'ks-welcome' }, h('h2', null, t('emptyProject')), h('p', null, t('emptyProjectHelp')),
-                h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement')))
+              data.overview.loaded && !data.overview.requirements.length
+                ? (data.overview.allTotal > 0
+                  ? h('section', { className: 'ks-welcome' }, h('h2', null, t('noMatch')),
+                    h('p', null, t('catalog.noMatchScope')),
+                    h('div', { className: 'ks-toolbar' },
+                      catalogFilters.archive === 'exclude' && h(Button, { onClick: () => changeArchive('include') }, t('catalog.archiveInclude')),
+                      catalogFilters.scope !== 'all' && h(Button, { onClick: () => changeWorkspace('all') }, t('catalog.viewAllWorkspaces')),
+                      catalogFilters.archive !== 'exclude' && catalogFilters.scope === 'all'
+                        && h(Button, { onClick: clearListFilters }, t('clearFilters'))))
+                  : h('section', { className: 'ks-welcome' }, h('h2', null, t('emptyProject')), h('p', null, t('emptyProjectHelp')),
+                    h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement'))))
                 : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {
                   const summary = projectCounts(row), rowProgress = taskProgress(row);
                   const need = summary ? summary.waitingConfirmations + summary.submittedTasks : 0;
-                  return h('article', { className: 'ks-project-card', key: row.id },
-                    h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)), h(Status, { value: row.status, kind: 'requirement', t })),
+                  return h('article', { className: 'ks-project-card' + (row.archivedAt ? ' ks-archived' : ''), key: row.id },
+                    h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)),
+                      row.archivedAt && h('span', { className: 'ks-badge info' }, t('catalog.archived')),
+                      h(Status, { value: row.status, kind: 'requirement', t })),
                     summary ? h('div', { className: 'ks-project-status' },
                       h('span', { className: 'ks-grow' }, need > 0 ? h('span', { className: 'ks-warnline' }, t('needsYouCount', { count: need })) : h('span', { className: 'ks-help' }, t('nothingNeedsYou'))),
                       h('span', { className: 'ks-help' }, t('acceptedCount', rowProgress))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),
@@ -3811,10 +4213,14 @@ window.__ModuleLoader__.load({
                       h('span', null, t('storyCount', { count: summary.stories })),
                       summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : null,
                     h('div', { className: 'ks-card-foot' },
-                      h('span', { className: 'ks-help' }, row.project?.workspaceRoot?.split(/[\\\\/]/).filter(Boolean).at(-1) || ''),
+                      h('span', { className: 'ks-help' }, [
+                        row.project?.workspaceRoot?.split(/[\\\\/]/).filter(Boolean).at(-1) || '',
+                        row.archivedAt ? t('catalog.archivedAt', { date: when(row.archivedAt) }) : '',
+                        row.purgedAt ? t('catalog.purged') : row.expiresAt ? t('catalog.expiresAt', { date: when(row.expiresAt) }) : '',
+                      ].filter(Boolean).join(' · ')),
                       h(Button, { small: true, disabled: locked, onClick: () => choose(row.id) }, t('openProject'))),
-                    h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['projectId', row.id], ['workspaceRoot', row.project?.workspaceRoot], ['dataPath', row.project?.dataPath], ['revision', row.revision]] })));
-                })) : data.overview.loaded && h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: () => { setQuery(''); setStatusFilter('*'); } }, t('clearFilters'))),
+                    h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['projectId', row.id], ['workspaceRoot', row.project?.workspaceRoot], ['dataPath', row.project?.dataPath], ['revision', row.revision], ['archive.archivedAt', row.archivedAt], ['archive.reasonLabel', row.archiveReason], ['archive.purgedAt', row.purgedAt]] })));
+                })) : data.overview.loaded && h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: clearListFilters }, t('clearFilters'))),
               h('div', { className: 'ks-toolbar', style: { marginTop: 10 } }, data.overview.hasMore && h(Button, { small: true, disabled: data.listBusy || !Number.isFinite(data.overview.nextOffset), onClick: data.loadMore }, t('loadMore'))),
               h('div', { style: { marginTop: 14 } }, h(LegacyImport, { ctx, sessionId, disabled: locked || data.projectCapabilities?.canMutate !== true, onImported: data.refresh, onWarning: retainImportWarning, t }))),
             data.selectedId && data.detailBusy && h('p', { className: 'ks-help', role: 'status', style: { padding: '6px 0' } }, t(req ? 'updating' : 'loading')),
@@ -3831,7 +4237,10 @@ window.__ModuleLoader__.load({
                 storyChoices.length > 0 && h('label', { className: 'ks-scope' }, t('scopeShort'),
                   h('select', { value: scope, onChange: event => setScope(event.target.value) }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),
                     storyChoices.map(item => h('option', { value: item.value, key: item.value }, item.label))))),
-              readOnly && h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t }),
+              readOnly && (req.archive?.archivedAt
+                ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: data.writeBusy || !!editor,
+                  onUnarchive: () => open('set_archived', { archived: false, reason: '' }, { locked: ['archived'] }), t })
+                : h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t })),
               h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label') }, GROUPS.map(group => {
                 const activeGroup = currentGroup[0] === group[0];
                 return h('button', { key: group[0], id: instanceId + '-tab-' + group[0], type: 'button', role: 'tab', 'data-tab': group[0], className: 'ks-tab',

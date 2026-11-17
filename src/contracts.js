@@ -111,6 +111,7 @@ define('deliver_requirement', 'Deliver the configured result, not an implicit re
   summary: text, artifactIds: ids, verificationIds: ids,
 }, ['summary', 'artifactIds', 'verificationIds']);
 define('set_paused', 'Pause/resume planning without releasing active execution responsibility.', { paused: boolean, reason: text }, ['paused', 'reason']);
+define('set_archived', 'Archive a delivered or cancelled project so the default catalog hides it; unarchive restores visibility. Archiving never deletes facts.', { archived: boolean, reason: text }, ['archived', 'reason']);
 define('cancel_task', 'Cancel a non-running task; an unknown execution must first be reconciled.', { taskId: id, reason: text }, ['taskId', 'reason']);
 define('transfer_leader', 'User-only transfer of the effective leader; old execution facts remain recordable.', { newSessionId: id, reason: text }, ['newSessionId', 'reason']);
 
@@ -134,6 +135,7 @@ define('_record_integration', 'Trusted matched target and ancestry result with c
   integrationId: id, targetCommit: text, targetTree: text, verificationIds: ids, verifiedAt: text,
 }, ['integrationId', 'targetCommit', 'targetTree', 'verificationIds', 'verifiedAt']);
 define('_stale_integration', 'Keep integration evidence but invalidate its applicability.', { integrationId: id, reason: text }, ['integrationId', 'reason']);
+define('_purge_archive', 'Trusted archive cleanup marker after outputs were removed; records and events stay intact.', { reason: text }, ['reason']);
 
 export const USER_ACTIONS = Object.freeze(['checkpoint_decide', 'transfer_leader']);
 export const INTERNAL_ACTIONS = Object.freeze(Object.keys(definitions).filter(a => a.startsWith('_')));
@@ -234,12 +236,19 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
     requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
+    workspaceRoot: text, scope: enumeration('workspace', 'all'), archive: enumeration('exclude', 'include', 'only'),
+    status: enumeration('active', 'paused', 'delivered', 'cancelled'),
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 },
     parts: { type: 'array', items: enumeration('summary', 'status', 'graph', 'coverage', 'timeline'), minItems: 1, uniqueItems: true } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
+  if (request.view === 'workspaces') ensure(!request.requirementId, 'INVALID_INPUT', 'Workspace discovery does not take a requirementId.');
+  if (request.view !== 'overview') for (const key of ['workspaceRoot', 'scope', 'archive', 'status']) {
+    ensure(request[key] === undefined, 'INVALID_INPUT', 'Workspace and archive filters only apply to the overview.', { field: key });
+  }
+  if (request.scope === 'all' && request.workspaceRoot !== undefined) ensure(false, 'INVALID_INPUT', 'scope=all cannot be combined with workspaceRoot.');
   return request;
 }

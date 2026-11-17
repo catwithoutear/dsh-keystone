@@ -76,6 +76,52 @@ test('stop eligibility includes unknown and cancelling responsibility and exclud
 // Exercise the actual production projection without loading React or emulating the GUI.
 const boardSource = source.slice(source.indexOf('    /* KEYSTONE_BOARD_HELPERS_START */'), source.indexOf('    /* KEYSTONE_BOARD_HELPERS_END */'));
 const { taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext } = runInNewContext(`${basic}\n${eligibility}\n${helpers}\n${boardSource}\n({taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext})`);
+const insightSource = source.slice(source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_END */'));
+const { graphChildren, defaultExpanded, visibleGraphNodes, visibleGraphEdges, ancestorIds, timelineGroups, eventFamily } = runInNewContext(`${basic}\n${insightSource}\n({graphChildren, defaultExpanded, visibleGraphNodes, visibleGraphEdges, ancestorIds, timelineGroups, eventFamily})`);
+const graphModel = {
+  requirementId: 'r',
+  graph: {
+    nodes: [
+      { id: 'r', type: 'requirement', parentId: null },
+      { id: 's', type: 'story', parentId: 'r' },
+      { id: 'st', type: 'stage', parentId: 's' },
+      { id: 't', type: 'task', parentId: 'st' },
+      { id: 'c', type: 'criterion', parentId: 's' },
+    ],
+    edges: [
+      { id: 'e1', from: 'r', to: 's' }, { id: 'e2', from: 's', to: 'st' },
+      { id: 'e3', from: 'st', to: 't' }, { id: 'e4', from: 's', to: 'c' },
+    ],
+  },
+};
+
+test('dependency graph defaults expand requirement and Story, then reveal ancestors on search', () => {
+  const expanded = defaultExpanded(graphModel);
+  assert.deepEqual([...expanded].sort(), ['r', 's']);
+  const visible = Array.from(visibleGraphNodes(graphModel, expanded), node => node.id);
+  assert.deepEqual(visible, ['r', 's', 'st', 'c']);
+  const ids = new Set(visible);
+  assert.deepEqual(Array.from(visibleGraphEdges(graphModel, ids), edge => edge.id), ['e1', 'e2', 'e4']);
+  assert.deepEqual(Array.from(ancestorIds(graphModel, 't')), ['st', 's', 'r']);
+  const all = new Set(graphModel.graph.nodes.map(node => node.id));
+  assert.equal(visibleGraphNodes(graphModel, all).length, 5);
+  assert.equal(visibleGraphEdges(graphModel, all).length, 4);
+});
+
+test('timeline groups events by day and keeps chronological order inside a day', () => {
+  const events = [
+    { seq: 3, occurredAt: '2026-11-10T09:00:00.000Z', type: 'task.updated' },
+    { seq: 1, occurredAt: '2026-11-09T08:00:00.000Z', type: 'requirement.created' },
+    { seq: 2, occurredAt: '2026-11-10T08:00:00.000Z', type: 'story.added' },
+    { seq: 4, occurredAt: '', type: 'legacy.history' },
+  ];
+  const groups = timelineGroups(events);
+  assert.deepEqual(Array.from(groups, group => group.day), ['2026-11-09', '2026-11-10', 'unknown']);
+  assert.deepEqual(Array.from(groups[1].events, event => event.seq), [2, 3]);
+  assert.equal(eventFamily(events[0]), 'task');
+  assert.equal(eventFamily({ type: '' }), 'other');
+});
+
 const boardTask = (changes = {}) => ({ id: 'task', version: 2, status: 'planned', attemptIds: ['attempt'], ...changes });
 const boardAttempt = (changes = {}) => ({ id: 'attempt', taskId: 'task', status: 'completed', inputVersion: { taskVersion: 2 }, ...changes });
 

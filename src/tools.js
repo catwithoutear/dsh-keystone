@@ -3,12 +3,16 @@ import { PUBLIC_ACTIONS } from './contracts.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'flow', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取 HOME 工程摘要与计数；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），flow 返回按天剩余工作/活动轨道，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
     fromType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
     toType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
+    workspaceRoot: { type: 'string', description: 'view=overview 时按绝对工作区路径筛选；省略则使用调用会话的当前工作区。' },
+    scope: { type: 'string', enum: ['workspace', 'all'], description: 'view=overview 的范围；默认 workspace，all 表示不按工作区筛选。' },
+    archive: { type: 'string', enum: ['exclude', 'include', 'only'], description: 'view=overview 的归档筛选；默认 exclude，only 只看已归档。' },
+    status: { type: 'string', enum: ['active', 'paused', 'delivered', 'cancelled'], description: 'view=overview 的工程状态筛选。' },
     action: { type: 'string', description: 'view=contract 时指定需要了解的业务动作。' },
     offset: { type: 'integer', minimum: 0, description: '续页偏移，从上次 nextOffset 继续。' },
     limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
@@ -58,7 +62,7 @@ export const RUN_PARAMETERS = {
 function toolRequest(type, args) {
   const request = { ...args, type };
   if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
-  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType']
+  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'scope', 'archive', 'status']
     : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId'] : type === 'run' && args.action === 'wait' ? ['requestId'] : [];
   for (const key of optionalIds) if (request[key] === '') delete request[key];
   if (type === 'mutate' && args.action === 'create_requirement' && request.expectedRevision === 1) delete request.expectedRevision;
@@ -87,17 +91,6 @@ function clipBytes(text, maxBytes) {
 }
 
 function modelText(value) {
-  if (value.ok && Array.isArray(value.result?.daily) && Array.isArray(value.result?.gantt)) {
-    const model = value.result;
-    const short = (text, max = 256) => text == null ? null : String(text).slice(0, max);
-    const daily = model.daily.slice(-30).map(day => ({ day: day.day, tasks: day.tasks, stories: day.stories,
-      remainingTasks: day.remainingTasks, remainingStories: day.remainingStories }));
-    const gantt = model.gantt.slice(-80).map(track => ({ id: track.id, type: track.type, title: short(track.title),
-      status: track.status, start: track.start, end: track.end, days: track.days }));
-    return JSON.stringify({ ...value, result: { ...model, daily, gantt,
-      dailyTruncated: daily.length < model.daily.length, ganttTruncated: gantt.length < model.gantt.length },
-      bounded: true, note: 'Flow returns the last 30 days and last 80 tracks; use insight/events for detail.' }, null, 2);
-  }
   if (value.ok && value.result?.schemaVersion === 1 && value.result?.requirementId) {
     const model = value.result;
     let limits = { nodes: 120, edges: 240, coverage: 120, coveredBy: 20, scale: 1 };
@@ -139,6 +132,7 @@ function modelText(value) {
       }
       if (model.timeline !== undefined) {
         result.timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+          action: event.action ?? null,
           revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt, actor: event.actor,
           entityType: event.entityType, entityId: event.entityId, reason: clip(event.reason) }));
       }
@@ -202,7 +196,7 @@ function modelText(value) {
     const text = JSON.stringify(value, null, 2);
     if (!value.result?.requirements || Buffer.byteLength(text) <= 128 * 1024) return text;
     return JSON.stringify({ ...value, storage: { mode: value.storage?.mode, pathsOmitted: true },
-      bounded: true, note: '总览保留本页全部工程 ID、状态和计数；长摘要及路径已省略，用 requirement 查询对应工程详情。',
+      bounded: true, note: '总览默认只返回调用会话当前工作区且排除归档工程；用 scope=all、workspaceRoot、archive 或 status 调整范围。长摘要及路径已省略，用 requirement 查询对应工程详情。',
       result: { ...value.result, requirements: value.result.requirements.map(item => ({ id: item.id,
         title: String(item.title ?? '').slice(0, 128), status: item.status, revision: item.revision,
         counts: item.counts, project: { id: item.project?.id, mode: item.project?.mode, pathsOmitted: true } })) },
@@ -269,4 +263,4 @@ export function registerTools(ctx, service) {
   }));
 }
 
-export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Flow is a read-only event-derived projection (view=flow) for remaining work and tracks. Semantic relations are first-class: use add_relation for implements coverage from a Story/Task to a requirement criterion, references/contract_with/blocks/supersedes; use add_dependency only for structural depends_on. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality. Quickstart may pass initialStories to create_requirement only after the draft is confirmed; do not create Tasks or user acceptance during analysis.`;
+export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; overview defaults to the calling workspace and excludes archived projects, so pass scope=all, workspaceRoot, archive or status only when the wider scope is intended. Use view=workspaces to discover workspace candidates. Importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Semantic relations are first-class: use add_relation for implements coverage from a Story/Task to a requirement criterion, references/contract_with/blocks/supersedes; use add_dependency only for structural depends_on. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality. Quickstart may pass initialStories to create_requirement only after the draft is confirmed; do not create Tasks or user acceptance during analysis.`;

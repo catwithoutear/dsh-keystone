@@ -4,13 +4,13 @@ import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
 import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
 import { buildInsight } from './insight.js';
-import { buildFlow } from './analytics.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
 const id = type => `${type}-${randomUUID()}`;
 const now = () => new Date().toISOString();
 const activeAttempt = a => ['dispatching', 'running', 'cancelling', 'unknown'].includes(a.status);
+const archived = r => Boolean(r?.archive?.archivedAt);
 const terminalStage = s => ['completed', 'skipped'].includes(s.status);
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts', artifact: 'artifacts',
   verification: 'verifications', report: 'reports', checkpoint: 'checkpoints', issue: 'issues', decision: 'decisions',
@@ -430,10 +430,7 @@ export class KeystoneEngine {
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
-    else if (view === 'flow') {
-      const requirement = this.store.get(requirementId);
-      result = buildFlow({ requirement, events: this.store.events(requirementId, { offset: 0, limit: 100000 }) });
-    } else if (view === 'insight') {
+    else if (view === 'insight') {
       const requirement = this.store.get(requirementId);
       const events = this.store.events(requirementId, { offset, limit });
       const model = buildInsight({ requirement, events, trace: this.trace(requirement, { offset: 0, limit: 100000 }),
@@ -545,10 +542,11 @@ export class KeystoneEngine {
       if (['_attempt_status', '_settle_attempt'].includes(action)) {
         const attempt = entity(r, 'attempt', data.attemptId);
         ensure(attempt.parentSessionId === actor.sessionId, 'FORBIDDEN', 'Runtime identity does not own this attempt.');
-      } else ensure(r?.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can initiate this host operation.');
+      } else if (action !== '_purge_archive') ensure(r?.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can initiate this host operation.');
       return;
     }
     ensure(actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
+    if (archived(r) && action === 'set_archived' && data.archived === false && actor.kind === 'user') return;
     if (USER_ACTIONS.includes(action)) {
       ensure(actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
       return; // The host verifies this real user's canonical project, including explicit recovery takeover.
@@ -605,8 +603,10 @@ export class KeystoneEngine {
     validateExecute(request);
     return this.store.transact(request, actor, r => this.authorize(request, actor, r), r => {
       if (r) {
-        ensure(r.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
-        if (r.status === 'delivered') ensure(['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader'].includes(request.action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
+        const maintenance = ['set_archived', '_purge_archive', 'transfer_leader'];
+        if (archived(r)) ensure(maintenance.includes(request.action), 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
+        ensure(r.status !== 'cancelled' || maintenance.includes(request.action), 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
+        if (r.status === 'delivered') ensure(['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(request.action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
       }
       if (hostActions.includes(request.action)) {
         ensure(hostFacts, 'HOST_OPERATION_REQUIRED', 'This action requires trusted host/Git facts.', { action: request.action });
@@ -651,6 +651,7 @@ export class KeystoneEngine {
       createdAt: now(), updatedAt: now(), changes: [] };
     for (const key of Object.values(collections)) r[key] = [];
     r.relations = [];
+    r.archive = { archivedAt: null, archivedBy: null, reason: null, purgedAt: null };
     syncOwner(r, 'requirement', r, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
     delete r.acceptanceIds; delete r.qualityCheckIds;
     createStages(r, null);
@@ -1444,6 +1445,23 @@ export class KeystoneEngine {
   set_paused(r, data) {
     ensure(['active', 'paused'].includes(r.status), 'STAGE_BLOCKED', 'Only an active requirement can be paused/resumed.');
     r.status = data.paused ? 'paused' : 'active'; r.pauseReason = data.paused ? data.reason : null;
+    return outcome(r);
+  }
+
+  set_archived(r, data, actor) {
+    ensure(['delivered', 'cancelled'].includes(r.status), 'STAGE_BLOCKED', 'Only delivered or cancelled projects can be archived.', { status: r.status });
+    const active = r.attempts.filter(activeAttempt);
+    ensure(active.length === 0, 'WORKSPACE_BUSY', 'An execution still owns this project; reconcile it before archiving.', { attemptIds: active.map(attempt => attempt.id) });
+    ensure(archived(r) !== data.archived, 'INVALID_INPUT', data.archived ? 'Project is already archived.' : 'Project is not archived.');
+    if (data.archived) r.archive = { archivedAt: now(), archivedBy: actor.sessionId, reason: data.reason, purgedAt: null };
+    else r.archive = { ...(r.archive ?? {}), archivedAt: null, archivedBy: null, reason: null };
+    return outcome(r);
+  }
+
+  _purge_archive(r, data) {
+    ensure(archived(r), 'INVALID_INPUT', 'Only archived projects can be cleaned.');
+    ensure(!r.archive.purgedAt, 'INVALID_INPUT', 'Archived outputs are already cleaned.');
+    r.archive.purgedAt = now();
     return outcome(r);
   }
 

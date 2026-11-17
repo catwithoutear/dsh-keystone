@@ -5,6 +5,25 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.8.0] - 2026-11-16
+
+### Added
+
+- Project archive: `set_archived` hides delivered/cancelled projects from the default catalog, keeps every fact and event, and supports unarchiving. The default catalog and `keystone_query view=overview` now scope to the calling workspace and exclude archived projects.
+- Archive retention settings (`archive.cleanup`, `archive.retentionDays`): expired archived projects are soft-cleaned by removing the `projects/<id>/outputs` directory; the aggregate, events, history and receipts remain queryable and `archive.purgedAt` records the cleanup.
+- Workspace-scoped overview filters: `scope=workspace|all`, explicit `workspaceRoot`, `archive=exclude|include|only`, and `status`; `view=workspaces` lists current, registry, recent-session and project-binding workspaces.
+- Insight timeline is now a day-by-day horizontal axis with event detail disclosure; dependency graph nodes use type-specific shapes and theme colors, support click-to-expand, a details panel, center/zoom, expand-all/collapse-all, ancestor reveal from search, child-count badges and reduced-motion-aware animations.
+- Catalog filters for workspace, archive state and status; project cards show archive state, retention date and cleanup state; settings include archive cleanup controls.
+
+### Removed
+
+- The Insight Flow subview, `view=flow`, `src/analytics.js` and its derived burndown/Gantt projection. Events remain available through the timeline and `view=events`.
+
+### Changed
+
+- Archived projects are read-only; only unarchive (and the internal cleanup marker) is accepted until the project is restored.
+- `service.workspaces` also includes paths from stored project bindings and marks the current workspace.
+
 ## [0.7.4] - 2026-11-12
 
 ### Changed

@@ -4,7 +4,7 @@
 
 `dsh-keystone`（显示名「拱心石」）是 DeepSeek Harness 的工程协作与交付插件：把需求的规划、实施、验收、集成与交付登记为持久事实，界面上看「现在怎样、要做什么、交出了什么、留下了什么记录」。
 
-- 当前版本 **0.6.5**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
+- 当前版本 **0.8.0**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
 - 支持 DSH `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 构建 `0.2.2-rc.1-4e7f363`），Node `>=22.13.0`（使用 `node:sqlite`）。
 - 不修改 DSH 源码：Host 只用公开服务与 Cordis 接缝，Client 只用分配的 Slot。
 
@@ -33,7 +33,6 @@ CHANGELOG.md          版本记录
 | `index.js` | `inject = ['commands','tools','agents','workingDirectory','subagents','sessionQuery']`；注册 `keystone` 命令、四个工具与 system prompt 片段（order 76）。 |
 | `src/service.js` | `KeystoneService`：会话→工程入口解析、actor 与权限、写入编排、revision 等待、`command`。 |
 | `src/engine.js` | 业务事务内核：阶段/任务/验收/交付状态机与准入规则，同步 mutate。 |
-| `src/analytics.js` | 只读 Flow 投影（按天剩余工作/状态与活动轨道）。 |
 | `src/insight.js` | 只读 insight view model（summary/status/graph/coverage/timeline）。 |
 | `src/relations.js` | 语义关系、依赖迁移、覆盖关系与关系查询支持。 |
 | `src/criteria.js` | 验收项身份、文本投影同步、schema 3 迁移回填与 StageRun 元数据。 |
@@ -43,7 +42,7 @@ CHANGELOG.md          版本记录
 | `src/git.js` | 工作区识别、绑定、集成入队与真实祖先核对。 |
 | `src/contracts.js` | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS`。 |
 | `src/tools.js` | `keystone_query`/`keystone_mutate`/`keystone_run`/`keystone_storage` 与 `KEYSTONE_PROMPT`。 |
-| `src/config.js` | HOME 根解析与 Schemastery `Config`（含外观字段）。 |
+| `src/config.js` | HOME 根解析与 Schemastery `Config`（外观与归档清理策略）。 |
 | `src/templates.js` | 内置流程模板与规范化。 |
 | `src/errors.js` | `KeystoneError`（确定性拒绝）与 `ensure`。 |
 
@@ -69,10 +68,9 @@ CHANGELOG.md          版本记录
 - `query view=events` 分页读取事件；工具投影只返回摘要，不把 before/after 实体带进上下文。
 - 事件类型由 `src/events.js` 映射；A1 按命令映射；A3 已为 relation 增加 added/removed 事件，criterion 仍按命令映射。
 
-### 设计与流动分析
+### 设计与交付分析
 
 - 设计成果用 `design`/`design-render` artifact 表达：源文件带 `designFormat`/`designSource`，渲染成品带 `designRenderOf`；`review_design` 只追加评审，C4/UML/BPMN/Mermaid 作为格式登记，不在客户端实时渲染。
-- `query view=flow` 从事件推导按天状态、剩余 Story/Task 和活动轨道；它是只读近似投影，不替代历史事件。
 - ACL 当前不做：产品没有保密性需求，也没有多个真实用户同时编辑；继续使用 leader/子会话/用户命令边界。外部事实连接器暂缓：先做手工证据基线，未触发前不写 schema/连接器代码。
 
 ### Insight 是只读投影
@@ -81,6 +79,13 @@ CHANGELOG.md          版本记录
 - `graph` 节点来自 requirement/story/stage/task/criterion；边来自 active relations 加派生的 `contains`。
 - `coverage` 来自 `trace`，`timeline` 来自 `events` 的当前页；`limit/offset` 只控制时间线页。
 - 工具输出会截断 graph/coverage，timeline 保持当前页并逐字段裁剪，并指向 requirement/relations/trace/events 详情查询。
+
+### 归档与工作区范围
+
+- requirement 聚合带可选 `archive` 元数据（`archivedAt`/`archivedBy`/`reason`/`purgedAt`），不新增 SQL schema。
+- `set_archived` 只接受 delivered/cancelled 且无活动执行；归档工程只读，取消归档恢复可见（真实用户命令可恢复，`cancelled` 仅来自旧导入/历史数据）。`_purge_archive` 只写 `purgedAt`，事件保持 append-only。
+- 到期清理只删除 `projects/<id>/outputs`，不动聚合、事件、历史或回执；策略来自 `archive.cleanup`/`archive.retentionDays` volatile 配置。
+- `view=overview` 默认按调用会话工作区过滤并排除归档；`scope`/`workspaceRoot`/`archive`/`status` 控制范围，`view=workspaces` 提供候选。工具与 UI 使用同一过滤语义。
 
 ### 语义关系是一等事实
 
@@ -156,8 +161,8 @@ desktop `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1`（Web UI `0.2.2-rc.1-4e7f3
 
 ### 验证与证据纪律
 
-- `node scripts/check.mjs`：18 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
-- `node --test test/*.js`：当前 285 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
+- `node scripts/check.mjs`：17 个入口/模块语法与合同、双语键、颜色、icon 安全、manifest。
+- `node --test test/*.js`：当前 300 项通过；测试使用真实 SQLite、文件系统与临时 Git，原生模型边界为受控替身（`README.md:80`）——不能当作真实模型端到端证据。
 - 静态检查不能替代渲染（`scripts/check.mjs:67` 自己声明）；Docker 实际渲染与截图是另一层证据。
 - 结论写 `docs/verification.md`，按"源码/测试事实、隔离运行、Docker 渲染、独立复审、未覆盖"分级（`docs/verification.md:5`）；不要把未验证的视觉或浏览器结论写成已验证。
 
@@ -174,7 +179,7 @@ npm pack --dry-run --ignore-scripts    # 核对发行成员（以实际输出为
 
 ## 测试
 
-`test/*.test.js` 覆盖：`core`（状态机与准入）、`contracts`、`store`（CAS/回执/history）、`storage`（HOME、旧库导入）、`runtime`（派发/停止/冷恢复）、`service`（入口解析与权限）、`git`（工作区与集成核对）、`project-routing`、`client-data`（客户端数据投影）。`test/events.test.js` 覆盖事件类型映射；`src/criteria.js` 的行为由 core/store 测试覆盖；`test/host-fixtures.js` 提供宿主夹具（假 `agents`/`subagents`/`workingDirectory`，含 `drainChildren` 缺失与 spawn 不可用两种形态）。桌面/浏览器行为、真实模型质量与视觉布局不在测试覆盖内。
+`test/*.test.js` 覆盖：`core`（状态机与准入）、`contracts`、`store`（CAS/回执/history）、`storage`（HOME、旧库导入）、`runtime`（派发/停止/冷恢复）、`service`（入口解析与权限）、`git`（工作区与集成核对）、`project-routing`、`client-data`（客户端数据投影）。`test/events.test.js` 覆盖事件类型映射；`src/criteria.js` 的行为由 core/store 测试覆盖；`test/host-fixtures.js` 提供宿主夹具（假 `agents`/`subagents`/`workingDirectory`，含 `drainChildren` 缺失与 spawn 不可用两种形态）。浏览器回归：`test/browser/insight-graph-click.mjs` 使用 `agent-browser` 真实鼠标点击依赖图节点展开/收起；它依赖运行中的 DSH 页面，不进入 `node --test`。真实模型质量、桌面 Electron 窗口与视觉布局仍不在默认测试覆盖内。
 
 ## 文档、变更记录与发版职责
 
