@@ -1,6 +1,6 @@
 {
   "name": "dsh-keystone",
-  "version": "0.8.0",
+  "version": "0.7.5",
   "private": true,
   "description": "Engineering collaboration and delivery for DeepSeek Harness",
   "type": "module",
