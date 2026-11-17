@@ -5,7 +5,7 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
-## [0.8.0] - 2026-11-16
+## [0.7.5] - 2026-11-17
 
 ### Added
 

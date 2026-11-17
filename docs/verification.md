@@ -2,23 +2,23 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.8.0。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.5。
 
-## 0.8.0 归档、工作区范围与洞察重做
+## 0.7.5 归档、工作区范围与洞察重做
 
 日期：2026-11-16。变更记录：`.changes/keystone-archive-workspace-insight/`。
 
 | 层级 | 结果 |
 |---|---|
 | 源码/测试 | `npm run verify` 通过：`check.mjs` 17 个入口/模块、双语键与合同检查；`node --test test/*.js` **300 通过 0 失败** |
-| 客户端构建 | `npm run build:client` 生成 `client.js`（0.8.0 候选）；`node scripts/build-client.mjs --check` 通过 |
+| 客户端构建 | `npm run build:client` 生成 `client.js`（0.7.5 候选）；`node scripts/build-client.mjs --check` 通过 |
 | 发行检查 | `npm pack --dry-run --ignore-scripts` 成员与 package 合同一致；未生成交付归档 |
 | 独立复审 | r01：无 P1；P2 1–4 已修复，P2 5（缺复审记录）已由 r01 关闭；详见 `.changes/keystone-archive-workspace-insight/reviews/r01-independent.md` |
 | 真实鼠标回归 | `test/browser/insight-graph-click.mjs` 在容器内通过：11 个节点 → 鼠标点击 stage 展开为 12 → 再次点击收起到 11；截图 `graph-expanded-by-click.png`、`graph-collapsed-by-click.png` |
 
 ### 容器渲染（desktop dsh 精确运行时）
 
-- 镜像：`dsh-keystone-verify:0.2.2-rc.1-desktop`，`dsh --version` 为 `0.2.2-rc.1`；候选包安装 `dsh-keystone 0.8.0`，无 exemption。
+- 镜像：`dsh-keystone-verify:0.2.2-rc.1-desktop`，`dsh --version` 为 `0.2.2-rc.1`；候选包安装 `dsh-keystone 0.7.5`，无 exemption。
 - 运行：隔离 `DSH_HOME`，`dsh web` 127.0.0.1:3080；无模型凭据，只做宿主与客户端渲染，不执行真实模型任务。
 - 种子：当前工作区一个进行中工程、一个已归档工程（自定义三阶段模板并完成交付与归档）、另一个工作区一个工程；数据只写隔离 HOME。
 - 实际截取：
@@ -29,7 +29,7 @@
   - `07-timeline.png`、`08-timeline-open.png`：时间线按天显示横向轴；本次种子事件都在同一天，因此截图为单日满宽列，事件详情展开为可读字段。
   - `09-settings.png`：设置页显示“归档与清理”开关、保留天数与软清理说明。
 - 真实鼠标：`test/browser/insight-graph-click.mjs` 使用 `agent-browser mouse` 点击画布 stage 节点，node 数 11→12→11；结果见 `graph-click-result.json`。
-- 证据目录：`.cache/verify-0.8.0/out/`，脚本 `.cache/verify-0.8.0/verify.sh`；候选包 SHA-256 见 `bundle.sha256`。
+- 证据目录：`.cache/verify-0.7.5/out/`，脚本 `.cache/verify-0.7.5/verify.sh`；候选包 SHA-256 见 `bundle.sha256`。
 
 ### 独立复审（r01）
 
