@@ -2,7 +2,7 @@
 
 ## 工程目录与概览
 
-从侧栏拱心石、工作台或输入工具条进入。目录卡片给出工程名称、目标、登记状态、任务验收数量和计划交付数量；摘要不包含完整阶段，不用任务验收比冒充工程完成率。
+从侧栏拱心石、工作台或输入工具条进入。工程目录默认只显示当前会话工作区的工程并排除已归档工程；可切换全部工作区、指定工作区、归档状态和工程状态。目录卡片给出工程名称、目标、登记状态、任务验收数量和计划交付数量；摘要不包含完整阶段，不用任务验收比冒充工程完成率。
 
 进入工程后默认看**概览**。工程头部只有一行：返回、名称、登记状态、刷新、设置与操作；下面是目标、计数和范围选择。五个页签分别是：
 
@@ -12,7 +12,7 @@
 | 工作 | 任务看板/列表与阶段面板。 |
 | 交付 | 计划交付与已有成果、检查依据。 |
 | 记录 | 待确认汇报、阶段汇报、问题与决定、工作区与集成、活动记录。 |
-| 洞察 | 依赖图、验收追踪表、事件时间线与 Flow 剩余工作/活动轨道；只读，不改变工程状态。 |
+| 洞察 | 依赖图、验收追踪表与按天时间轴；只读，不改变工程状态。 |
 
 交付页还有 **设计** 分段：设计源文件与预渲染成品按 Artifact 版本登记，支持 `mermaid`/`plantuml`/`c4`/`uml`/`bpmn`/`svg`/`png`/`image` 等格式；评审记录只追加，不删除。C4/UML/BPMN 作为设计源格式登记，当前不在客户端实时渲染。
 
@@ -34,7 +34,7 @@
 
 需求基线变更（目标、范围、验收、质量检查或共享约定）会让所有已有进展的 Story 默认失效；确实不受影响的 Story 要在 `unaffected` 里逐条写明理由，理由随变更记录保存。依赖已失效 Story 或任务的对象不能豁免。
 
-自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收；`trace` 行带稳定 `criterionId`/`criterionRevision`，文本只作展示。改名时把 `acceptanceIds`/`qualityCheckIds` 与文本一起传入可保留身份；`record_verification` 可带 `criterionId`，同一文本出现多次时必须带，否则按文本解析会拒绝歧义。阶段/集成的合同检查仍按文本。工作台新增 **Insight / 洞察** 页签，分 Dependencies / Traceability / Timeline：依赖图用 AntV G6（可拖动、缩放，失败时有边表回退），追踪表显示验收项、覆盖来源和当前证据，时间线用 DOM 展示事件摘要。`offset/limit` 只控制 timeline 的事件页，工具输出会截断 graph/coverage 并保留当前 timeline 页；`query view=relations` 可查看已登记语义关系；Story/Task 用 `implements` 指向 requirement criterion 表示覆盖，`trace` 会在对应行显示 `coveredBy`。A1 中重复文本的旧工程升级后，可能需按 `criterionId` 为重复项分别补记证据。`events` 视图读取领域事件；事件列表只给摘要，before/after 不作为列表展开。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（实际执行的命令/测试）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，不是内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
+自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收；`trace` 行带稳定 `criterionId`/`criterionRevision`，文本只作展示。改名时把 `acceptanceIds`/`qualityCheckIds` 与文本一起传入可保留身份；`record_verification` 可带 `criterionId`，同一文本出现多次时必须带，否则按文本解析会拒绝歧义。阶段/集成的合同检查仍按文本。工作台新增 **Insight / 洞察** 页签，分 Dependencies / Traceability / Timeline：依赖图用 AntV G6（可拖动、缩放，失败时有边表回退），追踪表显示验收项、覆盖来源和当前证据，时间线按天展示横向事件轴，事件可展开详情。`offset/limit` 只控制 timeline 的事件页，工具输出会截断 graph/coverage 并保留当前 timeline 页；`query view=relations` 可查看已登记语义关系；Story/Task 用 `implements` 指向 requirement criterion 表示覆盖，`trace` 会在对应行显示 `coveredBy`。A1 中重复文本的旧工程升级后，可能需按 `criterionId` 为重复项分别补记证据。`events` 视图读取领域事件；事件列表只给摘要，before/after 不作为列表展开。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（实际执行的命令/测试）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，不是内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
 
 交付类型也包含**发布记录**：登记时必须提供最终交付阶段当前汇报中的 `release-record` 成果，并有一条 requirement 上 `check` 恰为 `Release <target>`、结果为 `passed`、来源为 `external_record` 的验证；这条验证也要出现在交付验证列表中。它表示“外部发布事实已被登记”，不代表内核核实了生产状态，也不提供部署或回滚操作。
 
@@ -83,6 +83,8 @@ Story 说明可观察目标、范围、非目标、验收和依赖。**交付 > 
 ## 独立设置
 
 在 DSH 设置导航选择 Keystone，或点工程头部的设置图标。无需主会话即可设置默认任务视图（看板/列表）和密度（舒适/紧凑）。保存使用宿主配置版本，只有 Host 接受才显示已保存；拒绝或断线会保留草稿并显示原因。
+
+已交付或已取消的工程可在工程操作中归档；归档工程默认隐藏且只读，取消归档后恢复。设置中的「归档与清理」可开启自动清理并设置保留天数（0 表示不清理）。清理删除工程输出目录 `projects/<工程ID>/outputs`（执行/产物文件）并标记 `archive.purgedAt`，工程记录、事件、历史、回执与验收证据保留；不提供硬删除。
 
 数据根目录由 Host 计算并只读展示：设置了 `DSH_HOME` 时为其下的 `keystone`，否则是 `~/.dsh/keystone`。本版没有可保存的 workspace 模式开关。外观变更使用宿主 volatile 配置，不借此搬移数据库。
 

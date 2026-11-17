@@ -5,7 +5,6 @@ import { KeystoneEngine } from '../src/engine.js';
 import { KeystoneError } from '../src/errors.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate } from '../src/templates.js';
 import { normalizeAggregateVerifications } from '../src/criteria.js';
-import { buildFlow } from '../src/analytics.js';
 import { registerTools } from '../src/tools.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1367,54 +1366,49 @@ test('custom data templates work without upstream paths, fixed skill names or ha
   assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
 });
 
-test('flow analytics is derived from events and remains read-only', t => {
-  const f = setup(t); const story = f.story('A'); f.shared();
-  const before = f.r().revision;
-  const flow = f.engine.query({ view: 'flow', requirementId: f.requirementId }).result;
-  assert.equal(flow.schemaVersion, 1); assert.ok(flow.daily.length >= 1);
-  assert.ok(flow.gantt.some(track => track.type === 'story' && track.id === story.id));
-  assert.equal(flow.summary.events >= 3, true);
-  assert.equal(f.r().revision, before);
-  assert.throws(() => f.engine.query({ view: 'flow' }), code('INVALID_INPUT'));
-  const synthetic = buildFlow({ requirement: { id: 'r', revision: 1, createdAt: '2026-08-01T00:00:00.000Z', stages: [], stories: [], tasks: [] },
-    events: { events: [] }, generatedAt: '2026-11-10T00:00:00.000Z' });
-  assert.equal(synthetic.days.length, 90); assert.equal(synthetic.days.at(-1), '2026-11-10');
-  const young = buildFlow({ requirement: { id: 'r', revision: 1, createdAt: '2026-11-09T20:00:00.000Z', stages: [], stories: [], tasks: [] },
-    events: { events: [] }, generatedAt: '2026-11-10T08:00:00.000Z' });
-  assert.deepEqual(young.days, ['2026-11-09', '2026-11-10']);
-  const mixed = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
-      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [] },
-    events: { events: [
-      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
-      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'requirement',
-        after: { id: 'r', stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [], stages: [] } } },
-    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
-  assert.equal(mixed.daily.at(-1).remainingStories, 1);
-  assert.equal(mixed.gantt.find(track => track.id === 'story-1').status, 'active');
-  const failedTask = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
-      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [{ id: 'task-1', storyId: 'story-1', title: 'T', status: 'accepted' }] },
-    events: { events: [
-      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
-      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'task', after: { id: 'task-1', storyId: 'story-1', title: 'T', status: 'accepted' } } },
-      { seq: 3, occurredAt: '2026-11-09T08:00:03.000Z', payload: { entityType: 'verification',
-        after: { id: 'v', targetType: 'task', targetId: 'task-1', result: 'failed' } } },
-    ] }, generatedAt: '2026-11-09T08:00:04.000Z' });
-  assert.equal(failedTask.daily.at(-1).remainingStories, 1);
-  assert.equal(failedTask.daily.at(-1).stories.active, 1);
-  const passed = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
-      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }], tasks: [] },
-    events: { events: [
-      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
-      { seq: 2, occurredAt: '2026-11-09T08:00:02.000Z', payload: { entityType: 'verification',
-        after: { id: 'v', targetType: 'story', targetId: 'story-1', result: 'passed' } } },
-    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
-  assert.equal(passed.daily.at(-1).remainingStories, 1);
-  const current = buildFlow({ requirement: { id: 'r', revision: 2, createdAt: '2026-11-09T08:00:00.000Z',
-      stages: [], stories: [{ id: 'story-1', status: 'active', title: 'A' }, { id: 'story-2', status: 'active', title: 'B' }], tasks: [] },
-    events: { events: [
-      { seq: 1, occurredAt: '2026-11-09T08:00:01.000Z', payload: { entityType: 'story', after: { id: 'story-1', status: 'completed', title: 'A' } } },
-    ] }, generatedAt: '2026-11-09T08:00:03.000Z' });
-  assert.equal(current.daily.at(-1).stories.active, 2); assert.equal(current.daily.at(-1).remainingStories, 2);
+test('archive is limited to finished projects and preserves facts for cleanup', t => {
+  const f = setup(t); const story = f.story('Story A'); f.shared();
+  const implementation = f.stage('implementation', story.id); f.run('start_stage', { stageId: implementation.id });
+  const task = f.task(implementation.id, { qualityChecks: ['quality check'] });
+  const a = f.artifact(implementation.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'Submitted', artifactIds: [a.id] });
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Checked', checks: [
+    { criterion: 'Task works', result: 'passed', evidence: 'Known expected result' },
+    { criterion: 'quality check', result: 'not_applicable', evidence: '', reason: 'Document only' },
+  ] });
+  const taskVerifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
+  f.finish('implementation', story.id, taskVerifications);
+  const storyCheck = f.verify('story', story.id, story.acceptance[0]);
+  f.finish('validation', story.id, [storyCheck.id]);
+  f.run('complete_story', { storyId: story.id, summary: 'Delivered' });
+  const overall = f.verify('requirement', f.requirementId, 'Requirement works');
+  f.finish('delivery', null, [overall.id]);
+  const deliveryArtifact = f.r().artifacts.find(a => a.stageId === f.stage('delivery').id);
+  f.run('deliver_requirement', { summary: 'Delivered', artifactIds: [deliveryArtifact.id], verificationIds: [overall.id] });
+  assert.equal(f.r().status, 'delivered');
+  assert.equal(f.r().archive.archivedAt, null);
+  f.run('set_archived', { archived: true, reason: 'Delivered and no further work is planned' });
+  assert.equal(typeof f.r().archive.archivedAt, 'string');
+  assert.equal(f.r().archive.reason, 'Delivered and no further work is planned');
+  assert.throws(() => f.run('record_issue', { title: 'No writes', detail: 'Archived', severity: 'advisory', owner: 'leader' }), code('ARCHIVED'));
+  assert.throws(() => f.run('set_archived', { archived: true, reason: 'Again' }), code('INVALID_INPUT'));
+  f.run('_purge_archive', { reason: 'Retention elapsed' }, runtime);
+  assert.equal(typeof f.r().archive.purgedAt, 'string');
+  assert.ok(f.r().stages.length > 0);
+  f.run('set_archived', { archived: false, reason: 'Review again' });
+  assert.equal(f.r().archive.archivedAt, null);
+  assert.equal(f.r().archive.purgedAt !== null, true);
+  assert.equal(f.r().status, 'delivered');
+  f.run('set_archived', { archived: true, reason: 'Re-archive after more output' });
+  assert.equal(f.r().archive.purgedAt, null, 'a new archive cycle must not inherit an old cleanup marker');
+  const recovered = f.run('set_archived', { archived: false, reason: 'Real user recovery' },
+    { kind: 'user', sessionId: 'other-user-session', commandId: 'recovery-command' });
+  assert.equal(recovered.result.entity.archive.archivedAt, null);
+});
+
+test('an active project cannot be archived', t => {
+  const f = setup(t);
+  assert.throws(() => f.run('set_archived', { archived: true, reason: 'Not finished' }), code('STAGE_BLOCKED'));
 });
 
 test('update_task accepts a reason-only reassessment without bumping the task', t => {

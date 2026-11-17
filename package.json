@@ -1,6 +1,6 @@
 {
   "name": "dsh-keystone",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "private": true,
   "description": "Engineering collaboration and delivery for DeepSeek Harness",
   "type": "module",
@@ -39,7 +39,8 @@
     "test": "node --test",
     "check": "node scripts/check.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "verify": "node scripts/check.mjs && node --test"
+    "verify": "node scripts/check.mjs && node --test",
+    "test:browser:graph": "node test/browser/insight-graph-click.mjs"
   },
   "dsh": {
     "bundle": {

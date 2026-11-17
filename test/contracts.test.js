@@ -104,6 +104,19 @@ test('actors and paginated/detail queries reject ambiguous or unbounded inputs',
   assert.throws(() => validateQuery({ view: 'events' }), code('INVALID_INPUT'));
 });
 
+test('archive actions and workspace-scoped overview filters are explicit', () => {
+  validateExecute({ ...base(), action: 'set_archived', data: { archived: true, reason: 'Delivered' } });
+  assert.throws(() => validateExecute({ ...base(), action: 'set_archived', data: { archived: true } }), code('INVALID_INPUT'));
+  assert.throws(() => validateExecute({ ...base(), action: 'set_archived', data: { archived: 'yes', reason: 'x' } }), code('INVALID_INPUT'));
+  validateExecute({ ...base(), action: '_purge_archive', data: { reason: 'Retention elapsed' } });
+  validateQuery({ view: 'overview', scope: 'workspace', workspaceRoot: '/tmp/workspace', archive: 'exclude', status: 'delivered' });
+  validateQuery({ view: 'overview', scope: 'all' });
+  validateQuery({ view: 'workspaces' });
+  assert.throws(() => validateQuery({ view: 'overview', scope: 'all', workspaceRoot: '/tmp/workspace' }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'history', requirementId: 'r', workspaceRoot: '/tmp/workspace' }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'flow', requirementId: 'r' }), code('INVALID_INPUT'));
+});
+
 test('the default five activities are immutable data, with only design optional', () => {
   assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);
   assert.deepEqual(DEFAULT_TEMPLATE.stages.filter(s => s.optional).map(s => s.stageKey), ['design']);

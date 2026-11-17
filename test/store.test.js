@@ -268,6 +268,35 @@ test('overview and history pagination declare total, continuation and end of dat
   assert.equal(store.list().total, 1);
 });
 
+test('directory filters by workspace, archive state and status while keeping an unfiltered total', t => {
+  const store = new SqliteStore(':memory:'); t.after(() => store.close());
+  const one = join(tmpdir(), 'keystone-workspace-one');
+  const two = join(tmpdir(), 'keystone-workspace-two');
+  const make = (id, workspaceRoot) => {
+    const receipt = store.transact({ action: 'create_requirement', requestId: `create-${id}`, data: {} }, actor,
+      () => {}, () => ({ requirement: { ...blank(), id } }));
+    store.bindProject(id, { workspaceRoot, projectsRoot: join(tmpdir(), 'keystone-projects') });
+    return receipt;
+  };
+  make('one', one);
+  make('two', two);
+  store.transact({ action: 'update_requirement', requirementId: 'one', requestId: 'archive-one', expectedRevision: 1,
+    data: { reason: 'archive' } }, actor, () => {}, r => {
+    r.status = 'delivered';
+    r.archive = { archivedAt: '2026-01-01T00:00:00.000Z', archivedBy: 'leader', reason: 'done', purgedAt: null };
+    return { requirement: r };
+  });
+  assert.deepEqual(store.directory({ workspaceRoot: one }).requirements.map(row => row.id), ['one']);
+  assert.equal(store.directory({ workspaceRoot: one }).allTotal, 2);
+  assert.equal(store.directory({ workspaceRoot: one }).total, 1);
+  assert.deepEqual(store.directory({ workspaceRoot: one, archive: 'exclude' }).requirements, []);
+  assert.deepEqual(store.directory({ workspaceRoot: one, archive: 'only' }).requirements.map(row => row.id), ['one']);
+  assert.deepEqual(store.directory({ archive: 'include' }).requirements.map(row => row.id).sort(), ['one', 'two']);
+  assert.deepEqual(store.directory({ status: 'delivered' }).requirements.map(row => row.id), ['one']);
+  assert.equal(store.directory({ workspaceRoot: one, archive: 'only' }).requirements[0].archivedAt, '2026-01-01T00:00:00.000Z');
+  assert.throws(() => store.directory({ archive: 'future' }), code('INVALID_INPUT'));
+});
+
 test('newer schemas, unversioned nonempty databases and malformed stored facts are never reset', t => {
   const filename = fixture(t);
   let db = new DatabaseSync(filename); db.exec('PRAGMA user_version=6'); db.close();

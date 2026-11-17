@@ -12,6 +12,9 @@ test('every contract action and run intent maps to a namespaced domain event typ
   }
   assert.equal(eventType('set_paused', { paused: true }), 'requirement.paused');
   assert.equal(eventType('set_paused', { paused: false }), 'requirement.resumed');
+  assert.equal(eventType('set_archived', { archived: true }), 'requirement.archived');
+  assert.equal(eventType('set_archived', { archived: false }), 'requirement.unarchived');
+  assert.equal(eventType('_purge_archive'), 'archive.purged');
   assert.equal(eventType('cancel'), 'attempt.cancellation_requested');
   assert.equal(eventType('reconcile'), 'attempt.reconciliation_requested');
   assert.equal(EVENT_SCHEMA_VERSION, 1);

@@ -2,7 +2,48 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.0。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.8.0。
+
+## 0.8.0 归档、工作区范围与洞察重做
+
+日期：2026-11-16。变更记录：`.changes/keystone-archive-workspace-insight/`。
+
+| 层级 | 结果 |
+|---|---|
+| 源码/测试 | `npm run verify` 通过：`check.mjs` 17 个入口/模块、双语键与合同检查；`node --test test/*.js` **300 通过 0 失败** |
+| 客户端构建 | `npm run build:client` 生成 `client.js`（0.8.0 候选）；`node scripts/build-client.mjs --check` 通过 |
+| 发行检查 | `npm pack --dry-run --ignore-scripts` 成员与 package 合同一致；未生成交付归档 |
+| 独立复审 | r01：无 P1；P2 1–4 已修复，P2 5（缺复审记录）已由 r01 关闭；详见 `.changes/keystone-archive-workspace-insight/reviews/r01-independent.md` |
+| 真实鼠标回归 | `test/browser/insight-graph-click.mjs` 在容器内通过：11 个节点 → 鼠标点击 stage 展开为 12 → 再次点击收起到 11；截图 `graph-expanded-by-click.png`、`graph-collapsed-by-click.png` |
+
+### 容器渲染（desktop dsh 精确运行时）
+
+- 镜像：`dsh-keystone-verify:0.2.2-rc.1-desktop`，`dsh --version` 为 `0.2.2-rc.1`；候选包安装 `dsh-keystone 0.8.0`，无 exemption。
+- 运行：隔离 `DSH_HOME`，`dsh web` 127.0.0.1:3080；无模型凭据，只做宿主与客户端渲染，不执行真实模型任务。
+- 种子：当前工作区一个进行中工程、一个已归档工程（自定义三阶段模板并完成交付与归档）、另一个工作区一个工程；数据只写隔离 HOME。
+- 实际截取：
+  - `01-catalog-current.png`：目录默认只显示当前工作区工程，归档工程与其他工作区工程不出现；工作区/归档/状态筛选可见，`Loaded 1 / 1`。
+  - `02-catalog-archived.png`：切换到“已归档”后显示归档工程卡片、归档徽标与归档时间。
+  - `03-archived-detail.png`：归档工程显示只读横幅“archived and read-only”与归档时间。
+  - `06-graph-expanded.png`：依赖图使用不同图形/颜色，展开全部后显示节点/边与子节点徽标；点击“Expand all”后重新布局。
+  - `07-timeline.png`、`08-timeline-open.png`：时间线按天显示横向轴；本次种子事件都在同一天，因此截图为单日满宽列，事件详情展开为可读字段。
+  - `09-settings.png`：设置页显示“归档与清理”开关、保留天数与软清理说明。
+- 真实鼠标：`test/browser/insight-graph-click.mjs` 使用 `agent-browser mouse` 点击画布 stage 节点，node 数 11→12→11；结果见 `graph-click-result.json`。
+- 证据目录：`.cache/verify-0.8.0/out/`，脚本 `.cache/verify-0.8.0/verify.sh`；候选包 SHA-256 见 `bundle.sha256`。
+
+### 独立复审（r01）
+
+- 结论：无 P1；P2 1–4 已修复（重新归档重置 `purgedAt`、真实用户恢复、`workspaceRoot` canonicalize、图 fit/center 使用 `GRAPH_NODE_SIZES`），P2 5 的复审记录缺失由本次关闭。
+- P3：child workspaces 拒绝、re-archive/恢复/事件/symlink 测试、空状态、重复拉取、清理 catch、`purgeReason` 删除、README 指针已处理；活动执行归档、清理失败重试、`expiresAt` 仍缺专门用例。
+- 记录：`.changes/keystone-archive-workspace-insight/reviews/r01-independent.md`。
+
+### 未覆盖
+
+- 容器内没有当前归档工程的 leader 会话，因此未截取“取消归档”按钮的实际点击；`canUnarchive`、真实用户命令恢复与 `set_archived(false)` 由服务/core 测试覆盖。
+- 画布点击已由 `test/browser/insight-graph-click.mjs` 真实鼠标验证；画布拖拽、缩放和居中按钮的坐标行为未单独断言。
+- 未在桌面 Electron 窗口/GTK 路径内重启验证；本轮是 desktop 同源 `dsh web` 容器渲染，不是 desktop 窗口启动验证。
+- 未复测中文界面、暗色主题和 1440/820/480/390 全部宽度下的新图/时间线布局；默认英文 1280×577 已截图。
+- 无模型凭据，未执行真实模型端到端路径。
 
 ## 0.7.1 插件缺陷修复（A 批）
 

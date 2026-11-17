@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdir, stat } from 'node:fs/promises';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { KeystoneService } from '../src/service.js';
 import { registerTools } from '../src/tools.js';
@@ -49,7 +49,7 @@ test('quickstart creates a draft session in the current workspace and queues ana
   } : undefined;
   const listed = await f.raw({ type: 'query', view: 'workspaces' }, 'agent');
   assert.equal(listed.ok, true, JSON.stringify(listed));
-  assert.deepEqual(listed.result.workspaces[0], { path: f.root, title: 'Current workspace' });
+  assert.deepEqual(listed.result.workspaces[0], { path: f.root, title: 'Current workspace', current: true });
   assert.ok(listed.result.workspaces.some(item => item.path === '/tmp/other-workspace' && item.title === 'Other workspace'));
   const denied = await f.raw({ type: 'quickstart', raw: '给 dbackup2 增加自动重试' }, 'agent');
   assert.equal(denied.ok, false);
@@ -100,6 +100,9 @@ test('bound expert queries use the original project and cannot modify adjacent S
   assert.equal(context.projectRoot, f.root);
   assert.equal(context.result.context.requirement.id, f.requirementId);
   assert.match(context.result.context.storyDirectory.find(item => item.id === stories[1].id).scope, /专家运行/);
+  const workspaces = await f.raw({ type: 'query', view: 'workspaces' }, 'agent', child);
+  assert.equal(workspaces.ok, false);
+  assert.equal(workspaces.error.code, 'FORBIDDEN');
   const denied = await f.raw(requestFor(await f.read(), 'update_story', {
     storyId: stories[1].id, scope: '偷偷承担调度器', reason: '越界', impactStoryIds: [],
   }), 'agent', child);
@@ -438,6 +441,81 @@ test('model tools normalize empty optional placeholders without discarding meani
   const dispatched = await run.execute({ ...base, requestId: randomUUID() }, exec);
   assert.equal(dispatched.ok, true, JSON.stringify(dispatched));
   assert.equal(f.controls.length, 1);
+});
+
+test('archive is read-only and cleanup removes only archived output files', async t => {
+  const f = await fixture(t);
+  await f.create({ template: { id: 'archive-test', version: '1', title: 'Archive test', stages: [
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope', requiredArtifacts: ['scope-brief'] },
+    { stageKey: 'implementation', scope: 'story', title: 'Implementation', dependsOn: ['scope'] },
+    { stageKey: 'delivery', scope: 'requirement', title: 'Delivery', dependsOn: ['scope'], requiredArtifacts: ['delivery-record'] },
+  ] } });
+  let requirement = await f.read();
+  const scope = requirement.stages.find(item => item.stageKey === 'scope');
+  await f.mutate('start_stage', { stageId: scope.id });
+  await f.report(scope.id);
+  requirement = await f.read();
+  const verified = await f.mutate('record_verification', { targetType: 'requirement', targetId: f.requirementId,
+    targetVersion: requirement.version, check: requirement.acceptance[0], result: 'passed', basis: 'review', evidence: '已核对交付结果' });
+  const overall = verified.result.entity;
+  requirement = await f.read();
+  const delivery = requirement.stages.find(item => item.stageKey === 'delivery');
+  await f.mutate('start_stage', { stageId: delivery.id });
+  await f.report(delivery.id, { verificationIds: [overall.id] });
+  requirement = await f.read();
+  const deliveryArtifact = requirement.artifacts.find(item => item.stageId === delivery.id);
+  await f.mutate('deliver_requirement', { summary: '交付结果已登记', artifactIds: [deliveryArtifact.id], verificationIds: [overall.id] });
+  requirement = await f.read();
+  assert.equal(requirement.status, 'delivered');
+  const store = f.service.store;
+  const inject = { kind: 'agent', sessionId: f.leader.id };
+  store.transact({ action: 'record_verification', requirementId: f.requirementId, expectedRevision: requirement.revision,
+    requestId: 'inject-active-attempt', data: { reason: 'test fixture active attempt' } }, inject, () => {}, r => {
+    r.attempts.push({ id: 'attempt-still-running', taskId: 'task-still-running', status: 'running' });
+    return { requirement: r };
+  });
+  const current = await f.read();
+  const blocked = await f.raw({ type: 'mutate', action: 'set_archived', requirementId: f.requirementId,
+    expectedRevision: current.revision, requestId: randomUUID(), data: { archived: true, reason: '不能归档仍在执行的工程' } });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.error.code, 'WORKSPACE_BUSY');
+  store.transact({ action: 'record_verification', requirementId: f.requirementId, expectedRevision: current.revision,
+    requestId: 'release-active-attempt', data: { reason: 'test fixture release attempt' } }, inject, () => {}, r => {
+    r.attempts = r.attempts.filter(attempt => attempt.id !== 'attempt-still-running');
+    return { requirement: r };
+  });
+  const archived = await f.mutate('set_archived', { archived: true, reason: '交付完成，暂无后续工作' });
+  assert.equal(archived.result.entity.archive.reason, '交付完成，暂无后续工作');
+  const read = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId });
+  assert.equal(read.capabilities.archived, true);
+  assert.equal(read.capabilities.canMutate, false);
+  assert.equal(read.capabilities.canUnarchive, true);
+  const excluded = await f.raw({ type: 'query', view: 'overview' });
+  assert.deepEqual(excluded.result.requirements, []);
+  const only = await f.raw({ type: 'query', view: 'overview', archive: 'only' });
+  assert.deepEqual(only.result.requirements.map(item => item.id), [f.requirementId]);
+  const projectDir = path.join(f.service.storage.projectsRoot, f.requirementId);
+  const outputs = path.join(projectDir, 'outputs');
+  await mkdir(outputs, { recursive: true });
+  await writeFile(path.join(outputs, 'result.json'), '{}');
+  f.service.config.archive = { cleanup: false, retentionDays: 1 };
+  await f.service.sweepArchive(Date.now() + 2 * 24 * 60 * 60 * 1000);
+  assert.equal((await stat(outputs)).isDirectory(), true);
+  f.service.config.archive = { cleanup: true, retentionDays: 0 };
+  await f.service.sweepArchive(Date.now() + 2 * 24 * 60 * 60 * 1000);
+  assert.equal((await stat(outputs)).isDirectory(), true);
+  f.service.config.archive = { cleanup: true, retentionDays: 1 };
+  await f.service.sweepArchive(Date.now() + 2 * 24 * 60 * 60 * 1000);
+  const after = await f.read();
+  assert.equal(typeof after.archive.purgedAt, 'string');
+  assert.equal(after.status, 'delivered');
+  await assert.rejects(stat(outputs), error => error.code === 'ENOENT');
+  assert.equal((await stat(projectDir)).isDirectory(), true);
+  const events = await f.raw({ type: 'query', view: 'events', requirementId: f.requirementId, limit: 100 });
+  assert.ok(events.result.events.some(item => item.type === 'archive.purged'));
+  const unarchived = await f.mutate('set_archived', { archived: false, reason: '需要再次查看' });
+  assert.equal(unarchived.result.entity.archive.archivedAt, null);
+  assert.equal(unarchived.result.entity.archive.purgedAt !== null, true);
 });
 
 test('desktop AgentRegistry without roots() still authorizes the top-level session and rejects subagents', async t => {

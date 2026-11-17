@@ -195,6 +195,28 @@ test('prepareProject refuses a symlink in the project location', async t => {
   assert.deepEqual(readdirSync(outside), []);
 });
 
+test('purgeOutputs removes only the archived outputs and refuses symlinked targets', async t => {
+  const f = fixture(t), { storage, store } = await target(f);
+  const binding = { workspaceRoot: f.root, projectsRoot: storage.projectsRoot };
+  put(store, 'r_keep', { binding });
+  const project = await storage.prepareProject(store, 'r_keep');
+  const outputs = join(project.dataPath, 'outputs');
+  mkdirSync(outputs, { recursive: true });
+  writeFileSync(join(outputs, 'result.json'), '{}');
+  assert.deepEqual(await storage.purgeOutputs(store, 'r_keep'), { removed: 1, path: outputs });
+  assert.equal(existsSync(outputs), false);
+  assert.equal(lstatSync(project.dataPath).isDirectory(), true);
+  assert.deepEqual(await storage.purgeOutputs(store, 'r_keep'), { removed: 0, path: outputs });
+
+  mkdirSync(outputs, { recursive: true });
+  const outside = join(f.root, 'outside-outputs'); mkdirSync(outside);
+  writeFileSync(join(outside, 'keep.txt'), 'keep');
+  rmSync(outputs, { recursive: true, force: true });
+  symlinkSync(outside, outputs);
+  await assert.rejects(storage.purgeOutputs(store, 'r_keep'), code('WORKSPACE_MISMATCH'));
+  assert.deepEqual(readdirSync(outside), ['keep.txt']);
+});
+
 test('inspect of an absent current-workspace legacy source is read-only and returns the pure legacy shape', async t => {
   const f = fixture(t), { storage, store } = await target(f);
   const workspace = join(f.root, 'empty-workspace'); mkdirSync(workspace);

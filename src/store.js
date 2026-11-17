@@ -72,6 +72,12 @@ export function checkRequirement(row) {
         && Number.isSafeInteger(relation.revision) && relation.revision >= 1),
     'STORAGE_CORRUPT', 'Stored relations are invalid.', { requirementId: row.id });
   }
+  if (r.archive !== undefined) {
+    ensure(r.archive !== null && typeof r.archive === 'object' && !Array.isArray(r.archive)
+      && [r.archive.archivedAt, r.archive.archivedBy, r.archive.reason, r.archive.purgedAt]
+        .every(value => value === null || typeof value === 'string'),
+    'STORAGE_CORRUPT', 'Stored archive metadata is invalid.', { requirementId: row.id });
+  }
   return r;
 }
 
@@ -234,14 +240,30 @@ export class SqliteStore {
   }
 
   /** Directory projection, separate from the complete aggregates used by business validation. */
-  directory({ offset = 0, limit = 50, id = null } = {}) {
+  directory({ offset = 0, limit = 50, id = null, workspaceRoot = null, archive = 'include', status = null } = {}) {
     this.assertOpen();
-    const total = this.db.prepare('SELECT count(*) AS count FROM requirements WHERE (? IS NULL OR id = ?)').get(id, id).count;
+    ensure(['include', 'exclude', 'only'].includes(archive), 'INVALID_INPUT', 'Unknown archive filter.', { archive });
+    ensure(workspaceRoot === null || (typeof workspaceRoot === 'string' && isAbsolute(workspaceRoot)),
+      'INVALID_INPUT', 'Workspace filter must be an absolute path.', { workspaceRoot });
+    const conditions = [];
+    const params = [];
+    if (id !== null) { conditions.push('r.id = ?'); params.push(id); }
+    if (workspaceRoot !== null) { conditions.push('p.workspace_root = ?'); params.push(workspaceRoot); }
+    if (status !== null) { conditions.push("json_extract(r.data, '$.status') = ?"); params.push(status); }
+    if (archive === 'exclude') conditions.push("json_extract(r.data, '$.archive.archivedAt') IS NULL");
+    else if (archive === 'only') conditions.push("json_extract(r.data, '$.archive.archivedAt') IS NOT NULL");
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const total = this.db.prepare(`SELECT count(*) AS count FROM requirements r
+      LEFT JOIN projects p ON p.id = r.id ${where}`).get(...params).count;
+    const allTotal = this.db.prepare('SELECT count(*) AS count FROM requirements').get().count;
     const rows = this.db.prepare(`SELECT r.id, r.revision, r.updated_at,
       json_extract(r.data, '$.title') AS title, substr(json_extract(r.data, '$.goal'), 1, 1024) AS goal,
       length(json_extract(r.data, '$.goal')) > 1024 AS goal_truncated,
       json_extract(r.data, '$.status') AS status, json_extract(r.data, '$.version') AS version,
       json_extract(r.data, '$.leaderSessionId') AS leader,
+      json_extract(r.data, '$.archive.archivedAt') AS archived_at,
+      json_extract(r.data, '$.archive.reason') AS archive_reason,
+      json_extract(r.data, '$.archive.purgedAt') AS archived_purged_at,
       (SELECT count(*) FROM json_each(r.data, '$.stories') s WHERE json_extract(s.value, '$.status') <> 'cancelled') AS stories,
       (SELECT count(*) FROM json_each(r.data, '$.tasks') t WHERE json_extract(t.value, '$.status') <> 'cancelled') AS tasks,
       (SELECT count(*) FROM json_each(r.data, '$.tasks') t WHERE json_extract(t.value, '$.status') = 'accepted'
@@ -259,15 +281,17 @@ export class SqliteStore {
         WHERE json_extract(s.value, '$.status') = 'waiting_confirmation') AS waiting,
       (SELECT count(*) FROM json_each(r.data, '$.tasks') t WHERE json_extract(t.value, '$.status') <> 'cancelled'
         AND coalesce(json_extract(t.value, '$.needsReassessment'), 0)) AS reassessment
-      FROM requirements r WHERE (? IS NULL OR r.id = ?) ORDER BY r.updated_at DESC, r.id LIMIT ? OFFSET ?`).all(id, id, limit, offset);
+      FROM requirements r LEFT JOIN projects p ON p.id = r.id ${where}
+      ORDER BY r.updated_at DESC, r.id LIMIT ? OFFSET ?`).all(...params, limit, offset);
     const requirements = rows.map(row => ({ id: row.id, title: row.title, goal: row.goal,
       goalTruncated: Boolean(row.goal_truncated), status: row.status, version: row.version,
       revision: row.revision, leaderSessionId: row.leader, updatedAt: row.updated_at,
+      archivedAt: row.archived_at ?? null, archiveReason: row.archive_reason ?? null, purgedAt: row.archived_purged_at ?? null,
       counts: { stories: row.stories, tasks: row.tasks, acceptedTasks: row.accepted, submittedTasks: row.submitted,
         activeAttempts: row.active, uncertainAttempts: row.uncertain, waitingConfirmations: row.waiting,
         reassessmentTasks: row.reassessment } }));
     const hasMore = offset + requirements.length < total;
-    return { requirements, total, hasMore, nextOffset: hasMore ? offset + requirements.length : null };
+    return { requirements, total, allTotal, hasMore, nextOffset: hasMore ? offset + requirements.length : null };
   }
 
   importReceipt(sourceRoot) {

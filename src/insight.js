@@ -89,6 +89,7 @@ export function buildInsight({ requirement, events, trace, relations, generatedA
       currentVersion: row.currentVersion, targetStatus: row.targetStatus ?? null,
       coveredBy: row.coveredBy ?? [] })),
     timeline: events.events.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
+      action: event.payload?.action ?? null,
       revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt,
       actor: { kind: event.actor?.kind, sessionId: event.actor?.sessionId },
       entityType: event.payload?.entityType ?? null, entityId: event.payload?.entityId ?? null,

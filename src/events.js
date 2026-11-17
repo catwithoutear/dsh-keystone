@@ -39,10 +39,12 @@ const TYPES = Object.freeze({
   _attempt_status: 'attempt.status_changed',
   _settle_attempt: 'attempt.settled',
   _stale_integration: 'integration.staled',
+  _purge_archive: 'archive.purged',
 });
 
 export function eventType(action, data = {}) {
   if (action === 'set_paused') return data.paused ? 'requirement.paused' : 'requirement.resumed';
+  if (action === 'set_archived') return data.archived ? 'requirement.archived' : 'requirement.unarchived';
   return TYPES[action] ?? `action.${action}`;
 }
 

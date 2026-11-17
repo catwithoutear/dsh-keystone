@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 export const DEFAULT_APPEARANCE = Object.freeze({ defaultView: 'board', density: 'comfortable' });
+export const DEFAULT_ARCHIVE = Object.freeze({ cleanup: false, retentionDays: 30 });
 
 export function defaultStorageRoot(env = process.env, userHome = homedir()) {
   return path.resolve(env.DSH_HOME?.trim() || path.join(userHome, '.dsh'), 'keystone');
@@ -10,6 +11,13 @@ export function defaultStorageRoot(env = process.env, userHome = homedir()) {
 
 export function configValue(value, fallback) {
   return value?.get instanceof Function ? value.get() : value ?? fallback;
+}
+
+/** Read the live archive policy; retentionDays 0 means archived projects never expire. */
+export function archivePolicy(config) {
+  const value = configValue(config?.archive, DEFAULT_ARCHIVE);
+  const retentionDays = Number.isSafeInteger(value?.retentionDays) ? value.retentionDays : DEFAULT_ARCHIVE.retentionDays;
+  return { cleanup: value?.cleanup === true, retentionDays: Math.max(0, retentionDays) };
 }
 
 /** Resolve the public schema peer from the running Host, including linked bundles. */
@@ -36,5 +44,9 @@ export function createKeystoneConfig() {
       defaultView: Schema.union([Schema.const('board'), Schema.const('list')]).default(DEFAULT_APPEARANCE.defaultView),
       density: Schema.union([Schema.const('comfortable'), Schema.const('compact')]).default(DEFAULT_APPEARANCE.density),
     }).default({ ...DEFAULT_APPEARANCE }).volatile(),
+    archive: Schema.object({
+      cleanup: Schema.boolean().default(DEFAULT_ARCHIVE.cleanup),
+      retentionDays: Schema.number().min(0).max(3650).step(1).default(DEFAULT_ARCHIVE.retentionDays),
+    }).default({ ...DEFAULT_ARCHIVE }).volatile(),
   }).default({});
 }
