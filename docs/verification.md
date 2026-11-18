@@ -2,9 +2,9 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.5。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
 
-## 未发布：首页加载与已交付工程操作修复
+## 0.7.6 首页加载与已交付工程操作修复
 
 日期：2026-11-18。基线 `991b8c9`（0.7.5），分支 `fix/home-load-delivered-actions`。变更记录 `.changes/keystone-home-load-delivered-actions/`；测试候选仍标记 0.7.5，不是重新发行的 0.7.5。
 
@@ -14,7 +14,9 @@
 - 独立深度复审与简化审阅：发现 R1（P2）——新权限 helper 误拒已取消工程的 leader 停止/核对；修复后独立复核 **READY**，无未解决阻断项。精确 `type=run` 的 `cancel/reconcile` 保留原权限，普通修改与派发仍受终态限制。
 - 隔离浏览器：镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`（`sha256:1745b7c74f44f8609a3137bc0fc107bd4142c283e73ffe88bf7127debf829bc4`），干净 HOME、无网络、无模型凭据，离线安装候选；完整回归 exit 0。首次工程行在测量起点后 668.4 ms 出现（单次合成场景，包含 CLI 开销，不是用户历史库基准测试），无需 Refresh/focus/visibility 触发。当前工作区 2 行、全部工作区 3 行；已交付工程归档可用、暂停和重复交付不显示。实际点击并提交归档/取消归档表单，记录 revision 13/14、`actor.kind=user` 与真实 `commandId`，原负责人保持不变；归档后隐藏、归档筛选可见、取消归档后恢复均通过。移交只打开和取消表单，未提交。证据 `.cache/verify-home-actions/runs/candidate-27f0c1f6/`；浏览器错误为空，console 保留一次启动连接重试警告（进入面板前通过可见重新连接按钮恢复）。浏览器和容器均已关闭。
 - 浏览器回归之后仅调整 `browse.explanation` 和 `browse.decisionException` 两个中英文文案，消除“所有操作都需回负责人会话”与可用归档入口的矛盾；独立复核确认还原这两行后源码 blob 精确匹配受审代码，未改变逻辑。重新构建、静态/生成物/消息键检查、72 项客户端测试及打包检查通过；浏览器截图及候选 SHA 仍对应文案修改前的包，不冒充最终归档相同字节。
-- 未覆盖：当前 desktop Electron 窗口、真实模型执行、用户现有 profile 加载新代码、移交提交。候选验证是 desktop 同源隔离 `dsh web`，不是 Electron 窗口或用户真实历史数据验证。未提交、发布或更新用户安装。
+- 交付：修复经 PR #32 squash 合入 `main`（`036715a`），Node 22/24 CI 均通过；四项可选 DOM 用例在干净 CI 中不执行，本地已执行。用户明确授权包含测试并发布安装。0.7.6 通过独立版本 PR 交付，不重发 0.7.5。
+- 安装前环境复核与当前运行时补验：复核发现当前安装已变为 0.2.2-rc.3（本轮未执行 DSH 升级，无法确认外部升级操作者）；保留 rc.1 证据，并从当前 `app.asar`（`ae43864b4205aae55e0f36c2a689e3d1be57d52693eda465d35645d3ebff825c`）构建隔离镜像 `dsh-keystone-verify:0.2.2-rc.3-current`（`sha256:c83ff7010c019ba455b803a2845a359abb5daf0b2f7c498ad86c309ead9cd14c`，运行时显示 `0.2.2-rc.3-a1fa14c`）。对候选 `dsh-keystone-0.7.6.tgz`（SHA-256 `5505373a8eed2edac31c09629b2c6ccba263bddbbe3bbebf9a8b249039d98b53`）执行干净 HOME、无网络离线安装与 12 步浏览器回归，全部 exit 0：首次工程行 586.8 ms（CLI 842 ms，单次合成场景）无需 Refresh/focus/visibility 出现；当前工作区 2 行、全部工作区 3 行；非负责人会话归档/取消归档（revision 13/14，`cmd-8ec76265-2` / `cmd-8ec76265-4`，`actor.kind=user`，原负责人不变）；移交表单打开后取消；设置页只读渲染正常（Save 禁用，截图 `13-settings-readonly.png`）；页面错误为空，宿主日志无运行时错误，浏览器与容器均已清理（`.cache/verify-home-actions/current-rc3/runs/candidate-5505373a/`）。补记本段仅改动 `docs/verification.md`，不改变运行时代码。
+- 未覆盖：desktop Electron 窗口、真实模型执行、用户真实历史数据性能基准、移交提交。候选验证是 desktop 同源隔离 `dsh web`，不等同于 Electron 窗口或用户历史数据验证。
 
 ## 0.7.5 归档、工作区范围与洞察重做
 
