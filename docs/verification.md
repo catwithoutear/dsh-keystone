@@ -4,6 +4,18 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前发行版本为 0.7.5。
 
+## 未发布：首页加载与已交付工程操作修复
+
+日期：2026-11-18。基线 `991b8c9`（0.7.5），分支 `fix/home-load-delivered-actions`。变更记录 `.changes/keystone-home-load-delivered-actions/`；测试候选仍标记 0.7.5，不是重新发行的 0.7.5。
+
+- 源码/构建：`npm run build:client`、`node scripts/check.mjs`、`node scripts/build-client.mjs --check`、`git diff --check` 均通过；静态检查覆盖 17 个入口/模块、消息键及合同。
+- 全量本地回归：`node --test --test-reporter=spec test/*.js` **317 通过、0 失败、0 跳过**，日志 `.cache/verify-home-actions/unit-r2.log`。真实 React 挂载复现修前首次响应被丢弃，修后无需 Refresh/focus 即接受；会话切换丢弃旧总览、工作区候选和详情响应。四个挂载用例依赖本地已有 React、React DOM、LinkeDOM，未加入依赖合同；缺少这些依赖的干净 CI 会跳过，不能把本地执行结果称为 CI 覆盖。
+- Host 回归：非负责人真实用户命令可归档/取消归档；非负责人 Agent、子会话、伪造 HTTP 用户身份不能越权；活动/未知执行仍阻止归档。工作区候选测试断言不会调用 `sessionController.list()`。
+- 独立深度复审与简化审阅：发现 R1（P2）——新权限 helper 误拒已取消工程的 leader 停止/核对；修复后独立复核 **READY**，无未解决阻断项。精确 `type=run` 的 `cancel/reconcile` 保留原权限，普通修改与派发仍受终态限制。
+- 隔离浏览器：镜像 `dsh-keystone-verify:0.2.2-rc.1-desktop`（`sha256:1745b7c74f44f8609a3137bc0fc107bd4142c283e73ffe88bf7127debf829bc4`），干净 HOME、无网络、无模型凭据，离线安装候选；完整回归 exit 0。首次工程行在测量起点后 668.4 ms 出现（单次合成场景，包含 CLI 开销，不是用户历史库基准测试），无需 Refresh/focus/visibility 触发。当前工作区 2 行、全部工作区 3 行；已交付工程归档可用、暂停和重复交付不显示。实际点击并提交归档/取消归档表单，记录 revision 13/14、`actor.kind=user` 与真实 `commandId`，原负责人保持不变；归档后隐藏、归档筛选可见、取消归档后恢复均通过。移交只打开和取消表单，未提交。证据 `.cache/verify-home-actions/runs/candidate-27f0c1f6/`；浏览器错误为空，console 保留一次启动连接重试警告（进入面板前通过可见重新连接按钮恢复）。浏览器和容器均已关闭。
+- 浏览器回归之后仅调整 `browse.explanation` 和 `browse.decisionException` 两个中英文文案，消除“所有操作都需回负责人会话”与可用归档入口的矛盾；独立复核确认还原这两行后源码 blob 精确匹配受审代码，未改变逻辑。重新构建、静态/生成物/消息键检查、72 项客户端测试及打包检查通过；浏览器截图及候选 SHA 仍对应文案修改前的包，不冒充最终归档相同字节。
+- 未覆盖：当前 desktop Electron 窗口、真实模型执行、用户现有 profile 加载新代码、移交提交。候选验证是 desktop 同源隔离 `dsh web`，不是 Electron 窗口或用户真实历史数据验证。未提交、发布或更新用户安装。
+
 ## 0.7.5 归档、工作区范围与洞察重做
 
 日期：2026-11-16。变更记录：`.changes/keystone-archive-workspace-insight/`。

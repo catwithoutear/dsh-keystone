@@ -5,6 +5,13 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [Unreleased]
+
+### Fixed
+
+- Keystone home could remain loading on first opening or after switching sessions because its initial requests were invalidated by the session reset; workspace discovery also waited for an unnecessary persisted session catalog lookup.
+- Delivered projects could leave archive/unarchive unavailable from another root session while showing invalid pause or delivery actions. Terminal maintenance now has its own eligibility and uses real user commands; ordinary edits remain leader-only, child restrictions remain enforced, and leader transfer stays an explicit user action.
+
 ## [0.7.5] - 2026-11-17
 
 ### Added

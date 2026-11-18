@@ -1,12 +1,14 @@
 import { KeystoneService } from './src/service.js';
 import { KEYSTONE_PROMPT, registerTools } from './src/tools.js';
 import { createKeystoneConfig } from './src/config.js';
+import { USER_ACTIONS } from './src/contracts.js';
 
 export const Config = createKeystoneConfig();
 
 export const inject = ['commands', 'tools', 'agents', 'workingDirectory', 'subagents', 'sessionQuery'];
 
-const USER_ONLY = new Set(['checkpoint_decide', 'transfer_leader']);
+// UI archive controls also use the real command channel; HTTP never confers user authority.
+const USER_ONLY = new Set([...USER_ACTIONS, 'set_archived']);
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

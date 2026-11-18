@@ -586,7 +586,7 @@ window.__ModuleLoader__.load({
       "result.referenceUnavailable": ["Related record is not in this snapshot.","关联记录不在当前快照中。"],
       "browse.heading": ["Viewing this project","你正在查看这个工程"],
       "browse.sameSession": ["Changes are unavailable in this context.","当前上下文暂不可修改。"],
-      "browse.explanation": ["To change anything, open the responsible conversation.","需要修改请前往负责推进的会话。"],
+      "browse.explanation": ["For editing and progression, open the responsible conversation. When available, use project actions to explicitly transfer the leader session.","编辑和推进请前往负责会话；也可通过可用的工程操作显式移交主会话。"],
       "browse.finishDraft": ["Finish or cancel the current draft first.","请先完成或取消当前草稿。"],
       "browse.openLeader": ["Open the responsible conversation","打开负责会话"],
       "file.actions": ["Result file actions","成果文件操作"],
@@ -707,7 +707,7 @@ window.__ModuleLoader__.load({
       "deliveryArtifacts": ["{count} results","{count} 项成果"],
       "deliveryVerifications": ["{count} checks","{count} 项检查"],
       "deliveryRecordMissing": ["The project is marked delivered but no readable delivery receipt is stored; check Activity or the responsible conversation.","工程状态已登记交付，但没有可读的交付回执；请查看活动记录或负责会话。"],
-      "browse.decisionException": ["You can still decide pending confirmations; other changes are in the responsible conversation.","你仍可处理待确认的人工决定；其他修改请前往负责推进的会话。"],
+      "browse.decisionException": ["You can decide pending confirmations here. Edit and advance in the responsible conversation, or explicitly transfer the leader session through project actions when available.","你可在此处理待确认的人工决定。编辑和推进请前往负责会话，也可通过可用的工程操作显式移交主会话。"],
       "browse.openFailed": ["Could not open the responsible conversation. Return to the conversation list and open it manually, or check that it still exists.","无法打开负责会话；请返回会话列表手动进入，或确认该会话仍然存在。"],
       "errmsg.taskArtifactRequired": ["Task submission needs an applicable result that belongs to the current task.","提交任务需要一项适用且属于当前任务的成果。"],
       "errmsg.artifactNotCurrent": ["The selected result does not belong to the current task version or is superseded; choose another.","所选成果不属于当前任务版本或已被替代，请重新选择。"],
@@ -1602,7 +1602,7 @@ window.__ModuleLoader__.load({
     }
     async function rpc(ctx, sessionId, payload, signal) {
       let remote;
-      const userOnly = payload.action === 'checkpoint_decide' || payload.action === 'transfer_leader';
+      const userOnly = payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived'].includes(payload.action);
       if (!userOnly) {
         try {
           const response = await fetch('/api/keystone/action', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -1908,6 +1908,18 @@ window.__ModuleLoader__.load({
         h(Button, { disabled: disabled || busy || !sessionId || uncertain, onClick: () => void request('inspect') }, t(busy ? 'loading' : 'import.inspect')));
     }
 
+    function actionPermitted(capabilities, action, data = {}, requirement = null, type = 'mutate') {
+      if (action === 'set_archived') return data.archived === true ? capabilities?.canArchive === true
+        : data.archived === false ? capabilities?.canUnarchive === true : false;
+      if (action === 'checkpoint_decide') return capabilities?.canDecide === true && !requirement?.archive?.archivedAt
+        && !['delivered', 'cancelled'].includes(requirement?.status);
+      if (action === 'transfer_leader') return capabilities?.canTransfer === true;
+      if (requirement?.archive?.archivedAt) return false;
+      if (type === 'run' && ['cancel', 'reconcile'].includes(action)) return capabilities?.canMutate === true;
+      if (requirement?.status === 'cancelled') return false;
+      if (requirement?.status === 'delivered' && !['update_requirement', 'reopen_stage', 'record_verification', 'record_issue'].includes(action)) return false;
+      return capabilities?.canMutate === true;
+    }
     function useWorkbench(ctx, sessionId) {
       const [overview, setOverview] = React.useState({ requirements: [], total: 0, allTotal: 0, hasMore: false, nextOffset: 0, templates: [], loaded: false });
       const [selectedId, setSelectedId] = React.useState(null);
@@ -2068,18 +2080,15 @@ window.__ModuleLoader__.load({
       }, [loadOverview, loadRequirement]);
       const loadWorkspaces = React.useCallback(async () => {
         if (!sessionId) return;
+        const token = stamp();
         const ac = controller();
         try {
           const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'workspaces' }, ac.signal);
-          if (!ac.signal.aborted) setWorkspaceChoices(arr(assertOK(envelope).workspaces));
+          if (current(token) && !ac.signal.aborted) setWorkspaceChoices(arr(assertOK(envelope).workspaces));
         } catch { /* Workspace candidates are optional; current/all remain available. */ }
         finally { release(ac); }
-      }, [ctx, sessionId, controller, release]);
-      React.useEffect(() => { void loadWorkspaces(); }, [loadWorkspaces]);
-      React.useEffect(() => {
-        if (sessionId) void loadOverview(false);
-      }, [sessionId, listFilters.scope, listFilters.workspaceRoot, listFilters.archive, listFilters.status, loadOverview]);
-
+      }, [ctx, sessionId, stamp, current, controller, release]);
+      // Reset before starting requests: their stamps must belong to the new session epoch.
       React.useEffect(() => {
         epoch.current++;
         selectedRef.current = null;
@@ -2092,8 +2101,11 @@ window.__ModuleLoader__.load({
         setRequirement(null);
         setMetadata(metadataRef.current);
         setOverview(overviewRef.current);
-        setListFilters({ scope: 'workspace', workspaceRoot: null, archive: 'exclude', status: null });
+        filtersRef.current = { scope: 'workspace', workspaceRoot: null, archive: 'exclude', status: null };
+        setListFilters(filtersRef.current);
         setWorkspaceChoices([]);
+        setListBusy(false);
+        setWatching(false);
         setError(null);
         setPending(null);
         setNotice(null);
@@ -2107,8 +2119,12 @@ window.__ModuleLoader__.load({
           controllers.current.clear();
         };
       }, [sessionId, loadOverview]);
+      React.useEffect(() => { void loadWorkspaces(); }, [loadWorkspaces]);
       React.useEffect(() => {
-        if (selectedId) void loadRequirement(selectedId);
+        if (sessionId) void loadOverview(false);
+      }, [sessionId, listFilters.scope, listFilters.workspaceRoot, listFilters.archive, listFilters.status, loadOverview]);
+      React.useEffect(() => {
+        if (selectedId && selectedId === selectedRef.current) void loadRequirement(selectedId);
       }, [selectedId, loadRequirement]);
       React.useEffect(() => {
         if (!sessionId) return undefined;
@@ -2119,7 +2135,7 @@ window.__ModuleLoader__.load({
         return () => { window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', visible); };
       }, [sessionId, refresh]);
       React.useEffect(() => {
-        if (!sessionId || !requirement?.id || metadata.capabilities?.projectOpen !== true) return undefined;
+        if (!sessionId || !requirement?.id || requirement.id !== selectedRef.current || metadata.capabilities?.projectOpen !== true) return undefined;
         const id = requirement.id;
         const afterRevision = requirement.revision;
         const token = stamp();
@@ -2154,9 +2170,7 @@ window.__ModuleLoader__.load({
       const execute = React.useCallback(async payload => {
         if (!sessionId || writeLock.current) return { ok: false };
         const cap = payload.action === 'create_requirement' ? metadataRef.current.projectCapabilities : metadataRef.current.capabilities;
-        const allowed = payload.action === 'set_archived' && payload.data?.archived === false ? cap?.canUnarchive === true
-          : payload.action === 'checkpoint_decide' ? cap?.canDecide === true
-            : payload.action === 'transfer_leader' ? cap?.canTransfer === true : cap?.canMutate === true;
+        const allowed = actionPermitted(cap, payload.action, payload.data, payload.action === 'create_requirement' ? null : requirementRef.current, payload.type);
         if (!allowed) { setError(uiError('local', 'UNAVAILABLE', cap?.reason || 'readOnly')); return { ok: false }; }
         const token = stamp();
         const root = metadataRef.current.projectRoot;
@@ -2497,9 +2511,9 @@ window.__ModuleLoader__.load({
         return () => ac.abort();
       }, [ctx, spec]);
       const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
-      const permission = spec.action === 'set_archived' && spec.seed?.archived === false ? capabilities?.canUnarchive === true
-        : spec.action === 'checkpoint_decide' ? capabilities?.canDecide === true
-          : spec.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      let permissionData = draft || spec.seed;
+      if (jsonMode) { try { permissionData = JSON.parse(jsonText); } catch { permissionData = {}; } }
+      const permission = actionPermitted(capabilities, spec.action, permissionData || {}, requirement);
       React.useEffect(() => {
         if (!contract || !draft || !formRef.current) return;
         const form = formRef.current;
@@ -3241,14 +3255,16 @@ window.__ModuleLoader__.load({
         }).catch(failure => { if (!ac.signal.aborted) setError(failure); });
         return () => ac.abort();
       }, [ctx, sessionId, req?.id, expanded]);
-      const permitted = item => item.action === 'checkpoint_decide' ? capabilities?.canDecide === true : item.action === 'transfer_leader' ? capabilities?.canTransfer === true : capabilities?.canMutate === true;
+      const seedFor = action => action === 'set_archived' ? { archived: !req?.archive?.archivedAt, reason: '' }
+        : action === 'transfer_leader' ? { newSessionId: sessionId, reason: '' } : {};
+      const permitted = action => actionPermitted(capabilities, action, seedFor(action), req);
       const picker = h('div', { className: 'ks-field' },
         h('label', { htmlFor: identity, className: 'ks-label' }, t('action')),
         h('select', { id: identity, value: action, disabled, onChange: event => setAction(event.target.value) },
           h('option', { value: '' }, t('choose')),
-          contracts.map(item => h('option', { key: item.action, value: item.action, disabled: !permitted(item) }, t('action.' + item.action)))),
-        h(Button, { small: true, disabled: disabled || !action, onClick: () => open(action, {}, { advanced: true }) }, t('edit')));
-      return h('details', { className: 'ks-tech', style: { marginTop: 14 } },
+          contracts.map(item => h('option', { key: item.action, value: item.action, disabled: !permitted(item.action) }, t('action.' + item.action)))),
+        h(Button, { small: true, disabled: disabled || !action || !permitted(action), onClick: () => open(action, seedFor(action), { advanced: true }) }, t('edit')));
+      return h('details', { className: 'ks-tech', style: { marginTop: 14 }, onToggle: event => setExpanded(event.currentTarget.open) },
         h('summary', null, t('advanced')),
         h('div', { className: 'ks-inline-editor' },
           h('p', { className: 'ks-help' }, t('advancedHint')),
@@ -4142,11 +4158,13 @@ window.__ModuleLoader__.load({
             !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, h(Glyph, { name: 'plus' }), t('newRequirement')),
             req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),
               h('div', null,
-                h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
-                h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
-                ['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && h(Button, { small: true, ghost: true, disabled,
+                !req.archive?.archivedAt && req.status !== 'cancelled' && h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
+                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
+                ['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && h(Button, { small: true, ghost: true,
+                  disabled: locked || !actionPermitted(cap, 'set_archived', { archived: true }, req),
                   onClick: () => open('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) }, t('archive.project')),
-                h(ActionButton, { action: 'deliver_requirement', open, disabled, t }))))),
+                cap?.canTransfer === true && h(ActionButton, { action: 'transfer_leader', seed: { newSessionId: sessionId, reason: '' }, open, disabled: locked, t }),
+                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(ActionButton, { action: 'deliver_requirement', open, disabled, t }))))),
         importWarnings.map((warning, index) => h(Note, { key: warning.code + ':' + (warning.stagePath || index), tone: 'warning', role: 'alert' },
           h('p', null, h('strong', null, t('import.cleanupWarning'))),
           h('div', { className: 'ks-meta' }, h('code', null, warning.code)),
@@ -4238,7 +4256,7 @@ window.__ModuleLoader__.load({
                   h('select', { value: scope, onChange: event => setScope(event.target.value) }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),
                     storyChoices.map(item => h('option', { value: item.value, key: item.value }, item.label))))),
               readOnly && (req.archive?.archivedAt
-                ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: data.writeBusy || !!editor,
+                ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: locked,
                   onUnarchive: () => open('set_archived', { archived: false, reason: '' }, { locked: ['archived'] }), t })
                 : h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t })),
               h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label') }, GROUPS.map(group => {
@@ -4254,7 +4272,7 @@ window.__ModuleLoader__.load({
               currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
               h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, ref: panelRef, tabIndex: -1, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
               tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
-              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled, t })))));
+              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled: locked || !capKnown, t })))));
     }
     /* KEYSTONE_END_VIEWS */
 
