@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { KeystoneService } from '../src/service.js';
 import { registerTools } from '../src/tools.js';
@@ -66,6 +66,67 @@ test('quickstart creates a draft session in the current workspace and queues ana
   assert.match(calls[1].request.content[0].text, /create_requirement/);
 });
 
+test('workspace candidates use cwd, project bindings and registry without enumerating sessions', async t => {
+  const f = await fixture(t);
+  const boundRoot = path.join(f.root, 'bound-project');
+  const alias = path.join(f.root, 'current-alias');
+  await mkdir(boundRoot);
+  await symlink(f.root, alias, 'dir');
+  f.leader.session.cwd = boundRoot;
+  await f.create();
+  f.leader.session.cwd = f.root;
+  let sessionLists = 0;
+  f.ctx.get = name => name === 'workspaceRegistry' ? { list: () => [
+    { path: alias, title: 'Current workspace' },
+    { path: boundRoot, title: 'Bound project' },
+    { path: '/missing/registered-workspace', title: 'Offline workspace' },
+  ] } : name === 'sessionController' ? { list: async () => {
+    sessionLists++;
+    return { items: [{ cwd: '/session-history-only' }] };
+  } } : undefined;
+  const listed = await f.raw({ type: 'query', view: 'workspaces' });
+  assert.equal(listed.ok, true, JSON.stringify(listed));
+  assert.equal(sessionLists, 0, 'workspace discovery must not scan session history');
+  assert.deepEqual(listed.result.workspaces, [
+    { path: f.root, title: 'Current workspace', current: true },
+    { path: boundRoot, title: 'Bound project', current: false },
+    { path: '/missing/registered-workspace', title: 'Offline workspace', current: false },
+  ]);
+  f.ctx.get = name => name === 'sessionController' ? { list: async () => { sessionLists++; throw new Error('history unavailable'); } } : undefined;
+  const withoutRegistry = await f.raw({ type: 'query', view: 'workspaces' });
+  assert.equal(withoutRegistry.ok, true, JSON.stringify(withoutRegistry));
+  assert.equal(sessionLists, 0);
+  assert.deepEqual(withoutRegistry.result.workspaces.map(item => item.path), [f.root, boundRoot]);
+});
+
+test('user command affordances do not grant agent mutation authority or bypass child scope', async t => {
+  const f = await fixture(t);
+  await f.create();
+  const current = await f.read();
+  const other = { kind: 'agent', sessionId: 'other-root' };
+  const flags = requirement => {
+    const { canMutate, canDecide, canTransfer, canArchive, canUnarchive } = f.service.capabilities(other, null, requirement);
+    return { canMutate, canDecide, canTransfer, canArchive, canUnarchive };
+  };
+  assert.deepEqual(flags(null), { canMutate: true, canDecide: true, canTransfer: false, canArchive: false, canUnarchive: false });
+  assert.deepEqual(flags(current), { canMutate: false, canDecide: true, canTransfer: true, canArchive: false, canUnarchive: false });
+  for (const status of ['delivered', 'cancelled']) {
+    const terminal = { ...current, status };
+    assert.deepEqual(flags(terminal), { canMutate: false, canDecide: false, canTransfer: true, canArchive: true, canUnarchive: false });
+    const archived = { ...terminal, archive: { archivedAt: '2026-01-01T00:00:00Z' } };
+    assert.deepEqual(flags(archived), { canMutate: false, canDecide: false, canTransfer: true, canArchive: false, canUnarchive: true });
+    for (const attemptStatus of ['dispatching', 'running', 'cancelling', 'unknown']) {
+      assert.equal(flags({ ...terminal, attempts: [{ status: attemptStatus }] }).canArchive, false);
+      assert.equal(flags({ ...archived, attempts: [{ status: attemptStatus }] }).canUnarchive, false);
+    }
+    for (const requirement of [terminal, archived]) {
+      const child = f.service.capabilities(other, { requirementId: current.id }, requirement);
+      for (const key of ['canMutate', 'canDecide', 'canTransfer', 'canArchive', 'canUnarchive']) assert.equal(child[key], false, key);
+    }
+  }
+  assert.equal(f.service.capabilities({ kind: 'agent', sessionId: f.leader.id }, null, current).canMutate, true);
+});
+
 test('a real user can recover leadership from a new same-project session without reviving the old leader', async t => {
   const f = await fixture(t);
   await f.create();
@@ -108,6 +169,11 @@ test('bound expert queries use the original project and cannot modify adjacent S
   }), 'agent', child);
   assert.equal(denied.ok, false);
   assert.equal(denied.error.code, 'FORBIDDEN');
+  for (const source of ['agent', 'user']) for (const archived of [true, false]) {
+    const archive = await f.raw(requestFor(await f.read(), 'set_archived', { archived, reason: 'Child cannot manage project archival' }), source, child);
+    assert.equal(archive.ok, false);
+    assert.equal(archive.error.code, 'FORBIDDEN');
+  }
   const ownArtifact = await f.raw(requestFor(await f.read(), 'register_artifact', {
     stageId: task.stageId, taskId: task.id, kind: 'analysis', title: '自身任务结果', uri: 'inline:child-result', content: '没有改写其他责任',
   }), 'agent', child);
@@ -484,8 +550,24 @@ test('archive is read-only and cleanup removes only archived output files', asyn
     r.attempts = r.attempts.filter(attempt => attempt.id !== 'attempt-still-running');
     return { requirement: r };
   });
-  const archived = await f.mutate('set_archived', { archived: true, reason: '交付完成，暂无后续工作' });
+  const replacement = { id: 'archive-recovery-root', status: 'idle', session: {
+    header: { id: 'archive-recovery-root', cwd: f.root }, cwd: f.root,
+  } };
+  f.agents.set(replacement.id, replacement);
+  const archiveRequest = requestFor(await f.read(), 'set_archived', { archived: true, reason: '交付完成，暂无后续工作' });
+  const denied = await f.raw(archiveRequest, 'agent', replacement);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error.code, 'NOT_LEADER');
+  const beforeArchive = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId }, 'agent', replacement);
+  assert.equal(beforeArchive.capabilities.canMutate, false);
+  assert.equal(beforeArchive.capabilities.canArchive, true);
+  const archivedCommand = await f.service.command({ agent: replacement, commandId: 'real-archive-command',
+    rawInput: JSON.stringify(archiveRequest), signal: new AbortController().signal });
+  const archived = JSON.parse(archivedCommand.text);
+  assert.equal(archived.ok, true, archivedCommand.text);
   assert.equal(archived.result.entity.archive.reason, '交付完成，暂无后续工作');
+  assert.equal(archived.result.entity.archive.archivedBy, replacement.id);
+  assert.equal(archived.result.entity.leaderSessionId, f.leader.id);
   const read = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId });
   assert.equal(read.capabilities.archived, true);
   assert.equal(read.capabilities.canMutate, false);
@@ -513,9 +595,21 @@ test('archive is read-only and cleanup removes only archived output files', asyn
   assert.equal((await stat(projectDir)).isDirectory(), true);
   const events = await f.raw({ type: 'query', view: 'events', requirementId: f.requirementId, limit: 100 });
   assert.ok(events.result.events.some(item => item.type === 'archive.purged'));
-  const unarchived = await f.mutate('set_archived', { archived: false, reason: '需要再次查看' });
+  const recover = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId }, 'agent', replacement);
+  assert.equal(recover.capabilities.canMutate, false);
+  assert.equal(recover.capabilities.canTransfer, true);
+  assert.equal(recover.capabilities.canUnarchive, true);
+  const unarchiveRequest = requestFor(await f.read(), 'set_archived', { archived: false, reason: '需要再次查看' });
+  const agentRecovery = await f.raw(unarchiveRequest, 'agent', replacement);
+  assert.equal(agentRecovery.ok, false);
+  assert.equal(agentRecovery.error.code, 'NOT_LEADER');
+  const unarchiveCommand = await f.service.command({ agent: replacement, commandId: 'real-unarchive-command',
+    rawInput: JSON.stringify(unarchiveRequest), signal: new AbortController().signal });
+  const unarchived = JSON.parse(unarchiveCommand.text);
+  assert.equal(unarchived.ok, true, unarchiveCommand.text);
   assert.equal(unarchived.result.entity.archive.archivedAt, null);
   assert.equal(unarchived.result.entity.archive.purgedAt !== null, true);
+  assert.equal(unarchived.result.entity.leaderSessionId, f.leader.id);
 });
 
 test('desktop AgentRegistry without roots() still authorizes the top-level session and rejects subagents', async t => {

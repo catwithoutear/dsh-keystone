@@ -209,12 +209,17 @@ export class KeystoneService {
 
   capabilities(actor, binding, requirement) {
     const archived = Boolean(requirement?.archive?.archivedAt);
+    const terminal = ['delivered', 'cancelled'].includes(requirement?.status);
+    const busy = requirement?.attempts.some(attempt => ACTIVE_ATTEMPTS.has(attempt.status));
     return {
       projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn', archived,
       canMutate: !archived && !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
-      canDecide: !archived && actor.kind === 'user' && !binding,
-      canTransfer: !archived && actor.kind === 'user' && !binding,
-      canUnarchive: archived && !binding && requirement.leaderSessionId === actor.sessionId,
+      // UI affordances for real user commands, independent of the querying actor's kind.
+      // They do not grant agents authority; command and child-write gates still apply.
+      canDecide: !archived && !binding && !terminal,
+      canTransfer: !binding && Boolean(requirement),
+      canArchive: !binding && terminal && !archived && !busy,
+      canUnarchive: !binding && terminal && archived && !busy,
       ...(archived ? { reason: '此工程已归档，当前只读；取消归档后才能继续修改。' }
         : binding ? { reason: '专家子会话仅能提交自己当前任务的成果，不能改写整体计划或人工决定。' }
           : requirement && requirement.leaderSessionId !== actor.sessionId
@@ -455,13 +460,6 @@ export class KeystoneService {
     if (registry && typeof registry.list === 'function') {
       try {
         for (const workspace of registry.list()) add(workspace?.path, workspace?.title);
-      } catch {}
-    }
-    const controller = typeof this.ctx.get === 'function' ? this.ctx.get('sessionController') : undefined;
-    if (controller && typeof controller.list === 'function') {
-      try {
-        const value = await controller.list({}, new AbortController().signal);
-        for (const item of value?.items ?? []) add(item?.cwd);
       } catch {}
     }
     const result = [];

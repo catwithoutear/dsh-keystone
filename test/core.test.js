@@ -1387,7 +1387,13 @@ test('archive is limited to finished projects and preserves facts for cleanup', 
   f.run('deliver_requirement', { summary: 'Delivered', artifactIds: [deliveryArtifact.id], verificationIds: [overall.id] });
   assert.equal(f.r().status, 'delivered');
   assert.equal(f.r().archive.archivedAt, null);
-  f.run('set_archived', { archived: true, reason: 'Delivered and no further work is planned' });
+  const recoveryUser = { kind: 'user', sessionId: 'other-user-session', commandId: 'archive-command' };
+  for (const actor of [{ kind: 'agent', sessionId: recoveryUser.sessionId, commandId: 'forged-command' },
+    { kind: 'user', sessionId: recoveryUser.sessionId }]) {
+    assert.throws(() => f.run('set_archived', { archived: true, reason: 'Cannot claim user command authority' }, actor), code('NOT_LEADER'));
+  }
+  f.run('set_archived', { archived: true, reason: 'Delivered and no further work is planned' }, recoveryUser);
+  assert.equal(f.r().leaderSessionId, leader.sessionId);
   assert.equal(typeof f.r().archive.archivedAt, 'string');
   assert.equal(f.r().archive.reason, 'Delivered and no further work is planned');
   assert.throws(() => f.run('record_issue', { title: 'No writes', detail: 'Archived', severity: 'advisory', owner: 'leader' }), code('ARCHIVED'));
@@ -1401,10 +1407,41 @@ test('archive is limited to finished projects and preserves facts for cleanup', 
   assert.equal(f.r().status, 'delivered');
   f.run('set_archived', { archived: true, reason: 'Re-archive after more output' });
   assert.equal(f.r().archive.purgedAt, null, 'a new archive cycle must not inherit an old cleanup marker');
-  const recovered = f.run('set_archived', { archived: false, reason: 'Real user recovery' },
-    { kind: 'user', sessionId: 'other-user-session', commandId: 'recovery-command' });
+  for (const actor of [{ kind: 'agent', sessionId: recoveryUser.sessionId, commandId: 'forged-command' },
+    { kind: 'user', sessionId: recoveryUser.sessionId }]) {
+    assert.throws(() => f.run('set_archived', { archived: false, reason: 'Cannot claim recovery authority' }, actor), code('NOT_LEADER'));
+  }
+  const recovered = f.run('set_archived', { archived: false, reason: 'Real user recovery' }, recoveryUser);
   assert.equal(recovered.result.entity.archive.archivedAt, null);
+  assert.equal(f.r().leaderSessionId, leader.sessionId);
 });
+
+for (const status of ['delivered', 'cancelled']) for (const archived of [false, true]) {
+  test(`user archive recovery refuses all active or uncertain attempts (${status}, archived=${archived})`, t => {
+    const f = setup(t);
+    const recoveryUser = { kind: 'user', sessionId: 'recovery-root', commandId: 'archive-command' };
+    // Terminal projects with lingering attempts can only arise through historical/recovered state.
+    // Seed that state through the real store, then exercise the public mutation and refusal.
+    const seed = attemptStatus => f.store.transact(f.request('set_archived', { archived: !archived, reason: 'Seed recovered project state' }),
+      leader, () => {}, r => {
+        r.status = status;
+        r.archive = { archivedAt: archived ? '2026-01-01T00:00:00Z' : null,
+          archivedBy: archived ? leader.sessionId : null, reason: archived ? 'Recovered archive' : null, purgedAt: null };
+        r.attempts = [{ id: 'recovered-attempt', status: attemptStatus }];
+        return { requirement: r };
+      });
+    for (const attemptStatus of ['dispatching', 'running', 'cancelling', 'unknown']) {
+      seed(attemptStatus);
+      const before = f.r();
+      assert.throws(() => f.run('set_archived', { archived: !archived, reason: 'Must first reconcile execution' }, recoveryUser), code('WORKSPACE_BUSY'));
+      assert.deepEqual(f.r(), before, 'refusal leaves the aggregate unchanged');
+    }
+    seed('completed');
+    const result = f.run('set_archived', { archived: !archived, reason: 'Execution is now terminal' }, recoveryUser);
+    assert.equal(Boolean(result.result.entity.archive.archivedAt), !archived);
+    assert.equal(result.result.entity.leaderSessionId, leader.sessionId);
+  });
+}
 
 test('an active project cannot be archived', t => {
   const f = setup(t);

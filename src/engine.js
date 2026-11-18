@@ -546,7 +546,7 @@ export class KeystoneEngine {
       return;
     }
     ensure(actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
-    if (archived(r) && action === 'set_archived' && data.archived === false && actor.kind === 'user') return;
+    if (action === 'set_archived' && actor.kind === 'user' && actor.commandId) return;
     if (USER_ACTIONS.includes(action)) {
       ensure(actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
       return; // The host verifies this real user's canonical project, including explicit recovery takeover.

@@ -65,7 +65,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 
 只读 `query view=insight` 在 requirement 上组装 summary/status/graph/coverage/timeline：图节点来自 requirement/story/stage/task/criterion，边来自 active relations 加派生 contains；coverage 来自 trace，timeline 来自 events 当前页。它不写状态、不产生事件。
 
-工程目录查询 `view=overview` 默认按调用会话工作区过滤并排除归档工程；`scope=all`、`workspaceRoot`、`archive` 与 `status` 显式放宽范围。归档是 requirement 聚合内的可选元数据，不新增 SQL 表；已归档工程只读。到期清理只删除 `projects/<id>/outputs` 并写入 `archive.purgedAt`，不删除聚合、事件、历史或回执。
+工程目录查询 `view=overview` 默认按调用会话工作区过滤并排除归档工程；`scope=all`、`workspaceRoot`、`archive` 与 `status` 显式放宽范围。工作区候选来自当前目录、工程绑定和宿主工作区注册表，不枚举持久会话日志。客户端先重置会话状态，再启动首屏查询，避免 epoch 变更丢弃首次响应。归档是 requirement 聚合内的可选元数据，不新增 SQL 表；已归档工程只读。到期清理只删除 `projects/<id>/outputs` 并写入 `archive.purgedAt`，不删除聚合、事件、历史或回执。
 
 
 语义关系保存在 `relations`：`depends_on` 由 `add_dependency`、`add_task`、`update_task` 写入，Story/Task 的 `dependencies` 保留为读取投影；`implements` 表示 Story/Task 覆盖 requirement criterion；`references`/`contract_with`/`blocks`/`supersedes` 是通用语义边。关系只追加或退役，不物理删除。`trace` 在 criterion 行返回 `coveredBy`。
@@ -99,6 +99,7 @@ desktop 0.2.2-rc.1 与 npm 同版本的构建不同：`AgentRegistry` 没有 `ro
 ## 八、信任边界
 
 - **人类与 Agent 分开。** `checkpoint_decide` 与 `transfer_leader` 属 `USER_ACTIONS`，只接受真实用户命令；Agent 业务动作白名单不包含它们（[src/contracts.js](../src/contracts.js)、[src/service.js](../src/service.js)）。
+- **界面能力不替代写入授权。** `canDecide`、`canTransfer`、`canArchive`、`canUnarchive` 指示用户命令入口是否可用；普通 Agent 仍受内核授权检查。界面的确认、移交、归档及取消归档经真实命令通道，直连接口拒绝这些操作；跨会话归档维护要求 `actor.kind=user` 和 `commandId`。编辑和执行组织仍要求有效 leader。
 - **子会话写入受限。** 子会话只能 `register_artifact`、`record_verification`、`submit_task`、`record_issue`；打开工程入口必须先在主会话完成，否则 `PROJECT_NOT_OPEN`。
 - **Host 不信客户端。** 传入的目录、分支、提交、版本都以 Host 侧真实读取与 Git 查询为准；目录必须是绝对路径、非符号链接、离开核定位置即 `WORKSPACE_MISMATCH`。
 - **文件读取受限。** 预览与下载按当前 DSH 会话的文件权限执行；缺失、权限不足、超限与读取期间变化都显式失败，不返回部分内容冒充完整文件。

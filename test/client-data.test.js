@@ -7,7 +7,7 @@ import { KeystoneEngine } from '../src/engine.js';
 
 // Execute actual client data helpers; consumer cases below also use real Engine state.
 // This does not mount React, load the Client DI container or emulate the GUI.
-const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
 const basic = source.slice(source.indexOf('    const arr ='), source.indexOf('    const pretty ='));
 const helpers = source.slice(source.indexOf('    function versionsFor('), source.indexOf('    function choicesFor('));
 const deepCopy = source.match(/    function deepCopy[^\n]+/)[0];
