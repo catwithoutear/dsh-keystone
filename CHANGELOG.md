@@ -7,6 +7,8 @@ there is no npm publication.
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-11-18
+
 ### Fixed
 
 - Keystone home could remain loading on first opening or after switching sessions because its initial requests were invalidated by the session reset; workspace discovery also waited for an unnecessary persisted session catalog lookup.
