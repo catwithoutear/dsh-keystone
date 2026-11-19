@@ -33,7 +33,7 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/store.js](../src/store.js) | `SqliteStore`：schema 5 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
 | [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：责任预约、原生派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
-| [src/delegation.js](../src/delegation.js) | `DelegationCoordinator`：可选公开 Workflow/Team 接入、真实成员回链及协作 CAS；不拥有工程验收或第二运行数据库。 |
+| [src/delegation.js](../src/delegation.js) | `DelegationCoordinator`：按调用者保留composition读取可选Workflow，按caller树读取共享Team，精确run事件关联、真实成员回链及协作CAS；不拥有工程验收或第二运行数据库。 |
 | [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
 | [src/contracts.js](../src/contracts.js) | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS` 与请求校验。 |
 | [src/config.js](../src/config.js) | HOME 根解析（`DSH_HOME` 或 `~/.dsh`）与 Schemastery `Config`（含默认看板/密度等外观字段）。 |

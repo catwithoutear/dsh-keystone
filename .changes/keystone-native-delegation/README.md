@@ -24,9 +24,9 @@ standalone change.
 
 ## Current Phase
 
-- Phase: 当前授权源码范围已完成实现、验证与独立复核；最终r03全量380通过0失败/取消/跳过。原始r01/r02 NOT_READY保留，D1/P1、D2/P2与R2-D3/P2分别由原提出者具名复核闭合，仍受受控原生边界/未安装限制。
+- Phase: 初版已完成r03全量380及独立复核，并经PR34/35合并和当前desktop profile实装；首次真实使用新增caller Workflow范围缺口，正在具名修复/复核，见[安装观察](timeline/2026-11-19-002-profile-install-and-scope-observation.md)。原r01/r02 NOT_READY及D1/D2/R2-D3处置保留，不把初版门禁或安装成功冒充后续缺口闭合。
 - Owner: lead；agent-4负责内核/合同，agent-5负责原生适配/运行时，agent-6/7独立深审和简化，Team写范围分离。
-- Next checkpoint: 用户已授权按顺序PR合并、当前desktop profile安装及后续设计推进；正在准备提交和安装来源证据。行为源码仍为已复核r03，仅补Unreleased记录和README当前版本文字（发现并登记实际说明不一致）。真实模型/Electron/旧宿主矩阵仍单独说明；追踪体验设计继续active，三Story未实施。
+- Next checkpoint: 首次实装的Workflow范围缺口已由具名红测重现并最小修复，主代理全量388/388、静态/生成物/28成员打包及diff通过；正在冻结r04，安排原独立深审/简化后再次PR合并与当前profile复验。普通Agent.ctx和protected Service.ctx候选已被公开SDK源否定，实际使用serviceFor及公开Host-owned global观察。真实managed child/模型/Electron与完整旧宿主矩阵仍单独说明；原三Story不实施。
 - 复核组合：[r01完整深审](reviews/implementation-deep-r01.md)与[完整简化](reviews/implementation-simplification-r01.md)覆盖任务全范围；[r02深审](reviews/implementation-deep-r02.md)/[简化](reviews/implementation-simplification-r02.md)核对D1/D2/O-01；[r03深审](reviews/implementation-deep-r03.md)/[简化](reviews/implementation-simplification-r03.md)仅关闭D3新增边界。主代理已读取核实并接受该有限组合，不冒充用户验收或整个工程交付。
 - 最终证据：[unit-r03](reviews/materials/unit-r03.json)保存完整命令与stdout/stderr；[source-r03](reviews/materials/implementation-r03-source.json)固定所审源码。静态18模块、生成物、diff检查通过；变更文档校验0错误，原始日志1条布局告警由下述明确归属保留。
 

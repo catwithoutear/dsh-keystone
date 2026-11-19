@@ -556,6 +556,171 @@ test('O-01: Workflow aggregate conversion is unnecessary; persisted output remai
   assert.equal(Object.hasOwn(raw, 'structured'), false);
 });
 
+test('caller scope: retained preset Workflow publishes across realms while shared Team uses the exact caller', async t => {
+  const options = { team: true, nativeShape: 'current' };
+  const f = await fixture(t, options);
+  const { task } = await f.readyTask();
+  const composition = f.context({ workflow: true });
+  f.leader.ctx = Object.create(f.ctx);
+  f.bindPreset(f.leader, composition.ctx);
+  assert.equal(f.ctx.get('workflowEngine'), undefined);
+  assert.equal(f.leader.ctx.get('workflowEngine'), undefined);
+  let hostEvents = 0;
+  const offProbe = f.ctx.on('workflow/agent-start', () => { hostEvents++; });
+  options.beforeWorkflowPublish = () => composition.ctx.emit('workflow/agent-start', { id: 'foreign-run' }, { seq: 1, childId: 'foreign-child' });
+  const query = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId });
+  assert.deepEqual(query.capabilities.delegation, { workflow: true, team: true });
+  const response = await f.run('dispatch', { taskId: task.id });
+  assert.equal(response.ok, true, JSON.stringify(response));
+  assert.equal(response.result.entity.executionMode, 'workflow');
+  assert.equal(response.result.entity.workflowRunId, f.workflows[0].run.id);
+  assert.equal(response.result.entity.childSessionId, f.controls[0].child.id);
+  assert.equal(f.workflows[0].context, composition.ctx);
+  assert.equal(hostEvents, 0);
+  offProbe();
+  assert.equal(f.teamCalls[0].caller, f.leader);
+  assert.equal(f.teamTasks.get('task-1').ownerId, f.controls[0].child.id);
+  f.controls[0].finish(); await settle(f);
+  assert.equal((await f.read()).tasks[0].status, 'submitted');
+  assert.equal(f.teamTasks.get('task-1').status, 'completed');
+  assertNoListeners(f);
+});
+
+test('caller scope: direct unbound services and Team board take precedence over different Host services', async t => {
+  const f = await fixture(t, { workflow: true, team: true, nativeShape: 'current' });
+  const { task } = await f.readyTask();
+  const caller = f.context({ workflow: true, team: true });
+  f.leader.ctx = caller.ctx;
+  f.ctx.agentPresets = { composedPreset: () => undefined, serviceFor() { assert.fail('unbound callers use their public context'); } };
+  const response = await f.run('dispatch', { taskId: task.id });
+  assert.equal(response.ok, true, JSON.stringify(response));
+  assert.equal(f.workflows[0].context, caller.ctx);
+  assert.equal(f.teamCalls.length, 0);
+  assert.equal(caller.teamTasks.get('task-1').ownerId, f.controls[0].child.id);
+  const captured = f.workflows[0].run;
+  f.leader.ctx = f.context().ctx;
+  caller.dispose();
+  await f.service.runtime.close();
+  assert.equal((await f.read()).attempts[0].status, 'interrupted');
+  assert.equal(caller.teamTasks.get('task-1').status, 'deleted');
+  assert.equal(captured, f.workflows[0].run);
+  assert.ok(f.workflows[0].disposed > 0);
+  assertNoListeners(f);
+});
+
+for (const binding of ['bound-disabled', 'direct-missing', 'bound-old-api']) test(`caller scope: ${binding} never borrows a Host Workflow or Team fallback`, async t => {
+  const f = await fixture(t, { workflow: true, team: true, nativeShape: 'current' });
+  const { task } = await f.readyTask();
+  const caller = f.context();
+  f.leader.ctx = caller.ctx;
+  if (binding === 'bound-disabled') {
+    // Ordinary Agent.ctx lookup can still select Host realm; the retained
+    // composition's missing Workflow is authoritative, even in that case.
+    caller.ctx.workflowEngine = f.ctx.workflowEngine;
+    f.bindPreset(f.leader, f.context().ctx);
+  } else if (binding === 'bound-old-api') f.ctx.agentPresets = { composedPreset: () => 'known-composition' };
+  assert.deepEqual(f.service.runtime.delegationCapabilities(f.leader), { workflow: false, team: false });
+  const response = await f.run('dispatch', { taskId: task.id });
+  assert.equal(response.ok, true, JSON.stringify(response));
+  assert.equal(response.result.entity.executionMode, 'spawn');
+  assert.equal(response.result.entity.delegationReason, 'workflow-unavailable');
+  assert.equal(f.workflows.length, 0);
+  assert.equal(f.teamCalls.length, 0);
+  assert.equal(caller.teamCalls.length, 0);
+  f.controls[0].finish(); await settle(f);
+  assert.equal((await f.read()).tasks[0].status, 'submitted');
+});
+
+test('caller scope: old agents without ctx and direct contexts without preset APIs remain compatible', async t => {
+  const f = await fixture(t, { workflow: true, nativeShape: 'current' });
+  const { task, stage } = await f.readyTask();
+  assert.equal(f.leader.ctx, undefined);
+  const first = await f.run('dispatch', { taskId: task.id });
+  assert.equal(first.ok, true, JSON.stringify(first));
+  assert.equal(f.workflows[0].context, f.ctx);
+  f.controls[0].finish(); await settle(f);
+  const caller = f.context({ workflow: true });
+  f.leader.ctx = caller.ctx;
+  f.ctx.agentPresets = {};
+  const other = await otherTask(f, stage);
+  const second = await f.run('dispatch', { taskId: other.id });
+  assert.equal(second.ok, true, JSON.stringify(second));
+  assert.equal(f.workflows[1].context, caller.ctx);
+  f.controls[1].finish(); await settle(f);
+  assertNoListeners(f);
+});
+
+test('caller scope: simultaneous retained compositions never exchange engines, child links or Team ownership', async t => {
+  const f = await fixture(t, { team: true, nativeShape: 'current' });
+  const { task, stage } = await f.readyTask();
+  const other = await otherTask(f, stage);
+  const firstContext = f.context({ team: true }), firstEngine = f.context({ workflow: true });
+  const secondContext = f.context({ team: true }), secondEngine = f.context({ workflow: true });
+  f.leader.ctx = firstContext.ctx;
+  f.bindPreset(f.leader, firstEngine.ctx, 'retained-first');
+  const second = { id: 'second-caller', status: 'idle', ctx: secondContext.ctx,
+    session: { header: { id: 'second-caller', cwd: f.root, agentPreset: 'ignored-session-declaration' }, cwd: f.root } };
+  f.agents.set(second.id, second);
+  f.bindPreset(second, secondEngine.ctx, 'retained-second');
+  const first = await f.run('dispatch', { taskId: task.id });
+  assert.equal(first.ok, true, JSON.stringify(first));
+  const firstRecord = f.service.runtime.records.get(first.result.entity.id);
+  await f.mutate('transfer_leader', { newSessionId: second.id, reason: '只转移调度责任，旧holder保留原执行事实' }, 'user');
+  const r = await f.read();
+  const started = await f.raw({ type: 'run', action: 'dispatch', requirementId: r.id, expectedRevision: r.revision,
+    requestId: randomUUID(), data: { taskId: other.id } }, 'agent', second);
+  assert.equal(started.ok, true, JSON.stringify(started));
+  assert.equal(f.workflows[0].context, firstEngine.ctx);
+  assert.equal(f.workflows[1].context, secondEngine.ctx);
+  assert.equal(f.workflows[0].request.parent, f.leader);
+  assert.equal(f.workflows[1].request.parent, second);
+  assert.equal(first.result.entity.childSessionId, f.controls[0].child.id);
+  assert.equal(started.result.entity.childSessionId, f.controls[1].child.id);
+  assert.equal(firstContext.teamTasks.get('task-1').ownerId, f.controls[0].child.id);
+  assert.equal(secondContext.teamTasks.get('task-1').ownerId, f.controls[1].child.id);
+  assert.equal(f.teamCalls.length, 0);
+  f.bindPreset(f.leader, secondEngine.ctx, 'retained-second');
+  f.bindPreset(second, firstEngine.ctx, 'retained-first');
+  f.controls[0].finish(); await firstRecord.settled;
+  assert.equal(firstContext.teamTasks.get('task-1').status, 'completed');
+  assert.equal(secondContext.teamTasks.get('task-1').status, 'in_progress');
+  f.controls[1].finish(); await settle(f);
+  assert.equal(secondContext.teamTasks.get('task-1').status, 'completed');
+  assert.ok((await f.read()).attempts.every(attempt => attempt.status === 'completed'));
+  assert.equal(firstContext.teamCalls.at(-1).caller, f.leader);
+  assert.equal(secondContext.teamCalls.at(-1).caller, second);
+  assertNoListeners(f);
+});
+
+test('caller scope: late publication and cancellation keep the admitted run and listener after caller context disposal', async t => {
+  const entered = deferred(), release = deferred();
+  const f = await fixture(t, { nativeShape: 'current',
+    async beforeWorkflowPublish() { entered.resolve(); await release.promise; } });
+  const { task } = await f.readyTask();
+  const composition = f.context({ workflow: true });
+  f.leader.ctx = Object.create(f.ctx);
+  f.bindPreset(f.leader, composition.ctx);
+  const dispatching = f.run('dispatch', { taskId: task.id });
+  await entered.promise;
+  const attempt = (await f.read()).attempts[0];
+  const run = f.workflows[0].run;
+  composition.dispose();
+  f.bindPreset(f.leader, f.context().ctx);
+  let cancellation;
+  try { cancellation = await f.run('cancel', { attemptId: attempt.id }); }
+  finally { release.resolve(); }
+  assert.equal(cancellation.ok, true, JSON.stringify(cancellation));
+  assert.equal((await dispatching).ok, true);
+  await settle(f);
+  const current = (await f.read()).attempts[0];
+  assert.equal(current.status, 'interrupted');
+  assert.equal(current.workflowRunId, run.id);
+  assert.equal(current.childSessionId, f.controls[0].child.id);
+  assert.equal(f.workflows.length, 1);
+  assert.ok(f.workflows[0].disposed > 0);
+  assertNoListeners(f);
+});
+
 test('Workflow validation refusal is known not-started; no retry or leaked listeners', async t => {
   const f = await fixture(t, { workflow: true, nativeShape: 'current', workflowStartError: error('META_INVALID') });
   const { task } = await f.readyTask();

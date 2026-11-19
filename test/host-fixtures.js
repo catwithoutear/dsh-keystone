@@ -22,6 +22,7 @@ export async function fixture(t, options = {}) {
   const teamTasks = new Map();
   const teamCalls = [];
   const listeners = new Map();
+  const listenerOwners = new Map();
   const providers = new Map();
   const registrations = [];
   const preparations = [];
@@ -40,12 +41,18 @@ export async function fixture(t, options = {}) {
   agents.set(leader.id, leader);
   const ctx = {
     get(name) { return this[name]; },
-    on(name, listener) {
+    on(name, listener, eventOptions = {}) {
       if (!listeners.has(name)) listeners.set(name, new Set());
       listeners.get(name).add(listener);
-      return () => listeners.get(name).delete(listener);
+      listenerOwners.set(listener, { context: this, global: eventOptions.global === true });
+      return () => { listenerOwners.delete(listener); return listeners.get(name).delete(listener); };
     },
-    emit(name, ...args) { for (const listener of listeners.get(name) ?? []) listener(...args); },
+    emit(name, ...args) {
+      for (const listener of listeners.get(name) ?? []) {
+        const owner = listenerOwners.get(listener);
+        if (owner.global || owner.context === this) listener(...args);
+      }
+    },
     agents: { get: id => agents.get(id), roots: () => [...agents.values()].filter(agent => !agent.runtimeParentId) },
     workingDirectory: {
       get: session => session.cwd ?? session.header.cwd,
@@ -148,13 +155,13 @@ export async function fixture(t, options = {}) {
       },
     },
   };
-  if (options.workflow) ctx.workflowEngine = {
+  const workflowService = context => ({
     start(request) {
       if (options.workflowStartError) throw options.workflowStartError;
       const info = { id: randomUUID(), meta: request.meta };
       const controller = new AbortController();
       const cwd = ctx.workingDirectory.ensure(request.parent, controller.signal);
-      const control = { request, info, disposed: 0, agentCalls: 0 };
+      const control = { request, info, context, disposed: 0, agentCalls: 0 };
       workflows.push(control);
       let activation;
       const disposeChild = async () => {
@@ -171,7 +178,7 @@ export async function fixture(t, options = {}) {
         activation = await ctx.subagents.startActivation(options.nativeShape === 'current' ? spec : { ...spec, request: spec });
         control.activation = activation;
         const childInfo = { seq: 1, label: agentOptions.label, childId: activation.childId };
-        control.publish = () => ctx.emit('workflow/agent-start', info, childInfo);
+        control.publish = () => context.emit('workflow/agent-start', info, childInfo);
         if (options.beforeWorkflowPublish) await options.beforeWorkflowPublish(control);
         if (!options.noWorkflowEvent) control.publish();
         const result = await activation.result;
@@ -191,28 +198,29 @@ export async function fixture(t, options = {}) {
       control.run = run;
       return run;
     },
-  };
-  if (options.team) ctx.agentTeams = {
+  });
+  if (options.workflow) ctx.workflowEngine = workflowService(ctx);
+  const teamService = (tasks, calls) => ({
     isEnabled: () => options.team !== 'disabled',
-    listTasks: () => [...teamTasks.values()].filter(task => task.status !== 'deleted').map(task => structuredClone(task)),
+    listTasks: () => [...tasks.values()].filter(task => task.status !== 'deleted').map(task => structuredClone(task)),
     getTask(_caller, id) {
       assert.ok(id);
-      const task = teamTasks.get(id);
+      const task = tasks.get(id);
       if (!task) throw Object.assign(new Error('Team task not found'), { code: 'TEAM_TASK_NOT_FOUND' });
       return structuredClone(task);
     },
     async createTask(caller, request) {
-      teamCalls.push({ action: 'create', caller, request });
-      const task = { id: `task-${teamTasks.size + 1}`, revision: 1, ...structuredClone(request),
+      calls.push({ action: 'create', caller, request });
+      const task = { id: `task-${tasks.size + 1}`, revision: 1, ...structuredClone(request),
         blockedBy: request.blockedBy ?? [], writeScopes: request.writeScopes ?? [], status: 'pending', ready: true };
-      teamTasks.set(task.id, task);
+      tasks.set(task.id, task);
       if (options.teamCreateError) throw options.teamCreateError;
       return structuredClone(task);
     },
     async updateTask(caller, request) {
-      teamCalls.push({ ...request, caller });
-      if (options.beforeTeamUpdate) await options.beforeTeamUpdate(request, teamTasks);
-      const task = teamTasks.get(request.taskId);
+      calls.push({ ...request, caller });
+      if (options.beforeTeamUpdate) await options.beforeTeamUpdate(request, tasks);
+      const task = tasks.get(request.taskId);
       if (task.revision !== request.expectedRevision) throw Object.assign(new Error('revision changed'), { code: 'TEAM_TASK_CONFLICT' });
       if (request.action === 'reassign') { task.ownerId = request.owner; task.status = 'in_progress'; }
       else if (request.action === 'complete') { assert.equal(task.status, 'in_progress'); task.status = 'completed'; }
@@ -222,10 +230,33 @@ export async function fixture(t, options = {}) {
       if (options.teamUpdateError) throw options.teamUpdateError;
       return structuredClone(task);
     },
-  };
+  });
+  if (options.team) ctx.agentTeams = teamService(teamTasks, teamCalls);
   const service = new KeystoneService(ctx, config);
   const f = { root, config, ctx, leader, agents, observations, controls, interrupts, drains,
-    workflows, teamTasks, teamCalls, listeners, providers, registrations, preparations, spawn, service, requirementId: null };
+    workflows, teamTasks, teamCalls, listeners, listenerOwners, providers, registrations, preparations, spawn, service, requirementId: null };
+  f.context = ({ workflow = false, team = false } = {}) => {
+    const tasks = new Map(), calls = [];
+    const context = Object.assign(Object.create(ctx), { workflowEngine: undefined, agentTeams: undefined });
+    if (workflow) context.workflowEngine = workflowService(context);
+    if (team) context.agentTeams = teamService(tasks, calls);
+    return { ctx: context, teamTasks: tasks, teamCalls: calls,
+      dispose() {
+        for (const [listener, owner] of listenerOwners) if (owner.context === context) {
+          for (const registered of listeners.values()) registered.delete(listener);
+          listenerOwners.delete(listener);
+        }
+      },
+    };
+  };
+  const bindings = new WeakMap();
+  f.bindPreset = (agent, providerContext, id = 'fixture-preset') => {
+    ctx.agentPresets ??= {
+      composedPreset: context => bindings.get(context)?.id,
+      serviceFor: (caller, name) => bindings.get(caller.ctx)?.providerContext[name],
+    };
+    bindings.set(agent.ctx, { providerContext, id });
+  };
   t.after(async () => {
     for (const control of controls) control.finish({ stopReason: 'aborted', output: [] });
     if (options.expectedCleanupFailure) {
