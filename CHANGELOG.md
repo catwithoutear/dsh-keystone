@@ -7,6 +7,17 @@ there is no npm publication.
 
 ## [Unreleased]
 
+### Added
+
+- Managed expert tasks use native Workflow execution with a guard before child creation when the required public APIs and working directory are available, and connect to the user's enabled Agent Team board. Other task directories retain exact-directory spawn execution.
+- Attempts retain real Workflow, Team task and child links, coordination diagnostics, and explicit Team finalization responsibility after cold recovery. Execution completion continues to submit work for separate acceptance.
+
+### Fixed
+
+- Replaying a saved coordination receipt no longer erases a newer child binding in the live execution holder.
+- A parent directory change during startup is rejected before a Workflow child is created. Team updates preserve manual edits and reassignments, and uncertain persistence does not trigger duplicate creation.
+- Coordination diagnostics stay within the UTF-8 field budget while retaining actionable notices and history references. Post-terminal bookkeeping failures no longer retain an already stopped execution holder.
+
 ## [0.7.6] - 2026-11-18
 
 ### Fixed

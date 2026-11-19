@@ -47,6 +47,8 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 任务按实际事实归入待执行、执行中、待验收、已验收或需处理。未知执行仍保留责任，不靠拖拽改变状态。**执行结束、任务验收、阶段完成、登记工程交付分别记录；取消请求也不等于已经停止。**
 
+专家委派会接入可用的原生 Workflow 和用户已开启的 Agent Teams：执行目录适用时由固定 Workflow `agent()` 启动专家，其他工作区沿用精确目录的 `spawn`；Team 开启时创建协作任务并分配真实成员。尝试详情保留执行方式、Workflow run、Team task 与真实 child 的关联及协调诊断。Team 完成只代表协作进度，工程任务仍需验收。插件不会自动开启 Team、修改父会话目录或因协作状态重复派发。详见[执行与恢复](<docs/usage.md#原生执行停止与恢复>)。
+
 DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片密度。没有修改权限时仍可浏览工程，前往负责推进的会话，或在工程操作中显式移交到当前工作区主会话；移交由用户提交，Agent 不会自动接管。已完结工程的归档与取消归档可由用户从其他主会话操作，无需先移交负责人。
 
 建项时选择验收策略：
@@ -77,14 +79,14 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 |---|---|
 | `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件、语义关系、只读 insight 投影和可续页历史。 |
 | `keystone_mutate` | 规划、登记成果和验证、验收任务、保存汇报与确定性推进。 |
-| `keystone_run` | 原生 `spawn` 派发、停止请求、实际运行核对和 revision 等待。 |
+| `keystone_run` | 受管专家派发（适用时原生 Workflow、关联已启用 Team，其他目录用 `spawn`）、停止请求、实际核对和 revision 等待。 |
 | `keystone_storage` | 检查当前主会话工作目录的旧库，或按固定指纹显式导入 HOME，保留原件。 |
 
 写入先读当前 `revision`，使用 `expectedRevision` 和唯一 `requestId`。结果不明或重试沿用同一意图标识；同键异参拒绝，过期版本不会静默覆盖。动作参数通过 `contract` 视图读取。人工确认和负责人移交只接受真实用户命令，不在 Agent 业务动作白名单内。
 
 ## 安装与兼容
 
-版本 **0.7.5** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.7.5 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
+版本 **0.7.6** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.7.6 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
 
 **desktop 崩溃因果未证实**：0.4.1 安装后 Keystone 已正常打开并返回工程（14:29），崩溃发生在约 12 分钟后的一次宿主 CDP 探测期间；崩溃日志只有宿主停止与 GLib 断言，没有插件栈。现有证据既不足以把崩溃归因于插件，也不足以排除热应用或 UI 交互；详见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。本版不重复该高危探测，也不把安装成功当作崩溃归因。
 

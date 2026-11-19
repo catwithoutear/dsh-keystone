@@ -32,7 +32,8 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/relations.js](../src/relations.js) | 语义关系、依赖投影迁移、覆盖关系与关系查询。 |
 | [src/store.js](../src/store.js) | `SqliteStore`：schema 5 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
-| [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：`spawn` 派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
+| [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：责任预约、原生派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
+| [src/delegation.js](../src/delegation.js) | `DelegationCoordinator`：可选公开 Workflow/Team 接入、真实成员回链及协作 CAS；不拥有工程验收或第二运行数据库。 |
 | [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
 | [src/contracts.js](../src/contracts.js) | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS` 与请求校验。 |
 | [src/config.js](../src/config.js) | HOME 根解析（`DSH_HOME` 或 `~/.dsh`）与 Schemastery `Config`（含默认看板/密度等外观字段）。 |
@@ -78,11 +79,12 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 
 原生执行由 `KeystoneRuntime` 处理（[src/runtime.js](../src/runtime.js)）：
 
-1. 仅当宿主提供 `subagents.getProvider('spawn')` 时才可派发；否则派发被拒绝而不是假装成功。
-2. 派发前核对任务状态、活动尝试、依赖版本与执行位置；工作区绑定必须仍是真实目录、共同仓库与预期分支（[src/git.js](../src/git.js)）。
-3. 派发后进入 `dispatching`，激活子会话后为 `running`；尝试记录里的 `RUNTIME_EPOCH`（`pid:timeOrigin`）跨插件重载稳定，真实 Host 重启后变化，用于区分"同一进程内重载"和"宿主重启"。
-4. 停止是请求：`cancelling` 只表示已请求停止；实际结果由 settle/reconcile 依据真实观察判定为 `completed`、`failed` 或 `interrupted`。
-5. 冷启动后对未知活动的尝试做只读核对；无法确认时保留 `unknown`，并在可用接口缺失时报 `RUNTIME_UNCONFIRMED`。
+1. 宿主必须提供 `subagents.getProvider('spawn')`。派发前核对任务、活动尝试、依赖版本和真实目录/工作区（[src/git.js](../src/git.js)），先在原事务库预约责任，重复请求先重放。
+2. [DelegationCoordinator](../src/delegation.js) 通过公开可选服务选择路线：Workflow 与事件接口可用、父 cwd 等于已验证任务 cwd 时，用固定单 `agent()` 脚本；其他目录或缺能力保留精确 cwd 的 `spawn`。公开 `registerProvider`/`spawn.prepareContinuable` 也须可用；每个 run 的局部 provider 在 manager 已捕获绝对 cwd、尚未创建 child 时同步核对 immutable request 的 parent/cwd 与 pinned spawn，再原样调用准备方法。该 provider 不驱动 Agent、不改 seed/模型/权限，运行结束各出口注销自己，continuable 恢复归 manager。不改变父 cwd，不接受任意用户脚本。
+3. attempt 保存 `executionMode` 与原因，Workflow 预约的真实 child 发布前为 null。本 run 的公开 `workflow/agent-start` 通知只接收预期 seq，经真实 parent/cwd 核对后由原 attempt parent 的 `_link_delegation` 回链 `workflowRunId/childSessionId`，再绑定子任务权限。关联不可更换，跨 run 不配对，早到未绑定业务请求 fail-closed。旧 spawn 仍先预约精确 child。
+4. 用户已选 Team 时，公开 `agentTeams` 创建共享任务并记录 `teamTaskId`，运行时用 CAS 分配真实成员；专家 get 确认而不重复 claim。冲突不覆盖人工变动，flush 不明只回读定位并保留诊断，不盲重 create。Team 状态不驱动工程验收。
+5. `dispatching` 经真实发布/目录核对成为 `running`；`RUNTIME_EPOCH`（`pid:timeOrigin`）跨插件重载稳定、真实 Host 重启后变化。Workflow 实现会吞 child 清理异常，所以精确 holder 观察 result/dispose 后还须复用被动双快照证明后代/队列/结束事件/实例均已停止。仅该结算路径豁免 epoch 前提；普通冷恢复不豁免，提交前 stamps/cursor 必须一致且最后检查到事务无 await。
+6. `cancelling` 仍只表示停止请求；输出真实保存后任务只 submitted。已绑定 child 的冷恢复沿既有核对；空 child、丢 holder、能力缺失、仍活动/排队、快照变化或停止不明都保留 unknown 与目录责任，不把缺身份传入原生 API。首次确定终态且关联Team时，同一事务保留原错误并附 `teamFinalizationNotice(attempt)` 精确通知；live finish明确CAS/同目标成功才移除此通知，cold不拿最新Team值替代旧预期快照。由当前leader协调用户回原parent手工核对/收尾，旧历史terminal不回填，重放/late不复活已清通知。
 
 取消与查询都是可重试但必须幂等的动作：回执记录意图，而不是"已停止"的承诺。
 

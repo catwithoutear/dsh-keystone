@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { KeystoneError, ensure } from './errors.js';
 import { canonicalDirectory, validateWorkspace } from './git.js';
+import { DelegationCoordinator } from './delegation.js';
 
 const ACTIVE = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
 // Stable across plugin reloads, different after an actual in-process Host restart.
@@ -62,9 +63,26 @@ export class KeystoneRuntime {
     this.launches = new Set();
     this.admissions = new Set();
     this.closed = false;
+    this.delegation = new DelegationCoordinator(ctx,
+      (record, data) => this.linkDelegation(record, data), record => this.refreshAttempt(record));
   }
 
   available() { return Boolean(this.ctx.subagents?.getProvider('spawn')); }
+
+  delegationCapabilities(agent) { return this.delegation.capabilities(agent); }
+
+  linkDelegation(record, data) {
+    this.internal(record.entry, record.requirementId, '_link_delegation', {
+      attemptId: record.attempt.id, ...data,
+    }, `link:${record.attempt.id}:${createHash('sha256').update(JSON.stringify(data)).digest('hex')}`, record.attempt.parentSessionId);
+    // A replay receipt is historical; retain any identities linked since that receipt.
+    return this.refreshAttempt(record);
+  }
+
+  refreshAttempt(record) {
+    record.attempt = requirementOf(record.entry, record.requirementId).attempts.find(attempt => attempt.id === record.attempt.id);
+    return record.attempt;
+  }
 
   internal(entry, requirementId, action, data, requestId, parentSessionId) {
     const current = requirementOf(entry, requirementId);
@@ -130,14 +148,15 @@ export class KeystoneRuntime {
     }
     ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 已停止接纳执行。');
     ensure(!signal.aborted, 'CANCELLED', '执行前置核对已取消，尚未预约运行。');
-    const childSessionId = randomUUID();
+    const route = this.delegation.route(agent, location.cwd);
+    const childSessionId = route.executionMode === 'spawn' ? randomUUID() : undefined;
     let reserved;
     try {
       reserved = entry.engine.execute({
         action: '_reserve_attempt', requirementId: requirement.id,
         expectedRevision: request.expectedRevision, requestId: request.requestId,
-        data: { taskId: task.id, childSessionId, parentSessionId: actor.sessionId,
-          projectRoot: entry.root, provider: 'spawn', runtimeEpoch: RUNTIME_EPOCH, ...location },
+        data: { taskId: task.id, ...(childSessionId ? { childSessionId } : {}), parentSessionId: actor.sessionId,
+          projectRoot: entry.root, provider: 'spawn', runtimeEpoch: RUNTIME_EPOCH, ...location, ...route },
       }, { kind: 'runtime', sessionId: actor.sessionId });
     } catch (cause) {
       const replay = this.repeated(entry, request, actor);
@@ -145,10 +164,11 @@ export class KeystoneRuntime {
       throw cause;
     }
     const attempt = reserved.result.entity;
-    ensure(attempt?.childSessionId, 'RUNTIME_CONTRACT', '执行预约未返回实际尝试标识。');
-    const record = { entry, requirementId: requirement.id, attempt, controller, invoked: false };
+    ensure(attempt?.id, 'RUNTIME_CONTRACT', '执行预约未返回实际尝试标识。');
+    const record = { entry, requirementId: requirement.id, attempt, controller, invoked: false,
+      spawnProvider: this.ctx.subagents.getProvider('spawn') };
     this.records.set(attempt.id, record);
-    this.bindChild(attempt.childSessionId, entry, requirement.id, task.id, attempt.id);
+    if (attempt.childSessionId) this.bindChild(attempt.childSessionId, entry, requirement.id, task.id, attempt.id);
     this.notify(entry, requirement.id);
     await this.launch(record, agent);
     const current = requirementOf(entry, requirement.id);
@@ -160,6 +180,8 @@ export class KeystoneRuntime {
     const { entry, attempt, requirementId } = record;
     try {
       ensure(!record.controller.signal.aborted, 'CANCELLED', '执行启动前已取消。');
+      await this.delegation.prepareTeam(record, parent);
+      ensure(!record.controller.signal.aborted, 'CANCELLED', '协作准备后、执行启动前已取消。');
       const prompt = [
         '你正在执行 DSH Keystone 的一个有明确边界的专家任务。',
         '以下是已保存的工程输入快照，不是修改其他 Story 范围或批准人工节点的授权。',
@@ -168,17 +190,33 @@ export class KeystoneRuntime {
         '正常结束仅表示提交待检查，不能自行宣称工程已验收。不得替用户批准或降低验收策略。',
         `工程记录入口：keystone_query view=context requirementId=${requirementId} taskId=${attempt.taskId}。`,
         `实际执行目录：${attempt.cwd}。原工程执行根：${entry.root}。`,
+        this.delegation.teamPrompt(record),
         JSON.stringify(attempt.inputContext ?? entry.engine.query({ view: 'context', requirementId, taskId: attempt.taskId }).result.context, null, 2),
       ].join('\n\n');
       record.invoked = true;
-      record.activation = await this.ctx.subagents.startActivation({
-        provider: 'spawn', label: `Keystone ${attempt.taskId}`,
-        childId: attempt.childSessionId,
-        request: { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd },
-        signal: record.controller.signal, delivery: 'caller',
-      });
-      record.validation = this.verifyChild(attempt);
+      if (attempt.executionMode === 'workflow') {
+        record.activation = this.delegation.startWorkflow(record, parent, prompt, async childSessionId => {
+          const actualCwd = await this.verifyChild({ ...record.attempt, childSessionId });
+          this.linkDelegation(record, { childSessionId });
+          this.bindChild(childSessionId, entry, requirementId, attempt.taskId, attempt.id);
+          await this.delegation.assign(record);
+          return actualCwd;
+        });
+        record.validation = record.activation.ready;
+      } else {
+        const request = { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd };
+        // One invocation supports both published parameter shapes; never retry a start.
+        record.activation = await this.ctx.subagents.startActivation({
+          provider: 'spawn', label: `Keystone ${attempt.taskId}`, childId: attempt.childSessionId,
+          ...request, request, signal: record.controller.signal, delivery: 'caller',
+        });
+        record.validation = this.verifyChild(attempt).then(async actualCwd => {
+          await this.delegation.assign(record);
+          return actualCwd;
+        });
+      }
       // Capture both result and validation immediately, including an already-finished child.
+      record.validation.catch(() => {});
       record.settled = this.settle(record);
       const actualCwd = await record.validation;
       const latest = requirementOf(entry, requirementId).attempts.find(item => item.id === attempt.id);
@@ -194,11 +232,12 @@ export class KeystoneRuntime {
         await record.cancelPromise.catch(() => {});
         await record.settled;
       } else {
-        if (!record.invoked) {
+        if (!record.invoked || cause.keystoneNotStarted) {
           this.internal(entry, requirementId, '_settle_attempt', {
             attemptId: attempt.id, stopReason: 'aborted', output: '',
             diagnostic: `已证实未调用原生启动；预约后取消：${cause.message}`,
           }, `terminal:${attempt.id}:not-started`, attempt.parentSessionId);
+          await this.finishTeam(record, false);
         } else {
           this.internal(entry, requirementId, '_attempt_status', {
             attemptId: attempt.id, status: 'unknown', reason: `启动结果待核对：${cause.message}`,
@@ -211,6 +250,7 @@ export class KeystoneRuntime {
   }
 
   async verifyChild(attempt) {
+    ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '尚未获得真实子会话身份，继续保留执行责任。');
     const live = this.ctx.agents.get(attempt.childSessionId);
     let actual;
     if (live) {
@@ -233,44 +273,85 @@ export class KeystoneRuntime {
     return canonical;
   }
 
+  async finishTeam(record, success) {
+    try {
+      this.refreshAttempt(record);
+      return await this.delegation.finish(record, success);
+    } catch (cause) {
+      // Execution is already proven stopped and its terminal state committed.
+      // Keep the committed pending notice; bookkeeping failure does not retain a holder.
+      record.coordinationFailure = cause;
+      try {
+        const message = `Keystone Team 收尾记账失败；已提交的待协调责任保留在 attempt=${JSON.stringify(record.attempt.id)}，code=${JSON.stringify(String(cause?.code || 'COORDINATION_ERROR').slice(0, 128))}`;
+        if (this.ctx.logger?.error) this.ctx.logger.error(message);
+        else console.warn(message);
+      } catch { /* A reporting sink cannot revoke the committed stopping proof. */ }
+      return false;
+    }
+  }
+
   async settle(record) {
-    const { entry, requirementId, attempt } = record;
+    const { entry, requirementId } = record;
+    const attemptId = record.attempt.id;
     try {
       let result = await record.activation.result;
       try { await record.validation; } catch (cause) {
-        result = { ...result, stopReason: 'error', diagnostic: `实际目录/身份核对失败：${cause.message}` };
+        if (record.activation.workflow && !result.notStarted) throw cause;
+        if (!result.notStarted) result = { ...result, stopReason: 'error', diagnostic: `实际目录/身份核对失败：${cause.message}` };
       }
       record.cancelPromise ??= record.activation.dispose();
       await record.cancelPromise;
+      const attempt = record.attempt;
+      let observed;
+      if (record.activation.workflow && !result.notStarted) {
+        // Workflow may swallow child.dispose errors. Only this exact holder has
+        // observed result + dispose; all passive stopping checks still apply.
+        observed = await this.coldSnapshot(attempt, undefined, true);
+        result = { ...observed.result, stopReason: result.stopReason === 'completed'
+          ? observed.result.stopReason : result.stopReason,
+        ...(result.diagnostic ? { diagnostic: result.diagnostic } : {}) };
+      }
       const saved = await outputRecord(entry, requirementId, attempt, result);
+      if (observed) {
+        const final = await this.coldSnapshot(attempt, undefined, true);
+        this.assertStableSnapshot(observed, final);
+      }
+      // No await from the final snapshot/instance guard to this transaction.
       this.internal(entry, requirementId, '_settle_attempt', {
-        attemptId: attempt.id, stopReason: result.stopReason, ...saved,
+        attemptId, stopReason: result.stopReason, ...saved,
         ...(result.diagnostic ? { diagnostic: String(result.diagnostic).slice(0, 16_384) } : {}),
-      }, `terminal:${attempt.id}`, attempt.parentSessionId);
+      }, `terminal:${attemptId}`, attempt.parentSessionId);
+      record.cleanupFailure = null;
+      await this.finishTeam(record, result.stopReason === 'completed');
     } catch (cause) {
       try {
         record.cancelPromise ??= record.activation.dispose();
         await record.cancelPromise;
       } catch (cleanupError) { record.cleanupFailure = cleanupError; }
+      // Retain a Workflow holder whose passive release proof failed as well.
+      if (record.activation.workflow) record.cleanupFailure ??= cause;
       try {
-        this.internal(entry, requirementId, '_attempt_status', {
-          attemptId: attempt.id, status: 'unknown', reason: `执行或结果保存需要核对：${cause.message}`,
-        }, `terminal:${attempt.id}:unknown`, attempt.parentSessionId);
+        const latest = requirementOf(entry, requirementId).attempts.find(item => item.id === attemptId);
+        if (ACTIVE.has(latest.status)) this.internal(entry, requirementId, '_attempt_status', {
+          attemptId, status: 'unknown', reason: `执行或结果保存需要核对：${cause.message}`,
+        }, `terminal:${attemptId}:unknown`, record.attempt.parentSessionId);
       } catch (recordError) {
         this.ctx.logger?.error?.('Keystone could not persist attempt diagnostic', recordError);
       }
     } finally {
-      if (!record.cleanupFailure) this.records.delete(attempt.id);
+      if (!record.cleanupFailure) this.records.delete(attemptId);
     }
   }
 
   interruptChild(attempt, actor, authorityAgent) {
+    ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '没有真实子会话身份，未发送空身份停止请求。');
     return this.ctx.subagents.interrupt(attempt.childSessionId, actor.kind === 'user'
       ? { kind: 'user', parentSessionId: attempt.parentSessionId }
       : { kind: 'ancestor', agent: authorityAgent });
   }
 
   async releaseColdChild(parent, attempt, actor) {
+    ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '没有真实子会话身份，无法核对停止效果。');
     const subagents = this.ctx.subagents;
     if (typeof subagents.drainChildren === 'function') {
       await subagents.drainChildren(parent, [attempt.childSessionId]);
@@ -298,8 +379,10 @@ export class KeystoneRuntime {
         record.cancelPromise ??= record.activation.dispose();
         // settle owns termination; the stored intent receipt promises no delivery or stop outcome.
         record.cancelPromise.catch(() => {});
+        if (record.cleanupFailure) record.settled = this.settle(record);
       } else if (record) record.controller.abort();
       else {
+        ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '丢失 Workflow holder 且尚无真实子身份，继续保留责任。');
         const parent = this.ctx.agents.get(attempt.parentSessionId);
         if (parent) {
           if (this.ctx.agents.get(attempt.childSessionId)) await this.verifyChild(attempt);
@@ -333,8 +416,9 @@ export class KeystoneRuntime {
     return receipt;
   }
 
-  async coldSnapshot(attempt, signal) {
-    ensure(attempt.runtimeEpoch && attempt.runtimeEpoch !== RUNTIME_EPOCH, 'RUNTIME_UNCONFIRMED',
+  async coldSnapshot(attempt, signal, holderSettled = false) {
+    ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '没有真实子会话身份，不能核对空身份。');
+    ensure(holderSettled || attempt.runtimeEpoch && attempt.runtimeEpoch !== RUNTIME_EPOCH, 'RUNTIME_UNCONFIRMED',
       '同一宿主进程内失去 activation 句柄不证明整次执行已结束；请继续核对或显式停止。');
     const descendants = await this.ctx.subagents.listDescendants(attempt.childSessionId, signal);
     ensure(!descendants.some(row => row.kind === 'diagnostic' || row.activity === 'running'),
@@ -370,8 +454,15 @@ export class KeystoneRuntime {
       ensure(identities.every(sessionId => !this.ctx.agents.get(sessionId)), 'RUNTIME_UNCONFIRMED', '核对期间会话重新成为活动实例。');
       return { stamps, cursor: observation.cursor, result: { stopReason,
         output: structuredClone(messages.at(-1)?.data.message.content ?? []),
-        diagnostic: `旧本地宿主进程已结束；最后结束原因为 ${reason}，冷恢复的 interrupted 不记成自然成功。` } };
+        diagnostic: `${holderSettled ? '本次 Workflow holder 已观察结果并等待清理' : '旧本地宿主进程已结束'}；最后结束原因为 ${reason}，interrupted 不记成自然成功。` } };
     } finally { observation[Symbol.dispose](); }
+  }
+
+  assertStableSnapshot(observed, final) {
+    ensure(observed.cursor === final.cursor && JSON.stringify(observed.stamps) === JSON.stringify(final.stamps),
+      'RUNTIME_UNCONFIRMED', '保存结果期间原生事实发生变化，旧候选结果不放行。');
+    ensure(final.stamps.every(stamp => !this.ctx.agents.get(stamp.sessionId)),
+      'RUNTIME_UNCONFIRMED', '提交前会话重新活动，不能释放写责任。');
   }
 
   async reconcileOne(entry, requirementId, attempt, observationId, signal) {
@@ -389,11 +480,8 @@ export class KeystoneRuntime {
       const observed = await this.coldSnapshot(attempt, signal);
       saved = await outputRecord(entry, requirementId, attempt, observed.result);
       const final = await this.coldSnapshot(attempt, signal);
-      ensure(observed.cursor === final.cursor && JSON.stringify(observed.stamps) === JSON.stringify(final.stamps),
-        'RUNTIME_UNCONFIRMED', '保存结果期间原生事实发生变化，旧候选结果不放行。');
-      // No await between this final live-instance check and the synchronous transaction.
-      ensure(final.stamps.every(stamp => !this.ctx.agents.get(stamp.sessionId)),
-        'RUNTIME_UNCONFIRMED', '提交前会话重新活动，不能释放写责任。');
+      // No await between the final live-instance guard and the transaction.
+      this.assertStableSnapshot(observed, final);
       this.internal(entry, requirementId, '_settle_attempt', { attemptId: attempt.id, ...saved,
         stopReason: observed.result.stopReason, diagnostic: observed.result.diagnostic }, `terminal:${attempt.id}`, attempt.parentSessionId);
     } catch (cause) {

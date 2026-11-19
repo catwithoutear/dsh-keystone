@@ -4,7 +4,7 @@ import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
 import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
 import { buildInsight } from './insight.js';
-import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, LIMITS } from './contracts.js';
+import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, teamFinalizationNotice, mergeCoordinationError, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
 const id = type => `${type}-${randomUUID()}`;
@@ -50,6 +50,15 @@ function taskAttempts(r, t) { return r.attempts.filter(a => a.taskId === t.id); 
 function noActiveAttempt(r, t) {
   const attempts = taskAttempts(r, t).filter(activeAttempt);
   ensure(attempts.length === 0, 'WORKSPACE_BUSY', 'An execution still owns task responsibility; reconcile it before retrying or changing inputs.', { taskId: t.id, attemptIds: attempts.map(a => a.id) });
+}
+function* storedAttempts(store) {
+  let offset = 0;
+  do {
+    const page = store.list({ offset, limit: 100 });
+    for (const aggregate of page.requirements) for (const attempt of aggregate.attempts) yield { aggregate, attempt };
+    if (!page.hasMore) return;
+    offset = page.nextOffset;
+  } while (true);
 }
 function dependencyVersions(r, t) {
   return taskDependencies(r, t).map(key => {
@@ -539,7 +548,7 @@ export class KeystoneEngine {
     const { action, data } = request;
     if (INTERNAL_ACTIONS.includes(action)) {
       ensure(actor.kind === 'runtime', 'FORBIDDEN', 'Internal actions require the trusted runtime.');
-      if (['_attempt_status', '_settle_attempt'].includes(action)) {
+      if (['_attempt_status', '_settle_attempt', '_link_delegation'].includes(action)) {
         const attempt = entity(r, 'attempt', data.attemptId);
         ensure(attempt.parentSessionId === actor.sessionId, 'FORBIDDEN', 'Runtime identity does not own this attempt.');
       } else if (action !== '_purge_archive') ensure(r?.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can initiate this host operation.');
@@ -604,9 +613,11 @@ export class KeystoneEngine {
     return this.store.transact(request, actor, r => this.authorize(request, actor, r), r => {
       if (r) {
         const maintenance = ['set_archived', '_purge_archive', 'transfer_leader'];
-        if (archived(r)) ensure(maintenance.includes(request.action), 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
+        const delegationDiagnostic = request.action === '_link_delegation' && Object.hasOwn(request.data, 'coordinationError')
+          && !['workflowRunId', 'teamTaskId', 'childSessionId'].some(key => Object.hasOwn(request.data, key));
+        if (archived(r)) ensure(maintenance.includes(request.action) || delegationDiagnostic, 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
         ensure(r.status !== 'cancelled' || maintenance.includes(request.action), 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
-        if (r.status === 'delivered') ensure(['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(request.action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
+        if (r.status === 'delivered') ensure(delegationDiagnostic || ['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(request.action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
       }
       if (hostActions.includes(request.action)) {
         ensure(hostFacts, 'HOST_OPERATION_REQUIRED', 'This action requires trusted host/Git facts.', { action: request.action });
@@ -1263,26 +1274,40 @@ export class KeystoneEngine {
       ensure(data.cwd === workspace.path, 'WORKSPACE_MISMATCH', 'Execution directory is not the bound worktree.');
       for (const key of ['path', 'commonDir', 'repository', 'branch', 'head']) ensure(data.baseline[key] === workspace[key], 'BASELINE_CHANGED', 'Execution Git baseline changed; refresh the verified binding.', { key, expected: workspace[key], actual: data.baseline[key] });
     } else ensure(data.cwd === data.projectRoot && Object.keys(data.baseline).length === 0, 'WORKSPACE_MISMATCH', 'Unbound tasks must execute at their project root without invented Git facts.');
-    let offset = 0;
-    do {
-      const page = this.store.list({ offset, limit: 100 });
-      for (const aggregate of page.requirements) for (const attempt of aggregate.attempts) {
-        ensure(attempt.childSessionId !== data.childSessionId, 'INVALID_INPUT', 'Native child id is already reserved in this project.', { attemptId: attempt.id });
-        if (!task.readOnly && activeAttempt(attempt)) {
-          const owner = entity(aggregate, 'task', attempt.taskId);
-          ensure(owner.readOnly || !pathsOverlap(attempt.cwd, data.cwd), 'WORKSPACE_BUSY', 'Another active or unknown writer owns this directory.', { attemptId: attempt.id, taskId: owner.id, cwd: attempt.cwd });
-        }
+    for (const { aggregate, attempt } of storedAttempts(this.store)) {
+      if (data.childSessionId) ensure(attempt.childSessionId !== data.childSessionId, 'INVALID_INPUT', 'Native child id is already reserved in another attempt.', { attemptId: attempt.id });
+      if (!task.readOnly && activeAttempt(attempt)) {
+        const owner = entity(aggregate, 'task', attempt.taskId);
+        ensure(owner.readOnly || !pathsOverlap(attempt.cwd, data.cwd), 'WORKSPACE_BUSY', 'Another active or unknown writer owns this directory.', { attemptId: attempt.id, taskId: owner.id, cwd: attempt.cwd });
       }
-      if (!page.hasMore) break;
-      offset = page.nextOffset;
-    } while (true);
+    }
     const inputContext = this.context(r, task.id);
-    const attempt = { ...structuredClone(data), id: id('attempt'), ordinal: task.attemptIds.length + 1,
+    const attempt = { ...structuredClone(data), executionMode: data.executionMode ?? 'spawn', childSessionId: data.childSessionId ?? null,
+      id: id('attempt'), ordinal: task.attemptIds.length + 1,
       requestId: request.requestId, inputVersion: inputVersion(r, task), inputContext, skills: structuredClone(task.skills),
       status: 'dispatching', startedAt: now(), endedAt: null, output: null, stopReason: null, diagnostic: null, lateResults: [] };
     r.attempts.push(attempt);
     task.attemptIds.push(attempt.id);
     task.status = 'running';
+    return outcome(r, attempt, 'attempt');
+  }
+
+  _link_delegation(r, data) {
+    const attempt = entity(r, 'attempt', data.attemptId);
+    const identities = ['workflowRunId', 'teamTaskId', 'childSessionId'];
+    ensure([...identities, 'coordinationError'].some(key => Object.hasOwn(data, key)), 'INVALID_INPUT', 'A delegation identity or diagnostic is required.');
+    if (identities.some(key => Object.hasOwn(data, key))) ensure(activeAttempt(attempt), 'STAGE_BLOCKED', 'A terminal attempt can only receive coordination diagnostics.');
+    for (const key of identities) {
+      if (data[key]) ensure(!attempt[key] || attempt[key] === data[key], 'INVALID_INPUT', 'Delegation identity cannot change.', { attemptId: attempt.id, field: key });
+    }
+    if (data.childSessionId && !attempt.childSessionId) {
+      ensure(attempt.executionMode === 'workflow', 'INVALID_INPUT', 'Only a workflow reservation may acquire a child id after reservation.');
+      ensure(attempt.workflowRunId || data.workflowRunId, 'INVALID_INPUT', 'A workflow run must be linked before its child id.');
+      for (const { attempt: other } of storedAttempts(this.store)) {
+        ensure(other.childSessionId !== data.childSessionId, 'INVALID_INPUT', 'Native child id is already reserved in another attempt.', { attemptId: other.id });
+      }
+    }
+    assignFields(attempt, data, [...identities, 'coordinationError']);
     return outcome(r, attempt, 'attempt');
   }
 
@@ -1319,6 +1344,9 @@ export class KeystoneEngine {
       if (data.outputMeta) attempt.outputMeta = structuredClone(data.outputMeta);
       if (data.diagnostic) attempt.diagnostic = data.diagnostic;
       attempt.endedAt = status === 'unknown' ? null : now();
+      if (status !== 'unknown' && attempt.teamTaskId) {
+        attempt.coordinationError = mergeCoordinationError(attempt, teamFinalizationNotice(attempt));
+      }
     }
     const current = !late && status !== 'unknown' && task.attemptIds.at(-1) === attempt.id && currentTaskInput(r, task, attempt.inputVersion)
       && !terminalStage(s) && !s.needsReassessment && task.status !== 'cancelled';
