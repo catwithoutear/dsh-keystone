@@ -25,12 +25,12 @@ description: "由真实profile使用反馈闭环会话Workflow隔离范围"
 - [x] 红测精确复现false/true，并否定parent.ctx-only、protected carrier与全服务preset selector候选。
 - [x] 最小修复caller/preset/Team语义及run精确global事件；生命周期沿原holder。
 - [x] 新8项scope回归，真实Service/SQLite，原生realm边界受控。
-- [ ] 独立深审/简化、PR绿CI合并、当前profile重新安装与实际能力复验后收口。
+- [x] 原独立r04深审/简化均READY_WITH_NOTES；PR36双CI绿后合并c77f63c，当前desktop重新安装applied、28成员hash匹配，实际Workflow/Team=true，Issue于revision37关闭。
 
 ## Validation
 
 - [x] 作者相关90/90；主代理全量388/388、静态18模块/生成物/28成员打包/diff均exit0；[原始输出](../reviews/materials/unit-r04.json)。
-- [ ] 实装后查询保留composition能力，确认stage active/3planned；不以此冒充真实managed child或模型E2E。
+- [x] 实装context查询保留composition能力true/true，三Story planned；仅stage外Issue处置，无阶段推进/执行Task。来源见profile-install-c77f63c，未声称真实managed child/模型E2E。
 
 ## Review
 
