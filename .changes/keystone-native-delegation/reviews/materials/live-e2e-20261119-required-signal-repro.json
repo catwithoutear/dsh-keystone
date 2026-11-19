@@ -1,0 +1,13 @@
+{
+  "owner": "lead",
+  "recordedAt": "2026-11-19T09:07:13.672Z",
+  "command": "node --input-type=module --eval <recorded script>",
+  "script": "import test from 'node:test';import assert from 'node:assert/strict';import {fixture} from './test/host-fixtures.js';test('real SDK state requires signal during holder cleanup',async t=>{const f=await fixture(t,{workflow:true,team:true,nativeShape:'current'});const original=f.ctx.sessionController.state;f.ctx.sessionController.state=async function(request,signal){signal.throwIfAborted();return original.call(this,request,signal);};const {task}=await f.readyTask();await f.run('dispatch',{taskId:task.id});f.controls[0].finish();await Promise.all([...f.service.runtime.records.values()].map(r=>r.settled).filter(Boolean));const r=await f.read();console.log(JSON.stringify({status:r.attempts[0].status,diagnostic:r.attempts[0].diagnostic,retainedHolder:f.service.runtime.records.has(r.attempts[0].id)}));assert.equal(r.attempts[0].status,'completed');});",
+  "exitCode": 1,
+  "stdout": "TAP version 13\n{\"status\":\"unknown\",\"diagnostic\":\"执行或结果保存需要核对：Cannot read properties of undefined (reading 'throwIfAborted')\",\"retainedHolder\":true}\n# Subtest: real SDK state requires signal during holder cleanup\nnot ok 1 - real SDK state requires signal during holder cleanup\n  ---\n  duration_ms: 412.902327\n  type: 'test'\n  location: '/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/[eval1]:1:118'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    + actual - expected\n    \n    + 'unknown'\n    - 'completed'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 'completed'\n  actual: 'unknown'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///home/scutech-yyh/WORKSPACE/harness/dsh-keystone/[eval1]:1:813)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 428.411427\n",
+  "stderr": "(node:1964761) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "expected": "completed",
+  "observation": "Same unknown/throwIfAborted failure as actual Workflow after adding mandatory SDK signal check to external state seam",
+  "fidelity": "approximate for full Host; exact reproduction of missing-signal boundary with real Service/SQLite/FS",
+  "productCodeChanged": false
+}

@@ -1,0 +1,26 @@
+{
+  "nonce": "10512c3a-9329-406f-9a19-9fb65573928a",
+  "numbers": [
+    13,
+    -4,
+    29,
+    0,
+    17,
+    -11
+  ],
+  "source": "package.json",
+  "output": ".changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-result.json",
+  "requiredFields": [
+    "nonce",
+    "cwd",
+    "requirementId",
+    "taskId",
+    "attemptId",
+    "teamTaskId",
+    "sum",
+    "sorted",
+    "packageName",
+    "packageVersion",
+    "packageSha256"
+  ]
+}

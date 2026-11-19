@@ -1,0 +1,14 @@
+{
+  "owner": "lead",
+  "target": "/tmp/dsh-keystone-host-Od7nvT",
+  "verifiedRealPath": "/tmp/dsh-keystone-host-Od7nvT",
+  "birthtime": "2026-11-19T09:07:13.222Z",
+  "reproducerRecordedAt": "2026-11-19T09:07:13.672Z",
+  "ageAtRecordMs": 449.5234375,
+  "reason": "The red repro omitted fixture expectedCleanupFailure; its intentional retained-holder close error prevented automatic temporary-directory removal. Subprocess has exited; no actual Host state is touched.",
+  "unrelatedDirectoriesPreserved": [
+    "/tmp/dsh-keystone-host-0nN4zm",
+    "/tmp/dsh-keystone-host-M3Pccw"
+  ],
+  "removed": true
+}

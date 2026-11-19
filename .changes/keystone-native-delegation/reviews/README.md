@@ -23,3 +23,5 @@ This directory indexes reviews child documents.
 | `implementation-simplification-r03.md` | review-round | draft | r03 | 诊断有界合并与终态收尾边界必要性复核 |
 | `implementation-deep-r04.md` | review-round | draft | r04 | 实装caller composition与跨realm观察修复深审 |
 | `implementation-simplification-r04.md` | review-round | draft | r04 | caller服务查找与公开事件观察的必要性审阅 |
+| `implementation-deep-r05.md` | review-round | draft | r05 | 真实收尾缺失signal最小修复完整delta独立深审 |
+| `implementation-simplification-r05.md` | review-round | draft | r05 | 真实收尾signal默认与严格夹具独立简化 |
