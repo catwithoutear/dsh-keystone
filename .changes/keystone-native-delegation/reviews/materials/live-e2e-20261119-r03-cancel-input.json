@@ -1,0 +1,6 @@
+{
+  "nonce": "6bd1e4ca-d9fc-4f9b-b191-f8ee8fff4330",
+  "cwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+  "purpose": "Actual managed cancellation while child is waiting; no file writes or submission by child",
+  "maxReadyWaitSeconds": 120
+}

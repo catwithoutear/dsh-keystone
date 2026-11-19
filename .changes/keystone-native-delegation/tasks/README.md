@@ -51,3 +51,19 @@ code_root=state_root=cwd=/home/scutech-yyh/WORKSPACE/harness/dsh-keystone；无w
 ### Next Step
 
 用户重启并发继续后，恢复Goal/Timeline；先query最新工程/attempt/trace，以新观察意图仅核对同一旧attempt，验证实际终态/输出/当前提交/零未知及Team来源，再review_task。当前task criterion IDs：873c74b1-8361-46d1-8e0d-f0ce71aac49c、00269b28-f38f-40ae-98e3-c12243c2aeb2、ab066720-8c9d-4ebb-a8e5-69257280dac0。若冷核对仍不充分继续诚实unknown，不盲新派发；确认结束后再创建新nonce独立成功Task验证修复后的holder收尾，再独立只读Task ready后精确cancel并确认真实结束。仅两真实路径及当前合同证据齐全才能关闭issue、恢复原design/content13当前artifact与verification检查、report/advance形成真正用户检查点；不可替用户确认。
+
+## Post-restart verification — 2026-11-19
+
+用户完整重启后，旧Host不存在、实际新epoch为2135447:1795085735232.293；GUI地址随用户重启变为35317端口，非agent另起服务。Goal已按真实继续请求恢复，cwd不变；新test/live-model-restart-e2e从已合并main bd16ff4建立，原恢复分支不改写。
+
+- 旧未知r28新观察意图→r29实际completed，native原bytes a7b8175d和旧result b06097bc核对；Team28当前owner/rev3 completed亲查，cold pending字段原样留据；旧Task r30父审accepted。[恢复证明](../reviews/materials/live-e2e-20261119-post-restart.json)。
+- 新随机r02真实模型独立Workflow42f40ed0/child27715c96/Team32 agent9，input5abc18b5与11字段独立字面oracle54/排序/包bytes/cwd通过。r42正常holder completed，r43 Team收尾空错误，原生b78d8c实际read/hash；r44父accepted。[输入](../reviews/materials/live-e2e-20261119-r02-input.json)、[结果](../reviews/materials/live-e2e-20261119-r02-result.json)、[父核对](../reviews/materials/live-e2e-20261119-r02-parent-verification.json)、[真实结束](../reviews/materials/live-e2e-20261119-r02-run-verification.json)。
+- 独立只读r03模型agent10先回CANCEL_READY nonce6bd1e4ca，父亲查Team33/attempt6ba8c81a绑定后仅一次精确cancel r51；r52真实interrupted/aborted/endedAt、native3803368a，r53自动Team清理且空error，无submit/artifact。r54故意cancelled，不记accepted。[输入](../reviews/materials/live-e2e-20261119-r03-cancel-input.json)、[取消核对](../reviews/materials/live-e2e-20261119-r03-cancel-verification.json)。
+
+父Node命令均exit0，重启后28安装成员重新SHA匹配已审28684b8，子会话工具轨迹与产品文件gitdiff无源码/配置变化；随后由Root仅追加本索引和docs/verification的新事实。原r05源快照/报告、首次红测与旧恢复限制材料不改写；新段不冒充r05当时已通过。原工程issue-f176于r48基于真实两路径关闭；验证工程r55..57以tool_run补足当前requirement收尾、取消及证据范围，原failed保留历史。
+
+原设计report399c542e在r49冻结content13/evidence13，但advance因已completed Scope旧report evidence1过期而拒绝。独立只读审计追到r34/35/36/37/44均为主Agent工程级Issue登记/关闭触发所有阶段EV递增；父实时r49确认Scope当前EV7（r47为6，r48关闭旧缺陷再增1）。不是用户重启或模型结果导致。产品缺陷issue7db35124已open/advisory及决定65b9bd86，源码修复/专门回归延期，本次走公开恢复且不改API/策略/DB。
+
+r52只重开Scope，r53新iteration2 scope-brief，r55合法完成4/8/2；Design仅标准传播到content14/iteration仍1，方案/8文件/原独立review不改，父gitdiff0、独立审计13manifest hashes匹配。两条当前检查明确agent_report适用性重核，不冒充新独立复审。r58 reportcbbdb06c、r59 checkpointcf28ec2d已真正pending，content14/evidence15；3Story仍planned且标准重评标志保留。需要真实用户在Keystone确认设计后才实施，delivery检查点不变。[因果与实际恢复](../reviews/materials/tracking-scope-recovery-20261119.json)。
+
+独立验证工程的implementation r59、validation r68已按当前合同完成，但Story/工程交付未伪记完成：初建时未预绑workspace，complete_story首次因主Agent漏summary被确定拒绝；补查合同和_bind_workspace证实后补绑定会改变基线并失效已有证据，故未执行，不虚填旧Git事实/静默重跑。r69 decisionc4e2b20c保留任务级实际E2E通过与整工程交付边界。新材料与oracle/cache均由lead负责；.cache不入库，包与回执保留作来源，既有demo不动。
