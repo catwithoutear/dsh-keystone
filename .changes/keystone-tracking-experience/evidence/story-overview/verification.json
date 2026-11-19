@@ -1,0 +1,514 @@
+{
+  "date": "2026-11-18T14:07:37.152Z",
+  "scope": "Offline simulated prototype only; not DSH integration or product acceptance",
+  "session": "keystone-story-prototype",
+  "checks": [
+    {
+      "name": "Eight independent scenarios are visibly labeled as simulated",
+      "result": "passed",
+      "details": {
+        "networkPolicy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'",
+        "stories": 8,
+        "text": "先读一行，再展开细节。 下方是彼此独立的状态示例，并非同一工程的实时快照。可以筛选场景、展开任务，点击成果或处理事项查看详情。"
+      }
+    },
+    {
+      "name": "planned: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "尚无执行任务",
+          "尚无登记成果"
+        ]
+      }
+    },
+    {
+      "name": "planned: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "planned: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "planned: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "planned: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "planned: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "planned"
+      }
+    },
+    {
+      "name": "active: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "1 / 3",
+          "待评审"
+        ]
+      }
+    },
+    {
+      "name": "active: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "active: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "active: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "active: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "active: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "active"
+      }
+    },
+    {
+      "name": "blocked: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "文件读取权限",
+          "不能派发"
+        ]
+      }
+    },
+    {
+      "name": "blocked: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "blocked: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "blocked: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "blocked: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "blocked: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "blocked"
+      }
+    },
+    {
+      "name": "unknown: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "尚未确认是否停止",
+          "不能重复派发"
+        ]
+      }
+    },
+    {
+      "name": "unknown: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "unknown: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "unknown: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "unknown: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "unknown: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "unknown"
+      }
+    },
+    {
+      "name": "stale: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "0 / 2",
+          "旧版兼容检查曾通过"
+        ]
+      }
+    },
+    {
+      "name": "stale: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "stale: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "stale: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "stale: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "stale: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "stale"
+      }
+    },
+    {
+      "name": "confirm: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "仅真实用户可确认",
+          "尚未创建"
+        ]
+      }
+    },
+    {
+      "name": "confirm: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "confirm: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "confirm: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "confirm: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "confirm: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "confirm"
+      }
+    },
+    {
+      "name": "integration: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "2 / 2",
+          "交付仍未完成"
+        ]
+      }
+    },
+    {
+      "name": "integration: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "integration: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "integration: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "integration: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "integration: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "integration"
+      }
+    },
+    {
+      "name": "delivered: state and reason remain distinct",
+      "result": "passed",
+      "details": {
+        "phrases": [
+          "工程交付已登记",
+          "独立的交付记录"
+        ]
+      }
+    },
+    {
+      "name": "delivered: expanded tasks and evidence are reachable",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "delivered: detail opens with keyboard focus",
+      "result": "passed",
+      "details": {
+        "open": true
+      }
+    },
+    {
+      "name": "delivered: Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "delivered: reverse Tab stays in modal",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "delivered: Escape preserves expansion and restores source focus",
+      "result": "passed",
+      "details": {
+        "expanded": "true",
+        "open": false,
+        "story": "delivered"
+      }
+    },
+    {
+      "name": "No search matches gives a usable empty result",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "Clearing filters restores rows and focuses search",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "Search finds reason/state rather than name only",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "Expansion survives filtering",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "Collapse all changes only current rows",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "Expand all includes every scenario",
+      "result": "passed",
+      "details": null
+    },
+    {
+      "name": "light 1440px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 1425,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 1425,
+        "stories": 8,
+        "width": 1440
+      }
+    },
+    {
+      "name": "light 820px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 805,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 805,
+        "stories": 8,
+        "width": 820
+      }
+    },
+    {
+      "name": "light 390px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 375,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 375,
+        "stories": 8,
+        "width": 390
+      }
+    },
+    {
+      "name": "light: representative text contrast is at least 4.5:1",
+      "result": "passed",
+      "details": [
+        {
+          "ratio": 18.082282383551934,
+          "selector": "h1"
+        },
+        {
+          "ratio": 5.799289506181867,
+          "selector": ".muted"
+        },
+        {
+          "ratio": 18.896452054380127,
+          "selector": ".recent p"
+        },
+        {
+          "ratio": 5.799289506181867,
+          "selector": ".recent small"
+        },
+        {
+          "ratio": 17.485190441951943,
+          "selector": ".state"
+        },
+        {
+          "ratio": 18.896452054380127,
+          "selector": ".actions .primary"
+        }
+      ]
+    },
+    {
+      "name": "dark 1440px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 1425,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 1425,
+        "stories": 8,
+        "width": 1440
+      }
+    },
+    {
+      "name": "dark 820px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 805,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 805,
+        "stories": 8,
+        "width": 820
+      }
+    },
+    {
+      "name": "dark 390px: expanded rows have no horizontal overflow",
+      "result": "passed",
+      "details": {
+        "clientWidth": 375,
+        "minFont": 12,
+        "overflow": 0,
+        "scrollWidth": 375,
+        "stories": 8,
+        "width": 390
+      }
+    },
+    {
+      "name": "dark: representative text contrast is at least 4.5:1",
+      "result": "passed",
+      "details": [
+        {
+          "ratio": 16.46953473723769,
+          "selector": "h1"
+        },
+        {
+          "ratio": 12.10724983037942,
+          "selector": ".muted"
+        },
+        {
+          "ratio": 17.45095194843412,
+          "selector": ".recent p"
+        },
+        {
+          "ratio": 12.10724983037942,
+          "selector": ".recent small"
+        },
+        {
+          "ratio": 15.564175928451991,
+          "selector": ".state"
+        },
+        {
+          "ratio": 18.082282383551934,
+          "selector": ".actions .primary"
+        }
+      ]
+    },
+    {
+      "name": "Reduced motion is active and transitions are disabled",
+      "result": "passed",
+      "details": {
+        "active": true,
+        "transition": "0s"
+      }
+    }
+  ]
+}
