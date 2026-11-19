@@ -6,7 +6,7 @@
 
 ## 未发布：原生 Workflow / Team 委派接入
 
-日期：2026-11-19。基线 `b49c9ab6a5c7ef884d2e3497da6ab10430082997`，工作分支 `feat/tracking-experience`。变更材料见[原生委派变更](../.changes/keystone-native-delegation/README.md)。此节是工作区源码证据，没有发布或安装声明。
+日期：2026-11-19。基线 `b49c9ab6a5c7ef884d2e3497da6ab10430082997`，工作分支 `feat/tracking-experience`。变更材料见[原生委派变更](../.changes/keystone-native-delegation/README.md)。此节保留前轮r03源码证据；随后用户明确授权的合并与首次实装另节记录，不改写当时的未覆盖项。
 
 - 源码与测试：主代理在 D1/D2 与 R2-D3 修复、O-01 简化后的冻结 r03 源码上执行 `node scripts/check.mjs`，18 个入口/模块及合同检查通过；`node --test --test-reporter=spec test/*.js` **380 通过、0 失败、0 取消、0 跳过**，25.3 秒。原始 stdout/stderr、Node 版本和退出码保存在[unit-r03.json](../.changes/keystone-native-delegation/reviews/materials/unit-r03.json)，对应[源快照](../.changes/keystone-native-delegation/reviews/materials/implementation-r03-source.json)。node scripts/build-client.mjs --check 与 git diff --check 同轮通过。测试使用真实 SQLite、文件系统、临时 Git/责任互斥，原生模型、Workflow 与 Team 边界为受控替身。
 - 验证重点：先预约责任、真实 run/task/child 回链、原 parent 权限与身份不可更换、幂等回执不能覆盖 live 后续身份；Workflow 首次创建前对 manager 已捕获的 cwd/父身份/pinned spawn 做公开 prepare 守卫，每条出口注销局部 provider；吞清理异常仍需双被动快照；Team CAS 不抢回人工变动、持久不明不重复创建；首次确定终态原子附待收尾通知，live 明确成功才清精确行、保留真诊断，cold 由当前负责人协调用户回原父会话处理。
@@ -14,6 +14,14 @@
 - 公开 API 证据：Host Inspect 以及当前安装 ASAR 的 subagent/workflow/Team 类型与实际调用顺序；这属于源码合同核对，不代表新插件已在该宿主执行，也不代表完整旧宿主矩阵已验证。客户端源码/生成物与依赖合同未改，本次不新增渲染结论。
 - 工程事实：原追踪体验设计的独立深审和简化已补齐并由原提出者具名复核，Keystone revision32、design contentVersion10 的模板/独立检查为 `passed`（`review`）；阶段保持 `active`，3 Story planned、0 Task/attempt、没有 report/advance 或用户确认。本委派代码是独立变更，未实施 S1/S2/S3。
 - 未覆盖：真实模型输出质量、当前 profile 安装/热应用、Desktop Electron 窗口、完整历史宿主矩阵及规模性能。冷恢复不自动覆盖旧 Team；旧历史 terminal 不回填 pending 诊断，原父会话不可恢复或 Team 关闭时保留可见人工责任。
+
+## 2026-11-19 合并、首次实装与 caller scope 反馈（未发布）
+
+代码PR34与设计材料PR35分别经Node22/24 Verify SUCCESS后squash合并，最终main=58fe351c641cfe035ea3565b2aabb6f4af232047。由干净main打包的28成员本地构建仍标0.7.6，归档SHA256为491157f509f6fe3b2a8c3a46ea8dd2d4e7300f64ca6d47a73ff5c1f1478c2220；当前desktop profile的正式管理器返回application=applied，8个安装文件hash与源码相同。原始事实见[安装记录](../.changes/keystone-native-delegation/reviews/materials/profile-install-58fe351.json)。未打tag或发布Release，未覆盖既有发行资产。
+
+首次实际查询显示新delegation字段已加载，Workflow=false/Team=true，而当前Agent有workflow工具。问题issue-9ef68566源于仅Host查找漏掉retained preset隔离服务；普通Agent.ctx.get也不等于读取隔离组。修复按公开agentPresets.serviceFor读取Workflow，绑定缺失保持不可用；Team仍是按caller树使用的共享服务。Host-owned公开global事件观察严格匹配run.id，不读取protected Service.ctx，不修改preset/模型选择或弱化guard/未知责任。
+
+具名回归先以同一workflow=false/team=true实际红测，再通过8项caller scope回归（包含隔离事件、噪声、双caller和late/disposal）；相关90项通过。主代理修复后全量**388/388通过，0失败/取消/跳过**，26.4秒；静态18模块、生成物、28成员打包与diff检查同轮exit0，见[unit-r04](../.changes/keystone-native-delegation/reviews/materials/unit-r04.json)。这属于真实Service/SQLite/FS和受控原生边界；修复后的当前profile复验及独立复核结论另记，不能据此声称真实managed child、模型、HTTP传输或Electron通过。三Story仍未实施，design active。
 
 ## 0.7.6 首页加载与已交付工程操作修复
 

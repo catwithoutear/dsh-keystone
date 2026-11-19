@@ -14,6 +14,7 @@ there is no npm publication.
 
 ### Fixed
 
+- Workflow capability follows the caller's retained preset composition, and matching run events are observed across isolation realms; a missing caller capability does not borrow a Host engine or change user settings.
 - Replaying a saved coordination receipt no longer erases a newer child binding in the live execution holder.
 - A parent directory change during startup is rejected before a Workflow child is created. Team updates preserve manual edits and reassignments, and uncertain persistence does not trigger duplicate creation.
 - Coordination diagnostics stay within the UTF-8 field budget while retaining actionable notices and history references. Post-terminal bookkeeping failures no longer retain an already stopped execution holder.

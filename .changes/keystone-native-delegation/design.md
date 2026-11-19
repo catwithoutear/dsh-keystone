@@ -77,9 +77,17 @@ coordinationError 当前字段保持既有64KiB UTF-8上限；contracts中的纯
 
 已经证明停止并提交确定终态后，纯Team收尾或诊断记账失败由局部finishTeam边界记录宿主日志，保留同事务已提交的pending责任；不把它升级成Workflow cleanupFailure，不重新占用已停止holder。真正的停止证明/输出/工程终态保存失败仍沿原unknown/持责路径，不扩大该例外。成功Team收尾仍只删formatter的精确通知行，保留真实诊断与历史截断标记。
 
+## Caller Composition And Event Observation（实装反馈修订）
+
+初次真实profile使用显示Host查找的Workflow=false，而当前Agent有workflow工具。宿主公开agentPresets.serviceFor(parent,'workflowEngine')读取该Agent保留的隔离composition；已绑定时缺服务就是不可用，不回退Host、不按Session声明或当前默认preset重选。普通Agent.ctx.get仍选择Host realm，不能代替此接缝。未绑定/旧SDK只沿经过确认的公开Caller Context能力读取，旧无ctx夹具才Host兼容。
+
+Team是Host共享、以精确caller的root Session选择mode；有caller ctx从其公开get读取，仍由isEnabled(parent)决定，不将preset-only serviceFor错误套给Team。不会为了能力可见性开启全局Workflow或修改用户配置。
+
+Workflow的Service.ctx为protected，不读取或当事件carrier。使用公开Host ctx.on(...,{global:true})观察发布事件并严格匹配所持run.id；同步start前暂存事件在得到run后逐一匹配，其他run忽略。观察不构成启动准入或授权，准入仍是guard的真实parent/cwd/provider与后续child验证。listener由Host fiber拥有，所有startup异常和activation.dispose路径精确off/guard.dispose，不随caller context过早丢失观察，也不扩大停止/未知的例外。服务、run与监听在本holder生命周期固定，真正清理证明仍由原路径承担。
+
 ## Compatibility And Rollback
 
-optional ctx.get('workflowEngine'/'agentTeams')，旧宿主无能力时按原 spawn 路径运行，不为接入抬版本或更改 profile。当前 installed subagents 的启动参数已变为顶层 parent/prompt/cwd；旧支持版本使用 request 嵌套，在公开调用边界保留兼容字段并用新旧宿主夹具验证，不按版本字符串猜测。
+可选公开Workflow/preset/Team能力按调用者真实composition探测，旧宿主无能力时按原spawn路径运行，不为接入抬版本或自动更改preset/Team配置。当前 installed subagents 的启动参数已变为顶层 parent/prompt/cwd；旧支持版本使用 request 嵌套，在公开调用边界保留兼容字段并用新旧宿主夹具验证，不按版本字符串猜测。
 
 回退本功能不删除事实：已完成 attempt 关联保留；所有活跃新模式执行须先停止/核对，再撤销代码，不能让旧运行时误读空 child。运行中缺能力或无法恢复时明确 unknown。
 

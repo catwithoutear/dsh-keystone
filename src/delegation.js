@@ -10,12 +10,29 @@ const sameContent = (a, b) => ['subject', 'description', 'blockedBy', 'writeScop
 export class DelegationCoordinator {
   constructor(ctx, link, current) { this.ctx = ctx; this.link = link; this.current = current; }
 
-  service(name) { return typeof this.ctx.get === 'function' ? this.ctx.get(name) : this.ctx[name]; }
+  service(name, parent) {
+    // An explicit caller context is authoritative, including missing services.
+    // Only older Agents without ctx use the plugin's Host context.
+    const context = parent && 'ctx' in parent ? parent.ctx : this.ctx;
+    return typeof context?.get === 'function' ? context.get(name) : context?.[name];
+  }
+
+  workflowEngine(parent) {
+    if (parent?.ctx) {
+      const presets = this.service('agentPresets', parent);
+      if (typeof presets?.composedPreset === 'function' && presets.composedPreset(parent.ctx) !== undefined) {
+        // Ordinary Agent.ctx lookup may still select the Host isolation realm.
+        // Missing retained-composition capability must not borrow a Host engine.
+        return typeof presets.serviceFor === 'function' ? presets.serviceFor(parent, 'workflowEngine') : undefined;
+      }
+    }
+    return this.service('workflowEngine', parent);
+  }
 
   capabilities(parent) {
-    const team = this.service('agentTeams');
+    const team = this.service('agentTeams', parent);
     return {
-      workflow: typeof this.service('workflowEngine')?.start === 'function' && typeof this.ctx.on === 'function',
+      workflow: typeof this.workflowEngine(parent)?.start === 'function' && typeof this.ctx.on === 'function',
       team: Boolean(parent && team && ['isEnabled', 'createTask', 'getTask', 'listTasks', 'updateTask']
         .every(key => typeof team[key] === 'function') && team.isEnabled(parent)),
     };
@@ -39,7 +56,7 @@ export class DelegationCoordinator {
 
   async prepareTeam(record, parent) {
     if (!this.capabilities(parent).team) return;
-    const service = this.service('agentTeams');
+    const service = this.service('agentTeams', parent);
     const marker = `Keystone attempt ${record.attempt.id}`;
     const request = {
       subject: `Keystone ${record.attempt.taskId}`,
@@ -175,9 +192,14 @@ export class DelegationCoordinator {
       });
     };
     try {
+      const engine = this.workflowEngine(parent);
+      ensure(typeof engine?.start === 'function', 'PROVIDER_UNAVAILABLE', '调用者的 Workflow 能力已经不可用。');
       guard = this.workflowGuard(record, parent);
-      off = this.ctx.on('workflow/agent-start', receive);
-      run = this.service('workflowEngine').start({
+      // Runtime owns this observation through holder disposal, even if the
+      // Agent scope goes away. Public global observation crosses realm filters;
+      // only this exact returned run.id can establish a child binding.
+      off = this.ctx.on('workflow/agent-start', receive, { global: true });
+      run = engine.start({
         script: SCRIPT, meta: { name: 'keystone-task', description: '执行一个已预约的 Keystone 专家任务' },
         args: { prompt, label: `Keystone ${record.attempt.taskId}` },
         parent, signal: record.controller.signal, subagentProvider: guard.name, maxTotalAgents: 1,
