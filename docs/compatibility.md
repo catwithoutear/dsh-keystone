@@ -2,6 +2,17 @@
 
 本文说明 0.4.2 支持的运行环境、desktop 与 npm 同版本构建的差异、精确 desktop 验证门禁，以及仍未覆盖的范围。详细取证过程见[验证记录](verification.md)，桌面兼容变更的过程记录见 [.changes/keystone-0.4.2-desktop-compat](../.changes/keystone-0.4.2-desktop-compat/README.md)。
 
+## 原生委派接入（未发布变更，2026-11-19）
+
+以下新增行为按公开能力探测，不更改现有 `engines.dsh` 或 Team 默认模式。后续章节继续保留 0.4.2 的历史身份/验证记录，不作为本次新代码的实测证据。
+
+- 可选 `workflowEngine.start`、`workflow/agent-start`、公开 `subagents.registerProvider` 与原 `spawn.prepareContinuable` 齐备、父 cwd 与任务 cwd 相同时使用固定单专家 Workflow。每次运行的局部公开 provider 在 manager 捕获不可变 cwd 后、child 创建前核对身份/目录及原 spawn 仍有效，再原样调用其准备方法；每条结束路径注销局部名，manager 负责后续冷恢复。其他 worktree 或缺能力走原 `spawn`，不修改父 cwd。
+- 可选 `agentTeams` 提供完整公开方法且用户已启用 Team 时创建/关联任务；不可用或关闭时保留工程受管执行，不伪造 Team 关联。
+- 当前安装的 `subagents.startActivation` 使用顶层 `parent/prompt/cwd`，旧支持版本使用 `request`；在一次调用中携带一致的兼容字段，绝不在启动结果不明后换形状重启。
+- 当前安装的 Workflow 实现会吞掉 child 清理错误。完成/取消需要独立核对真实成员、后代、队列与结束事件，不能仅据 Workflow dispose fulfilled 释放责任；缺被动观察能力时保持 `unknown`。未绑定 child 且失去 holder 也保持未知。
+
+源码/夹具与真实模型、精确 Desktop 安装分开记在[验证记录](verification.md)，不把可安装版本范围当作每个可选 API 都存在。
+
 ## 一、版本与身份
 
 | 项 | 值 |

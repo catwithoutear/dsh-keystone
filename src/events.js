@@ -36,6 +36,7 @@ const TYPES = Object.freeze({
   cancel: 'attempt.cancellation_requested',
   reconcile: 'attempt.reconciliation_requested',
   _reserve_attempt: 'attempt.reserved',
+  _link_delegation: 'attempt.delegation_linked',
   _attempt_status: 'attempt.status_changed',
   _settle_attempt: 'attempt.settled',
   _stale_integration: 'integration.staled',

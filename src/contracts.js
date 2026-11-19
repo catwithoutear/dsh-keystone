@@ -2,6 +2,38 @@ import { ensure, KeystoneError } from './errors.js';
 
 export const LIMITS = Object.freeze({ requestBytes: 1024 * 1024, textBytes: 64 * 1024,
   aggregateBytes: 16 * 1024 * 1024, contextBytes: 1024 * 1024, outputBytes: 32 * 1024 });
+
+export function teamFinalizationNotice(attempt) {
+  return `TEAM_TASK_FINALIZATION_PENDING: Team task=${JSON.stringify(attempt.teamTaskId)}; attempt=${JSON.stringify(attempt.id)}; parent=${JSON.stringify(attempt.parentSessionId)}。当前负责人请协调用户回原 parent 检查 Team task 的 owner 和人工变更，再确认完成或清理；冷恢复不自动 CAS。`;
+}
+
+function truncateUtf8(value, bytes) {
+  const encoded = Buffer.from(value);
+  if (encoded.length <= bytes) return value;
+  let end = Math.max(0, bytes);
+  while (end > 0 && (encoded[end] & 0xc0) === 0x80) end--;
+  return encoded.subarray(0, end).toString('utf8');
+}
+
+// The current field is bounded; prior complete values remain in immutable history.
+export function mergeCoordinationError(attempt, diagnostic) {
+  const notice = teamFinalizationNotice(attempt);
+  const history = `COORDINATION_HISTORY_TRUNCATED: attempt=${JSON.stringify(attempt.id)}; 较早诊断全文见此 attempt 此前 history/events/回执中的 coordinationError（before/after 原始记录，工具摘要可能省略）。`;
+  const lines = String(attempt.coordinationError || '').split('\n');
+  const pending = diagnostic === notice || lines.includes(notice);
+  const previous = lines.filter(line => line !== notice && line !== history).join('\n');
+  const tail = ' [truncated]';
+  const messageLimit = 16 * 1024 - Buffer.byteLength(tail);
+  const message = diagnostic === notice ? '' : truncateUtf8(String(diagnostic), messageLimit)
+    + (Buffer.byteLength(String(diagnostic)) > messageLimit ? tail : '');
+  const suffix = [message, ...(pending ? [notice] : [])].filter(Boolean);
+  const combine = (old, mark) => [old, ...(mark ? [history] : []), ...suffix].filter(Boolean).join('\n');
+  const value = combine(previous, lines.includes(history));
+  if (Buffer.byteLength(value) <= LIMITS.textBytes) return value;
+  const fixed = combine('', true);
+  return combine(truncateUtf8(previous, LIMITS.textBytes - Buffer.byteLength(fixed) - 1), true);
+}
+
 const text = { type: 'string', minLength: 1, maxLength: 65536 };
 const optionalText = { type: 'string', maxLength: 65536 };
 const id = { type: 'string', minLength: 1, maxLength: 256 };
@@ -116,10 +148,13 @@ define('cancel_task', 'Cancel a non-running task; an unknown execution must firs
 define('transfer_leader', 'User-only transfer of the effective leader; old execution facts remain recordable.', { newSessionId: id, reason: text }, ['newSessionId', 'reason']);
 
 define('_bind_workspace', 'Trusted verified workspace snapshot.', { storyId: id, workspace }, ['storyId', 'workspace']);
-define('_reserve_attempt', 'Atomically reserve a child id, frozen inputs and write responsibility.', {
+define('_reserve_attempt', 'Atomically reserve frozen inputs and write responsibility, with a child id when already known.', {
   taskId: id, childSessionId: id, parentSessionId: id, projectRoot: text, provider: id, cwd: text, runtimeEpoch: id,
-  baseline: object(gitFacts),
-}, ['taskId', 'childSessionId', 'parentSessionId', 'projectRoot', 'provider', 'cwd', 'baseline']);
+  executionMode: enumeration('spawn', 'workflow'), delegationReason: text, baseline: object(gitFacts),
+}, ['taskId', 'parentSessionId', 'projectRoot', 'provider', 'cwd', 'baseline']);
+define('_link_delegation', 'Record immutable native delegation identities and coordination diagnostics on the original attempt.', {
+  attemptId: id, workflowRunId: id, teamTaskId: id, childSessionId: id, coordinationError: optionalText,
+}, ['attemptId']);
 define('_attempt_status', 'Record a particular runtime observation without releasing responsibility.', {
   attemptId: id, status: enumeration('running', 'cancelling', 'unknown'), reason: text, actualCwd: text, messageId: id,
 }, ['attemptId', 'status']);
@@ -212,6 +247,7 @@ export function validateExecute(request) {
     ensure(request.requirementId && request.expectedRevision !== undefined, 'INVALID_INPUT', 'Mutation requires requirementId and expectedRevision.');
   }
   if (request.action === 'record_verification' && request.data.result === 'not_applicable') ensure(request.data.reason?.trim(), 'INVALID_INPUT', 'N/A verification needs a reason.');
+  if (request.action === '_reserve_attempt' && request.data.executionMode !== 'workflow') ensure(request.data.childSessionId, 'INVALID_INPUT', 'Spawn reservations require a native child id.');
   if (request.action === '_settle_attempt') ensure(Buffer.byteLength(request.data.output) <= LIMITS.outputBytes, 'INPUT_TOO_LARGE', 'Inline execution output exceeds 32 KiB; save the full output first.');
   return request;
 }

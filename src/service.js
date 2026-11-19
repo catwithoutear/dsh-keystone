@@ -45,7 +45,7 @@ export class KeystoneService {
     this.runtime = new KeystoneRuntime(ctx, {
       notify: (entry, id) => this.notify(entry, id),
       bindChild: (childId, entry, requirementId, taskId, attemptId) => {
-        this.children.set(childId, { entry, requirementId, taskId, attemptId });
+        if (childId) this.children.set(childId, { entry, requirementId, taskId, attemptId });
       },
     });
   }
@@ -66,7 +66,7 @@ export class KeystoneService {
       for (const attempt of requirement.attempts) {
         ensure(attempt.projectRoot === project.workspaceRoot, 'WORKSPACE_MISMATCH', '保存的执行根与工程绑定不符，未重新指定执行位置。',
           { attemptId: attempt.id, expected: project.workspaceRoot, actual: attempt.projectRoot });
-        this.children.set(attempt.childSessionId, { entry, requirementId: id, taskId: attempt.taskId, attemptId: attempt.id });
+        if (attempt.childSessionId) this.children.set(attempt.childSessionId, { entry, requirementId: id, taskId: attempt.taskId, attemptId: attempt.id });
       }
     }
   }
@@ -213,6 +213,7 @@ export class KeystoneService {
     const busy = requirement?.attempts.some(attempt => ACTIVE_ATTEMPTS.has(attempt.status));
     return {
       projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn', archived,
+      delegation: this.runtime.delegationCapabilities(this.ctx.agents.get(actor.sessionId)),
       canMutate: !archived && !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
       // UI affordances for real user commands, independent of the querying actor's kind.
       // They do not grant agents authority; command and child-write gates still apply.

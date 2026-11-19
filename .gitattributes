@@ -1,0 +1,5 @@
+# Preserve immutable review evidence, including Markdown hard breaks and
+# whitespace-only lines from verbatim source-read receipts. All other paths
+# retain the normal whitespace checks; executable source has no exemption.
+.changes/keystone-native-delegation/reviews/delegation-design-r01.md whitespace=-blank-at-eol
+.changes/keystone-native-delegation/reviews/implementation-deep-r02.md whitespace=-blank-at-eol

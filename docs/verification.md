@@ -4,6 +4,17 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
 
+## 未发布：原生 Workflow / Team 委派接入
+
+日期：2026-11-19。基线 `b49c9ab6a5c7ef884d2e3497da6ab10430082997`，工作分支 `feat/tracking-experience`。变更材料见[原生委派变更](../.changes/keystone-native-delegation/README.md)。此节是工作区源码证据，没有发布或安装声明。
+
+- 源码与测试：主代理在 D1/D2 与 R2-D3 修复、O-01 简化后的冻结 r03 源码上执行 `node scripts/check.mjs`，18 个入口/模块及合同检查通过；`node --test --test-reporter=spec test/*.js` **380 通过、0 失败、0 取消、0 跳过**，25.3 秒。原始 stdout/stderr、Node 版本和退出码保存在[unit-r03.json](../.changes/keystone-native-delegation/reviews/materials/unit-r03.json)，对应[源快照](../.changes/keystone-native-delegation/reviews/materials/implementation-r03-source.json)。node scripts/build-client.mjs --check 与 git diff --check 同轮通过。测试使用真实 SQLite、文件系统、临时 Git/责任互斥，原生模型、Workflow 与 Team 边界为受控替身。
+- 验证重点：先预约责任、真实 run/task/child 回链、原 parent 权限与身份不可更换、幂等回执不能覆盖 live 后续身份；Workflow 首次创建前对 manager 已捕获的 cwd/父身份/pinned spawn 做公开 prepare 守卫，每条出口注销局部 provider；吞清理异常仍需双被动快照；Team CAS 不抢回人工变动、持久不明不重复创建；首次确定终态原子附待收尾通知，live 明确成功才清精确行、保留真诊断，cold 由当前负责人协调用户回原父会话处理。
+- 独立审阅：首轮完整代码[深审](../.changes/keystone-native-delegation/reviews/implementation-deep-r01.md)提出并受控复现 D1/P1 目录漂移和 D2/P2 冷恢复 Team 悬挂；首轮356项通过不能替代审阅。独立[简化审阅](../.changes/keystone-native-delegation/reviews/implementation-simplification-r01.md)给出 O-01，已删除无消费者的输出组装，保留真实 child 输出/分类/清理守卫。原始 NOT_READY 和发现均保留；r02 复核确认 D1/D2 主体闭合，又复现 R2-D3/P2（合并诊断超64KiB把纯记账问题升级为停止清理失败）。最终修复让Engine/adapter共享UTF-8预算、原文保留历史，局部隔离确定终态后的记账失败；ASCII/中文/记账sink三项通过。相关保全文查询证据是 Service.handle 的真实业务原始返回，未验证HTTP传输层或任意Tool投影。原提出者[r03深审](../.changes/keystone-native-delegation/reviews/implementation-deep-r03.md)对D3有界READY_WITH_NOTES，独立[r03简化](../.changes/keystone-native-delegation/reviews/implementation-simplification-r03.md)确认新增块VERIFIED_KEEP；D1/D2主体由原提出者r02具名闭合。主代理已读报告/实际证据并接受完整首轮＋具名后续的组合；不把有界复核冒充全仓重审、用户验收或真实模型通过。
+- 公开 API 证据：Host Inspect 以及当前安装 ASAR 的 subagent/workflow/Team 类型与实际调用顺序；这属于源码合同核对，不代表新插件已在该宿主执行，也不代表完整旧宿主矩阵已验证。客户端源码/生成物与依赖合同未改，本次不新增渲染结论。
+- 工程事实：原追踪体验设计的独立深审和简化已补齐并由原提出者具名复核，Keystone revision32、design contentVersion10 的模板/独立检查为 `passed`（`review`）；阶段保持 `active`，3 Story planned、0 Task/attempt、没有 report/advance 或用户确认。本委派代码是独立变更，未实施 S1/S2/S3。
+- 未覆盖：真实模型输出质量、当前 profile 安装/热应用、Desktop Electron 窗口、完整历史宿主矩阵及规模性能。冷恢复不自动覆盖旧 Team；旧历史 terminal 不回填 pending 诊断，原父会话不可恢复或 Team 关闭时保留可见人工责任。
+
 ## 0.7.6 首页加载与已交付工程操作修复
 
 日期：2026-11-18。基线 `991b8c9`（0.7.5），分支 `fix/home-load-delivered-actions`。变更记录 `.changes/keystone-home-load-delivered-actions/`；测试候选仍标记 0.7.5，不是重新发行的 0.7.5。

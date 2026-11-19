@@ -18,13 +18,53 @@ export async function fixture(t, options = {}) {
   const controls = [];
   const interrupts = [];
   const drains = [];
+  const workflows = [];
+  const teamTasks = new Map();
+  const teamCalls = [];
+  const listeners = new Map();
+  const providers = new Map();
+  const registrations = [];
+  const preparations = [];
+  const spawn = { name: 'spawn', inheritsParentContext: true,
+    capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
+    agentRouteDefaults: { provider: 'fixture-provider', model: 'fixture-model' },
+    async prepareContinuable(request) {
+      assert.equal(this, spawn);
+      preparations.push(request);
+      if (options.onPrepare) return options.onPrepare(request);
+      return {};
+    },
+  };
+  providers.set('spawn', spawn);
   const leader = { id: 'leader', status: 'idle', session: { header: { id: 'leader', cwd: root }, cwd: root } };
   agents.set(leader.id, leader);
   const ctx = {
+    get(name) { return this[name]; },
+    on(name, listener) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name).add(listener);
+      return () => listeners.get(name).delete(listener);
+    },
+    emit(name, ...args) { for (const listener of listeners.get(name) ?? []) listener(...args); },
     agents: { get: id => agents.get(id), roots: () => [...agents.values()].filter(agent => !agent.runtimeParentId) },
-    workingDirectory: { get: session => session.cwd ?? session.header.cwd },
+    workingDirectory: {
+      get: session => session.cwd ?? session.header.cwd,
+      async ensure(agent) { return this.get(agent.session); },
+    },
     subagents: {
-      getProvider: name => name === 'spawn' && options.available !== false ? { name } : undefined,
+      getProvider: name => name === 'spawn' && options.available === false ? undefined : providers.get(name),
+      registerProvider(provider) {
+        if (options.registerError) throw options.registerError;
+        assert.ok(!providers.has(provider.name));
+        providers.set(provider.name, provider);
+        const registration = { provider, disposed: 0 };
+        registrations.push(registration);
+        return () => {
+          if (registration.disposed) return;
+          registration.disposed++;
+          if (providers.get(provider.name) === provider) providers.delete(provider.name);
+        };
+      },
       listDescendants: async () => [],
       interrupt: (childId, authority) => { interrupts.push({ childId, authority }); },
       async drainChildren(parent, ids) {
@@ -38,12 +78,24 @@ export async function fixture(t, options = {}) {
       },
       async startActivation(spec) {
         if (options.startError) throw options.startError;
+        const request = options.nativeShape === 'current' ? spec : spec.request;
+        assert.ok(request?.parent && Array.isArray(request.prompt) && typeof request.cwd === 'string');
         let resolve;
         let reject;
         let finished = false;
         const result = new Promise((done, fail) => { resolve = done; reject = fail; });
-        const child = { id: spec.childId, status: 'running', runtimeParentId: spec.request.parent.id,
-          session: { header: { id: spec.childId, parentSession: spec.request.parent.id, origin: 'subagent', cwd: spec.request.cwd }, cwd: spec.request.cwd } };
+        const childId = spec.childId ?? randomUUID();
+        const provider = ctx.subagents.getProvider(spec.provider);
+        if (!provider) throw Object.assign(new Error('provider unavailable'), { code: 'PROVIDER_UNAVAILABLE' });
+        // Match manager.startLocal: capture creation inputs before preparation;
+        // the immutable request's cwd is also the eventual child creation cwd.
+        const createRequest = Object.freeze({ sessionId: childId, parent: request.parent,
+          cwd: request.cwd, signal: spec.signal });
+        if (options.beforeNativePrepare) await options.beforeNativePrepare(createRequest, provider, ctx);
+        if (ctx.subagents.getProvider(spec.provider) !== provider) throw Object.assign(new Error('provider changed'), { code: 'PROVIDER_CHANGED' });
+        await provider.prepareContinuable?.call(provider, createRequest);
+        const child = { id: childId, status: 'running', runtimeParentId: request.parent.id,
+          session: { header: { id: childId, parentSession: createRequest.parent.id, origin: 'subagent', cwd: createRequest.cwd }, cwd: createRequest.cwd } };
         agents.set(child.id, child);
         const messageId = `message-${child.id}`;
         const control = { spec, child, messageId, disposed: 0,
@@ -58,7 +110,7 @@ export async function fixture(t, options = {}) {
               projections: { values: { workingDirectory: child.session.cwd } },
               events: [
                 { seq: 0, type: 'turn/start', data: { turn: 1 } },
-                { seq: 1, type: 'user/message', data: { id: messageId, content: spec.request.prompt } },
+                { seq: 1, type: 'user/message', data: { id: messageId, content: request.prompt } },
                 { seq: 2, type: 'assistant/message', data: { turn: 1, step: 1, message: { content: value.output ?? [] } } },
                 { seq: 3, type: 'turn/end', data: { turn: 1, reason: { kind } } },
               ],
@@ -67,7 +119,11 @@ export async function fixture(t, options = {}) {
           },
         };
         const activation = { childId: child.id, messageId, result,
-          async dispose() { control.disposed++; control.finish({ stopReason: 'aborted', output: [] }); agents.delete(child.id); },
+          async dispose() {
+            control.disposed++;
+            if (options.childDisposeError) throw options.childDisposeError;
+            control.finish({ stopReason: 'aborted', output: [] }); agents.delete(child.id);
+          },
         };
         control.activation = activation;
         controls.push(control);
@@ -92,11 +148,92 @@ export async function fixture(t, options = {}) {
       },
     },
   };
+  if (options.workflow) ctx.workflowEngine = {
+    start(request) {
+      if (options.workflowStartError) throw options.workflowStartError;
+      const info = { id: randomUUID(), meta: request.meta };
+      const controller = new AbortController();
+      const cwd = ctx.workingDirectory.ensure(request.parent, controller.signal);
+      const control = { request, info, disposed: 0, agentCalls: 0 };
+      workflows.push(control);
+      let activation;
+      const disposeChild = async () => {
+        try { await activation?.dispose(); } catch (cause) { control.swallowedCleanupError = cause; }
+      };
+      const agent = async (prompt, agentOptions) => {
+        assert.equal(++control.agentCalls, 1);
+        assert.equal(request.maxTotalAgents, 1);
+        assert.deepEqual(Object.keys(agentOptions), ['label']);
+        if (options.beforeWorkflowChild) await options.beforeWorkflowChild(control);
+        const spec = { provider: request.subagentProvider, parent: request.parent,
+          cwd: await cwd, prompt: [{ type: 'text', text: prompt }],
+          signal: controller.signal, delivery: 'caller', label: agentOptions.label };
+        activation = await ctx.subagents.startActivation(options.nativeShape === 'current' ? spec : { ...spec, request: spec });
+        control.activation = activation;
+        const childInfo = { seq: 1, label: agentOptions.label, childId: activation.childId };
+        control.publish = () => ctx.emit('workflow/agent-start', info, childInfo);
+        if (options.beforeWorkflowPublish) await options.beforeWorkflowPublish(control);
+        if (!options.noWorkflowEvent) control.publish();
+        const result = await activation.result;
+        if (options.workflowValue !== undefined) return options.workflowValue;
+        return result.stopReason === 'completed' ? result.output.filter(block => block.type === 'text').map(block => block.text).join('\n') : null;
+      };
+      const onAbort = () => { controller.abort(); void disposeChild(); };
+      request.signal?.addEventListener('abort', onAbort, { once: true });
+      const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+      const result = Promise.resolve().then(() => new AsyncFunction('agent', 'args', request.script)(agent, request.args))
+        .then(value => ({ value, stopReason: controller.signal.aborted ? 'cancelled' : 'completed', agentsStarted: control.agentCalls }),
+          cause => ({ value: null, stopReason: 'error', error: cause.message, errorCode: 'AGENT_START', agentsStarted: control.agentCalls }))
+        .finally(async () => { await disposeChild(); request.signal?.removeEventListener('abort', onAbort); });
+      const run = { ...info, result, cancel: onAbort,
+        async dispose() { control.disposed++; onAbort(); await result; if (options.workflowDisposeError) throw options.workflowDisposeError; },
+      };
+      control.run = run;
+      return run;
+    },
+  };
+  if (options.team) ctx.agentTeams = {
+    isEnabled: () => options.team !== 'disabled',
+    listTasks: () => [...teamTasks.values()].filter(task => task.status !== 'deleted').map(task => structuredClone(task)),
+    getTask(_caller, id) {
+      assert.ok(id);
+      const task = teamTasks.get(id);
+      if (!task) throw Object.assign(new Error('Team task not found'), { code: 'TEAM_TASK_NOT_FOUND' });
+      return structuredClone(task);
+    },
+    async createTask(caller, request) {
+      teamCalls.push({ action: 'create', caller, request });
+      const task = { id: `task-${teamTasks.size + 1}`, revision: 1, ...structuredClone(request),
+        blockedBy: request.blockedBy ?? [], writeScopes: request.writeScopes ?? [], status: 'pending', ready: true };
+      teamTasks.set(task.id, task);
+      if (options.teamCreateError) throw options.teamCreateError;
+      return structuredClone(task);
+    },
+    async updateTask(caller, request) {
+      teamCalls.push({ ...request, caller });
+      if (options.beforeTeamUpdate) await options.beforeTeamUpdate(request, teamTasks);
+      const task = teamTasks.get(request.taskId);
+      if (task.revision !== request.expectedRevision) throw Object.assign(new Error('revision changed'), { code: 'TEAM_TASK_CONFLICT' });
+      if (request.action === 'reassign') { task.ownerId = request.owner; task.status = 'in_progress'; }
+      else if (request.action === 'complete') { assert.equal(task.status, 'in_progress'); task.status = 'completed'; }
+      else if (request.action === 'delete') task.status = 'deleted';
+      else assert.fail(`Unexpected native Team action ${request.action}`);
+      task.revision++;
+      if (options.teamUpdateError) throw options.teamUpdateError;
+      return structuredClone(task);
+    },
+  };
   const service = new KeystoneService(ctx, config);
-  const f = { root, config, ctx, leader, agents, observations, controls, interrupts, drains, service, requirementId: null };
+  const f = { root, config, ctx, leader, agents, observations, controls, interrupts, drains,
+    workflows, teamTasks, teamCalls, listeners, providers, registrations, preparations, spawn, service, requirementId: null };
   t.after(async () => {
     for (const control of controls) control.finish({ stopReason: 'aborted', output: [] });
-    await service.close();
+    if (options.expectedCleanupFailure) {
+      await assert.rejects(service.close(), { code: 'RUNTIME_CLEANUP_FAILED' });
+      // The substituted native boundary has no processes; close the real SQLite
+      // fixture explicitly after asserting production refused unsafe release.
+      service.store?.close();
+    } else await service.close();
     assert.equal(path.resolve(directory), directory);
     assert.ok(directory.startsWith(path.join(tmpdir(), 'dsh-keystone-host-')));
     await rm(directory, { recursive: true, force: true });
