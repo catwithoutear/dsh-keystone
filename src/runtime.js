@@ -416,7 +416,7 @@ export class KeystoneRuntime {
     return receipt;
   }
 
-  async coldSnapshot(attempt, signal, holderSettled = false) {
+  async coldSnapshot(attempt, signal = new AbortController().signal, holderSettled = false) {
     ensure(attempt.childSessionId, 'RUNTIME_UNCONFIRMED', '没有真实子会话身份，不能核对空身份。');
     ensure(holderSettled || attempt.runtimeEpoch && attempt.runtimeEpoch !== RUNTIME_EPOCH, 'RUNTIME_UNCONFIRMED',
       '同一宿主进程内失去 activation 句柄不证明整次执行已结束；请继续核对或显式停止。');

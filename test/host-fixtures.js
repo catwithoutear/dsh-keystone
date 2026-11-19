@@ -139,7 +139,9 @@ export async function fixture(t, options = {}) {
       },
     },
     sessionController: {
-      async state({ sessionId }) {
+      async state({ sessionId }, signal) {
+        assert.ok(signal instanceof AbortSignal, 'sessionController.state requires an AbortSignal');
+        signal.throwIfAborted();
         const live = agents.get(sessionId);
         const observation = observations.get(sessionId);
         return { cursor: observation?.events.at(-1)?.seq ?? -1, active: Boolean(live),

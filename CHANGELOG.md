@@ -14,6 +14,7 @@ there is no npm publication.
 
 ### Fixed
 
+- Workflow passive cleanup supplies the required Session state read signal when no caller signal is present, preserving explicit cancellation and stopping-proof guards. The Host fixture enforces the same mandatory argument exposed by the real SDK.
 - Workflow capability follows the caller's retained preset composition, and matching run events are observed across isolation realms; a missing caller capability does not borrow a Host engine or change user settings.
 - Replaying a saved coordination receipt no longer erases a newer child binding in the live execution holder.
 - A parent directory change during startup is rejected before a Workflow child is created. Team updates preserve manual edits and reassignments, and uncertain persistence does not trigger duplicate creation.

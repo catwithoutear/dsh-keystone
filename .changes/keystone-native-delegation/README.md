@@ -26,7 +26,7 @@ standalone change.
 
 - Phase: 初版PR34/35合并实装后发现的caller Workflow范围缺口已闭环：r04全量388/388与独立深审/简化通过，PR36双CI后合并c77f63c并当前desktop重新安装，28成员hash匹配且实际Workflow/Team=true；[完成记录](timeline/2026-11-19-003-caller-scope-installed-and-verified.md)。原r01/r02 NOT_READY、D1/D2/R2-D3及初装false/true均保留，未把能力复验冒充真实managed child。
 - Owner: lead；agent-4负责内核/合同，agent-5负责原生适配/运行时，agent-6/7独立深审和简化，Team写范围分离。
-- Next checkpoint: 当前服务查找缺陷已以实装复验关闭issue-9ef68566；当前归档0.7.6为c77f63c本地未发布构建，来源/保留用途见安装记录。后续适用执行活动再验证真实managed child/模型、HTTP/Electron及完整旧SDK/Loader/HMR，不从方法/能力存在推出质量。追踪三Story实施设计另行准备，design active/Story planned边界不变。
+- Next checkpoint: caller查找问题已实装关闭，当前0.7.6来源c77f63c不变。用户随后授权的[真实受管/模型验证](tasks/slice-003-live-managed-model-e2e.md)实际创建run/child/Team并产出正确成果，但收尾向SessionController漏必填signal导致unknown；blocking issue-f176d450已记录，最小修复/严格夹具与独立复核进行中。未借Team完成或候选绿测解除旧责任，取消/恢复仍待真实复验。原三Story条件未满足，design active/3planned/0执行保持；HTTP/Electron/全旧SDK矩阵仍不由此宣称。
 - 复核组合：[r01完整深审](reviews/implementation-deep-r01.md)与[完整简化](reviews/implementation-simplification-r01.md)覆盖任务全范围；[r02深审](reviews/implementation-deep-r02.md)/[简化](reviews/implementation-simplification-r02.md)核对D1/D2/O-01；[r03深审](reviews/implementation-deep-r03.md)/[简化](reviews/implementation-simplification-r03.md)仅关闭D3新增边界。主代理已读取核实并接受该有限组合，不冒充用户验收或整个工程交付。
 - 最终证据：[unit-r03](reviews/materials/unit-r03.json)保存完整命令与stdout/stderr；[source-r03](reviews/materials/implementation-r03-source.json)固定所审源码。静态18模块、生成物、diff检查通过；变更文档校验0错误，原始日志1条布局告警由下述明确归属保留。
 

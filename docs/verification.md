@@ -23,6 +23,16 @@
 
 具名回归先以同一workflow=false/team=true实际红测，再通过8项caller scope回归（包含隔离事件、噪声、双caller和late/disposal）；相关90项通过。主代理修复后全量**388/388通过，0失败/取消/跳过**，26.4秒；静态18模块、生成物、28成员打包与diff检查同轮exit0，见[unit-r04](../.changes/keystone-native-delegation/reviews/materials/unit-r04.json)。这属于真实Service/SQLite/FS和受控原生边界；修复后的当前profile复验及独立复核结论另记，不能据此声称真实managed child、模型、HTTP传输或Electron通过。三Story仍未实施，design active。
 
+## 2026-11-19 真实受管子会话与模型：收尾缺陷及修复候选（未发布）
+
+当前desktop安装的c77f63c本地0.7.6构建，实际`keystone_run dispatch`创建Workflow run `27cf38a2-f863-44ae-a5cb-91b28e287c23`、child `c9eab411-6321-42f3-8e62-26e10f8792fc`及自动Team task-28（agent-8确认归属、未重复claim）。子会话真实模型/工具读取随机nonce与package，生成[结果JSON](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-result.json)，父会话以独立手算/字面排序与实际文件bytes核对全部11字段通过。自身3项current tool_run证据、成果登记和Task提交成功，Team协调完成；不把这些当成Task验收、实际停止或广泛模型质量证明。
+
+整体端到端**failed**：attempt `d973f52b`收尾后仍unknown/endedAt=null/无原生输出，诊断含`throwIfAborted`。源码及严格外部state seam复现证明：`settle`向`coldSnapshot`传undefined，再调用公开`sessionController.state`；当前SDK强制要求AbortSignal并在入口调用`signal.throwIfAborted()`。旧host夹具省略该必填参数，388项测试未暴露。`subagents.listDescendants`本身允许省略signal，已排除。未修改SDK/profile/模型来解释或绕过问题。
+
+[失败重现](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-required-signal-repro.json)使用真实Service/SQLite/FS、外部state seam严格按公开SDK首语句验证signal，期望completed的测试exit1并保留holder；这是实际Host的局部替身验证，不替代真实运行。仅在独立测试进程给内部`coldSnapshot`补默认新读取信号后，[候选验证](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-signal-candidate.json)exit0、双快照/输出保存/零holder；该测试不改真实Host。最小源码/夹具修复及独立复审正在进行，尚未称实装修复。
+
+原追踪工程r44已记录blocking issue-f176d450，仍design active/3Story planned/0执行Task；验证工程r22分别记录派发/产出passed与收尾failed。当前旧真实holder保留；取消场景未重复派发，原条件未满足不推进三Story。后续必须重核旧责任，真实成功/取消复验后才能关闭问题。若恢复需要宿主重启，由实际应用结果与真实用户操作决定，不因源码通过宣称恢复。具体来源、SDK锚点及环境/临时目录自审见[本轮切片](../.changes/keystone-native-delegation/tasks/slice-003-live-managed-model-e2e.md)。
+
 ## 0.7.6 首页加载与已交付工程操作修复
 
 日期：2026-11-18。基线 `991b8c9`（0.7.5），分支 `fix/home-load-delivered-actions`。变更记录 `.changes/keystone-home-load-delivered-actions/`；测试候选仍标记 0.7.5，不是重新发行的 0.7.5。

@@ -68,6 +68,77 @@ test('fixed Workflow executes agent(), links native identities, and Team complet
   assertNoListeners(f);
 });
 
+test('required read signal: Workflow settlement supplies fresh passive signals for both snapshots and saves the result', async t => {
+  const f = await fixture(t, { workflow: true, team: true, nativeShape: 'current' });
+  const { task } = await f.readyTask({ readOnly: false });
+  const signals = [];
+  const state = f.ctx.sessionController.state;
+  f.ctx.sessionController.state = async (request, signal) => {
+    signals.push(signal);
+    return state(request, signal);
+  };
+  const dispatched = await f.run('dispatch', { taskId: task.id });
+  assert.equal(dispatched.ok, true, JSON.stringify(dispatched));
+  const record = f.service.runtime.records.get(dispatched.result.entity.id);
+  const output = [{ type: 'text', text: '严格 SDK 读取后保留的实际成果' }];
+  f.controls[0].finish({ stopReason: 'completed', output });
+  await record.settled;
+  const r = await f.read();
+  const attempt = r.attempts[0];
+  assert.equal(signals.length, 2, 'both stopping snapshots must reach the strict state API');
+  assert.ok(signals.every(signal => signal instanceof AbortSignal && !signal.aborted));
+  assert.ok(signals.every(signal => signal !== record.controller.signal), 'passive reads do not reuse the execution cancellation signal');
+  assert.equal(attempt.status, 'completed');
+  assert.ok(attempt.endedAt);
+  assert.equal(r.tasks[0].status, 'submitted');
+  const raw = JSON.parse(await readFile(fileURLToPath(attempt.outputUri), 'utf8'));
+  assert.deepEqual(raw.output, output);
+  assert.equal(f.teamTasks.get('task-1').status, 'completed');
+  assert.equal(f.service.runtime.records.size, 0);
+  assertNoListeners(f);
+});
+
+test('required read signal: an explicitly aborted caller signal is preserved and cannot release a cold writer', async t => {
+  const f = await fixture(t, { nativeShape: 'current' });
+  const { task, stage } = await f.readyTask({ readOnly: false });
+  const other = await otherTask(f, stage, false);
+  const r = await f.read();
+  const entry = (await f.service.entryFor(f.leader)).entry;
+  const childId = randomUUID();
+  const reserved = entry.engine.execute({ action: '_reserve_attempt', requirementId: r.id,
+    expectedRevision: r.revision, requestId: randomUUID(), data: { taskId: task.id,
+      childSessionId: childId, parentSessionId: f.leader.id, projectRoot: f.root,
+      provider: 'spawn', cwd: f.root, baseline: {}, runtimeEpoch: 'previous-host:required-signal' } },
+  { kind: 'runtime', sessionId: f.leader.id });
+  const activation = await f.ctx.subagents.startActivation({ provider: 'spawn', childId, parent: f.leader,
+    cwd: f.root, prompt: [{ type: 'text', text: '已结束但尚未核对的原生输入' }],
+    signal: new AbortController().signal, delivery: 'caller' });
+  f.controls[0].finish(); await activation.dispose();
+  const signals = [];
+  const state = f.ctx.sessionController.state;
+  f.ctx.sessionController.state = async (request, signal) => {
+    signals.push(signal);
+    return state(request, signal);
+  };
+  const caller = new AbortController();
+  const reason = new Error('caller cancelled the passive read');
+  caller.abort(reason);
+  await assert.rejects(f.service.runtime.coldSnapshot(reserved.result.entity, caller.signal), cause => cause === reason);
+  await f.service.runtime.reconcileOne(entry, r.id, reserved.result.entity, 'explicitly-aborted-read', caller.signal);
+  assert.equal(signals.length, 2);
+  assert.ok(signals.every(signal => signal === caller.signal));
+  const current = await f.read();
+  const attempt = current.attempts[0];
+  assert.equal(attempt.status, 'unknown');
+  assert.equal(attempt.endedAt, null);
+  assert.equal(attempt.outputUri, undefined);
+  assert.match(attempt.diagnostic, /caller cancelled the passive read/);
+  assert.equal(current.tasks.find(item => item.id === task.id).status, 'running');
+  const denied = await f.run('dispatch', { taskId: other.id });
+  assert.equal(denied.error.code, 'WORKSPACE_BUSY');
+  assert.equal(f.controls.length, 1);
+});
+
 test('native capability and parent cwd routing preserve spawn with both startup shapes', async t => {
   for (const nativeShape of ['legacy', 'current']) await t.test(nativeShape, async t => {
     const f = await fixture(t, { workflow: true, team: 'disabled', nativeShape });
@@ -145,7 +216,7 @@ for (const fault of ['queue', 'descendant', 'controller', 'cursor', 'instance'])
   const childId = f.controls[0].child.id;
   if (fault === 'queue') {
     const state = f.ctx.sessionController.state;
-    f.ctx.sessionController.state = async request => ({ ...await state(request), queue: [{ id: 'parked' }] });
+    f.ctx.sessionController.state = async (request, signal) => ({ ...await state(request, signal), queue: [{ id: 'parked' }] });
   } else if (fault === 'descendant') f.ctx.subagents.listDescendants = async () => [{ kind: 'diagnostic', id: 'unreadable' }];
   else if (fault === 'controller') delete f.ctx.sessionController;
   else {
