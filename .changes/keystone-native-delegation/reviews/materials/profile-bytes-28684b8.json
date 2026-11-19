@@ -1,0 +1,208 @@
+{
+  "owner": "lead",
+  "recordedAt": "2026-11-19T10:09:28.821Z",
+  "sourceCommit": "28684b87674673813330fd838a83a6d6f9b4ca9c",
+  "archive": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.cache/profile-install/28684b87674673813330fd838a83a6d6f9b4ca9c/dsh-keystone-0.7.6.tgz",
+  "archiveSha256": "7f5b8e1d10da56b74cf87ffe423188c51314e533075524b105d4f2c92af2091e",
+  "packageRoot": "/home/scutech-yyh/.dsh/profiles/desktop/node_modules/dsh-keystone",
+  "actualPackageRoot": "/home/scutech-yyh/.dsh/profiles/desktop/node_modules/dsh-keystone",
+  "checks": [
+    {
+      "path": "README.md",
+      "sourceSha256": "08dcc50ac5b670fc74826a6ad82c5785333a1e195ace1f034838a611b154dd58",
+      "archiveSha256": "08dcc50ac5b670fc74826a6ad82c5785333a1e195ace1f034838a611b154dd58",
+      "installedSha256": "08dcc50ac5b670fc74826a6ad82c5785333a1e195ace1f034838a611b154dd58",
+      "match": true
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sourceSha256": "4cc1b6997ecffde4aa4c751fde756b260d8934a7ba660f1443dcfde7feabda58",
+      "archiveSha256": "4cc1b6997ecffde4aa4c751fde756b260d8934a7ba660f1443dcfde7feabda58",
+      "installedSha256": "4cc1b6997ecffde4aa4c751fde756b260d8934a7ba660f1443dcfde7feabda58",
+      "match": true
+    },
+    {
+      "path": "client.js",
+      "sourceSha256": "9c989d118f0a23004ebe7b0cf165816f46f3379b718271348bcee11ec71c1324",
+      "archiveSha256": "9c989d118f0a23004ebe7b0cf165816f46f3379b718271348bcee11ec71c1324",
+      "installedSha256": "9c989d118f0a23004ebe7b0cf165816f46f3379b718271348bcee11ec71c1324",
+      "match": true
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sourceSha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "archiveSha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "installedSha256": "998710e72426cfbea7ca2d60658c062c6cc025be1a73fc390af22ade635922ac",
+      "match": true
+    },
+    {
+      "path": "docs/requirements.md",
+      "sourceSha256": "eb3c8b1d7a22b7a3cc5bb831b4518460d29170d06a4230042f03c61629490e37",
+      "archiveSha256": "eb3c8b1d7a22b7a3cc5bb831b4518460d29170d06a4230042f03c61629490e37",
+      "installedSha256": "eb3c8b1d7a22b7a3cc5bb831b4518460d29170d06a4230042f03c61629490e37",
+      "match": true
+    },
+    {
+      "path": "docs/usage.md",
+      "sourceSha256": "0c9f3685fa6b52ac0c32451d5b36091aa76c50e6a52a3ab71922de9d2c10cb70",
+      "archiveSha256": "0c9f3685fa6b52ac0c32451d5b36091aa76c50e6a52a3ab71922de9d2c10cb70",
+      "installedSha256": "0c9f3685fa6b52ac0c32451d5b36091aa76c50e6a52a3ab71922de9d2c10cb70",
+      "match": true
+    },
+    {
+      "path": "docs/verification.md",
+      "sourceSha256": "eacdebc3d46a060f8fd898c077fa20fdab3492c724c0c3e602f79f202aa47335",
+      "archiveSha256": "eacdebc3d46a060f8fd898c077fa20fdab3492c724c0c3e602f79f202aa47335",
+      "installedSha256": "eacdebc3d46a060f8fd898c077fa20fdab3492c724c0c3e602f79f202aa47335",
+      "match": true
+    },
+    {
+      "path": "icon.svg",
+      "sourceSha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "archiveSha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "installedSha256": "ee9bdefb249ab50422a8160621b0bdd3bf865db1a5f639a61f70ed9feefdddc4",
+      "match": true
+    },
+    {
+      "path": "index.js",
+      "sourceSha256": "993a14e1531d0cbdc69b8c1ef78a2ffb3da60a4b2ca8a9f50d88b95c39e345c7",
+      "archiveSha256": "993a14e1531d0cbdc69b8c1ef78a2ffb3da60a4b2ca8a9f50d88b95c39e345c7",
+      "installedSha256": "993a14e1531d0cbdc69b8c1ef78a2ffb3da60a4b2ca8a9f50d88b95c39e345c7",
+      "match": true
+    },
+    {
+      "path": "locale/en.json",
+      "sourceSha256": "40b3041f3b07e2c8946111dc1386efb452bf28ad784dd6e8c8a1afb5b9a666d9",
+      "archiveSha256": "40b3041f3b07e2c8946111dc1386efb452bf28ad784dd6e8c8a1afb5b9a666d9",
+      "installedSha256": "40b3041f3b07e2c8946111dc1386efb452bf28ad784dd6e8c8a1afb5b9a666d9",
+      "match": true
+    },
+    {
+      "path": "locale/zh.json",
+      "sourceSha256": "1ab24823045b784b14404e32fc9579fb1acb406017baee32a5dd08c99d14ac6d",
+      "archiveSha256": "1ab24823045b784b14404e32fc9579fb1acb406017baee32a5dd08c99d14ac6d",
+      "installedSha256": "1ab24823045b784b14404e32fc9579fb1acb406017baee32a5dd08c99d14ac6d",
+      "match": true
+    },
+    {
+      "path": "package.json",
+      "sourceSha256": "09d7b7474308cc27045c996a644db24d0a4dc430397694d2399da22deee1e962",
+      "archiveSha256": "09d7b7474308cc27045c996a644db24d0a4dc430397694d2399da22deee1e962",
+      "installedSha256": "09d7b7474308cc27045c996a644db24d0a4dc430397694d2399da22deee1e962",
+      "match": true
+    },
+    {
+      "path": "src/config.js",
+      "sourceSha256": "9394e1a9b2359b53eaccde46c2773ee7b2976441d02bac431f378b99856b7f81",
+      "archiveSha256": "9394e1a9b2359b53eaccde46c2773ee7b2976441d02bac431f378b99856b7f81",
+      "installedSha256": "9394e1a9b2359b53eaccde46c2773ee7b2976441d02bac431f378b99856b7f81",
+      "match": true
+    },
+    {
+      "path": "src/contracts.js",
+      "sourceSha256": "22248fabe1c81b97dfc4fff81e92b48b4b9f072e35e27a2755eb9cc26abb4e48",
+      "archiveSha256": "22248fabe1c81b97dfc4fff81e92b48b4b9f072e35e27a2755eb9cc26abb4e48",
+      "installedSha256": "22248fabe1c81b97dfc4fff81e92b48b4b9f072e35e27a2755eb9cc26abb4e48",
+      "match": true
+    },
+    {
+      "path": "src/criteria.js",
+      "sourceSha256": "32161045cebddec3d85752499cfebd6138cd4c78960d2a5157d8ce51a40db862",
+      "archiveSha256": "32161045cebddec3d85752499cfebd6138cd4c78960d2a5157d8ce51a40db862",
+      "installedSha256": "32161045cebddec3d85752499cfebd6138cd4c78960d2a5157d8ce51a40db862",
+      "match": true
+    },
+    {
+      "path": "src/delegation.js",
+      "sourceSha256": "b96a3971104919f1d53c1377e363bb4214ee6bc9878b3c586b4aadc87ee01f1a",
+      "archiveSha256": "b96a3971104919f1d53c1377e363bb4214ee6bc9878b3c586b4aadc87ee01f1a",
+      "installedSha256": "b96a3971104919f1d53c1377e363bb4214ee6bc9878b3c586b4aadc87ee01f1a",
+      "match": true
+    },
+    {
+      "path": "src/engine.js",
+      "sourceSha256": "c7b79a69257b54cceaa3f3abe518ef5d96a2c4b56e93b837a3bff578730801bd",
+      "archiveSha256": "c7b79a69257b54cceaa3f3abe518ef5d96a2c4b56e93b837a3bff578730801bd",
+      "installedSha256": "c7b79a69257b54cceaa3f3abe518ef5d96a2c4b56e93b837a3bff578730801bd",
+      "match": true
+    },
+    {
+      "path": "src/errors.js",
+      "sourceSha256": "10ad396ddf25c26e8c77cdd52dbe063cbc19b31442dd55d37bdbd784ecfa2e73",
+      "archiveSha256": "10ad396ddf25c26e8c77cdd52dbe063cbc19b31442dd55d37bdbd784ecfa2e73",
+      "installedSha256": "10ad396ddf25c26e8c77cdd52dbe063cbc19b31442dd55d37bdbd784ecfa2e73",
+      "match": true
+    },
+    {
+      "path": "src/events.js",
+      "sourceSha256": "85f38b1954845bfaa757a11d7d733fcda8c3401c8933aef6593f965e7e363e78",
+      "archiveSha256": "85f38b1954845bfaa757a11d7d733fcda8c3401c8933aef6593f965e7e363e78",
+      "installedSha256": "85f38b1954845bfaa757a11d7d733fcda8c3401c8933aef6593f965e7e363e78",
+      "match": true
+    },
+    {
+      "path": "src/git.js",
+      "sourceSha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "archiveSha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "installedSha256": "ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "match": true
+    },
+    {
+      "path": "src/insight.js",
+      "sourceSha256": "fa42c04b8147e5bfe56cf7554bb99d54e053ea9095e8ee2b8ba2dc7587f3584a",
+      "archiveSha256": "fa42c04b8147e5bfe56cf7554bb99d54e053ea9095e8ee2b8ba2dc7587f3584a",
+      "installedSha256": "fa42c04b8147e5bfe56cf7554bb99d54e053ea9095e8ee2b8ba2dc7587f3584a",
+      "match": true
+    },
+    {
+      "path": "src/relations.js",
+      "sourceSha256": "7c60044de3d8ea786655d4a5b8a7c4cd628dafeb71442e7821fa34a0bbe851d8",
+      "archiveSha256": "7c60044de3d8ea786655d4a5b8a7c4cd628dafeb71442e7821fa34a0bbe851d8",
+      "installedSha256": "7c60044de3d8ea786655d4a5b8a7c4cd628dafeb71442e7821fa34a0bbe851d8",
+      "match": true
+    },
+    {
+      "path": "src/runtime.js",
+      "sourceSha256": "b81b923776080368c8ecf0e68a9968cb6d63ab37abfc9074be6b9025ed18ab3a",
+      "archiveSha256": "b81b923776080368c8ecf0e68a9968cb6d63ab37abfc9074be6b9025ed18ab3a",
+      "installedSha256": "b81b923776080368c8ecf0e68a9968cb6d63ab37abfc9074be6b9025ed18ab3a",
+      "match": true
+    },
+    {
+      "path": "src/service.js",
+      "sourceSha256": "6172c24cbfaacab093a7a0fe4980085603ee82698624f3f61e4c459dfd63ad55",
+      "archiveSha256": "6172c24cbfaacab093a7a0fe4980085603ee82698624f3f61e4c459dfd63ad55",
+      "installedSha256": "6172c24cbfaacab093a7a0fe4980085603ee82698624f3f61e4c459dfd63ad55",
+      "match": true
+    },
+    {
+      "path": "src/storage.js",
+      "sourceSha256": "f89a883ce4ef9759a3645f16add64f848bbad59894c8cb965c6c858e382d0f15",
+      "archiveSha256": "f89a883ce4ef9759a3645f16add64f848bbad59894c8cb965c6c858e382d0f15",
+      "installedSha256": "f89a883ce4ef9759a3645f16add64f848bbad59894c8cb965c6c858e382d0f15",
+      "match": true
+    },
+    {
+      "path": "src/store.js",
+      "sourceSha256": "5721852d9a944ae3d6c77c16d0cbd5e241a2e4f0dbc68a258deb652692520297",
+      "archiveSha256": "5721852d9a944ae3d6c77c16d0cbd5e241a2e4f0dbc68a258deb652692520297",
+      "installedSha256": "5721852d9a944ae3d6c77c16d0cbd5e241a2e4f0dbc68a258deb652692520297",
+      "match": true
+    },
+    {
+      "path": "src/templates.js",
+      "sourceSha256": "fd76f4b41896243d129be8e4496aca0d0c5348566e503feec4228865bec0bc5e",
+      "archiveSha256": "fd76f4b41896243d129be8e4496aca0d0c5348566e503feec4228865bec0bc5e",
+      "installedSha256": "fd76f4b41896243d129be8e4496aca0d0c5348566e503feec4228865bec0bc5e",
+      "match": true
+    },
+    {
+      "path": "src/tools.js",
+      "sourceSha256": "34faf4006e2baaebc47c4c990659ef1969777fdfcf9299675fa290aeb48e17ff",
+      "archiveSha256": "34faf4006e2baaebc47c4c990659ef1969777fdfcf9299675fa290aeb48e17ff",
+      "installedSha256": "34faf4006e2baaebc47c4c990659ef1969777fdfcf9299675fa290aeb48e17ff",
+      "match": true
+    }
+  ],
+  "limits": "Bytes do not prove old holder recovery, new loaded methods or real model/cancel completion."
+}

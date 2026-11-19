@@ -1,0 +1,38 @@
+{
+  "owner":"lead",
+  "requirementId":"requirement-342185ff-afc2-4c50-9579-46761f5ea639",
+  "attemptId":"attempt-d973f52b-2185-4dd6-9d7f-d64dc1e78c80",
+  "childSessionId":"c9eab411-6321-42f3-8e62-26e10f8792fc",
+  "sourceCommit":"28684b87674673813330fd838a83a6d6f9b4ca9c",
+  "runtimeEpoch":"2125185:1794967716284.125",
+  "application":"applied",
+  "installedMembersMatched":28,
+  "reconcile":{
+    "requestId":"live-e2e-after-28684b8-reconcile-old-holder",
+    "acceptedRevision":23,
+    "observedRevision":24,
+    "eventId":"20549d2a-5a2a-4f35-be6e-bb96cb656601",
+    "recordedAt":"2026-11-19T10:09:40.719Z",
+    "reason":"核对尚不充分：同一宿主进程内失去 activation 句柄不证明整次执行已结束；请继续核对或显式停止。"
+  },
+  "exactStop":{
+    "requestId":"live-e2e-after-28684b8-stop-exact-old-unknown",
+    "acceptedRevision":25,
+    "observedRevision":26,
+    "eventId":"34755cfa-79a6-4f35-be6e-bb96cb656601",
+    "recordedAt":"2026-11-19T10:14:25.060Z",
+    "reason":"停止意图已保存，但效果尚未证实：桌面宿主只提供整树停止；未关闭仍继续的工程主会话，已请求停止该执行，但未判定它已经结束。"
+  },
+  "currentStatus":"unknown",
+  "endedAt":null,
+  "taskStatus":"submitted",
+  "review":null,
+  "notes":[
+    "Intent receipts at r23/r25 are historical acceptance snapshots; later read-only events establish actual r24/r26 results.",
+    "Current public SDK subagent index.ts:392 interrupt is fire-and-return and preserves activation/descendants; :404 drainDescendants is whole-root teardown; no drainChildren capability. No whole-parent drain called.",
+    "No second model/attempt dispatch or forced clearing of unknown occurred. The exact old child only received a stopping request, not a claimed termination.",
+    "A genuine Host process restart is required to admit ordinary cold reconciliation under the existing epoch guard; page refresh cannot supply that evidence. User must choose and perform restart; not automated here.",
+    "After restart, rearm goal, read latest current revision, reconcile the same old attempt once with a new observation intent; inspect terminal/outputs/Team before parent review. Then run fresh success and distinct cancellation cases on installed repair. Do not resend either recorded unknown operation blindly.",
+    "Original three Stories stay planned with design active and actual user checkpoint unchanged. Issue-f176d450 remains blocking."
+  ]
+}
