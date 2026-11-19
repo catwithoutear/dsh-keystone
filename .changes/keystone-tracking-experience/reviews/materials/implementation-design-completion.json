@@ -1,0 +1,67 @@
+{
+  "owner": "lead",
+  "capturedAt": "2026-11-19T07:43:18.499Z",
+  "sourceContextCommit": "c77f63c90236e32d8539211c220174bfac75d65c",
+  "designSha256": "4491e2178c660b5e65bcdcb817454c9c04a1a6f1814b1382661186ae813e47fa",
+  "sourceSnapshotDigest": "sha256:16e69b920540b78d58557f02a647e14494e87dce69ab41994fce07fc3e413f73",
+  "files": [
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/01-problem.md",
+      "sha256": "afa33aa05037a79440a920eb0ba74fa6b3ca0ffbd67be09e09afaa7940ab2ab0"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/02-code-topology.md",
+      "sha256": "abeefcda40194751f426837efad318a9987f1f92cbacb4f8f9581e3d8a58aa3e"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/03-class-design.md",
+      "sha256": "1e67e13273aba90c99e23bf1c04afd4c2b4c91b5833b870d934babceb89e9845"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/04-runtime-flow.md",
+      "sha256": "67c8596e4ca116ccffba9a683ee784528a5a51fb0ba4eddc0ce43b72cb1de52a"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/05-error-model.md",
+      "sha256": "e3663a109b46e432a2e18f8e53aba6b776f0dae921469e3d04b8acf72f35290e"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/06-implementation-plan.md",
+      "sha256": "89e65326ab61cb0a5178340daf7c76e234d2dc772ead0c16d6624914c5ccddba"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/07-constraints.md",
+      "sha256": "fa086c5f8bf79c1e022da6dedcabde3d9c8073c52ea11835f441d66ae6f2e932"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/README.md",
+      "sha256": "e2b9a2a400ceeb33f5378236e2dc240b04a85fb023073d119654c4cdbe53fdaf"
+    }
+  ],
+  "reviews": [
+    {
+      "path": ".changes/keystone-tracking-experience/reviews/implementation-design-deep-r01.md",
+      "sha256": "c943fb3a1a1943e632297d780c883d131fca15e34cfe8c4ebcd664c6dbbbf2cc"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/reviews/implementation-design-simplification-r01.md",
+      "sha256": "7e3cb588ec1d800fa3ec8f201d5f814496c245b7b70f8ddc426c4535b66c7524"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/reviews/implementation-design-deep-r02.md",
+      "sha256": "56eadd0f91226733cebbf79a0280469e3797712440e0cb326f044b3b5eac24f4"
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/reviews/implementation-design-simplification-r02.md",
+      "sha256": "bf39c0ab6e16421cea8b7627b9607242b16536cce708a4b812a8501c0df61930"
+    }
+  ],
+  "mechanicalValidation": {
+    "command": "/home/scutech-yyh/.nvm/versions/node/v22.22.3/bin/node /home/scutech-yyh/WORKSPACE/harness/agent-harness-core/bin/harness-change-validate.js --state-root /home/scutech-yyh/WORKSPACE/harness/dsh-keystone --change keystone-tracking-experience",
+    "exitCode": 0,
+    "stdout": "INFO: keystone-tracking-experience: mode=structured_proposal errors=0 warnings=14\nNEXT_ACTION: keystone-tracking-experience: review_warnings\nGUIDE: keystone-tracking-experience: warnings require review before freeze; inspect unexpected files before choosing consolidation, allowlist, move, or removal; rerun with --strict-layout to enforce failure\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/README.md: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/desktop-light.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-dark-1440.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-dark-390.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-dark-820.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-light-1440.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-light-390.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/matrix-light-820.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/mobile-dark.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/stale-evidence.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/stale-expanded.png: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/story-overview.html: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/verification.json: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nWARN: /home/scutech-yyh/WORKSPACE/harness/dsh-keystone/.changes/keystone-tracking-experience/evidence/story-overview/verify-prototype.mjs: unexpected change workspace file: file is under an unexpected directory for mode; read this file before deciding whether to consolidate it into an owning artifact, move it under an allowed directory, add an explicit schema allowlist, or remove it\nINFO: validated_changes=1 errors=0 warnings=14\nNEXT_ACTION: summary: review_warnings\nGUIDE: summary: warnings require review before freeze; inspect unexpected files before choosing consolidation, allowlist, move, or removal; rerun with --strict-layout to enforce failure\n",
+    "stderr": ""
+  },
+  "semanticsBasis": "Full independent r01 deep/simplification plus original proposer bounded r02; IDEEP01/02 and N01 resolved only at design level",
+  "limits": "No S1/S2/S3 implementation, new behavior, model or rendered UI validation; V01..09 remain planned"
+}
