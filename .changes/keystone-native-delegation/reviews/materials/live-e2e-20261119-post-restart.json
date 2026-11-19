@@ -1,0 +1,20 @@
+{
+  "owner": "lead",
+  "verifiedAt": "2026-11-19T10:59:38.647Z",
+  "requirementRevision": 29,
+  "oldHostAbsent": true,
+  "attemptId": "attempt-d973f52b-2185-4dd6-9d7f-d64dc1e78c80",
+  "status": "completed",
+  "endedAt": "2026-11-19T10:57:14.056Z",
+  "nativeOutputSha256": "a7b8175d414986839255bc6e27fcadf7f55f3eb8c34c6d98b16f3541f6f47f1e",
+  "resultSha256": "b06097bc5707e6bae6c056a141ab7046c4cb679abb920a3871e2a866c345df6c",
+  "team": {
+    "taskId": "task-28",
+    "revision": 3,
+    "owner": "agent-8",
+    "status": "completed"
+  },
+  "coordinationErrorPreserved": "TEAM_TASK_FINALIZATION_PENDING: cold recovery does not automatically CAS; current parent independently checked Team owner/content/completion, no board mutation",
+  "parentResultReverified": true,
+  "scope": "Only old task recovery; fresh success and cancellation still required"
+}

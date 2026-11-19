@@ -1,0 +1,13 @@
+{
+  "nonce": "5abc18b5-2d9c-4926-9540-aee7c1348d64",
+  "cwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+  "requirementId": "requirement-342185ff-afc2-4c50-9579-46761f5ea639",
+  "taskId": "task-bc0564f7-1e5e-4136-b6e5-40599e9887b6",
+  "attemptId": "attempt-071b1d8e-7133-4043-b62b-73c48ad94ea6",
+  "teamTaskId": "task-32",
+  "sum": 54,
+  "sorted": [-17, -8, 0, 6, 9, 23, 41],
+  "packageName": "dsh-keystone",
+  "packageVersion": "0.7.6",
+  "packageSha256": "09d7b7474308cc27045c996a644db24d0a4dc430397694d2399da22deee1e962"
+}

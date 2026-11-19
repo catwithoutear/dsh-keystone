@@ -1,0 +1,63 @@
+{
+  "owner": "lead",
+  "verifiedAt": "2026-11-19T11:09:41.981Z",
+  "source": "actual requirement query revision43 and native output bytes",
+  "requirementRevision": 43,
+  "attempt": {
+    "taskId": "task-bc0564f7-1e5e-4136-b6e5-40599e9887b6",
+    "parentSessionId": "session-34fa3b29-e70c-4ea9-bbff-dcab1a46290e",
+    "projectRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "provider": "spawn",
+    "runtimeEpoch": "2135447:1795085735232.293",
+    "cwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "baseline": {},
+    "executionMode": "workflow",
+    "childSessionId": "27715c96-2170-4ced-955e-b41a2fc3d0fa",
+    "id": "attempt-071b1d8e-7133-4043-b62b-73c48ad94ea6",
+    "ordinal": 1,
+    "requestId": "live-e2e-r02-fresh-success-dispatch-bc0564f7",
+    "inputVersion": {
+      "requirementVersion": 1,
+      "sharedVersion": 1,
+      "storyVersion": 1,
+      "taskVersion": 1,
+      "dependencyVersions": [],
+      "storyDependencyVersions": []
+    },
+    "skills": [],
+    "status": "completed",
+    "startedAt": "2026-11-19T11:01:12.153Z",
+    "endedAt": "2026-11-19T11:07:15.580Z",
+    "stopReason": "completed",
+    "diagnostic": "本次 Workflow holder 已观察结果并等待清理；最后结束原因为 completed，interrupted 不记成自然成功。",
+    "lateResults": [],
+    "teamTaskId": "task-32",
+    "workflowRunId": "42f40ed0-b0c7-4fdd-bef5-a146e345f79c",
+    "observations": [
+      {
+        "status": "running",
+        "reason": null,
+        "actualCwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+        "messageId": null,
+        "at": "2026-11-19T11:01:14.450Z"
+      }
+    ],
+    "actualCwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "outputUri": "file:///home/scutech-yyh/.dsh/keystone/projects/requirement-342185ff-afc2-4c50-9579-46761f5ea639/outputs/attempt-071b1d8e-7133-4043-b62b-73c48ad94ea6-b78d8c285447584bf75ea546cea9e8421e0fbc9fcf484a6468ea3f7d6fe13669.json",
+    "outputMeta": {
+      "sha256": "b78d8c285447584bf75ea546cea9e8421e0fbc9fcf484a6468ea3f7d6fe13669",
+      "originalBytes": 1386,
+      "truncated": false
+    },
+    "coordinationError": "",
+    "artifactIds": [
+      "artifact-9ff03bfe-13ca-4b4b-9ec2-8ad5d140577f"
+    ],
+    "hasOutput": true
+  },
+  "taskStatus": "submitted",
+  "reviewBeforeParent": null,
+  "activeAttempts": 0,
+  "verifiedOutputSha256": "b78d8c285447584bf75ea546cea9e8421e0fbc9fcf484a6468ea3f7d6fe13669",
+  "scope": "Exact real installed normal holder success, no restart used for this run; only old cold team notice remains historical"
+}

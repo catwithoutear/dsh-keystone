@@ -23,6 +23,18 @@
 
 具名回归先以同一workflow=false/team=true实际红测，再通过8项caller scope回归（包含隔离事件、噪声、双caller和late/disposal）；相关90项通过。主代理修复后全量**388/388通过，0失败/取消/跳过**，26.4秒；静态18模块、生成物、28成员打包与diff检查同轮exit0，见[unit-r04](../.changes/keystone-native-delegation/reviews/materials/unit-r04.json)。这属于真实Service/SQLite/FS和受控原生边界；修复后的当前profile复验及独立复核结论另记，不能据此声称真实managed child、模型、HTTP传输或Electron通过。三Story仍未实施，design active。
 
+## 2026-11-19 重启后的真实模型成功与取消复验（未发布）
+
+19:18（Asia/Shanghai）时的结论：已装修复 `28684b8` 的三个受限场景通过：旧未知执行冷恢复、新模型正常收尾、模型已就绪后的精确取消。以下记录是当前结果；后面的首次失败、隔离候选与未覆盖项保留为当时事实。
+
+修复源码经独立 r05 深审/简化、主代理 **390/390** 回归及 PR #38 的 Node 22/24 CI 后合并。正式管理器 `application=applied`，归档 SHA256 `7f5b8e1d10da56b74cf87ffe423188c51314e533075524b105d4f2c92af2091e`；重启后父会话重新核对 28 个安装成员均与该源码/归档一致。测试与 CI 是源码层证据，不代替下面的实际模型运行。
+
+- **旧未知恢复**：用户完整重启宿主，原 PID 已不存在；同一 attempt `d973f52b` 经正式 reconcile 的双冷快照在 r29 记录 `completed`、结束时间及原生输出。父会话实际读取并核对 native SHA256 `a7b8175d414986839255bc6e27fcadf7f55f3eb8c34c6d98b16f3541f6f47f1e` 与旧成果 SHA256 `b06097bc…`，r30 验收旧 Task。冷恢复不自动 CAS 的 Team 提示字段保留；原父会话亲查 Team task-28 / agent-8 / revision 3 为 completed，并登记协调事实，没有强清提示或未知。见[重启后核对](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-post-restart.json)。
+- **新模型正常收尾**：新 nonce `5abc18b5…`、独立 Workflow `42f40ed0…`、child `27715c96…`、自动 Team task-32 / agent-9。模型通过工具真实读取输入/package 并提交结果；父会话用独立字面 oracle 核对全部 11 字段，sum=54、排序 `[-17,-8,0,6,9,23,41]`、真实 package bytes/cwd/绑定一致。r42 正常 holder 实际 `completed`，结束时间 `11:07:15.580Z`，原生 SHA256 `b78d8c285447584bf75ea546cea9e8421e0fbc9fcf484a6468ea3f7d6fe13669`，r43 协调错误为空；父 r44 accepted。此 run 未借重启清理。见[独立产物核对](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-r02-parent-verification.json)与[原生收尾核对](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-r02-run-verification.json)。
+- **就绪后取消**：独立只读 Task / Workflow `ef4c4561…` / child `08242c8c…` / Team task-33 / agent-10。模型亲读当前 context、随机 nonce `6bd1e4ca…`、Team 归属并向父会话发 `CANCEL_READY`，进入受控等待。父核对绑定后仅一次 exact cancel（r51 意图），r52 实际 `interrupted / aborted`，结束时间 `11:12:50.972Z`、原生 SHA256 `3803368a629749b3700b78a5c226f78d6e5f49919b733d199e9410fd0fcef279`；r53 自动清理未改的 Team 卡片、协调错误为空。没有 submit 或成果验收，r54 将该预期取消 Task 明记 cancelled。父会话核对活动及 unknown attempt 均为零。见[实际取消核对](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-r03-cancel-verification.json)。
+
+原追踪工程阻塞 issue-f176d450 在真实复验后于 r48 关闭。新验证不改产品源码、模型/Provider、profile 配置或版本豁免，也未整树停止主会话。该结论只覆盖这些真实受管/模型工具场景，不证明广泛模型质量、具名模型配置、HTTP/Electron、完整旧宿主矩阵或三项追踪 Story 的实现/视觉验收；其设计与真实用户检查点仍独立处理。
+
 ## 2026-11-19 真实受管子会话与模型：收尾缺陷及修复候选（未发布）
 
 当前desktop安装的c77f63c本地0.7.6构建，实际`keystone_run dispatch`创建Workflow run `27cf38a2-f863-44ae-a5cb-91b28e287c23`、child `c9eab411-6321-42f3-8e62-26e10f8792fc`及自动Team task-28（agent-8确认归属、未重复claim）。子会话真实模型/工具读取随机nonce与package，生成[结果JSON](../.changes/keystone-native-delegation/reviews/materials/live-e2e-20261119-result.json)，父会话以独立手算/字面排序与实际文件bytes核对全部11字段通过。自身3项current tool_run证据、成果登记和Task提交成功，Team协调完成；不把这些当成Task验收、实际停止或广泛模型质量证明。

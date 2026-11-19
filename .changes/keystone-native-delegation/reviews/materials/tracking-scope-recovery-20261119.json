@@ -1,0 +1,40 @@
+{
+  "owner":"lead",
+  "requirementId":"requirement-3884beff-9391-4728-b507-0e4f32930f17",
+  "diagnosis":{
+    "independentAgent":"scope-snapshot-audit",
+    "basis":"Official parent r47/r49 receipts, current source, no-store in-memory replay; no private database read",
+    "childLiveQuery":"PROJECT_NOT_OPEN: diagnostic child has no task/project binding; not bypassed",
+    "cause":"Unscoped record_issue and resolve_issue select all r.stages and increment evidenceVersion, including completed Scope",
+    "actor":"agent/session-34fa3b29-e70c-4ea9-bbff-dcab1a46290e",
+    "historicalWrites":[{"revision":34,"action":"record_issue","scopeEvidenceVersion":2},{"revision":35,"action":"record_issue","scopeEvidenceVersion":3},{"revision":36,"action":"resolve_issue","scopeEvidenceVersion":4},{"revision":37,"action":"resolve_issue","scopeEvidenceVersion":5},{"revision":44,"action":"record_issue","scopeEvidenceVersion":6}],
+    "r48ResolutionIncreasedTo":7,
+    "parentLiveR49Confirmed":{"contentVersion":2,"evidenceVersion":7,"iteration":1,"reportContentVersion":2,"reportEvidenceVersion":1},
+    "sourceAnchors":["src/engine.js:114-118","src/engine.js:278-279","src/engine.js:1214-1215","src/engine.js:1233-1234","src/engine.js:892-921","src/engine.js:365-377"],
+    "defectOrigin":"Present in imported baseline7f4e4e0; original pre-import author not established"
+  },
+  "disposition":{
+    "issueId":"issue-7db35124-b500-47c7-8040-973193242885",
+    "status":"open",
+    "severity":"advisory",
+    "decisionId":"decision-65b9bd86-0791-411c-b721-1b338c7da9c4",
+    "reason":"Existing public recovery preserves guards and user checkpoints; source-level fix and dedicated regression deferred, no hidden API or product change"
+  },
+  "actualRecovery":{
+    "recordIssueRevision":50,
+    "reopenScopeRevision":52,
+    "scopeBriefId":"artifact-9fa42af6-14af-43e9-86df-f53ce968e1c0",
+    "scopeReportId":"report-97ad75c1-7ce2-4b44-aff3-36f43e6e1755",
+    "scopeCompletedRevision":55,
+    "scope":{"contentVersion":4,"evidenceVersion":8,"iteration":2},
+    "design":{"contentVersion":14,"evidenceVersion":15,"iteration":1},
+    "designReportId":"report-cbbdb06c-bebb-4c7e-8eaf-47bcced076de",
+    "currentDesignChecks":["verification-d14d2e84-2a58-48c5-8ede-45e083946bac","verification-04735b38-56b4-47c0-ba74-699da60e26f7"],
+    "currentChecksBasis":"agent_report: parent applicability reassessment of unchanged source and original independently authored reviews; not new independent reviews",
+    "sourceUnchanged":"Parent git diff --quiet bd16ff4 -- .changes/keystone-tracking-experience exit0; independent audit reports 13 manifest hashes match",
+    "checkpoint":{"id":"checkpoint-cf28ec2d-9cb8-476b-8247-db282a6a446b","requirementRevision":59,"decision":"pending","contentVersion":14,"evidenceVersion":15},
+    "plannedStoriesNeedReassessment":true,
+    "policy":{"mode":"selected_stages","checkpoints":["design","delivery"]}
+  },
+  "limits":["No code, API, policy, database or design source edit for recovery","No re-open of Design; original iteration1 design/review artifacts reused","No fabricated user checkpoint or user_acceptance","Pending design confirmation must be a real user command in Keystone; original three Stories not implemented"]
+}

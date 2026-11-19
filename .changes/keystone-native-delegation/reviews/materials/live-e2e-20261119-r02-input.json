@@ -1,0 +1,26 @@
+{
+  "nonce": "5abc18b5-2d9c-4926-9540-aee7c1348d64",
+  "numbers": [
+    41,
+    -8,
+    6,
+    0,
+    23,
+    -17,
+    9
+  ],
+  "packageFile": "package.json",
+  "requiredFields": [
+    "nonce",
+    "cwd",
+    "requirementId",
+    "taskId",
+    "attemptId",
+    "teamTaskId",
+    "sum",
+    "sorted",
+    "packageName",
+    "packageVersion",
+    "packageSha256"
+  ]
+}

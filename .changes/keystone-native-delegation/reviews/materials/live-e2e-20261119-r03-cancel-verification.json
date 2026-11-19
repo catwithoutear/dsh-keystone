@@ -1,0 +1,101 @@
+{
+  "owner": "lead",
+  "verifiedAt": "2026-11-19T11:16:19.127Z",
+  "source": "official requirement r53 plus readiness message, exact cancel r51, actual settlement r52, team cleanup r53, native bytes and Team list",
+  "requirementRevision": 53,
+  "nonce": "6bd1e4ca-d9fc-4f9b-b191-f8ee8fff4330",
+  "ready": {
+    "sender": "agent-10",
+    "prefix": "CANCEL_READY",
+    "actualOwner": "agent-10",
+    "attemptStatus": "running",
+    "endedAt": null,
+    "teamStatus": "in_progress",
+    "teamRevision": 2,
+    "cwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone"
+  },
+  "requestId": "live-e2e-r03-cancel-ready-6ba8c81a-once",
+  "attempt": {
+    "taskId": "task-5371d9ba-dcde-40eb-9b7d-c35da01bb784",
+    "parentSessionId": "session-34fa3b29-e70c-4ea9-bbff-dcab1a46290e",
+    "projectRoot": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "provider": "spawn",
+    "runtimeEpoch": "2135447:1795085735232.293",
+    "cwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "baseline": {},
+    "executionMode": "workflow",
+    "childSessionId": "08242c8c-2362-4908-a568-b1994136df26",
+    "id": "attempt-6ba8c81a-7e42-48d2-9403-f6452a023b92",
+    "ordinal": 1,
+    "requestId": "live-e2e-r03-cancel-dispatch-5371d9ba",
+    "inputVersion": {
+      "requirementVersion": 1,
+      "sharedVersion": 1,
+      "storyVersion": 1,
+      "taskVersion": 1,
+      "dependencyVersions": [
+        {
+          "taskId": "task-bc0564f7-1e5e-4136-b6e5-40599e9887b6",
+          "version": 1,
+          "artifactIds": [
+            "artifact-9ff03bfe-13ca-4b4b-9ec2-8ad5d140577f",
+            "artifact-ed6ac129-fda0-4092-83ad-de7d5c8cfc2b"
+          ]
+        }
+      ],
+      "storyDependencyVersions": []
+    },
+    "skills": [],
+    "status": "interrupted",
+    "startedAt": "2026-11-19T11:11:12.167Z",
+    "endedAt": "2026-11-19T11:12:50.972Z",
+    "stopReason": "aborted",
+    "diagnostic": "WORKFLOW_ERROR: workflow run cancelled: workflow disposed",
+    "lateResults": [],
+    "teamTaskId": "task-33",
+    "workflowRunId": "ef4c4561-f919-413f-87f5-192fdd963bba",
+    "observations": [
+      {
+        "status": "running",
+        "reason": null,
+        "actualCwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+        "messageId": null,
+        "at": "2026-11-19T11:11:14.234Z"
+      },
+      {
+        "status": "cancelling",
+        "reason": "停止意图已保存；尚未证明原生请求送达或执行结束。",
+        "actualCwd": null,
+        "messageId": null,
+        "at": "2026-11-19T11:12:50.367Z"
+      }
+    ],
+    "actualCwd": "/home/scutech-yyh/WORKSPACE/harness/dsh-keystone",
+    "outputUri": "file:///home/scutech-yyh/.dsh/keystone/projects/requirement-342185ff-afc2-4c50-9579-46761f5ea639/outputs/attempt-6ba8c81a-7e42-48d2-9403-f6452a023b92-3803368a629749b3700b78a5c226f78d6e5f49919b733d199e9410fd0fcef279.json",
+    "outputMeta": {
+      "sha256": "3803368a629749b3700b78a5c226f78d6e5f49919b733d199e9410fd0fcef279",
+      "originalBytes": 467,
+      "truncated": false
+    },
+    "coordinationError": "",
+    "artifactIds": [
+      "artifact-307fd434-58dd-46f1-8561-1003a06888e4"
+    ],
+    "hasOutput": true
+  },
+  "taskStatusBeforeDeliberateTaskCancellation": "planned",
+  "submittedInputVersion": null,
+  "taskArtifacts": [],
+  "activeAttempts": 0,
+  "nativeOutputSha256": "3803368a629749b3700b78a5c226f78d6e5f49919b733d199e9410fd0fcef279",
+  "teamAfter": {
+    "ownerFilter": "agent-10",
+    "tasks": [],
+    "automaticUnmodifiedTeamCleaned": true
+  },
+  "limits": [
+    "Intent r51 alone is not success; actual terminal data and native output prove interruption",
+    "No task acceptance, no success output or submission claimed for deliberately cancelled task",
+    "No root-tree drain, new Host restart or forced unknown clearing used"
+  ]
+}
