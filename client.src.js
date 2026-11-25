@@ -562,6 +562,43 @@ window.__ModuleLoader__.load({
       "overview.viewResults": ["All results","全部成果"],
       "overview.activeRuns": ["{count} executions active","{count} 个执行正在进行"],
       "overview.heldExecution": ["Execution responsibility is still held","执行责任仍在占用"],
+      "overview.storyReading": ["Story tracking","Story 追踪"],
+      "overview.storyReadingHelp": ["Current stage, latest result, pending reason, and result entry for each Story.","每个 Story 的当前阶段、最近结果、待处理原因与成果入口。"],
+      "overview.storyStageLabel": ["Current stage","当前阶段"],
+      "overview.storyResultLabel": ["Latest result","最近结果"],
+      "overview.storyPendingLabel": ["Pending","待处理原因"],
+      "overview.storyNoActiveStage": ["No active stage","尚无进行中阶段"],
+      "overview.storyNoTasks": ["No execution tasks yet","尚无执行任务"],
+      "overview.storyNoResults": ["No registered results yet","尚无登记成果"],
+      "overview.storyNoPending": ["Nothing pending","无待处理原因"],
+      "overview.storyAcceptedCount": ["Accepted {accepted} / {total}","已验收 {accepted} / {total}"],
+      "overview.stageAcceptedCount": ["Accepted {accepted} / {total}","已验收 {accepted} / {total}"],
+      "overview.storyCountsUnavailable": ["Current acceptance unavailable","当前验收不可用"],
+      "overview.storyPendingConfirm": ["{count} waiting for confirmation","{count} 项等待确认"],
+      "overview.storyPendingReview": ["{count} results to review","{count} 项结果待审阅"],
+      "overview.storyPendingAttention": ["{count} tasks need attention","{count} 个任务需处理"],
+      "overview.storyPendingUnknown": ["{count} executions unconfirmed","{count} 项执行未确认"],
+      "overview.storyPendingReassessment": ["{count} stages need reassessment","{count} 个阶段需重评"],
+      "overview.storyPendingStaleReport": ["{count} stage reports are stale","{count} 个阶段汇报已过期"],
+      "overview.storyPendingIssues": ["{count} open issues","{count} 个未解决问题"],
+      "overview.storyStages": ["Stages","阶段"],
+      "overview.storyTasks": ["Tasks","任务"],
+      "overview.storyResults": ["Results","成果"],
+      "overview.storyNoStages": ["This Story has no stage records yet.","该 Story 尚无阶段记录。"],
+      "overview.storyNoTaskRows": ["This Story has no execution tasks.","该 Story 尚无执行任务。"],
+      "overview.storyOpenStage": ["Locate stage","定位阶段"],
+      "overview.storyOpenTask": ["Locate task","定位任务"],
+      "overview.storyResultEntry": ["Open latest result","打开最近成果"],
+      "overview.storyAllResults": ["All results","全部成果"],
+      "overview.storyReadingLoading": ["Reading this Story's complete readiness pages…","正在读取该 Story 的完整准入分页…"],
+      "overview.storyReadingFailed": ["The detailed read for this Story failed; saved records remain available.","该 Story 的详情读取失败；已保存记录仍可查看。"],
+      "overview.storyReadingUnavailable": ["Detailed readiness is unavailable on this Host; saved records remain available.","当前宿主不提供该 Story 的详细准入事实；已保存记录仍可查看。"],
+      "overview.storyReadingStale": ["These Story details came from an older revision. Refresh before relying on them.","该 Story 详情来自旧 revision；请刷新后再判断。"],
+      "overview.storyReadingRetry": ["Read this Story again","重新读取该 Story"],
+      "overview.storyNeedsConfirm": ["Needs confirmation","等待确认"],
+      "overview.sharedStagesOnce": ["Shared project work (shown once)","共享工程工作（只显示一次）"],
+      "overview.storyFocusFallback": ["The original control is gone; focus returned to its Story.","原控件已不在，焦点已回到对应 Story。"],
+      "overview.noStories": ["No Story records in this scope.","此范围没有 Story 记录。"],
       "result.notApplicable": ["Marked as not applicable","已标记不适用"],
       "result.superseded": ["Replaced by another record","已被其他成果记录替代"],
       "result.previousIteration": ["From an earlier stage iteration","属于此前的阶段轮次"],
@@ -782,6 +819,32 @@ window.__ModuleLoader__.load({
       "insight.shape.task": ["Circle","圆形"],
       "insight.shape.criterion": ["Ellipse","椭圆"],
       "insight.timelineDay": ["{count} events","{count} 个事件"],
+      "event.relationFrom": ["From object","来源对象"],
+      "event.relationTo": ["To object","目标对象"],
+      "event.relationCondition": ["Condition","条件"],
+      "event.state.removed": ["Removed","已移除"],
+      "event.recorded": ["Recorded at the time","事件当时的记录"],
+      "event.legacy": ["Legacy record; missing facts were not recorded","旧版记录；缺少的事实未记录"],
+      "event.unknown": ["Unrecognized event; original identifiers are retained below","未识别的事件；下方保留原始标识"],
+      "event.heading": ["{object} · {action}","{object} · {action}"],
+      "event.objectUnknown": ["Object not recorded","对象未记录"],
+      "event.actionUnknown": ["Action not recognized; see event details","动作未识别，详见事件详情"],
+      "event.statusChange": ["Status at the time: {before} → {after}","当时状态：{before} → {after}"],
+      "event.versionChange": ["Version at the time: {before} → {after}","当时版本：{before} → {after}"],
+      "event.decision": ["Decision recorded at the time: {value}","当时记录的决定：{value}"],
+      "event.result": ["Check result recorded at the time: {value}","当时记录的检查结果：{value}"],
+      "event.basis": ["Evidence basis recorded at the time: {value}","当时记录的证据来源：{value}"],
+      "event.historyHint": ["This page describes past events. Open a current object to inspect its present state.","本页说明过去发生的事件；打开当前对象可查看其现在的状态。"],
+      "event.currentHint": ["Current locations only; availability does not establish acceptance, valid evidence or file access.","以下仅为当前定位；可定位不代表已验收、证据有效或文件可读。"],
+      "event.currentName": ["Current location: {name}","当前定位：{name}"],
+      "event.factsNotRecorded": ["No state or result was recorded in this description.","此说明未记录状态或结果。"],
+      "event.refUnavailable": ["Current object unavailable; retain this ID and open the original record.","当前对象不可用；可保留此 ID 并打开原记录追查。"],
+      "event.refsTruncated": ["Showing {shown} of {total} references. Open the original record for the saved links.","显示 {shown} / {total} 个引用；原记录可追查已保存的关联。"],
+      "event.textTruncated": ["Text shortened from {bytes} UTF-8 bytes. Open the original record for the saved text.","文字由原 {bytes} UTF-8 字节截短；原记录可追查保存的文字。"],
+      "event.openOriginal": ["Open original event record","打开事件原记录"],
+      "event.originalUnavailable": ["The original event could not be confirmed at this position. The event identifiers above remain available.","无法确认此位置的事件原记录；仍可使用上方事件标识追查。"],
+      "event.relationRecord": ["Located relation record","定位的关系记录"],
+      "event.relationHint": ["This exact relation is shown independently of the visible graph page. Its status is not an acceptance result.","此处展示精确关系记录，与图谱当前页分开；关系状态不代表验收结论。"],
       "insight.timelineDetails": ["Event details","事件详情"],
       "insight.timelineActor": ["Actor","操作者"],
       "insight.timelineEntity": ["Entity","对象"],
@@ -849,7 +912,121 @@ window.__ModuleLoader__.load({
       "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"],
       "quickstart.workspaceHint": ["The selected directory becomes the execution workspace; candidates come from recent sessions.","选中的目录会成为执行工作区；候选来自最近会话。"],
       "quickstart.pickWorkspace": ["Choose directory…","选择目录…"],
-      "quickstart.pickFailed": ["Could not open the directory chooser. Enter an absolute path instead.","无法打开目录选择器，请直接输入绝对路径。"]
+      "quickstart.pickFailed": ["Could not open the directory chooser. Enter an absolute path instead.","无法打开目录选择器，请直接输入绝对路径。"],
+      "readiness.invalid": ["Readiness returned an inconsistent observation; refresh before acting.","准入观察的信息不一致，请刷新后再操作。"],
+      "readiness.unavailable": ["Next steps are unavailable on this Host. Existing records and original forms remain available.","当前 Host 暂不提供下一步建议；已有记录和原表单仍可查看。"],
+      "readiness.stale": ["This observation is old. Read current facts before acting.","此观察已过时，请重新读取当前事实后再操作。"],
+      "readiness.reasonUnknown": ["The Host reported a condition that this client cannot translate. Inspect its original code and references.","Host 返回了暂不认识的条件，请查看原始代码和对象引用。"],
+      "readiness.refsTruncated": ["Showing only the first references out of {total}; recheck this exact object for details.","仅显示 {total} 项引用中的前一部分；请重新检查此对象并查看详情。"],
+      "readiness.acceptedCurrent": ["Accepted on the observed current inputs and evidence.","在本次观察的当前输入与证据上已有效验收。"],
+      "readiness.acceptanceNotCurrent": ["Current acceptance is not established; the saved status remains a separate record.","尚不满足当前有效验收；已保存状态作为独立记录保留。"],
+      "readiness.observed": ["Host observation: {time}","Host 观察时间：{time}"],
+      "readiness.observationHint": ["An observation is a point-in-time result. The original guards recheck every write.","观察仅代表读取时点；每次写入仍由原守卫重新检查。"],
+      "readiness.actorAllowed": ["Observed caller is permitted","本次观察的调用者有权限"],
+      "readiness.actorDenied": ["Observed caller cannot perform this action","本次观察的调用者不可代办此操作"],
+      "readiness.userCommand": ["A separate real-user command entry is available","另有真实用户命令入口"],
+      "readiness.inputs": ["Fields still requiring input","仍需填写"],
+      "readiness.hostChecks": ["Host checks still required","仍需宿主核对"],
+      "readiness.hostUnknown": ["Unrecognized Host check; inspect technical details","未知宿主检查，请查看技术详情"],
+      "readiness.actionsStale": ["Recheck this exact object for a fresh action observation. Earlier pages do not grant current authority.","请重新检查此对象以获取新动作观察；此前分页不代表当前权限。"],
+      "readiness.checkAction": ["Check: {action}","检查：{action}"],
+      "readiness.originalForm": ["Open original form (Host checks apply)","打开原表单（由宿主检查）"],
+      "readiness.originalAction": ["Try original action (Host checks apply)","尝试原操作（由宿主检查）"],
+      "readiness.openTask": ["View task and next steps","查看任务与下一步"],
+      "readiness.refresh": ["Refresh read-only facts","刷新只读事实"],
+      "readiness.acceptedCount": ["Currently accepted {accepted} / {total} tasks","当前有效验收 {accepted} / {total} 项任务"],
+      "readiness.countsUnavailable": ["Current acceptance count is unavailable","当前有效验收数暂不可用"],
+      "readiness.return": ["Return to reading position","返回原阅读位置"],
+      "readiness.detailOnly": ["This separately read detail is not part of the current readiness observation.","此详情单独读取，不属于当前准入观察。"],
+      "readiness.targetMissing": ["The exact target is unavailable. Its type and ID are retained below.","无法定位该确切对象，下方保留其类型与 ID。"],
+      "readiness.targetNotVisible": ["The exact target has no visible row in this view. Use the recorded ID to inspect it in project details.","当前视图没有该对象的可见条目，请使用保留的 ID 在工程详情核对。"],
+      "readiness.focusFallback": ["The original control is no longer present; focus returned to the view.","原控件已不在页面，焦点已返回当前视图。"],
+      "readiness.state.idle": ["No action observation yet","尚未读取动作观察"],
+      "readiness.state.loading": ["Reading readiness; prior actions are disabled","正在读取准入，旧动作已禁用"],
+      "readiness.state.ready": ["Read-only Host facts loaded","已读取 Host 只读事实"],
+      "readiness.state.stale": ["Readiness is stale; refresh it","准入观察已过时，请刷新"],
+      "readiness.state.unavailable": ["Next steps are temporarily unavailable","下一步建议暂不可用"],
+      "readiness.state.error": ["Readiness failed; existing records remain readable","准入读取失败，已有记录仍可查看"],
+      "readiness.business.blocked": ["Address the first business condition","请先处理首项业务条件"],
+      "readiness.business.needs_input": ["Provide the required input in the original form","请在原表单补齐输入"],
+      "readiness.business.needs_host_check": ["Business prefix checked; Host checks remain","业务前置已检查，仍需宿主核对"],
+      "readiness.business.eligible": ["Observed business prefix passed; execution is not guaranteed","本次观察的业务前置通过，执行仍须实际检查"],
+      "readiness.host.delivery_git_baseline": ["Delivery Git baseline","交付 Git 基线"],
+      "readiness.host.source_and_target_git": ["Source and target Git facts","来源与目标 Git 事实"],
+      "readiness.host.integration_ancestry_and_frozen_target": ["Integration ancestry and frozen target","集成祖先关系与冻结目标"],
+      "readiness.host.execution_directory_and_git": ["Execution directory and Git","执行目录与 Git"],
+      "readiness.host.cross_project_writer_lock": ["Writer ownership across projects","跨工程写入责任"],
+      "readiness.host.native_route": ["Native execution route","原生执行路由"],
+      "readiness.host.native_availability_unconfirmed": ["Native availability has not been confirmed","原生执行可用性尚未确认"],
+      "readiness.host.native_stop_delivery_and_release": ["Stop delivery and actual ownership release","停止请求送达与责任实际释放"],
+      "readiness.host.native_execution_observation": ["Actual native execution state","原生执行实际状态"],
+      "readiness.requirement_inactive": ["Resume the project before continuing this action.","请先恢复工程推进，再继续此操作。"],
+      "readiness.story_workspace_missing": ["Bind the Story workspace, then recheck its activity.","请先绑定此交付项的工作区，再重新检查阶段。"],
+      "readiness.stage_not_applicable": ["Reopen the N/A stage before adding applicable work.","此阶段已标记不适用；添加适用工作前请重新打开。"],
+      "readiness.stage_terminal": ["Reopen the closed stage before changing its content.","修改内容前请重新打开已结束阶段。"],
+      "readiness.stage_not_started": ["Start the referenced stage first.","请先开始所引用的阶段。"],
+      "readiness.task_execution_active": ["Execution still holds this task. Inspect its exact attempt before retrying.","执行仍持有本任务责任；重试前请查看对应执行记录。"],
+      "readiness.required_artifact_missing": ["Register and include the required result type in the stage report.","请登记必需类型的成果，并在阶段汇报中选入。"],
+      "readiness.criterion_not_passed": ["Record passing evidence for the referenced current criterion.","请为所引用的当前验收项登记通过依据。"],
+      "readiness.current_checks_not_passed": ["Current failed or unrun checks still prevent completion.","当前仍有失败或未运行的检查，暂不能完成。"],
+      "readiness.check_not_passed": ["The current required check has not passed.","当前必需检查尚未通过。"],
+      "readiness.blocking_issues": ["Resolve the referenced blocking issue and recheck.","请处理所引用的阻塞问题，再重新检查。"],
+      "readiness.task_acceptance_not_current": ["This task has not been accepted on current inputs.","此任务尚未在当前输入上有效验收。"],
+      "readiness.task_submitted_artifact_missing": ["The accepted task needs a current applicable submitted result.","已验收任务仍需当前适用且已提交的成果。"],
+      "readiness.story_activities_incomplete": ["The referenced Story stage or confirmation is incomplete or stale.","所引用的交付项阶段或确认尚未完成，或已失效。"],
+      "readiness.story_dependency_unmet": ["Complete the referenced Story prerequisite, then recheck.","请先满足所引用的交付项依赖，再重新检查。"],
+      "readiness.stage_dependency_unmet": ["The referenced prerequisite stage is incomplete or stale.","所引用的前置阶段尚未完成，或已失效。"],
+      "readiness.stage_required_stories_incomplete": ["This shared stage waits for its required Stories.","此公共阶段需等待必需交付项完成。"],
+      "readiness.task_stage_inactive": ["Start or reassess the task stage before execution.","执行前请开始或重新核对此任务的阶段。"],
+      "readiness.task_not_planned": ["This task is not ready for a new execution on its current baseline.","此任务当前状态或基线尚不允许开始新执行。"],
+      "readiness.requirement_archived": ["Unarchive the project before modifying it.","修改前请先取消工程归档。"],
+      "readiness.requirement_cancelled": ["The cancelled project cannot perform this action.","已取消工程不能执行此操作。"],
+      "readiness.requirement_delivered": ["Review or reopen the delivered baseline before adding work.","继续添加工作前，请核对或重新打开已交付基线。"],
+      "readiness.task_reassessment_not_needed": ["This task does not currently require reassessment.","此任务当前不需要重新核对输入。"],
+      "readiness.task_cancelled": ["The cancelled task cannot be reassessed.","已取消任务不能重新核对输入。"],
+      "readiness.stage_not_fresh_pending": ["The stage is not a current pending stage; inspect its recorded state.","此阶段不是当前有效的待开始状态，请查看已登记事实。"],
+      "readiness.stage_not_reopenable": ["This stage cannot currently be reopened.","此阶段当前不满足重新打开的条件。"],
+      "readiness.task_not_submittable": ["Cancelled, accepted or reassessment-needed inputs cannot be submitted here.","已取消、已验收或需要重评的任务暂不能提交。"],
+      "readiness.task_submission_not_current": ["Only a result submitted on current inputs can be reviewed.","只有基于当前输入提交的成果才能验收。"],
+      "readiness.stage_not_advanceable": ["The stage must be active or awaiting confirmation on a reassessed baseline.","阶段须在已核对基线上处于进行中或待确认状态。"],
+      "readiness.checkpoint_not_pending": ["This checkpoint is not awaiting a decision.","此确认点当前未等待决定。"],
+      "readiness.integration_workspace_missing": ["Bind a verified source workspace before integration.","集成前请绑定已核对的来源工作区。"],
+      "readiness.integration_queue_stale": ["The integration queue entry is stale or superseded.","此集成队列记录已失效或被替代。"],
+      "readiness.story_cancelled": ["A cancelled Story cannot be completed.","已取消交付项不能登记完成。"],
+      "readiness.story_integration_missing": ["Record integration evidence for this Story's current version.","请登记此交付项当前版本的集成依据。"],
+      "readiness.required_stories_incomplete": ["Required Stories have not all completed delivery.","必需交付项尚未全部完成交付。"],
+      "readiness.requirement_activities_incomplete": ["A shared stage or confirmation is incomplete or stale.","工程公共阶段或确认尚未完成，或已失效。"],
+      "readiness.run_not_leader": ["Open the current leader conversation to organize execution.","请前往当前负责主会话组织执行。"],
+      "readiness.cancel_not_parent_or_managed": ["The current Agent cannot stop this unmanaged attempt; use the real-user entry when offered.","当前 Agent 无权停止此未受管执行；有真实用户入口时可明确使用。"],
+      "readiness.user_source_required": ["This operation requires an explicit real-user command.","此操作需要真实用户显式命令。"],
+      "readiness.child_run_forbidden": ["A bound expert cannot change the execution plan.","受绑定专家无权改写执行安排。"],
+      "readiness.cancel_authority_unconfirmed": ["Stop authority has not been confirmed; recheck the attempt.","停止权限尚未核对，请重新检查此执行记录。"],
+      "readiness.provider_unavailable": ["Native execution is unavailable on this Host.","此 Host 当前不提供原生执行。"],
+      "readiness.runtime_not_actor": ["Runtime facts do not grant planning or user authority.","运行时事实不授予计划或用户权限。"],
+      "readiness.user_command_required": ["A trusted real-user command is required.","此操作需要可信的真实用户命令。"],
+      "readiness.child_artifact_stage": ["An expert result must remain in its bound task stage.","专家成果必须属于其绑定任务的阶段。"],
+      "readiness.child_issue_scope": ["An expert issue must remain in its assigned responsibility.","专家问题必须属于其分配的责任范围。"],
+      "readiness.not_leader": ["Use the current leader or the bound task executor for this action.","请使用当前负责主会话或本任务绑定执行者办理此操作。"],
+      "readiness.stage_report_stale": ["Create a report matching the current content and evidence versions.","请提交与当前内容版本和证据版本一致的汇报。"],
+      "readiness.stage_not_applicable_stale": ["The N/A stage no longer satisfies its recorded constraints.","此阶段已不满足原先不适用的条件。"],
+      "readiness.report_task_result_missing": ["Include the referenced current submitted task result in the report.","请在汇报中选入所引用的当前已提交任务成果。"],
+      "readiness.report_artifact_stale": ["The report references a replaced result; submit a current report.","汇报引用了被替代的成果，请重新提交当前汇报。"],
+      "readiness.stage_verification_not_passed": ["The referenced current check failed or has not run.","所引用的当前检查失败或尚未运行。"],
+      "readiness.report_verification_missing": ["Include all referenced applicable verification records in the report.","请把所引用的适用验证记录全部选入汇报。"],
+      "readiness.dispatch_workspace_missing": ["The required execution workspace is not available; review its binding.","所需执行工作区不可用，请核对工作区绑定。"],
+      "readiness.child_requirement": ["The expert is bound to another project.","该专家绑定的是其他工程。"],
+      "readiness.child_action": ["A bound expert cannot perform overall planning or acceptance.","受绑定专家无权办理整体计划或验收。"],
+      "readiness.child_binding_stale": ["A newer attempt replaced this expert binding.","该专家绑定已被新的执行尝试替代。"],
+      "readiness.child_verification_type": ["An expert can only verify its own task.","专家只能验证自己的任务。"],
+      "readiness.child_verification_target": ["An expert can only verify its exact bound task.","专家只能验证自己绑定的确切任务。"],
+      "readiness.child_task": ["The result must belong to the expert's bound task.","成果必须属于专家绑定的任务。"],
+      "readiness.child_stage": ["The result stage does not match the bound task.","成果阶段与绑定任务不符。"],
+      "readiness.child_story": ["The result Story does not match the bound task.","成果交付项与绑定任务不符。"],
+      "readiness.child_submit_attempt": ["An expert cannot submit as a different attempt.","专家不能以其他执行尝试的身份提交。"],
+      "readiness.criterionNoCoverage": ["This exact criterion is recorded in the project; it has no row on the loaded coverage page.","工程中保存了此确切验收项；已加载的覆盖页没有其条目。"],
+      "readiness.reportCurrent": ["Report matches the observed current content and evidence.","汇报与本次观察的当前内容和证据一致。"],
+      "readiness.reportNotCurrent": ["A matching current report has not been established.","尚无与当前内容和证据一致的汇报。"],
+      "readiness.requiresConfirmation": ["The stage policy requires real-user confirmation.","此阶段策略要求真实用户确认。"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -873,7 +1050,7 @@ window.__ModuleLoader__.load({
 .ks-form-actions{position:sticky;bottom:-14px;margin:12px 0 -14px;padding:10px 0 12px;background:var(--dsw-alias-bg-base);z-index:2}
 .ks-feedback-success{color:var(--dsw-alias-state-success-primary)}
 .ks-focus-row p{margin:1px 0}
-.ks-focus-empty{background:var(--ks-surface-2);border-color:var(--dsw-alias-border-l1)}
+.ks-focus.ks-focus-empty{background:var(--ks-surface-2);border-color:var(--dsw-alias-border-l1)}
 .ks-focus-empty .ks-empty-line{margin:2px 0 6px}
 .ks-linkbtn{border:0;background:none;padding:0;color:var(--dsw-alias-link);font:inherit;font-size:inherit;cursor:pointer;text-align:left}
 .ks-linkbtn:hover{text-decoration:underline;text-underline-offset:2px}
@@ -1017,9 +1194,10 @@ window.__ModuleLoader__.load({
 .ks-timeline-day-head time{font-weight:650;color:var(--ks-text)}
 .ks-timeline-day-head::after{content:"";position:absolute;left:50%;top:27px;width:9px;height:9px;border-radius:50%;background:var(--dsw-alias-brand-primary);transform:translateX(-50%);box-shadow:0 0 0 3px var(--ks-surface-2)}
 .ks-timeline-events{display:flex;flex-direction:column;gap:6px;padding-top:8px}
-.ks-timeline-event{border:1px solid var(--ks-line);border-left:3px solid var(--ks-idle);border-radius:8px;background:var(--dsw-alias-bg-base);padding:6px 8px;font-size:12px;line-height:1.45}
+.ks-timeline-event{min-width:0;overflow-wrap:anywhere;border:1px solid var(--ks-line);border-left:3px solid var(--ks-idle);border-radius:8px;background:var(--dsw-alias-bg-base);padding:8px 10px;font-size:13px;line-height:1.55}
 .ks-timeline-event>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
 .ks-timeline-event>summary::-webkit-details-marker{display:none}
+.ks-event-summary{white-space:pre-wrap;overflow-wrap:anywhere}.ks-event-ref{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.ks-event-ref .ks-button{height:auto;white-space:normal;text-align:start;overflow-wrap:anywhere;max-width:100%}
 .ks-timeline-event .ks-timeline-event-type{font-weight:650;color:var(--ks-text);overflow-wrap:anywhere}
 .ks-timeline-event[data-family="requirement"]{border-left-color:var(--dsw-alias-state-business-primary)}
 .ks-timeline-event[data-family="story"]{border-left-color:var(--dsw-alias-brand-primary)}
@@ -1120,6 +1298,28 @@ window.__ModuleLoader__.load({
 .ks-work-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}
 .ks-work-row:first-child{border-top:0;padding-top:0}
 .ks-work-row .ks-grow{flex:1;min-width:0}
+.ks-story-reader-list{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.ks-story-reader-row{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:10px 12px;min-width:0;font-size:12.5px}
+.ks-story-reader-row:hover{border-color:var(--dsw-alias-border-l2)}
+.ks-story-reader-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.ks-story-toggle{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;min-width:0}
+.ks-story-toggle::before{content:'›';font-size:13px;line-height:1;color:var(--dsw-alias-label-secondary);transition:transform var(--ks-motion) ease-out;flex:none}
+.ks-story-reader-row.ks-expanded .ks-story-toggle::before{transform:rotate(90deg)}
+.ks-story-count{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ks-story-line{display:flex;align-items:baseline;gap:8px;margin:5px 0 0;line-height:1.5;min-width:0}
+.ks-story-line-label{flex:none;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.ks-story-line-value{min-width:0;overflow-wrap:anywhere}
+.ks-story-actions{margin-top:8px}
+.ks-story-reader-panel{margin-top:8px;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1);min-width:0}
+.ks-story-panel-group+.ks-story-panel-group{margin-top:10px}
+.ks-story-panel-group h4{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);margin:0 0 2px}
+.ks-story-panel-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1)}
+.ks-story-panel-row:first-of-type{border-top:0}
+.ks-story-panel-row .ks-grow{flex:1;min-width:0}
+.ks-story-panel-row strong{overflow-wrap:anywhere}
+.ks-story-shared{margin:0 0 10px;padding:8px 10px;border:1px dashed var(--ks-line);border-radius:var(--ks-radius-card);min-width:0}
+.ks-story-shared .ks-help{margin:0 0 6px}
+@container (max-width:560px){.ks-story-line{flex-direction:column;gap:1px}.ks-story-count{margin-left:0;width:100%}}
 .ks-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 14px}
 .ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-project-card:hover{border-color:var(--dsw-alias-border-l2)}
@@ -1437,9 +1637,12 @@ window.__ModuleLoader__.load({
       const empty = order.filter(lane => !tasks.some(task => taskLane(req, task) === lane));
       return { visible: includeEmpty ? order : order.filter(lane => !empty.includes(lane)), empty };
     }
-    function issueInScope(req, issue, scope) {
-      const storyId = issue.storyId || arr(req?.stages).find(stage => stage.id === issue.stageId)?.storyId
+    function issueStoryId(req, issue) {
+      return issue.storyId || arr(req?.stages).find(stage => stage.id === issue.stageId)?.storyId
         || arr(req?.tasks).find(task => task.id === issue.taskId)?.storyId || '';
+    }
+    function issueInScope(req, issue, scope) {
+      const storyId = issueStoryId(req, issue);
       return !storyId || scope === '*' || storyId === scope;
     }
     function decisionInScope(decision, scope) {
@@ -1458,6 +1661,34 @@ window.__ModuleLoader__.load({
       else if (task && artifact.taskVersion != null && artifact.taskVersion !== task.version) history = 'result.previousVersion';
       else if (task && artifact.attemptOrdinal != null && artifact.attemptOrdinal !== arr(task.attemptIds).length) history = 'result.previousAttempt';
       return { task, stage, attempt, history };
+    }
+    // Read-only Story reading unit facts. Acceptance counts come from the Host readiness
+    // story row; this function never re-derives acceptance from task.status.
+    function storyReadingFacts(req, story, readinessState) {
+      const empty = { stages: [], tasks: [], current: [], artifacts: [], counts: null, open: [],
+        submitted: [], attention: [], unknown: [], reassessment: [], staleReports: [], issues: [] };
+      if (!story || typeof story.id !== 'string') return empty;
+      const stages = arr(req?.stages).filter(row => (row.storyId || '') === story.id);
+      const tasks = arr(req?.tasks).filter(row => row.status !== 'cancelled' && (row.storyId || '') === story.id);
+      const active = stages.filter(row => ['active', 'waiting_confirmation'].includes(row.status));
+      const current = active.filter(row => row.status === 'waiting_confirmation')
+        .concat(active.filter(row => row.status !== 'waiting_confirmation'));
+      const artifacts = arr(req?.artifacts).filter(row => recordInScope(req, row, story.id))
+        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+      const fact = arr(readinessState?.facts).find(row => row.targetType === 'story' && row.targetId === story.id);
+      const counts = fact && fact.observation?.revision === req?.revision
+        && Number.isSafeInteger(fact.facts?.acceptedCurrent) && Number.isSafeInteger(fact.facts?.totalNonCancelled)
+        ? { accepted: fact.facts.acceptedCurrent, total: fact.facts.totalNonCancelled } : null;
+      const open = arr(req?.checkpoints).filter(row => stages.some(stage => stage.id === row.stageId)
+        && checkpointBindingCurrent(req, { checkpointId: row.id, reportId: row.reportId, reportVersion: row.reportVersion }));
+      const unknown = tasks.filter(row => arr(req?.attempts).some(attempt => attempt.taskId === row.id && ['unknown', 'cancelling'].includes(attempt.status)));
+      return { stages, tasks, current, artifacts, counts, open,
+        submitted: tasks.filter(row => taskLane(req, row) === 'submitted'),
+        attention: tasks.filter(row => taskLane(req, row) === 'attention' && !unknown.includes(row)),
+        unknown,
+        reassessment: stages.filter(row => stageAttentionReason(req, row) === 'overview.stageReassessment'),
+        staleReports: stages.filter(row => stageAttentionReason(req, row) === 'overview.stageReportStale'),
+        issues: arr(req?.issues).filter(row => row.status === 'open' && issueStoryId(req, row) === story.id) };
     }
 
     function storyGroups(req, scope) {
@@ -1600,22 +1831,27 @@ window.__ModuleLoader__.load({
     function uiError(layer, code, message, details, uncertain = false) {
       return Object.assign(new Error(message || code), { layer, code, details, uncertain });
     }
-    async function rpc(ctx, sessionId, payload, signal) {
+    async function rpc(ctx, sessionId, payload, signal, channel = null) {
       let remote;
-      const userOnly = payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived'].includes(payload.action);
+      const userOnly = channel === 'user' || payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived'].includes(payload.action);
+      let usedCommand = userOnly;
       if (!userOnly) {
         try {
           const response = await fetch('/api/keystone/action', { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ sessionId, payload }), signal });
           if (response.ok) remote = await response.json();
-          else if (![404, 405].includes(response.status)) throw uiError('rpc', 'RPC_FAILED', `HTTP ${response.status}`);
+          else if (channel === 'agent' || ![404, 405].includes(response.status)) throw uiError('rpc', 'RPC_FAILED', `HTTP ${response.status}`, undefined, payload.type !== 'query' && payload.action !== 'wait');
         } catch (error) {
           if (signal.aborted) throw error;
           if (error?.layer === 'rpc') throw error;
+          if (channel === 'agent') throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query' && payload.action !== 'wait');
           remote = undefined;
         }
       }
       if (!remote) {
+        // A fixed Agent intent must never acquire user authority through fallback.
+        if (channel === 'agent') throw uiError('rpc', 'RPC_FAILED', 'err.remoteUnavailable', undefined, payload.type !== 'query' && payload.action !== 'wait');
+        usedCommand = true;
         try {
           remote = await ctx.remote.commands.execute(sessionId, '/keystone ' + JSON.stringify(payload), [], signal);
         } catch (error) {
@@ -1627,7 +1863,7 @@ window.__ModuleLoader__.load({
         throw uiError('rpc', remote?.error?.code || 'RPC_FAILED', remote?.error?.message || pretty(remote?.error) || 'err.remoteUnavailable', remote?.error, payload.type !== 'query' && payload.action !== 'wait');
       }
       const execution = remote.value;
-      if (!execution || !isObject(execution.result)) throw uiError('command', 'COMMAND_UNAVAILABLE', 'err.commandUnavailable', undefined, false);
+      if (!execution || !isObject(execution.result)) throw uiError('command', 'COMMAND_UNAVAILABLE', 'err.commandUnavailable', undefined, payload.type !== 'query' && payload.action !== 'wait');
       if (execution.result.kind !== 'success') {
         throw uiError('command', 'COMMAND_FAILED', execution.result.text || 'err.commandKind', { kind: execution.result.kind }, payload.type !== 'query' && payload.action !== 'wait');
       }
@@ -1639,6 +1875,9 @@ window.__ModuleLoader__.load({
       catch (error) { throw uiError('protocol', 'INVALID_ENVELOPE', error.message, undefined, payload.type !== 'query' && payload.action !== 'wait'); }
       if (!isObject(envelope) || typeof envelope.ok !== 'boolean') {
         throw uiError('protocol', 'INVALID_ENVELOPE', 'err.businessOutcome', undefined, payload.type !== 'query' && payload.action !== 'wait');
+      }
+      if (payload.type === 'query' && payload.view === 'readiness' && envelope.ok && envelope.result?.audience?.kind !== (usedCommand ? 'user' : 'agent')) {
+        throw uiError('protocol', 'READINESS_CHANNEL_MISMATCH', 'readiness.invalid');
       }
       return envelope;
     }
@@ -1908,6 +2147,243 @@ window.__ModuleLoader__.load({
         h(Button, { disabled: disabled || busy || !sessionId || uncertain, onClick: () => void request('inspect') }, t(busy ? 'loading' : 'import.inspect')));
     }
 
+    /* KEYSTONE_READINESS_HELPERS_START */
+    const PROJECTED_ACTIONS = new Set(['start_stage', 'reopen_stage', 'report_stage', 'advance_stage', 'acknowledge_task', 'submit_task', 'review_task', 'checkpoint_decide', 'queue_integration', 'record_integration', 'complete_story', 'deliver_requirement']);
+    function readinessTarget(req, action, seed = {}) {
+      if (action === 'deliver_requirement') return { type: 'requirement', id: req?.id };
+      if (['checkpoint_decide', 'record_integration'].includes(action)) {
+        const row = arr(req?.[action === 'checkpoint_decide' ? 'checkpoints' : 'integrations']).find(row => row.id === seed[action === 'checkpoint_decide' ? 'checkpointId' : 'integrationId']);
+        return row ? { type: action === 'checkpoint_decide' ? 'stage' : 'story', id: row[action === 'checkpoint_decide' ? 'stageId' : 'storyId'] } : null;
+      }
+      const type = ['queue_integration', 'complete_story'].includes(action) ? 'story' : ['acknowledge_task', 'submit_task', 'review_task', 'dispatch', 'cancel', 'reconcile'].includes(action) ? 'task' : 'stage';
+      const attempt = seed.attemptId && arr(req?.attempts).find(row => row.id === seed.attemptId);
+      const id = seed[type + 'Id'] || (type === 'task' ? attempt?.taskId : null);
+      return id ? { type, id } : null;
+    }
+    function readinessScope(target) {
+      return target?.type === 'requirement' ? {} : target && ['story', 'stage', 'task'].includes(target.type) ? { [target.type + 'Id']: target.id } : null;
+    }
+    function readinessRows(req, scope) {
+      const key = (type, row) => type + ':' + row.id;
+      if (scope.taskId) return arr(req.tasks).filter(row => row.id === scope.taskId).map(row => key('task', row));
+      if (scope.stageId) return [...arr(req.stages).filter(row => row.id === scope.stageId).map(row => key('stage', row)), ...arr(req.tasks).filter(row => row.stageId === scope.stageId).map(row => key('task', row))];
+      if (scope.storyId) return [...arr(req.stories).filter(row => row.id === scope.storyId).map(row => key('story', row)), ...arr(req.stages).filter(row => row.storyId === scope.storyId).map(row => key('stage', row)), ...arr(req.tasks).filter(row => row.storyId === scope.storyId).map(row => key('task', row))];
+      return [key('requirement', req), ...arr(req.stories).map(row => key('story', row)), ...arr(req.stages).filter(row => row.storyId == null).map(row => key('stage', row))];
+    }
+    function checkReadiness(envelope, req, sessionId, scope, offset, limit) {
+      const data = assertOK(envelope);
+      const fail = () => { throw uiError('protocol', 'INVALID_READINESS', 'readiness.invalid'); };
+      if (data.view !== 'readiness' || data.schemaVersion !== 1) throw uiError('protocol', 'READINESS_UNAVAILABLE', 'readiness.unavailable');
+      if (envelope.requirementId !== req.id || data.requirementId !== req.id || envelope.revision !== data.requirementRevision
+        || !Number.isSafeInteger(data.requirementRevision) || data.requirementRevision < 1) fail();
+      if (data.requirementRevision !== req.revision) throw uiError('protocol', 'READINESS_REVISION_CHANGED', 'readiness.stale');
+      if (!isObject(data.audience) || data.audience.sessionId !== sessionId || !['agent', 'user'].includes(data.audience.kind)
+        || typeof data.audience.isLeader !== 'boolean' || !(data.audience.boundTaskId === null || typeof data.audience.boundTaskId === 'string')
+        || typeof data.generatedAt !== 'string' || !Number.isFinite(Date.parse(data.generatedAt))) fail();
+      const expected = new Set(readinessRows(req, scope));
+      if (!Array.isArray(data.items) || data.offset !== offset || data.limit !== limit || data.total !== expected.size
+        || typeof data.hasMore !== 'boolean' || data.items.length > limit || offset + data.items.length > data.total
+        || data.hasMore !== (offset + data.items.length < data.total)
+        || data.nextOffset !== (data.hasMore ? offset + data.items.length : null)
+        || (offset < data.total && !data.items.length)) fail();
+      const seen = new Set();
+      const reason = value => value === null || isObject(value) && typeof value.code === 'string' && typeof value.reasonKey === 'string'
+        && isObject(value.params) && Array.isArray(value.refs) && value.refs.every(ref => isObject(ref) && typeof ref.type === 'string' && typeof ref.id === 'string');
+      for (const item of data.items) {
+        const key = item.targetType + ':' + item.targetId;
+        if (!expected.has(key) || seen.has(key) || !isObject(item.facts) || !Array.isArray(item.actions)) fail();
+        seen.add(key);
+        const source = item.targetType === 'requirement' ? req : arr(req[{ story: 'stories', stage: 'stages', task: 'tasks' }[item.targetType]]).find(row => row.id === item.targetId);
+        if (item.storyId !== (item.targetType === 'story' ? source.id : source.storyId ?? null) || item.status !== source.status
+          || item.version !== (item.targetType === 'stage' ? source.contentVersion : source.version) || typeof item.needsReassessment !== 'boolean') fail();
+        if (item.targetType === 'task' && (typeof item.facts.acceptedCurrent !== 'boolean' || !reason(item.facts.acceptanceReason))) fail();
+        if (item.targetType === 'story' && (!Number.isSafeInteger(item.facts.totalNonCancelled) || !Number.isSafeInteger(item.facts.acceptedCurrent)
+          || item.facts.acceptedCurrent < 0 || item.facts.acceptedCurrent > item.facts.totalNonCancelled)) fail();
+        for (const action of item.actions) {
+          if (!isObject(action) || !['mutate', 'run'].includes(action.type) || typeof action.action !== 'string'
+            || action.targetType !== item.targetType || action.targetId !== item.targetId
+            || !['blocked', 'needs_input', 'needs_host_check', 'eligible'].includes(action.business)
+            || typeof action.actorAllowed !== 'boolean' || typeof action.userCommandAvailable !== 'boolean' || action.firstOnly !== true
+            || !reason(action.businessReason) || !reason(action.authorityReason) || !isObject(action.seed)
+            || !Array.isArray(action.requiredFields) || !action.requiredFields.every(key => typeof key === 'string')
+            || !Array.isArray(action.hostChecks) || !action.hostChecks.every(key => typeof key === 'string')
+            || !Object.entries(action.seed).every(([key, value]) => /Id$/.test(key) && typeof value === 'string')) fail();
+        }
+      }
+      return data;
+    }
+    function readinessCurrent(identity, latest, generation, currentGeneration, signal) {
+      return !signal.aborted && identity === latest && generation === currentGeneration;
+    }
+    async function readReadinessFacts(read, req, sessionId, visibleScope, signal, active = () => !signal.aborted, generation = 0) {
+      const facts = new Map(), observations = [];
+      const scopes = [{}, ...(visibleScope === '*' ? arr(req.stories).map(row => ({ storyId: row.id })) : visibleScope ? [{ storyId: visibleScope }] : []),
+        ...(visibleScope === '*' || visibleScope === '' ? arr(req.stages).filter(row => row.storyId == null).map(row => ({ stageId: row.id })) : [])];
+      let requests = 0;
+      for (const scope of scopes) {
+        const seen = new Set(); let offset = 0;
+        do {
+          if (!active()) throw uiError('rpc', 'CANCELLED', 'readiness.stale');
+          if (++requests > 2048) throw uiError('protocol', 'READINESS_PAGE_LIMIT', 'readiness.invalid');
+          const envelope = await read({ type: 'query', view: 'readiness', requirementId: req.id, ...scope, offset, limit: 100 }, signal);
+          if (!active()) throw uiError('rpc', 'CANCELLED', 'readiness.stale');
+          const data = checkReadiness(envelope, req, sessionId, scope, offset, 100);
+          const observation = { generatedAt: data.generatedAt, audience: data.audience, sessionId, scope: { ...scope }, generation, requirementId: req.id, revision: data.requirementRevision };
+          observations.push(observation);
+          for (const item of data.items) {
+            const key = item.targetType + ':' + item.targetId;
+            if (seen.has(key)) throw uiError('protocol', 'READINESS_DUPLICATE', 'readiness.invalid');
+            seen.add(key);
+            // Root owns summaries/shared stages; Story owns its stages/tasks; shared-stage pages own only tasks.
+            const owner = !scope.storyId && !scope.stageId || scope.storyId && ['stage', 'task'].includes(item.targetType) || scope.stageId && item.targetType === 'task';
+            if (owner) { const { actions, ...fact } = item; facts.set(key, { ...fact, observation }); }
+          }
+          offset = data.nextOffset;
+        } while (offset !== null);
+        if (seen.size !== readinessRows(req, scope).length) throw uiError('protocol', 'READINESS_INCOMPLETE', 'readiness.invalid');
+      }
+      return { facts: [...facts.values()], observations };
+    }
+    function readinessChannel(action, audience) {
+      if (action.actorAllowed === true) return audience.kind === 'user' ? 'user' : audience.kind === 'agent' ? 'agent' : null;
+      return action.userCommandAvailable === true && ['checkpoint_decide', 'cancel'].includes(action.action) ? 'user' : null;
+    }
+    function readinessIntent(observation, action, data, requirement, sessionId) {
+      return !!observation && observation.requirementId === requirement?.id && observation.requirementRevision === requirement.revision
+        && observation.audience.sessionId === sessionId && observation.items.some(row => row.actions.includes(action))
+        && action.business !== 'blocked' && !!readinessChannel(action, observation.audience)
+        && Object.entries(action.seed).every(([key, value]) => data[key] === value);
+    }
+    function readinessCounts(state, req, scope) {
+      if (!state || !state.facts?.length || state.facts.some(row => row.observation.revision !== req?.revision)) return null;
+      const story = state.facts.find(row => row.targetType === 'story' && row.targetId === scope);
+      if (story) return { accepted: story.facts.acceptedCurrent, total: story.facts.totalNonCancelled };
+      const tasks = arr(req.tasks).filter(row => row.status !== 'cancelled' && (scope === '*' || (row.storyId || '') === scope));
+      const rows = tasks.map(task => state.facts.find(row => row.targetType === 'task' && row.targetId === task.id));
+      if (rows.some(row => typeof row?.facts.acceptedCurrent !== 'boolean')) return null;
+      return { accepted: rows.filter(row => row.facts.acceptedCurrent).length, total: rows.length };
+    }
+    function resolveObjectLocation(ref, req) {
+      if (!ref || typeof ref.type !== 'string' || typeof ref.id !== 'string' || !ref.id) return { missing: true, view: 'projectOverview', scope: '*' };
+      const collections = { story: 'stories', stage: 'stages', task: 'tasks', artifact: 'artifacts', attempt: 'attempts', report: 'reports', issue: 'issues', criterion: 'criteria', verification: 'verifications', checkpoint: 'checkpoints', integration: 'integrations', workspace: 'workspaces', decision: 'decisions', relation: 'relations' };
+      const row = ref.type === 'requirement' ? req?.id === ref.id ? req : null : arr(req?.[collections[ref.type]]).find(row => row.id === ref.id);
+      if (!row) return { missing: true, view: 'projectOverview', scope: '*', ref, detail: ['artifact', 'attempt', 'report'].includes(ref.type) ? ref.type : null };
+      const ownerType = ref.type === 'criterion' ? row.ownerType : ref.type === 'verification' ? row.targetType : null;
+      const ownerId = ref.type === 'criterion' ? row.ownerId : row.targetId;
+      const owner = ownerType && ['requirement', 'story', 'task', 'stage'].includes(ownerType) ? resolveObjectLocation({ type: ownerType, id: ownerId }, req) : null;
+      const task = arr(req.tasks).find(task => task.id === row.taskId);
+      const stage = arr(req.stages).find(stage => stage.id === row.stageId);
+      const scope = ['requirement', 'decision', 'relation'].includes(ref.type) ? '*' : ref.type === 'story' ? row.id : row.storyId ?? task?.storyId ?? stage?.storyId ?? owner?.scope ?? '';
+      const view = { requirement: 'projectOverview', story: 'stories', stage: 'stages', task: 'tasks', attempt: 'tasks', artifact: 'evidence', verification: 'evidence', report: 'reports', checkpoint: 'reports', issue: 'reports', criterion: 'traceability', integration: 'integration', workspace: 'integration', decision: 'reports', relation: 'dependencies' }[ref.type];
+      return { view, scope, ref, taskId: ref.type === 'task' ? row.id : task?.id, row };
+    }
+    /* KEYSTONE_READINESS_HELPERS_END */
+    const ReadinessContext = React.createContext(null);
+    function useReadiness(ctx, sessionId, req, scope, refreshKey, projectRoot, onRevisionChange) {
+      const identity = JSON.stringify([sessionId, req?.id, req?.revision, scope, refreshKey, projectRoot]);
+      const latest = React.useRef(identity); latest.current = identity;
+      const sequence = React.useRef(0), controller = React.useRef(null);
+      const [state, setState] = React.useState({ identity, status: 'idle', facts: [], observation: null });
+      const saved = React.useRef(state); saved.current = state;
+      const load = React.useCallback(async target => {
+        controller.current?.abort(); const ac = new AbortController(); controller.current = ac;
+        const generation = ++sequence.current;
+        const active = () => readinessCurrent(identity, latest.current, generation, sequence.current, ac.signal);
+        const recordIdentity = JSON.stringify([sessionId, req?.id, scope, projectRoot]);
+        const previous = saved.current.recordIdentity === recordIdentity ? saved.current : { facts: [] };
+        const pending = { ...previous, identity, recordIdentity, status: 'loading', observation: null, target, error: null, generation };
+        saved.current = pending; setState(pending);
+        if (!req || !sessionId) { setState({ ...pending, status: 'idle' }); return; }
+        try {
+          const read = (payload, signal) => rpc(ctx, sessionId, payload, signal);
+          let result;
+          if (target) {
+            const queryScope = readinessScope(target);
+            if (!queryScope) throw uiError('protocol', 'INVALID_READINESS_TARGET', 'readiness.invalid');
+            const observation = checkReadiness(await read({ type: 'query', view: 'readiness', requirementId: req.id, ...queryScope, offset: 0, limit: 1 }, ac.signal), req, sessionId, queryScope, 0, 1);
+            if (observation.items[0]?.targetType !== target.type || observation.items[0]?.targetId !== target.id) throw uiError('protocol', 'READINESS_TARGET_MISSING', 'readiness.invalid');
+            result = { facts: previous.facts, observation: { ...observation, scope: queryScope, generation, identity } };
+          } else result = { ...await readReadinessFacts(read, req, sessionId, scope, ac.signal, active, generation), observation: null };
+          if (active()) { saved.current = { ...pending, ...result, status: 'ready' }; setState(saved.current); return saved.current.observation; }
+        } catch (error) {
+          if (active()) {
+            const status = ['READINESS_UNAVAILABLE', 'UNKNOWN_ACTION', 'INVALID_INPUT'].includes(error.code) ? 'unavailable' : error.code === 'READINESS_REVISION_CHANGED' ? 'stale' : 'error';
+            saved.current = { ...pending, status, error }; setState(saved.current);
+            if (error.code === 'READINESS_REVISION_CHANGED') void onRevisionChange?.();
+          }
+        }
+      }, [ctx, identity, onRevisionChange]);
+      React.useEffect(() => { void load(null); return () => { sequence.current++; controller.current?.abort(); }; }, [load]);
+      const sameRecord = state.recordIdentity === JSON.stringify([sessionId, req?.id, scope, projectRoot]);
+      const current = state.identity === identity ? state : { ...state, status: req ? 'stale' : 'idle', observation: null, facts: sameRecord ? state.facts : [] };
+      return { ...current, observe: load, current: observation => saved.current.observation === observation && observation?.identity === latest.current && saved.current.status === 'ready' && observation.generation === sequence.current && !controller.current?.signal.aborted };
+    }
+    function ReadinessReason({ reason, req, onNavigate, t }) {
+      if (!reason) return null;
+      return h('div', { className: 'ks-help', tabIndex: 0 }, h('p', null, t(own(MESSAGES, reason.reasonKey) ? reason.reasonKey : 'readiness.reasonUnknown')),
+        arr(reason.refs).map(ref => h(Button, { key: ref.type + ':' + ref.id, small: true, ghost: true, onClick: () => onNavigate(null, null, ref) }, ref.title || ref.id)),
+        reason.truncated && h('p', null, t('readiness.refsTruncated', { total: reason.total })),
+        h('details', null, h('summary', null, t('technicalDetails')), h('pre', { className: 'ks-code' }, pretty(reason))));
+    }
+    function ReadinessPanel({ target, t }) {
+      const context = React.useContext(ReadinessContext);
+      if (!context || !target) return null;
+      const { state, req, onNavigate } = context;
+      const item = state.facts?.find(row => row.targetType === target.type && row.targetId === target.id);
+      const observation = state.observation;
+      const current = observation && context.current(observation) && observation.items[0]?.targetType === target.type && observation.items[0]?.targetId === target.id;
+      const row = current ? observation.items[0] : item;
+      return h('div', { className: 'ks-readiness' },
+        row?.observation && h('p', { className: 'ks-help' }, t('readiness.observed', { time: row.observation.generatedAt }), row.observation.revision !== req.revision && ' · ' + t('readiness.stale')),
+        target.type === 'stage' && typeof row?.facts.reportCurrent === 'boolean' && h('p', { className: 'ks-help' },
+          t(row.facts.reportCurrent ? 'readiness.reportCurrent' : 'readiness.reportNotCurrent'), row.facts.requiresUserConfirmation && ' · ' + t('readiness.requiresConfirmation'),
+          row.facts.reportId && h(Button, { small: true, ghost: true, onClick: () => onNavigate(null, null, { type: 'report', id: row.facts.reportId }) }, t('reports'))),
+        target.type === 'task' && typeof row?.facts.acceptedCurrent === 'boolean' && h('p', { className: 'ks-help' }, t(row.facts.acceptedCurrent ? 'readiness.acceptedCurrent' : 'readiness.acceptanceNotCurrent')),
+        row?.facts.acceptanceReason && h(ReadinessReason, { reason: row.facts.acceptanceReason, req, onNavigate, t }),
+        current ? h('details', { className: 'ks-tech' }, h('summary', null, t('readiness.observed', { time: observation.generatedAt })),
+          h('p', { className: 'ks-help' }, t('readiness.observationHint')),
+          row.actions.map((action, index) => h('div', { className: 'ks-inline-editor', key: index },
+            h('strong', null, t(action.type === 'run' ? { dispatch: 'run', cancel: 'stop', reconcile: 'reconcile' }[action.action] : 'action.' + action.action)),
+            h('p', { className: 'ks-help' }, t('readiness.business.' + action.business), ' · ', t(action.actorAllowed ? 'readiness.actorAllowed' : 'readiness.actorDenied'),
+              action.userCommandAvailable && ' · ' + t('readiness.userCommand')),
+            h(ReadinessReason, { reason: action.businessReason, req, onNavigate, t }), h(ReadinessReason, { reason: action.authorityReason, req, onNavigate, t }),
+            action.requiredFields.length > 0 && h('p', { className: 'ks-help' }, t('readiness.inputs') + ': ' + action.requiredFields.map(key => fieldLabel(key, t)).join(', ')),
+            action.hostChecks.length > 0 && h('p', { className: 'ks-help' }, t('readiness.hostChecks') + ': ' + action.hostChecks.map(key => t(own(MESSAGES, 'readiness.host.' + key) ? 'readiness.host.' + key : 'readiness.hostUnknown')).join(', ')))),
+          h('pre', { className: 'ks-code' }, pretty({ revision: observation.requirementRevision, audience: observation.audience, scope: observation.scope, generation: observation.generation })))
+          : h('p', { className: 'ks-help', tabIndex: 0 }, t('readiness.actionsStale')));
+    }
+    function ProjectedButton({ action, seed = {}, primary = false, small = false, t }) {
+      const context = React.useContext(ReadinessContext);
+      if (!context) return null;
+      const target = readinessTarget(context.req, action, seed);
+      const observation = context.state.observation;
+      const current = observation && context.current(observation);
+      const candidate = current && observation.items[0]?.actions.find(row => row.action === action && row.targetType === target?.type && row.targetId === target?.id && Object.entries(row.seed).every(([key, value]) => seed[key] === value));
+      const isRun = ['dispatch', 'cancel', 'reconcile'].includes(action);
+      const label = t(isRun ? { dispatch: 'run', cancel: 'stop', reconcile: 'reconcile' }[action] : 'action.' + action);
+      const originalDisabled = context.busy || !actionPermitted(context.cap, action, seed, context.req, isRun ? 'run' : 'mutate')
+        || action === 'dispatch' && context.cap?.nativeExecution !== true;
+      const original = h(Button, { small, disabled: originalDisabled, onClick: () => {
+        if (originalDisabled) return;
+        if (isRun) { if (action !== 'cancel' || window.confirm(t('confirmStop'))) void context.run(action, seed); }
+        else context.open(action, seed, target ? { locked: Object.keys(seed) } : {});
+      } }, t(isRun ? 'readiness.originalAction' : 'readiness.originalForm') + ' · ' + label);
+      if (!target) return original;
+      if (!candidate) return h('span', null, h(Button, { small, disabled: context.busy, onClick: () => void context.state.observe(target) }, t('readiness.checkAction', { action: label })),
+        ['unavailable', 'error'].includes(context.state.status) && original);
+      const channel = readinessChannel(candidate, observation.audience);
+      const disabled = context.busy || candidate.business === 'blocked' || !channel;
+      const projection = { observation, action: candidate };
+      return h('span', null, h(Button, { small, primary, disabled, onClick: () => {
+        if (disabled || !context.current(observation)) return;
+        if (candidate.type === 'run') {
+          if (action !== 'cancel' || window.confirm(t('confirmStop'))) void context.run(candidate.action, candidate.seed, projection);
+        } else {
+          const binding = action === 'checkpoint_decide' ? arr(context.req.checkpoints).find(row => row.id === candidate.seed.checkpointId) : null;
+          context.open(action, { ...candidate.seed, ...(binding ? { reportId: binding.reportId, reportVersion: binding.reportVersion } : {}) }, { locked: [...Object.keys(candidate.seed), ...(binding ? ['reportId', 'reportVersion'] : [])], projection });
+        }
+      } }, label), disabled && h('span', { className: 'ks-help', tabIndex: 0 }, t(candidate.business === 'blocked' ? 'readiness.business.blocked' : 'readiness.actorDenied')));
+    }
     function actionPermitted(capabilities, action, data = {}, requirement = null, type = 'mutate') {
       if (action === 'set_archived') return data.archived === true ? capabilities?.canArchive === true
         : data.archived === false ? capabilities?.canUnarchive === true : false;
@@ -1937,6 +2413,7 @@ window.__ModuleLoader__.load({
       const [waitError, setWaitError] = React.useState(null);
       const [watching, setWatching] = React.useState(false);
       const [watchKey, setWatchKey] = React.useState(0);
+      const [readinessTick, setReadinessTick] = React.useState(0);
       const sessionRef = React.useRef(sessionId);
       sessionRef.current = sessionId;
       const selectedRef = React.useRef(null);
@@ -2151,6 +2628,8 @@ window.__ModuleLoader__.load({
             if (!acceptMetadata(envelope, id, token.projectRoot)) return;
             const result = assertOK(envelope);
             if (!isObject(result.requirement) || result.requirement.id !== id || typeof result.changed !== 'boolean') throw uiError('protocol', 'INVALID_WAIT', 'err.waitResult');
+            // A completed wait may also be a same-revision runtime notification.
+            setReadinessTick(value => value + 1);
             if (result.changed) {
               if (Number(result.requirement.revision) <= Number(afterRevision)) throw uiError('protocol', 'INVALID_WAIT', 'err.waitRevision');
               acceptRequirement(result.requirement);
@@ -2167,10 +2646,11 @@ window.__ModuleLoader__.load({
       }, [ctx, sessionId, requirement?.id, requirement?.revision, metadata.projectRoot, metadata.capabilities?.projectOpen,
         watchKey, stamp, current, controller, release, acceptMetadata, acceptRequirement, loadOverview]);
 
-      const execute = React.useCallback(async payload => {
+      const execute = React.useCallback(async (payload, options = {}, retrying = false) => {
         if (!sessionId || writeLock.current) return { ok: false };
         const cap = payload.action === 'create_requirement' ? metadataRef.current.projectCapabilities : metadataRef.current.capabilities;
-        const allowed = actionPermitted(cap, payload.action, payload.data, payload.action === 'create_requirement' ? null : requirementRef.current, payload.type);
+        const allowed = retrying && options.projected || options.projection && options.current?.(options.projection.observation) && readinessIntent(options.projection.observation, options.projection.action, payload.data, requirementRef.current, sessionId)
+          || !options.projection && !options.projected && actionPermitted(cap, payload.action, payload.data, payload.action === 'create_requirement' ? null : requirementRef.current, payload.type);
         if (!allowed) { setError(uiError('local', 'UNAVAILABLE', cap?.reason || 'readOnly')); return { ok: false }; }
         const token = stamp();
         const root = metadataRef.current.projectRoot;
@@ -2181,7 +2661,7 @@ window.__ModuleLoader__.load({
         setError(null);
         setNotice(null);
         try {
-          const envelope = await rpc(ctx, sessionId, payload, ac.signal);
+          const envelope = await rpc(ctx, sessionId, payload, ac.signal, options.channel);
           if (!current(token) || ac.signal.aborted) return { ok: false, obsolete: true };
           const sameProject = acceptMetadata(envelope, payload.action === 'create_requirement' ? 'create' : payload.requirementId, token.projectRoot);
           const result = assertOK(envelope);
@@ -2209,7 +2689,8 @@ window.__ModuleLoader__.load({
         } catch (failure) {
           if (current(token) && !ac.signal.aborted) {
             setError(failure);
-            setPending(failure.uncertain || failure.layer === 'protocol' ? { payload, sessionId, projectRoot: root } : null);
+            setPending(failure.uncertain || failure.layer === 'protocol' ? { payload, sessionId, projectRoot: root, options: { channel: options.channel, projected: !!options.projection || options.projected === true } } : null);
+            setWatchKey(value => value + 1);
           }
           return { ok: false, error: failure };
         } finally {
@@ -2217,17 +2698,17 @@ window.__ModuleLoader__.load({
           if (current(token) && sequence === writeSequence.current) { writeLock.current = false; setWriteBusy(false); }
         }
       }, [ctx, sessionId, stamp, current, controller, release, acceptMetadata, acceptRequirement, loadOverview]);
-      const mutate = React.useCallback((action, data, expectedRevision, type = 'mutate') => {
+      const mutate = React.useCallback((action, data, expectedRevision, type = 'mutate', options = {}) => {
         const payload = { type, action, requestId: uuid(), data };
         if (action !== 'create_requirement') { payload.requirementId = selectedRef.current; payload.expectedRevision = expectedRevision ?? requirementRef.current?.revision; }
-        return execute(payload);
+        return execute(payload, options);
       }, [execute]);
       const retry = React.useCallback(() => {
-        if (pending && pending.sessionId === sessionId && pending.projectRoot === metadataRef.current.projectRoot) return execute(pending.payload);
+        if (pending && pending.sessionId === sessionId && pending.projectRoot === metadataRef.current.projectRoot) return execute(pending.payload, pending.options, true);
         return Promise.resolve({ ok: false });
       }, [pending, sessionId, execute]);
       return { overview, selectedId, requirement, ...metadata, listBusy, detailBusy, writeBusy, error, pending, notice, contextReceipt,
-        watching, waitError, choose, refresh, loadMore: () => loadOverview(true), mutate, retry,
+        watching, waitError, readinessKey: epoch.current + ':' + watchKey + ':' + readinessTick, choose, refresh, loadMore: () => loadOverview(true), mutate, retry,
         listFilters, setListFilters, workspaceChoices, clearError: () => setError(null) };
     }
 
@@ -2482,7 +2963,7 @@ window.__ModuleLoader__.load({
       }
       return initialData(schema, seed);
     }
-    function ActionForm({ ctx, sessionId, projectRoot, capabilities, requirement, spec, onClose, onSubmit, writeBusy, unresolved, onNavigate, t }) {
+    function ActionForm({ ctx, sessionId, projectRoot, capabilities, requirement, spec, onClose, onSubmit, writeBusy, unresolved, onNavigate, readiness, t }) {
       const [contract, setContract] = React.useState(null);
       const [draft, setDraft] = React.useState(null);
       const [jsonText, setJsonText] = React.useState('');
@@ -2495,7 +2976,14 @@ window.__ModuleLoader__.load({
       const [flowMode, setFlowMode] = React.useState('builtin');
       const [templateJson, setTemplateJson] = React.useState(pretty(arr(spec.templates)[0] || {}));
       const [initial, setInitial] = React.useState(null);
+      const [projection, setProjection] = React.useState(spec.projection);
       const formRef = React.useRef(null);
+      const rebaseOwner = React.useRef(null);
+      const rebaseContext = [ctx, spec, sessionId, projectRoot, requirement, capabilities, writeBusy, unresolved];
+      const latestContext = React.useRef(rebaseContext); latestContext.current = rebaseContext;
+      const invalidateRebase = () => { rebaseOwner.current = null; };
+      const close = () => { invalidateRebase(); onClose(); };
+      React.useEffect(() => () => { rebaseOwner.current = null; }, rebaseContext);
       React.useEffect(() => {
         const ac = new AbortController();
         void rpc(ctx, spec.sessionId, { type: 'query', view: 'contract', action: spec.action }, ac.signal).then(envelope => {
@@ -2513,7 +3001,7 @@ window.__ModuleLoader__.load({
       const contextValid = spec.sessionId === sessionId && spec.projectRoot === projectRoot && (spec.action === 'create_requirement' || spec.requirementId === requirement?.id);
       let permissionData = draft || spec.seed;
       if (jsonMode) { try { permissionData = JSON.parse(jsonText); } catch { permissionData = {}; } }
-      const permission = actionPermitted(capabilities, spec.action, permissionData || {}, requirement);
+      const permission = projection ? readiness?.current(projection.observation) && readinessIntent(projection.observation, projection.action, permissionData || {}, requirement, sessionId) : actionPermitted(capabilities, spec.action, permissionData || {}, requirement);
       React.useEffect(() => {
         if (!contract || !draft || !formRef.current) return;
         const form = formRef.current;
@@ -2524,6 +3012,7 @@ window.__ModuleLoader__.load({
       const stale = spec.action !== 'create_requirement' && contextValid && baseRevision !== requirement?.revision;
       const disabled = writeBusy || unresolved || !contextValid || !permission;
       const update = (path, value) => {
+        invalidateRebase();
         if (path.length === 1 && ['targetType', 'targetId'].includes(path[0])) setRebaseInfo(null);
         setDraft(previous => {
           let next = setPath(previous, path, value);
@@ -2541,24 +3030,41 @@ window.__ModuleLoader__.load({
           return next;
         });
       };
-      const rebase = () => {
+      const rebase = async () => {
         if (!contract || !draft || writeBusy || unresolved || !contextValid) return;
+        const owner = {}; rebaseOwner.current = owner;
+        const active = () => rebaseOwner.current === owner && rebaseContext.every((value, index) => value === latestContext.current[index]);
         setFormError(null);
         setRebaseInfo(null);
-        let entered;
         try {
-          entered = jsonMode ? JSON.parse(jsonText) : draft;
-          if (!isObject(entered)) throw new Error(t('invalidObject'));
-        } catch (failure) { setFormError(uiError('local', 'INVALID_JSON', t('invalidJson') + ': ' + failure.message)); return; }
-        const result = rebaseActionDraft({ action: spec.action, draft: entered, snapshot: formSnapshot, current: requirement });
-        if (!result.ok) { setFormError(uiError('local', 'REBASE_REFUSED', t(result.reason))); return; }
-        setFormSnapshot(result.snapshot);
-        setDraft(result.draft);
-        if (jsonMode) setJsonText(pretty(result.draft));
-        setBaseRevision(requirement.revision);
-        setRebaseInfo({ revision: requirement.revision, targetVersionChange: result.targetVersionChange, targetMissing: result.targetMissing });
+          let entered;
+          try {
+            entered = jsonMode ? JSON.parse(jsonText) : draft;
+            if (!isObject(entered)) throw new Error(t('invalidObject'));
+          } catch (failure) { setFormError(uiError('local', 'INVALID_JSON', t('invalidJson') + ': ' + failure.message)); return; }
+          const result = rebaseActionDraft({ action: spec.action, draft: entered, snapshot: formSnapshot, current: requirement });
+          if (!result.ok) { setFormError(uiError('local', 'REBASE_REFUSED', t(result.reason))); return; }
+          let nextProjection = projection;
+          if (projection) {
+            const observation = await readiness.observe({ type: projection.action.targetType, id: projection.action.targetId });
+            if (!active()) return;
+            const action = observation?.items[0]?.actions.find(row => row.action === spec.action && Object.entries(row.seed).every(([key, value]) => result.draft[key] === value));
+            if (!action || !readiness.current(observation)) { setFormError(uiError('local', 'READINESS_STALE', 'readiness.stale')); return; }
+            nextProjection = { observation, action };
+          }
+          if (!active()) return;
+          // Commit the draft, directory, observation and revision as one owned result.
+          setProjection(nextProjection);
+          setFormSnapshot(result.snapshot);
+          setDraft(result.draft);
+          if (jsonMode) setJsonText(pretty(result.draft));
+          setBaseRevision(requirement.revision);
+          setRebaseInfo({ revision: requirement.revision, targetVersionChange: result.targetVersionChange, targetMissing: result.targetMissing });
+        } catch (failure) { if (active()) setFormError(failure); }
+        finally { if (rebaseOwner.current === owner) rebaseOwner.current = null; }
       };
       const switchMode = () => {
+        invalidateRebase();
         setFormError(null);
         if (jsonMode) {
           try {
@@ -2580,6 +3086,7 @@ window.__ModuleLoader__.load({
       const submit = async event => {
         event.preventDefault();
         if (!contract || disabled || stale) return;
+        invalidateRebase();
         setFormError(null);
         let data;
         try {
@@ -2596,19 +3103,19 @@ window.__ModuleLoader__.load({
           const missing = checkPresence(contract.schema, data);
           if (missing) throw new Error(t('requiredField', { field: missing.split('.').map(segment => fieldLabel(segment.replace(/\[\d+\]/g, ''), t)).join(' / ') }));
         } catch (failure) { setFormError(uiError('local', 'INVALID_INPUT', failure.message)); return; }
-        const outcome = await onSubmit(spec, data, baseRevision);
+        const outcome = await onSubmit(spec, data, baseRevision, projection);
         if (outcome && outcome.ok === false && outcome.error) setFormError(outcome.error);
       };
       return h('section', { className: 'ks-editor', 'aria-label': t('action.' + spec.action) },
-        h(Heading, { title: t('action.' + spec.action) }, h(Button, { disabled: writeBusy, disabledReason: t('saving'), onClick: onClose }, t('close'))),
+        h(Heading, { title: t('action.' + spec.action) }, h(Button, { disabled: writeBusy, disabledReason: t('saving'), onClick: close }, t('close'))),
         spec.action === 'checkpoint_decide' && h(Note, { tone: 'warning' }, t('decisionBinding')),
         !contextValid && h(Note, { tone: 'warning' }, t('contextChanged')),
         !permission && h(Note, { tone: 'warning' }, h('p', null, t('browse.explanation')),
           capabilities?.reason && h('details', { className: 'ks-technical' }, h('summary', null, t('technicalDetails')), h('pre', { className: 'ks-code' }, capabilities.reason))),
         formSnapshot?.title && h('p', { className: 'ks-editor-context' }, formSnapshot.title),
         own(MESSAGES, 'formIntro.' + spec.action) && h('p', { className: 'ks-form-intro' }, t('formIntro.' + spec.action)),
-        stale && h(Note, { tone: 'warning' }, h('p', null, t('staleDraft', { draft: baseRevision, current: requirement.revision })),
-          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, disabledReason: writeBusy ? t('saving') : !contract || !draft ? t('disabledContext') : t('disabledRebase'), onClick: rebase }, t('rebase'))),
+        (stale || projection && !permission) && h(Note, { tone: 'warning' }, h('p', null, t(stale ? 'staleDraft' : 'readiness.actionsStale', { draft: baseRevision, current: requirement?.revision })),
+          h(Button, { disabled: writeBusy || unresolved || !contract || !draft, disabledReason: writeBusy ? t('saving') : !contract || !draft ? t('disabledContext') : t('disabledRebase'), onClick: () => void rebase() }, t('rebase'))),
         rebaseInfo && h(Note, { tone: rebaseInfo.targetMissing ? 'warning' : '' },
           h('p', null, t(spec.action === 'checkpoint_decide' ? 'rebaseCheckpointUnchanged' : 'rebaseRefreshed', { revision: rebaseInfo.revision })),
           rebaseInfo.targetVersionChange && h('p', null, t('rebaseTargetVersionChanged', { before: rebaseInfo.targetVersionChange.before ?? t('notRecorded'), after: rebaseInfo.targetVersionChange.after })),
@@ -2618,13 +3125,13 @@ window.__ModuleLoader__.load({
           : h('form', { ref: formRef, onSubmit: submit, noValidate: true },
             jsonMode ? h('div', { className: 'ks-field wide' }, h('p', { className: 'ks-help' }, t('advancedHint')),
               h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),
-              h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => setJsonText(event.target.value) }))
+              h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => { invalidateRebase(); setJsonText(event.target.value); } }))
               : h(FormFields, { key: resetKey, schema: contract.schema, value: draft, draft, req: formSnapshot, templates: spec.templates,
                 action: spec.action, locked: spec.locked || [], onChange: update, disabled: writeBusy, sessionId, t, skip: spec.action === 'create_requirement' ? ['template'] : [] }),
             spec.action === 'create_requirement' && h('p', { className: 'ks-help' }, t('policyFrozen') + ' ' + t('deliveryHint')),
             h('details', { className: 'ks-form-advanced', open: jsonMode || spec.advanced }, h('summary', null, t('advancedTools')),
               h('div', { className: 'ks-toolbar' }, h(Button, { disabled: writeBusy, onClick: switchMode }, t(jsonMode ? 'friendlyMode' : 'jsonMode')),
-                h(Button, { disabled: writeBusy, onClick: () => { setDraft(deepCopy(initial)); setJsonText(pretty(initial)); setFormSnapshot(spec.snapshot); setBaseRevision(spec.revision); setRebaseInfo(null); setFlowMode('builtin'); setResetKey(value => value + 1); setFormError(null); } }, t('resetDraft'))),
+                h(Button, { disabled: writeBusy, onClick: () => { invalidateRebase(); setDraft(deepCopy(initial)); setJsonText(pretty(initial)); setFormSnapshot(spec.snapshot); setProjection(spec.projection); setBaseRevision(spec.revision); setRebaseInfo(null); setFlowMode('builtin'); setResetKey(value => value + 1); setFormError(null); } }, t('resetDraft'))),
               spec.action !== 'create_requirement' && h('div', { className: 'ks-meta' }, t('capturedRevision') + ': ' + baseRevision),
               !jsonMode && spec.action === 'create_requirement' && h('div', { className: 'ks-field wide' },
                 h('label', { className: 'ks-label', htmlFor: 'ks-flow-' + spec.id }, t('flow')),
@@ -2641,7 +3148,7 @@ window.__ModuleLoader__.load({
               h(Button, { type: 'submit', primary: true, disabled: disabled || stale,
                 disabledReason: writeBusy ? t('saving') : !permission ? t('readOnly') : unresolved ? t('disabledRebase') : !contextValid ? t('disabledContext') : stale ? t('disabledStale') : undefined },
                 t(writeBusy ? 'saving' : 'action.' + spec.action)),
-              h(Button, { disabled: writeBusy, onClick: onClose }, t('cancel')))));
+              h(Button, { disabled: writeBusy, onClick: close }, t('cancel')))));
     }
 
     function ArtifactLink({ uri }) {
@@ -2651,6 +3158,7 @@ window.__ModuleLoader__.load({
       return safe ? h('a', { href: value, target: '_blank', rel: 'noopener noreferrer' }, value) : h('span', { className: 'ks-identity' }, value);
     }
     function ActionButton({ action, seed = {}, locked = [], open, disabled, advanced = false, primary = false, t }) {
+      if (PROJECTED_ACTIONS.has(action)) return h(ProjectedButton, { action, seed, primary, t });
       return h(Button, { disabled, primary, onClick: () => open(action, seed, { locked, advanced }) }, t('action.' + action));
     }
     function StoryName({ req, storyId, t }) {
@@ -2675,11 +3183,12 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-toolbar' },
             h(ActionButton, { action: 'add_story', open, disabled, t }),
             h(ActionButton, { action: 'add_dependency', open, disabled, t }))),
-        !stories.length ? h(Empty, { t }) : h('div', null, stories.map(story => h('article', { className: 'ks-story-card', key: story.id },
+        !stories.length ? h(Empty, { t }) : h('div', null, stories.map(story => h('article', { className: 'ks-story-card', key: story.id, 'data-ks-object': 'story:' + story.id, tabIndex: -1 },
           h('div', { className: 'ks-story-head' },
             h('h3', null, story.title),
             h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(story.required ? 'required' : 'optional')), h(Status, { value: story.status, kind: 'story', t }))),
           story.goal && h('p', { className: 'ks-card-goal' }, story.goal),
+          h(ReadinessPanel, { target: { type: 'story', id: story.id }, t }),
           story.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
           h('div', { className: 'ks-toolbar' },
             h(Button, { small: true, onClick: () => onNavigate('tasks', story.id) }, t('viewStoryTasks')),
@@ -2695,7 +3204,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ks-stage-links' }, stages.map(stage => h('div', { className: 'ks-stage-link', key: stage.id },
         h('span', null, h('strong', null, displayStageTitle(req, stage, t)), h('span', { className: 'ks-help' }, ' · ', h(StoryName, { req, storyId: stage.storyId, t }))),
         h(Status, { kind: 'stage', value: stage.status, t }),
-        h(Button, { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage')))));
+        h(Button, { small: true, onClick: () => onNavigate('stages', stage.storyId || '', { type: 'stage', id: stage.id }) }, t('viewStage')))));
     }
     function StagesView({ req, scope, open, disabled, onReports, onNavigate, t }) {
       const groups = storyGroups(req, scope);
@@ -2705,24 +3214,23 @@ window.__ModuleLoader__.load({
         !groups.length ? h(Empty, { t }) : groups.map(group => h('section', { className: 'ks-block', key: group.key || 'shared' },
           h('div', { className: 'ks-block-head' }, h('h2', null, group.label || t('sharedStages')), h('span', { className: 'ks-meta' }, t('stageCount', { count: group.stages.length }))),
           group.stages.map(stage => {
-            const projection = stagePrerequisites(req, stage), blockers = knownStageBlockers(req, stage);
-            const state = stage.status === 'waiting_confirmation' ? 'confirm' : blockers.length ? 'blocked'
+            const projection = stagePrerequisites(req, stage);
+            const state = stage.status === 'waiting_confirmation' ? 'confirm'
               : ['completed', 'skipped'].includes(stage.status) ? 'done' : stage.status === 'active' ? 'current' : 'pending';
-            return h('article', { className: 'ks-story-card', key: stage.id, 'data-stage-state': state },
+            return h('article', { className: 'ks-story-card', key: stage.id, 'data-ks-object': 'stage:' + stage.id, tabIndex: -1, 'data-stage-state': state },
               h('div', { className: 'ks-story-head' },
                 h('h3', null, displayStageTitle(req, stage, t)),
                 h('div', { className: 'ks-toolbar' }, h('span', { className: 'ks-badge' }, t(stage.optional ? 'optional' : 'required')), h(Status, { value: stage.status, kind: 'stage', t }))),
               h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('stageState.' + state)),
               stage.needsReassessment && h('p', { className: 'ks-warnline' }, t('needsReassessment')),
-              blockers.length > 0 ? h('p', { className: 'ks-warnline' }, t('stageBlocked')) : null,
-              blockers.length > 0 ? h(StageLinks, { req, stages: blockers, onNavigate, t }) : null,
+              h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, t }),
               projection.stages.length > 0 && h('div', { className: 'ks-prerequisites' }, h('span', { className: 'ks-help' }, t('stagePrerequisites')), h(StageLinks, { req, stages: projection.stages, onNavigate, t })),
               projection.unresolved.length > 0 && h('p', { className: 'ks-help' }, t('stageUnknown', { keys: projection.unresolved.join(', ') })),
               stage.completionBasis && h('p', { className: 'ks-help' }, t('completion.' + stage.completionBasis.kind)),
               h('div', { className: 'ks-stage-detail-actions' },
-                stage.status === 'pending' && h(ActionButton, { primary: true, action: 'start_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled: disabled || blockers.length > 0, t }),
+                stage.status === 'pending' && h(ActionButton, { primary: true, action: 'start_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
                 stage.optional && ['pending', 'active'].includes(stage.status) && h(ActionButton, { action: 'skip_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
-                stage.status === 'active' && h(React.Fragment, null,
+                ['active', 'waiting_confirmation'].includes(stage.status) && h(React.Fragment, null,
                   h(ActionButton, { action: 'add_task', seed: { stageId: stage.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, locked: ['stageId', 'storyId'], open, disabled, t }),
                   h(ActionButton, { action: 'record_verification', seed: { targetType: 'stage', targetId: stage.id, targetVersion: stage.contentVersion }, locked: ['targetType', 'targetId', 'targetVersion'], open, disabled, t }),
                   h(ActionButton, { action: 'report_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
@@ -2746,10 +3254,10 @@ window.__ModuleLoader__.load({
       if (diagnostic) return clip(diagnostic);
       return clip(output.split(/\r?\n/).filter(Boolean).slice(0, 4).join(' · ')) || t('attempt.noReason');
     }
-    function Attempts({ req, task, run, disabled, t }) {
+    function Attempts({ req, task, t }) {
       const attempts = arr(req.attempts).filter(attempt => attempt.taskId === task.id);
       if (!attempts.length) return null;
-      return h('div', null, h('h4', null, t('attempts')), attempts.map(attempt => h('div', { className: 'ks-inline-editor', key: attempt.id },
+      return h('div', null, h('h4', null, t('attempts')), attempts.map(attempt => h('div', { className: 'ks-inline-editor', key: attempt.id, 'data-ks-object': 'attempt:' + attempt.id, tabIndex: -1 },
         h('div', { className: 'ks-heading' }, h('span', { className: 'ks-identity' }, attempt.id + (attempt.ordinal ? ' · ' + attempt.ordinal : '')), h(Status, { value: attempt.status, kind: 'attempt', t })),
         ['failed', 'interrupted'].includes(attempt.status) && h(Note, { tone: 'warning' },
           h('p', null, h('strong', null, t('attempt.failureReason')), ' · ', attemptFailureText(attempt, t)),
@@ -2758,9 +3266,8 @@ window.__ModuleLoader__.load({
           ['field.inputVersion', attempt.inputVersion], ['field.provider', attempt.provider], ['field.startedAt', attempt.startedAt && when(attempt.startedAt)], ['field.endedAt', attempt.endedAt && when(attempt.endedAt)], ['field.stopReason', stopReasonLabel(attempt.stopReason, t)]] }),
         ['unknown', 'cancelling'].includes(attempt.status) && h(Note, { tone: 'warning' }, t('ownershipHeld')),
         h('div', { className: 'ks-toolbar' },
-          activeAttempt(attempt) && h(Button, { disabled, danger: true,
-            onClick: () => { if (window.confirm(t('confirmStop'))) void run('cancel', { attemptId: attempt.id }); } }, t('stop')),
-          !terminal(attempt.status) && h(Button, { disabled, onClick: () => void run('reconcile', { attemptId: attempt.id }) }, t('reconcile'))),
+          activeAttempt(attempt) && h(ProjectedButton, { action: 'cancel', seed: { attemptId: attempt.id }, t }),
+          !terminal(attempt.status) && h(ProjectedButton, { action: 'reconcile', seed: { attemptId: attempt.id }, t })),
         h('details', null, h('summary', null, t('fullOutput')),
           h(Values, { t, pairs: [['field.baseline', attempt.baseline], ['field.summary', attempt.summary], ['field.output', attempt.output], ['field.diagnostic', attempt.diagnostic], ['field.outputMeta', attempt.outputMeta]] }),
           attempt.outputUri && h(ArtifactLink, { uri: attempt.outputUri }),
@@ -2768,66 +3275,54 @@ window.__ModuleLoader__.load({
         )
       )));
     }
-    function TaskCard({ req, task, open, run, disabled, nativeAvailable, sessionId, view, onNavigate, expanded, onDetails, detailId, buttonRef, t }) {
+    function TaskCard({ req, task, sessionId, view, onNavigate, expanded, onDetails, detailId, buttonRef, t }) {
       const attempts = arr(req.attempts).filter(attempt => attempt.taskId === task.id);
       const held = attempts.filter(activeAttempt);
-      const uncertain = held.find(attempt => ['unknown', 'cancelling'].includes(attempt.status));
       const latest = attempts.find(attempt => attempt.id === arr(task.attemptIds).at(-1)) || attempts.at(-1);
-      const reason = taskAttentionReason(req, task);
       const stage = arr(req.stages).find(item => item.id === task.stageId);
-      const stageReady = stage?.status === 'active' && !stage.needsReassessment && req.status === 'active';
-      const seed = { taskId: task.id };
-      let main;
-      if (uncertain) main = h(Button, { primary: true, small: true, disabled, onClick: () => void run('reconcile', { attemptId: uncertain.id }) }, t('reconcile'));
-      else if (held.length) main = h(Button, { primary: true, small: true, onClick: () => onDetails(task.id) }, t('viewExecution'));
-      else if (task.needsReassessment && task.status !== 'cancelled') main = h(ActionButton, { primary: true, action: 'acknowledge_task', seed, locked: ['taskId'], open, disabled, t });
-      else if (task.status === 'submitted') main = h(ActionButton, { primary: true, action: 'review_task', seed, locked: ['taskId'], open, disabled, t });
-      else if (task.status === 'accepted') main = h(Button, { small: true, onClick: () => onDetails(task.id) }, t('viewAcceptance'));
-      else if (task.status === 'planned') main = h(Button, { primary: true, small: true, disabled: disabled || !nativeAvailable || !stageReady,
-        onClick: () => void run('dispatch', seed) }, t('run'));
+      const main = h(Button, { primary: true, small: true, onClick: () => onDetails(task.id) }, t('readiness.openTask'));
       return h('article', { className: 'ks-task-card' + (view === 'list' ? ' ks-task-row' : ''), 'data-task-status': task.status, 'data-compact-summary': canCompactTaskSummary(req, task) ? 'true' : undefined },
         h('h3', null, h('button', { type: 'button', className: 'ks-card-title', 'aria-expanded': expanded, 'aria-controls': detailId, ref: buttonRef, onClick: () => onDetails(expanded ? null : task.id) }, task.title)),
         h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), latest && h(Status, { kind: 'attempt', value: latest.status, t })),
-        reason && h('div', { className: 'ks-task-notices' }, h(Note, { tone: 'warning' }, t(reason))),
+        h(ReadinessPanel, { target: { type: 'task', id: task.id }, t }),
         h('div', { className: 'ks-meta' }, h(StoryName, { req, storyId: task.storyId, t }), stage && h('span', null, displayStageTitle(req, stage, t)),
           h('span', null, task.assignee ? t(task.assignee === sessionId ? 'currentResponsible' : 'taskResponsible') : t('notAssigned'))),
         (task.summary || task.goal || task.outputs) && h('p', { className: 'ks-card-summary' }, text(task.summary || task.goal || task.outputs)),
-        !held.length && task.status === 'planned' && !task.needsReassessment && !stageReady && h('div', { className: 'ks-stage-guidance' },
-          h('p', { className: 'ks-help' }, stage ? t('taskStageGuidance', { stage: displayStageTitle(req, stage, t), status: t('stageStatus.' + stage.status) }) : t('reason.stage')),
-          stage && h('Button', { small: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStage'))),
+        stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', stage.storyId || '', { type: 'stage', id: stage.id }) }, t('viewStage')),
         h('div', { className: 'ks-toolbar ks-task-main-actions' }, main,
-          held.length > 0 && h(Button, { small: true, danger: true, disabled, onClick: () => { if (window.confirm(t('confirmStop'))) void run('cancel', { attemptId: held[0].id }); } }, t('stop')),
+          held.length > 0 && h(ProjectedButton, { action: 'cancel', seed: { attemptId: held[0].id }, small: true, t }),
           h(Button, { small: true, onClick: () => onDetails(expanded ? null : task.id), 'aria-expanded': expanded, 'aria-controls': detailId }, t('details'))));
     }
-    function TaskDetails({ req, task, open, run, disabled, sessionId, onClose, onNavigate, t }) {
+    function TaskDetails({ req, task, open, disabled, sessionId, onClose, onNavigate, t }) {
       const held = arr(req.attempts).filter(attempt => attempt.taskId === task.id && activeAttempt(attempt));
-      const reason = taskAttentionReason(req, task);
       const stage = arr(req.stages).find(row => row.id === task.stageId);
       const hasResults = arr(req.artifacts).some(row => row.taskId === task.id);
       const seed = { taskId: task.id };
-      return h('article', { className: 'ks-task-detail' },
+      return h('article', { className: 'ks-task-detail', 'data-ks-object': 'task:' + task.id, tabIndex: -1 },
         h('div', { className: 'ks-heading' }, h('h2', null, task.title), h('div', { className: 'ks-toolbar' }, h(Status, { kind: 'task', value: task.status, t }), h(IconButton, { label: t('closeDetails'), onClick: onClose }, h(Glyph, { name: 'close' })))),
-        reason && h(Note, { tone: 'warning' }, t(reason)),
+        h(ReadinessPanel, { target: { type: 'task', id: task.id }, t }),
+        h('div', { className: 'ks-toolbar' }, ['dispatch', 'acknowledge_task', 'submit_task', 'review_task'].map(action => h(ProjectedButton, { key: action, action, seed: { taskId: task.id }, t }))),
         held.length > 0 && h('div', { className: 'ks-meta' }, h('strong', null, t('overview.heldExecution')), held.map(attempt => h(Status, { key: attempt.id, kind: 'attempt', value: attempt.status, t }))),
         task.summary && h('p', { className: 'ks-task-result' }, task.summary),
         h('div', { className: 'ks-toolbar', style: { marginBottom: 8 } },
-          !held.length && ['planned', 'submitted'].includes(task.status) && !task.needsReassessment && h(ActionButton, { action: 'submit_task', seed, locked: ['taskId'], open, disabled, t }),
           !held.length && task.status !== 'cancelled' && h(ActionButton, { action: 'update_task', seed: { ...task, taskId: task.id }, locked: ['taskId'], open, disabled, t }),
           !held.length && ['planned', 'submitted'].includes(task.status) && h(ActionButton, { action: 'cancel_task', seed, locked: ['taskId'], open, disabled, t })),
         h('div', { className: 'ks-block' }, h('h3', { className: 'ks-panel-head' }, t('taskBoundary')), h(Boundary, { entity: task, t }),
           h(Values, { t, pairs: [['field.inputs', task.inputs], ['field.outputs', task.outputs], ['field.assignee', t(task.assignee === sessionId && task.assignee ? 'currentResponsible' : task.assignee ? 'taskResponsible' : 'notAssigned')], ['field.readOnly', t(task.readOnly ? 'yes' : 'no')],
             ['field.dependencies', arr(task.dependencies).map(id => arr(req.tasks).find(other => other.id === id)?.title || id)]] })),
         (stage || hasResults) && h('div', { className: 'ks-toolbar', style: { margin: '6px 0' } },
-          stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', stage.storyId || '') }, t('viewStoryStages')),
+          stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', stage.storyId || '', { type: 'stage', id: stage.id }) }, t('viewStoryStages')),
           hasResults && h(Button, { small: true, ghost: true, onClick: () => onNavigate('evidence', task.storyId || '') }, t('viewTaskResults'))),
         task.review && h('section', { className: 'ks-review-facts' }, h('h3', null, t('viewAcceptance')), h(Status, { value: task.review.decision, t }),
           typeof task.review.summary === 'string' && h('p', { className: 'ks-report-summary' }, task.review.summary)),
-        h(Attempts, { req, task, run, disabled, t }),
+        h(Attempts, { req, task, t }),
         h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
           h(Values, { t, pairs: [['field.id', task.id], ['version', task.version], ['field.assignee', task.assignee], ['field.skills', task.skills]] }),
           task.review && h('pre', { className: 'ks-code' }, pretty(task.review))));
     }
-    function TasksView({ req, scope, open, run, disabled, nativeAvailable, view, onView, focus, onFocus, sessionId, onNavigate, t }) {
+    function TasksView({ req, scope, open, disabled, nativeAvailable, view, onView, focus, onFocus, sessionId, onNavigate, navigation, onSelection, onReadingIntent = () => {}, t }) {
+      const readiness = React.useContext(ReadinessContext);
+      const observedTask = React.useRef(null);
       const [query, setQuery] = React.useState('');
       const [selectedTaskId, setSelectedTaskId] = React.useState(null);
       const [includeEmpty, setIncludeEmpty] = React.useState(false);
@@ -2836,6 +3331,17 @@ window.__ModuleLoader__.load({
       const id = React.useId();
       const detailId = id + '-task-detail';
       React.useEffect(() => { setSelectedTaskId(null); }, [scope]);
+      React.useEffect(() => {
+        if (navigation?.location?.taskId) { setQuery(''); setSelectedTaskId(navigation.location.taskId); }
+      }, [navigation?.token, scope]);
+      React.useEffect(() => {
+        onSelection?.(selectedTaskId);
+        if (!selectedTaskId) { observedTask.current = null; return; }
+        const key = selectedTaskId + ':' + readiness?.state.identity;
+        if (readiness?.state.status === 'ready' && observedTask.current !== key) {
+          observedTask.current = key; void readiness.state.observe({ type: 'task', id: selectedTaskId });
+        }
+      }, [selectedTaskId, readiness?.state.identity, readiness?.state.status]);
       React.useEffect(() => { if (selectedTaskId) detailRef.current?.focus(); }, [selectedTaskId]);
       React.useEffect(() => {
         if (!selectedTaskId) return undefined;
@@ -2866,27 +3372,27 @@ window.__ModuleLoader__.load({
       const laneLayout = boardLanes(req, matched, focus, includeEmpty);
       const lanes = laneLayout.visible;
       const selectedTask = tasks.find(task => task.id === selectedTaskId);
-      const card = task => h(TaskCard, { key: task.id, req, task, open, run, disabled, nativeAvailable, sessionId, view, onNavigate,
-        expanded: selectedTaskId === task.id, detailId, onDetails: setSelectedTaskId,
+      const card = task => h(TaskCard, { key: task.id, req, task, sessionId, view, onNavigate,
+        expanded: selectedTaskId === task.id, detailId, onDetails: value => { onReadingIntent(); setSelectedTaskId(value); },
         buttonRef: node => { if (node) buttons.current.set(task.id, node); else buttons.current.delete(task.id); }, t });
-      const nextStage = nextStageInScope(req, scope);
+      const nextStage = arr(req.stages).find(stage => (scope === '*' || (stage.storyId || '') === scope) && ['pending', 'active', 'waiting_confirmation'].includes(stage.status));
       const cancelled = matched.filter(task => task.status === 'cancelled');
-      const close = () => { const previous = selectedTaskId; setSelectedTaskId(null); if (previous) buttons.current.get(previous)?.focus(); };
+      const close = () => { const previous = selectedTaskId; onReadingIntent(); setSelectedTaskId(null); if (previous) buttons.current.get(previous)?.focus(); };
       return h('section', { className: 'ks-panel ks-task-section', 'aria-label': t('tasks') },
         h('div', { className: 'ks-searchrow' },
-          h('input', { id: id + '-query', type: 'search', value: query, placeholder: t('searchTasks'), 'aria-label': t('searchTasks'), onChange: event => setQuery(event.target.value) }),
+          h('input', { id: id + '-query', type: 'search', value: query, placeholder: t('searchTasks'), 'aria-label': t('searchTasks'), onChange: event => { onReadingIntent(); setQuery(event.target.value); } }),
           h('select', { value: focus, 'aria-label': t('filterStatus'), onChange: event => onFocus(event.target.value) }, h('option', { value: '*' }, t('allTasks')), TASK_LANES.map(lane => h('option', { key: lane, value: lane }, t('lane.' + lane)))),
           h('div', { className: 'ks-viewtoggle', role: 'group', 'aria-label': t('settings.defaultView') }, ['board', 'list'].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': view === name, onClick: () => onView(name) }, t('view.' + name)))),
           h(ActionButton, { primary: true, action: 'add_task', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
         !nativeAvailable && h('p', { className: 'ks-help' }, t('executionUnavailable')),
         selectedTask && h('div', { className: 'ks-modal', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) close(); } },
           h('div', { id: detailId, className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': selectedTask.title, tabIndex: -1, ref: detailRef, onKeyDown: detailKeyDown },
-            h(TaskDetails, { req, task: selectedTask, open, run, disabled, sessionId, onClose: close, t }))),
+            h(TaskDetails, { req, task: selectedTask, open, disabled, sessionId, onClose: close, onNavigate, t }))),
         matched.some(task => task.status !== 'cancelled') && laneLayout.empty.length > 0 && focus === '*' && h('div', { className: 'ks-empty-lane-toggle' },
-          h(Button, { small: true, 'aria-pressed': includeEmpty, onClick: () => setIncludeEmpty(value => !value) }, t(includeEmpty ? 'hideEmptyLanes' : 'showEmptyLanes', { count: laneLayout.empty.length }))),
+          h(Button, { small: true, 'aria-pressed': includeEmpty, onClick: () => { onReadingIntent(); setIncludeEmpty(value => !value); } }, t(includeEmpty ? 'hideEmptyLanes' : 'showEmptyLanes', { count: laneLayout.empty.length }))),
         !tasks.length ? h(Empty, { t }, h('strong', null, t('tasksEmpty')), h('p', { className: 'ks-help' }, t('tasksEmptyHelp')),
-          nextStage && h(Button, { small: true, onClick: () => onNavigate('stages', nextStage.storyId || '') }, t('openNextStage', { stage: displayStageTitle(req, nextStage, t) })))
-          : !matched.length ? h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: () => setQuery('') }, t('clearFilters')))
+          nextStage && h(Button, { small: true, onClick: () => onNavigate('stages', nextStage.storyId || '', { type: 'stage', id: nextStage.id }) }, t('viewStage')))
+          : !matched.length ? h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: () => { onReadingIntent(); setQuery(''); } }, t('clearFilters')))
             : h('div', { className: view === 'list' ? 'ks-list-view' : 'ks-lanes ks-board', style: { '--ks-lane-count': Math.min(3, Math.max(1, lanes.length)) } }, lanes.map(lane => {
               const rows = matched.filter(task => taskLane(req, task) === lane);
               return h('section', { className: 'ks-lane', key: lane, 'data-lane': lane, 'aria-label': t('lane.' + lane) },
@@ -3017,12 +3523,12 @@ window.__ModuleLoader__.load({
       if (key) return t(key);
       return message || t('errorBusiness');
     }
-    function internalActionLabel(action, t) {
+    function internalActionLabel(action, t, fallback) {
       const known = { _bind_workspace: 'actionLabel.bindWorkspace', _reserve_attempt: 'actionLabel.reserveAttempt',
         _attempt_status: 'actionLabel.attemptStatus', _settle_attempt: 'actionLabel.settleAttempt',
         _queue_integration: 'actionLabel.queueIntegration', _record_integration: 'actionLabel.recordIntegration',
         _stale_integration: 'actionLabel.staleIntegration', _purge_archive: 'actionLabel.purgeArchive' };
-      return known[action] ? t(known[action]) : action.replace(/^_/, '').replace(/_/g, ' ');
+      return known[action] ? t(known[action]) : fallback ?? action.replace(/^_/, '').replace(/_/g, ' ');
     }
     function historyActionLabel(action, t) {
       return own(MESSAGES, 'action.' + action) ? t('action.' + action) : internalActionLabel(action, t);
@@ -3049,16 +3555,16 @@ window.__ModuleLoader__.load({
         const body = inlineArtifactText(artifact);
         const title = artifact.kind === 'execution_result' && context.task && artifact.title === context.task.title + ': execution result'
           ? context.task.title + ' · ' + t('result.execution') : artifact.title;
-        return h('article', { className: 'ks-artifact-card' + (context.history ? ' ks-artifact-history' : ''), key: artifact.id },
+        return h('article', { className: 'ks-artifact-card' + (context.history ? ' ks-artifact-history' : ''), key: artifact.id, 'data-ks-object': 'artifact:' + artifact.id, tabIndex: -1 },
           h('div', { className: 'ks-artifact-head' },
             h('div', null,
               h('h3', null, title),
               h('div', { className: 'ks-meta' },
                 h('span', { className: 'ks-badge ' + (context.history ? 'warning' : 'success') }, h('span', { className: 'ks-dot' }), t(context.history || 'result.registered')),
-                context.task && h(Button, { small: true, ghost: true, onClick: () => onNavigate('tasks', context.task.storyId || '') }, t('result.relatedWork', { title: context.task.title })),
+                context.task && h(Button, { small: true, ghost: true, onClick: () => onNavigate('tasks', context.task.storyId || '', { type: 'task', id: context.task.id }) }, t('result.relatedWork', { title: context.task.title })),
                 context.task && h(Status, { kind: 'task', value: context.task.status, t }),
                 context.attempt && h(Status, { kind: 'attempt', value: context.attempt.status, t }))),
-            context.stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', context.stage.storyId || '') }, displayStageTitle(req, context.stage, t))),
+            context.stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', context.stage.storyId || '', { type: 'stage', id: context.stage.id }) }, displayStageTitle(req, context.stage, t))),
           body ? h('div', { className: 'ks-artifact-body' }, h('h4', null, t('result.recordedContent')), h('pre', { className: 'ks-file-text' }, body))
             : h('p', { className: 'ks-help' }, t('result.noDescription')),
           artifact.outputMeta?.truncated && h('p', { className: 'ks-help' }, t('result.inlineTruncated')),
@@ -3084,7 +3590,7 @@ window.__ModuleLoader__.load({
             const target = entityReference(req, verification.targetType, verification.targetId);
             const entity = versionsFor(req, verification.targetType).find(row => row.id === verification.targetId);
             const targetVersion = contentVersion(entity, verification.targetType);
-            return h('article', { className: 'ks-verification-card', key: verification.id },
+            return h('article', { className: 'ks-verification-card', key: verification.id, 'data-ks-object': 'verification:' + verification.id, tabIndex: -1 },
               h('div', { className: 'ks-artifact-head' },
                 h('div', null, h('h3', null, verification.check), target && h('p', { className: 'ks-help' }, referenceLabel(target, req, t))),
                 h(Status, { value: verification.result, t })),
@@ -3110,11 +3616,12 @@ window.__ModuleLoader__.load({
       const checkpointCard = checkpoint => {
         const report = arr(req.reports).find(item => item.id === checkpoint.reportId);
         const stage = arr(req.stages).find(item => item.id === checkpoint.stageId);
-        return h('article', { className: 'ks-story-card', key: checkpoint.id },
+        return h('article', { className: 'ks-story-card', key: checkpoint.id, 'data-ks-object': 'checkpoint:' + checkpoint.id, tabIndex: -1 },
           h('div', { className: 'ks-story-head' },
             h('div', null, h('h3', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, storyLabelOf(req, checkpoint.stageId, t))),
             checkpoint.decision && checkpoint.decision !== 'pending' ? h(Status, { value: checkpoint.decision, t }) : h('span', { className: 'ks-badge warning' }, h('span', { className: 'ks-dot' }), t('stepStatus.waiting_confirmation'))),
           report?.summary && h('p', { className: 'ks-report-summary' }, report.summary),
+          stage && h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, t }),
           isPending(checkpoint) && h('p', { className: 'ks-help' },
             t('checkpointBindingLine', { report: checkpoint.reportVersion, content: checkpoint.contentVersion, evidence: checkpoint.evidenceVersion }), ' · ', t('checkpointEffect')),
           isPending(checkpoint) && h('div', { className: 'ks-toolbar' },
@@ -3122,20 +3629,20 @@ window.__ModuleLoader__.load({
           h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.checkpointId', checkpoint.id], ['field.reportId', checkpoint.reportId], ['field.reportVersion', checkpoint.reportVersion],
             ['contentVersion', checkpoint.contentVersion], ['evidenceVersion', checkpoint.evidenceVersion], ['field.reason', checkpoint.reason], ['field.source', checkpoint.source]] })));
       };
-      const reportCard = report => h('article', { className: 'ks-report-card', key: report.id },
+      const reportCard = report => h('article', { className: 'ks-report-card', key: report.id, 'data-ks-object': 'report:' + report.id, tabIndex: -1 },
         h('div', { className: 'ks-artifact-head' },
           h('div', null, h('h3', null, displayStageTitle(req, arr(req.stages).find(stage => stage.id === report.stageId), t)), h('p', { className: 'ks-help' }, storyLabelOf(req, report.stageId, t))),
           h('span', { className: 'ks-meta' }, when(report.createdAt))),
         report.summary && h('p', { className: 'ks-report-summary' }, report.summary),
         report.results && h('p', { className: 'ks-verification-evidence' }, report.results),
         report.nextSteps && h('p', { className: 'ks-help' }, h('strong', null, t('field.nextSteps') + ': '), report.nextSteps),
-        arr(report.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + ':'), arr(report.artifactIds).map(id => h('button', { key: id, type: 'button', className: 'ks-linkbtn', onClick: () => onNavigate('evidence', storyScopeOfReport(req, report, id)) }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))),
+        arr(report.artifactIds).length > 0 && h('div', { className: 'ks-meta' }, h('span', null, t('result.heading') + ':'), arr(report.artifactIds).map(id => h('button', { key: id, type: 'button', className: 'ks-linkbtn', onClick: () => onNavigate('evidence', storyScopeOfReport(req, report, id), { type: 'artifact', id }) }, arr(req.artifacts).find(item => item.id === id)?.title || t('result.referenceUnavailable')))),
         arr(report.risks).length > 0 && h('details', { className: 'ks-tech' }, h('summary', null, t('field.risks')),
           h('ul', { className: 'ks-list' }, report.risks.map((risk, index) => h('li', { key: index }, risk)))),
         h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
           h(Values, { t, pairs: [['field.reportId', report.id], ['field.reportVersion', report.version], ['contentVersion', report.contentVersion], ['evidenceVersion', report.evidenceVersion],
             ['field.artifactIds', report.artifactIds], ['field.verificationIds', report.verificationIds], ['field.createdAt', report.createdAt]] })));
-      const issueCard = issue => h('article', { className: 'ks-report-card', key: issue.id },
+      const issueCard = issue => h('article', { className: 'ks-report-card', key: issue.id, 'data-ks-object': 'issue:' + issue.id, tabIndex: -1 },
         h('div', { className: 'ks-artifact-head' },
           h('div', null, h('h3', null, issue.title), h('p', { className: 'ks-help' }, storyLabelOf(req, issue.stageId || arr(req.tasks).find(task => task.id === issue.taskId)?.stageId, t))),
           h('span', { className: 'ks-badge ' + (issue.severity === 'blocking' ? 'warning' : '') }, issue.severity === 'blocking' ? t('enum.blocking') : enumLabel(issue.severity, t))),
@@ -3161,7 +3668,7 @@ window.__ModuleLoader__.load({
         h('details', { className: 'ks-block' },
           h('summary', null, t('decisions') + ' · ' + arr(req.decisions).filter(decision => decisionInScope(decision, scope)).length),
           h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'record_decision', seed: scope && scope !== '*' ? { storyIds: [scope] } : {}, open, disabled: writeDisabled, t })),
-          arr(req.decisions).filter(decision => decisionInScope(decision, scope)).map(decision => h('article', { className: 'ks-report-card', key: decision.id },
+          arr(req.decisions).filter(decision => decisionInScope(decision, scope)).map(decision => h('article', { className: 'ks-report-card', key: decision.id, 'data-ks-object': 'decision:' + decision.id, tabIndex: -1 },
             h('h3', null, decision.title),
             h(Values, { t, pairs: [['field.reason', decision.reason], ['field.decision', decision.decision], ['field.storyIds', decision.storyIds], ['field.taskIds', decision.taskIds], ['field.createdAt', when(decision.createdAt)]] })))),
         h('div'));
@@ -3183,7 +3690,7 @@ window.__ModuleLoader__.load({
         h('details', { className: 'ks-block', open: true },
           h('summary', null, t('workspaces') + ' · ' + workspaces.length),
           h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'bind_workspace', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
-          workspaces.length ? workspaces.map(workspace => h('article', { className: 'ks-report-card', key: workspace.id },
+          workspaces.length ? workspaces.map(workspace => h('article', { className: 'ks-report-card', key: workspace.id, 'data-ks-object': 'workspace:' + workspace.id, tabIndex: -1 },
             h('h3', null, workspace.path),
             h('div', { className: 'ks-meta' }, workspace.branch && h('span', null, workspace.branch), workspace.head && h('span', null, workspace.head.slice(0, 12))),
             h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', workspace.id], ['field.storyId', workspace.storyId], ['field.repository', workspace.repository], ['field.branch', workspace.branch], ['field.head', workspace.head], ['field.verifiedAt', workspace.verifiedAt]] }))))
@@ -3192,7 +3699,7 @@ window.__ModuleLoader__.load({
         h('details', { className: 'ks-block', open: integrations.length > 0 },
           h('summary', null, t('integration') + ' · ' + integrations.length),
           h('div', { className: 'ks-toolbar', style: { margin: '6px 0 8px' } }, h(ActionButton, { action: 'queue_integration', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
-          integrations.length ? integrations.map(integration => h('article', { className: 'ks-report-card', key: integration.id },
+          integrations.length ? integrations.map(integration => h('article', { className: 'ks-report-card', key: integration.id, 'data-ks-object': 'integration:' + integration.id, tabIndex: -1 },
             h('div', { className: 'ks-artifact-head' }, h('h3', null, integration.targetBranch || integration.id), h(Status, { value: integration.status, t })),
             h(Values, { t, pairs: [['field.id', integration.id], ['field.storyId', integration.storyId], ['version', integration.version], ['field.sourceCommit', integration.sourceCommit], ['field.targetBranch', integration.targetBranch],
               ['field.targetCommit', integration.targetCommit], ['field.targetTree', integration.targetTree], ['field.verificationIds', integration.verificationIds], ['field.verifiedAt', integration.verifiedAt], ['field.reason', integration.reason]] }),
@@ -3271,10 +3778,10 @@ window.__ModuleLoader__.load({
           h(ErrorBox, { error, t }),
           picker));
     }
-    function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t }) {
+    function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t, readiness = null, acceptedCounts = null,
+      expandedStories = [], storyReads = {}, onToggleStory = null, reloadStory = null }) {
       const facts = overviewFacts(req, scope);
       const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;
-      const accepted = facts.tasks.filter(task => task.status === 'accepted').length;
       const running = facts.tasks.filter(task => ['running', 'dispatching', 'cancelling'].includes(task.status)).length;
       const submitted = facts.submittedTasks.length;
       const storyTitle = id => (arr(req.stories).find(story => story.id === id) || {}).title || t('sharedStages');
@@ -3296,7 +3803,9 @@ window.__ModuleLoader__.load({
         { key: 'attention', label: t('overview.needsAction'), value: attention, focus: 'attention', tone: attention > 0 ? 'attention' : '' },
         { key: 'running', label: t('lane.running'), value: running, focus: 'running', tone: '' },
         { key: 'submitted', label: t('lane.submitted'), value: submitted, focus: 'submitted', tone: '' },
-        { key: 'accepted', label: t('lane.accepted'), value: accepted, focus: 'accepted', tone: '' },
+        { key: 'accepted', label: t('lane.accepted'), value: acceptedCounts && acceptedCounts.total > 0 ? acceptedCounts.accepted + ' / ' + acceptedCounts.total : '—',
+          title: acceptedCounts && acceptedCounts.total > 0 ? t('readiness.acceptedCount', acceptedCounts)
+            : acceptedCounts ? t('overview.storyNoTasks') : t('readiness.countsUnavailable'), focus: 'accepted', tone: '' },
       ];
       const focus = h('section', { className: 'ks-focus' + (attention === 0 ? ' ks-focus-empty' : ''), 'aria-label': t('overview.needsAction') },
         h('div', { className: 'ks-focus-head' }, h('h2', null, t('overview.needsAction')), attention > 0 && h('span', { className: 'ks-pill warn' }, attention)),
@@ -3324,12 +3833,109 @@ window.__ModuleLoader__.load({
           action: t('overview.viewIssue'), onClick: () => onNavigate('reports', scope) })),
         attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));
       const factsBand = h('section', { className: 'ks-facts', 'aria-label': t('overview.facts') }, metrics.map(metric => h('button', {
-        key: metric.key, type: 'button', className: 'ks-fact', 'data-tone': metric.tone, onClick: () => onTasks(metric.focus) },
+        key: metric.key, type: 'button', className: 'ks-fact', 'data-tone': metric.tone, title: metric.title, onClick: () => onTasks(metric.focus) },
         h('span', { className: 'ks-fact-value' }, metric.value), h('span', { className: 'ks-fact-label' }, metric.label))));
       const results = facts.recentArtifacts;
+      const readingStories = scope === '' ? [] : arr(req?.stories).filter(story => scope === '*' || story.id === scope);
+      const sharedStages = facts.stages.filter(stage => stage.storyId == null);
+      const pendingLabels = row => {
+        const parts = [];
+        if (row.open.length) parts.push(t('overview.storyPendingConfirm', { count: row.open.length }));
+        if (row.submitted.length) parts.push(t('overview.storyPendingReview', { count: row.submitted.length }));
+        if (row.attention.length) parts.push(t('overview.storyPendingAttention', { count: row.attention.length }));
+        if (row.unknown.length) parts.push(t('overview.storyPendingUnknown', { count: row.unknown.length }));
+        if (row.reassessment.length) parts.push(t('overview.storyPendingReassessment', { count: row.reassessment.length }));
+        if (row.staleReports.length) parts.push(t('overview.storyPendingStaleReport', { count: row.staleReports.length }));
+        if (row.issues.length) parts.push(t('overview.storyPendingIssues', { count: row.issues.length }));
+        return parts.length ? parts.join(' · ') : t('overview.storyNoPending');
+      };
+      const reasonLabel = reason => !reason ? '' : t(own(MESSAGES, reason.reasonKey) ? reason.reasonKey : 'readiness.reasonUnknown');
+      const readingLine = (key, value, muted) => h('p', { className: 'ks-story-line' },
+        h('span', { className: 'ks-story-line-label' }, t(key)), h('span', { className: 'ks-story-line-value' + (muted ? ' ks-help' : '') }, value));
+      const storyRow = story => {
+        const row = storyReadingFacts(req, story, readiness);
+        const read = storyReads[story.id] || null;
+        const expanded = Array.isArray(expandedStories) && expandedStories.includes(story.id);
+        const toggleId = 'ks-story-toggle-' + story.id, panelId = 'ks-story-panel-' + story.id;
+        const countsText = row.counts ? (row.counts.total > 0 ? t('overview.storyAcceptedCount', row.counts) : t('overview.storyNoTasks'))
+          : t('overview.storyCountsUnavailable');
+        const pending = pendingLabels(row);
+        const latest = row.artifacts[0] || null;
+        const latestContext = latest ? artifactRecordContext(req, latest).history : null;
+        const factFor = (type, id) => arr(read?.facts).find(item => item.targetType === type && item.targetId === id);
+        return h('article', { className: 'ks-story-reader-row' + (expanded ? ' ks-expanded' : ''), key: story.id,
+          id: 'ks-story-reader-' + story.id, 'data-ks-object': 'story:' + story.id, 'data-ks-story-reader': story.id, tabIndex: -1 },
+          h('div', { className: 'ks-story-reader-head' },
+            h('button', { type: 'button', className: 'ks-card-title ks-story-toggle', id: toggleId, 'aria-expanded': expanded, 'aria-controls': panelId,
+              onClick: () => onToggleStory?.(story.id) }, story.title),
+            h('span', { className: 'ks-badge' }, t(story.required ? 'required' : 'optional')),
+            h(Status, { kind: 'story', value: story.status, t }),
+            h('span', { className: 'ks-story-count', title: countsText }, countsText)),
+          readingLine('overview.storyStageLabel', row.current.length
+            ? row.current.slice(0, 2).map(stage => displayStageTitle(req, stage, t)).join(' · ') + (row.current.length > 2 ? ' …' : '')
+            : t('overview.storyNoActiveStage'), !row.current.length),
+          readingLine('overview.storyResultLabel', latest
+            ? h(React.Fragment, null, latest.title, ' · ', t(latestContext || 'result.registered'))
+            : t('overview.storyNoResults'), !latest),
+          readingLine('overview.storyPendingLabel', pending, pending === t('overview.storyNoPending')),
+          h('div', { className: 'ks-toolbar ks-story-actions' },
+            h(Button, { small: true, id: 'ks-story-stages-' + story.id, onClick: () => onNavigate('stages', story.id) }, t('overview.storyStages')),
+            h(Button, { small: true, id: 'ks-story-tasks-' + story.id, onClick: () => onNavigate('tasks', story.id) }, t('overview.storyTasks')),
+            h(Button, { small: true, id: 'ks-story-results-' + story.id, onClick: () => onNavigate('evidence', story.id) }, t('overview.storyAllResults')),
+            latest && h(Button, { small: true, ghost: true, id: 'ks-story-latest-' + story.id, 'data-ks-story-result': latest.id,
+              onClick: () => onNavigate('evidence', story.id, { type: 'artifact', id: latest.id }) }, t('overview.storyResultEntry'))),
+          expanded && h('div', { className: 'ks-story-reader-panel', id: panelId, role: 'group', 'aria-labelledby': toggleId },
+            !read || read.status === 'loading' ? h('p', { className: 'ks-help' }, t('overview.storyReadingLoading'))
+              : read.status === 'ready' ? h(React.Fragment, null,
+                h('div', { className: 'ks-story-panel-group' },
+                  h('h4', null, t('overview.storyStages')),
+                  row.stages.length ? row.stages.map(stage => {
+                    const fact = factFor('stage', stage.id);
+                    return h('div', { className: 'ks-story-panel-row', key: stage.id, 'data-ks-story-stage': stage.id },
+                      h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)),
+                        h('p', { className: 'ks-help' }, t('stageStatus.' + stage.status),
+                          fact?.facts?.requiresUserConfirmation ? ' · ' + t('overview.storyNeedsConfirm') : '',
+                          stage.status !== 'pending' && fact?.facts?.reportCurrent === false ? ' · ' + t('overview.stageReportStale') : '')),
+                      h(Button, { small: true, id: 'ks-story-stage-' + stage.id, onClick: () => onNavigate('stages', story.id, { type: 'stage', id: stage.id }) }, t('overview.storyOpenStage')));
+                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoStages'))),
+                h('div', { className: 'ks-story-panel-group' },
+                  h('h4', null, t('overview.storyTasks')),
+                  row.tasks.length ? row.tasks.map(task => {
+                    const fact = factFor('task', task.id);
+                    const reason = taskAttentionReason(req, task);
+                    return h('div', { className: 'ks-story-panel-row', key: task.id, 'data-ks-story-task': task.id },
+                      h('span', { className: 'ks-grow' }, h('strong', null, task.title),
+                        h('p', { className: 'ks-help' }, fact ? t(fact.facts.acceptedCurrent ? 'readiness.acceptedCurrent' : 'readiness.acceptanceNotCurrent') : t('readiness.countsUnavailable'),
+                          reason ? ' · ' + t(reason) : '', fact?.facts?.acceptanceReason ? ' · ' + reasonLabel(fact.facts.acceptanceReason) : '')),
+                      h('span', { className: 'ks-meta' }, h(Status, { kind: 'task', value: task.status, t })),
+                      h(Button, { small: true, id: 'ks-story-task-' + task.id, onClick: () => onNavigate('tasks', story.id, { type: 'task', id: task.id }) }, t('overview.storyOpenTask')));
+                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoTaskRows'))),
+                h('div', { className: 'ks-story-panel-group' },
+                  h('h4', null, t('overview.storyResults')),
+                  row.artifacts.length ? row.artifacts.slice(0, 3).map(artifact => {
+                    const context = artifactRecordContext(req, artifact).history;
+                    return h('div', { className: 'ks-story-panel-row', key: artifact.id, 'data-ks-story-result': artifact.id },
+                      h('span', { className: 'ks-grow' }, h('strong', null, artifact.title), h('p', { className: 'ks-help' }, t(context || 'result.registered'))),
+                      h(Button, { small: true, id: 'ks-story-artifact-' + artifact.id, onClick: () => onNavigate('evidence', story.id, { type: 'artifact', id: artifact.id }) }, t('viewTarget')));
+                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoResults'))))
+              : h('div', null,
+                h('p', { className: 'ks-warnline' }, t(read.status === 'unavailable' ? 'overview.storyReadingUnavailable'
+                  : read.status === 'stale' ? 'overview.storyReadingStale' : 'overview.storyReadingFailed')),
+                reloadStory && h(Button, { small: true, onClick: () => reloadStory(story.id) }, t('overview.storyReadingRetry')))));
+      };
+      const storyReader = h('section', { className: 'ks-block ks-story-reader', 'aria-label': t('overview.storyReading') },
+        h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.storyReading')), h('span', { className: 'ks-meta' }, t('overview.storyReadingHelp'))),
+        sharedStages.length > 0 && h('div', { className: 'ks-story-shared' },
+          h('p', { className: 'ks-help' }, t('overview.sharedStagesOnce')),
+          h('div', { className: 'ks-toolbar' }, sharedStages.map(stage => h(Button, { key: stage.id, small: true, id: 'ks-story-shared-' + stage.id, 'data-ks-story-shared-stage': stage.id,
+            onClick: () => onNavigate('stages', '', { type: 'stage', id: stage.id }) },
+            displayStageTitle(req, stage, t) + ' · ' + t('stageStatus.' + stage.status))))),
+        readingStories.length ? h('div', { className: 'ks-story-reader-list' }, readingStories.map(storyRow))
+          : h('p', { className: 'ks-empty-line' }, t('overview.noStories')));
       return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },
         focus,
         factsBand,
+        storyReader,
         h('section', { className: 'ks-block' },
           h('div', { className: 'ks-block-head' }, h('h2', null, t('stages')), h(Button, { small: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),
           h('p', { className: 'ks-help', style: { margin: '-2px 0 6px' } }, t('pipelineHelp')),
@@ -3349,10 +3955,13 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h(Button, { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),
           active.length ? h('div', null, active.map(stage => {
             const rows = facts.tasks.filter(task => task.stageId === stage.id);
-            const done = rows.filter(task => task.status === 'accepted').length;
+            const known = rows.map(task => arr(readiness?.facts).find(item => item.targetType === 'task' && item.targetId === task.id))
+              .filter(item => typeof item?.facts?.acceptedCurrent === 'boolean');
             return h('div', { className: 'ks-work-row', key: stage.id },
               h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, stage.storyId ? h(StoryName, { req, storyId: stage.storyId, t }) : t('sharedStages'))),
-              rows.length > 0 && h('span', { className: 'ks-help' }, done + ' / ' + rows.length),
+              rows.length > 0 && h('span', { className: 'ks-help' }, known.length === rows.length
+                ? t('overview.stageAcceptedCount', { accepted: known.filter(item => item.facts.acceptedCurrent).length, total: rows.length })
+                : t('readiness.countsUnavailable')),
               h(Status, { kind: 'stage', value: stage.status, t }));
           })) : h('p', { className: 'ks-empty-line' }, t('overview.noActiveStage')),
           facts.heldTasks.length > 0 && h('p', { className: 'ks-help' }, t('overview.heldCount', { count: facts.heldTasks.length }))),
@@ -3486,9 +4095,32 @@ window.__ModuleLoader__.load({
       }));
     }
     function eventFamily(event) {
-      const family = String(event?.type ?? '').split('.')[0];
+      const family = typeof event?.type === 'string' ? event.type.split('.')[0] : '';
       return family || 'other';
     }
+    function eventValue(value, t) {
+      if (value === null || value === undefined || value === '') return t('notRecorded');
+      if (typeof value === 'string') {
+        const key = ['event.state.', 'taskStatus.', 'stepStatus.', 'requirementStatus.', 'storyStatus.', 'attemptStatus.', 'status.', 'enum.', 'insight.result.', 'result.'].map(prefix => prefix + value).find(key => own(MESSAGES, key));
+        if (key) return t(key);
+      }
+      return text(value);
+    }
+    function eventPresentation(event, t) {
+      // Host owns historical extraction. Never consult current refs or parse a payload here.
+      const description = event.description, params = description?.params || {};
+      const type = typeof event.entityType === 'string' && own(MESSAGES, 'history.type.' + event.entityType) ? t('history.type.' + event.entityType) : t('event.objectUnknown');
+      const object = typeof description?.titleAtEvent === 'string' && description.titleAtEvent || type;
+      const action = typeof event.action !== 'string' ? t('event.actionUnknown') : own(MESSAGES, 'action.' + event.action) ? t('action.' + event.action) : internalActionLabel(event.action, t, t('event.actionUnknown'));
+      const reasonKey = ['event.recorded', 'event.legacy', 'event.unknown'].includes(description?.reasonKey) ? description.reasonKey : 'event.legacy';
+      const facts = [];
+      if (params.statusBefore != null || params.statusAtEvent != null) facts.push(t('event.statusChange', { before: eventValue(params.statusBefore, t), after: eventValue(params.statusAtEvent, t) }));
+      if (params.versionBefore != null || params.versionAtEvent != null) facts.push(t('event.versionChange', { before: eventValue(params.versionBefore, t), after: eventValue(params.versionAtEvent, t) }));
+      for (const key of ['decision', 'result', 'basis']) if (params[key] != null) facts.push(t('event.' + key, { value: eventValue(params[key], t) }));
+      return { heading: t('event.heading', { object, action }), kind: t(reasonKey), facts,
+        summary: typeof description?.summaryAtEvent === 'string' ? description.summaryAtEvent : null };
+    }
+    function eventFocusId(event, suffix = 'summary') { return 'ks-event-' + encodeURIComponent(text(event.eventId) || text(event.seq)) + '-' + suffix; }
     /* KEYSTONE_INSIGHT_HELPERS_END */
 
     function InsightLoading({ state, t }) {
@@ -3498,7 +4130,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    function InsightDependencies({ state, req, onNavigate, t }) {
+    function InsightDependencies({ state, req, onNavigate, navigation, t }) {
       const box = React.useRef(null);
       const graphRef = React.useRef(null);
       const [graphError, setGraphError] = React.useState(false);
@@ -3717,7 +4349,12 @@ window.__ModuleLoader__.load({
           onNavigate('tasks', stage?.parentId && stage.parentId !== model.requirementId ? stage.parentId : '');
         }
       };
+      const relation = navigation?.ref.type === 'relation' && !navigation.location.missing ? navigation.location.row : null;
       return h('div', null,
+        relation && h('article', { className: 'ks-report-card', 'data-ks-object': 'relation:' + relation.id, tabIndex: -1 },
+          h('h3', null, t('event.relationRecord')), h('p', { className: 'ks-help' }, t('event.relationHint')),
+          h(Values, { t, pairs: [['field.id', relation.id], ['field.kind', relation.kind], ['status', relation.status], ['revision', relation.revision],
+            ['event.relationFrom', [text(relation.fromType), text(relation.fromId)].join(' · ')], ['event.relationTo', [text(relation.toType), text(relation.toId)].join(' · ')], ['field.reason', relation.reason], ['event.relationCondition', relation.condition]] })),
         h('div', { className: 'ks-insight-tools' },
           h('input', { type: 'search', placeholder: t('insight.search'), 'aria-label': t('insight.search'), value: query, onChange: event => setQuery(event.target.value) }),
           h(Button, { small: true, onClick: expandAll }, t('insight.expandAll')),
@@ -3762,18 +4399,22 @@ window.__ModuleLoader__.load({
             h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
     }
 
-    function InsightTraceability({ state, t }) {
+    function InsightTraceability({ state, req, navigation, t }) {
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       const rows = state.data?.coverage ?? [];
-      if (!rows.length) return h(Empty, { t }, h('p', null, t('insight.noCoverage')));
+      const selected = navigation?.ref.type === 'criterion' ? arr(req?.criteria).find(row => row.id === navigation.ref.id) : null;
+      if (!rows.length && !selected) return h(Empty, { t }, h('p', null, t('insight.noCoverage')));
       return h('div', null,
+        selected && !rows.some(row => row.criterionId === selected.id) && h('article', { className: 'ks-report-card', 'data-ks-object': 'criterion:' + selected.id, tabIndex: -1 },
+          h('h3', null, selected.text), h('p', { className: 'ks-help' }, t('readiness.criterionNoCoverage')),
+          h(Values, { t, pairs: [['field.id', selected.id], ['revision', selected.revision], ['field.targetType', selected.ownerType], ['field.targetId', selected.ownerId], ['status', selected.status]] })),
         h('p', { className: 'ks-help' }, t('insight.traceabilityHelp')),
         h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
           h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
           rows.map((row, index) => {
             const state = row.current ? 'covered' : row.result === 'passed' ? 'stale' : row.result === 'missing' ? 'missing' : 'unknown';
-            return h('div', { className: 'ks-insight-row', key: row.criterionId || index },
+            return h('div', { className: 'ks-insight-row', key: row.criterionId || index, 'data-ks-object': 'criterion:' + row.criterionId, tabIndex: -1 },
               h('span', { title: row.check }, row.check),
               h('span', null, row.scope || '—'),
               h('span', null, [row.targetId ? shortId(row.targetId) : '', row.verifiedVersion != null ? 'v' + row.verifiedVersion : '', (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')].filter(Boolean).join(' · ')),
@@ -3781,46 +4422,70 @@ window.__ModuleLoader__.load({
           })));
     }
 
-    function InsightTimeline({ state, t, onPage }) {
+    function EventOriginalRecord({ ctx, sessionId, requirementId, event, offset, t }) {
+      const [record, setRecord] = React.useState(null), [failure, setFailure] = React.useState(null), [busy, setBusy] = React.useState(false);
+      const controller = React.useRef(null);
+      React.useEffect(() => () => controller.current?.abort(), [ctx, sessionId, requirementId, event.eventId, event.seq, offset]);
+      const read = async () => {
+        controller.current?.abort(); const ac = new AbortController(); controller.current = ac;
+        setBusy(true); setFailure(null); setRecord(null);
+        try {
+          const query = event.refs?.detailQuery;
+          if (query && (query.view !== 'events' || query.requirementId !== requirementId || query.offset !== offset || query.limit !== 1)) throw uiError('protocol', 'INVALID_EVENT_QUERY', 'event.originalUnavailable');
+          const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'events', requirementId, offset, limit: 1 }, ac.signal);
+          if (ac.signal.aborted) return;
+          const page = assertOK(envelope), row = page.events?.[0];
+          if (envelope.requirementId !== requirementId || page.offset !== offset || page.limit !== 1 || row?.requirementId !== requirementId
+            || row.seq !== event.seq || row.eventId !== event.eventId || row.type !== event.type || row.revision !== event.revision) throw uiError('protocol', 'EVENT_IDENTITY_CHANGED', 'event.originalUnavailable');
+          setRecord(row);
+        } catch (error) { if (!ac.signal.aborted) setFailure(error); }
+        finally { if (controller.current === ac && !ac.signal.aborted) { controller.current = null; setBusy(false); } }
+      };
+      return h('div', null,
+        h(Button, { small: true, id: eventFocusId(event, 'original'), disabled: busy, onClick: read }, t(busy ? 'loading' : 'event.openOriginal')),
+        failure && h('p', { role: 'alert', className: 'ks-help' }, t('event.originalUnavailable'), ' · ', text(failure.code)),
+        record && h('pre', { className: 'ks-code' }, pretty(record)));
+    }
+    function InsightTimeline({ state, t, onPage, onNavigate, ctx, sessionId, requirementId }) {
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       const events = state.data?.timeline ?? [];
       if (!events.length) return h(Empty, { t }, h('p', null, t('insight.emptyTimeline')));
       const page = state.data.summary.events;
-      const start = page.offset + 1;
-      const end = page.offset + events.length;
       const groups = timelineGroups(events);
       return h('div', null,
-        h('p', { className: 'ks-help' }, t('insight.timelineHelp')),
+        h('p', { className: 'ks-help' }, t('event.historyHint')),
         h('div', { className: 'ks-toolbar ks-insight-pager' },
-          h('span', { className: 'ks-help' }, t('insight.range', { start, end, total: page.total })),
+          h('span', { className: 'ks-help' }, t('insight.range', { start: page.offset + 1, end: page.offset + events.length, total: page.total })),
           h(Button, { small: true, disabled: page.offset <= 0, onClick: () => onPage(Math.max(0, page.offset - page.limit)) }, t('insight.older')),
-          h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.offset + page.limit) }, t('insight.newer')),
+          h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.nextOffset ?? page.offset + page.limit) }, t('insight.newer')),
           h(Button, { small: true, disabled: page.offset + page.limit >= page.total, onClick: () => onPage(Math.max(0, page.total - page.limit)) }, t('insight.latest'))),
-        h('div', { className: 'ks-timeline' },
-          h('div', { className: 'ks-timeline-scroll' },
-            h('div', { className: 'ks-timeline-track' }, groups.map(group => h('section', { className: 'ks-timeline-day', key: group.day },
-              h('header', { className: 'ks-timeline-day-head' },
-                h('time', { dateTime: group.day }, group.day),
-                h('span', null, t('insight.timelineDay', { count: group.events.length }))),
-              h('div', { className: 'ks-timeline-events' }, group.events.map(event => h('details', {
-                className: 'ks-timeline-event', 'data-family': eventFamily(event), key: event.seq },
-                h('summary', null,
-                  h('span', { className: 'ks-timeline-event-type' }, event.type),
-                  h('span', { className: 'ks-help' }, when(event.occurredAt))),
-                h('div', { className: 'ks-meta' },
-                  h('span', null, own(MESSAGES, 'insight.type.' + event.entityType) ? t('insight.type.' + event.entityType) : (event.entityType || t('notRecorded'))),
-                  event.action && h('span', null, event.action)),
-                h('dl', { className: 'ks-timeline-facts' },
-                  [
-                    ['insight.timelineAction', event.action],
-                    ['insight.timelineEntity', [event.entityType, event.entityId ? shortId(event.entityId) : ''].filter(Boolean).join(' · ')],
-                    ['insight.timelineRevision', event.revision],
-                    ['insight.timelineActor', actorLabel(event.actor, t)],
-                    ['insight.timelineReason', event.reason],
-                  ].filter(([, value]) => value !== null && value !== undefined && value !== '').flatMap(([key, value], index) => [
-                    h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, text(value)),
-                  ])))))))))));
+        h('div', { className: 'ks-timeline' }, h('div', { className: 'ks-timeline-scroll' }, h('div', { className: 'ks-timeline-track' }, groups.map(group => h('section', { className: 'ks-timeline-day', key: group.day },
+          h('header', { className: 'ks-timeline-day-head' }, h('time', { dateTime: group.day }, group.day), h('span', null, t('insight.timelineDay', { count: group.events.length }))),
+          h('div', { className: 'ks-timeline-events' }, group.events.map(event => {
+            const presentation = eventPresentation(event, t), refs = arr(event.refs?.items), offset = page.offset + events.indexOf(event);
+            return h('details', { className: 'ks-timeline-event', 'data-family': eventFamily(event), key: event.seq, id: eventFocusId(event, 'reading') },
+              h('summary', { id: eventFocusId(event) }, h('span', { className: 'ks-timeline-event-type' }, presentation.heading), h('span', { className: 'ks-help' }, when(event.occurredAt))),
+              h('p', { className: 'ks-help' }, presentation.kind),
+              presentation.summary && h('p', { className: 'ks-event-summary' }, presentation.summary),
+              presentation.facts.length ? h('ul', { className: 'ks-list' }, presentation.facts.map((fact, index) => h('li', { key: index }, fact))) : h('p', { className: 'ks-help' }, t('event.factsNotRecorded')),
+              h('p', { className: 'ks-help' }, t('event.currentHint')),
+              refs.map((ref, index) => h('div', { key: ref.type + ':' + ref.id, className: 'ks-event-ref' },
+                h(Button, { small: true, ghost: true, id: eventFocusId(event, 'ref-' + index), 'data-ks-ref': ref.type + ':' + ref.id, disabled: ref.available !== true || !onNavigate,
+                  onClick: () => onNavigate(null, null, ref) }, t('event.currentName', { name: ref.title || ref.id })),
+                h('span', { className: 'ks-help' }, typeof ref.type === 'string' && own(MESSAGES, 'history.type.' + ref.type) ? t('history.type.' + ref.type) : text(ref.type), ' · ', text(ref.id), ref.available !== true && ' · ' + t('event.refUnavailable')),
+                ref.titleTruncated && h('p', { className: 'ks-help' }, t('event.textTruncated', { bytes: ref.titleBytes })))),
+              event.refs?.truncated && h('p', { className: 'ks-help' }, t('event.refsTruncated', { shown: refs.length, total: event.refs.total })),
+              ['titleAtEvent', 'summaryAtEvent'].map(key => event.descriptionTruncation?.[key]?.truncated && h('p', { className: 'ks-help', key }, t('event.textTruncated', { bytes: event.descriptionTruncation[key].totalBytes }))),
+              h('details', { className: 'ks-tech', id: eventFocusId(event, 'technical') },
+                h('summary', { id: eventFocusId(event, 'trace') }, t('insight.timelineDetails')),
+                h('dl', { className: 'ks-timeline-facts' }, [
+                  ['insight.timelineType', event.type], ['insight.timelineAction', event.action], ['insight.timelineEntity', [text(event.entityType), text(event.entityId)].filter(Boolean).join(' · ')],
+                  ['insight.timelineRevision', event.revision], ['insight.timelineActor', actorLabel(event.actor, t)], ['insight.timelineReason', event.reason],
+                ].flatMap(([key, value], index) => [h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, text(value) || t('notRecorded'))])),
+                h('pre', { className: 'ks-code' }, pretty({ ...event, page: { offset: page.offset, limit: page.limit, total: page.total, hasMore: page.hasMore, nextOffset: page.nextOffset }, originalOffset: offset })),
+                ctx && h(EventOriginalRecord, { key: event.eventId || event.seq, ctx, sessionId, requirementId, event, offset, t })));
+          }))))))));
     }
 
     function DesignView({ ctx, sessionId, req, scope, open, disabled, t }) {
@@ -3959,6 +4624,15 @@ window.__ModuleLoader__.load({
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
       const [editor, setEditor] = React.useState(null);
       const [quickstart, setQuickstart] = React.useState(false);
+      const [navigation, setNavigation] = React.useState(null), [navigationNotice, setNavigationNotice] = React.useState(null);
+      const [readingTaskId, setReadingTaskId] = React.useState(null);
+      const readingReturn = React.useRef(null);
+      const [expandedStories, setExpandedStories] = React.useState([]);
+      const [storyReads, setStoryReads] = React.useState({});
+      const [storyReload, setStoryReload] = React.useState(0);
+      const storyReadSequence = React.useRef(0), storyReadControllers = React.useRef(new Map());
+      const storyReadsRef = React.useRef(storyReads);
+      const navigationReturn = React.useRef(null), navigationSequence = React.useRef(0), navigationController = React.useRef(null);
       const [insight, setInsight] = React.useState({ status: 'idle', data: null, error: null });
       const [insightOffset, setInsightOffset] = React.useState(0);
       const [insightKey, setInsightKey] = React.useState(0);
@@ -3969,20 +4643,38 @@ window.__ModuleLoader__.load({
       const opener = React.useRef(null);
       const req = data.requirement;
       const cap = data.capabilities;
+      const readiness = useReadiness(ctx, sessionId, req, scope, data.readinessKey, data.projectRoot, data.refresh);
+      storyReadsRef.current = storyReads;
+      const storyIdentity = JSON.stringify([sessionId, req?.id, req?.revision]);
+      const expandedStoryKey = expandedStories.join('|');
       const capKnown = cap !== null && cap !== undefined;
       const readOnly = capKnown && cap.canMutate !== true;
       const disabled = data.writeBusy || !!data.pending || !!editor || !capKnown || cap.canMutate !== true;
       const canCreate = data.projectCapabilities?.canMutate === true && data.projectCapabilities?.projectOpen === true;
+      const clearNavigation = React.useCallback(() => {
+        navigationSequence.current++; navigationController.current?.abort(); navigationController.current = null;
+        navigationReturn.current = null; readingReturn.current = null; setNavigation(null); setNavigationNotice(null);
+      }, []);
       const open = React.useCallback((action, seed = {}, options = {}) => {
         if (data.writeBusy || data.pending || editor) return;
+        clearNavigation();
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setEditor({ id: uuid(), action, seed: deepCopy(seed), locked: options.locked || [], advanced: options.advanced === true,
-          snapshot: deepCopy(req), revision: req?.revision, requirementId: req?.id,
+          snapshot: deepCopy(req), revision: options.projection?.observation.requirementRevision ?? req?.revision, requirementId: req?.id, projection: options.projection,
           sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });
-      }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates]);
+      }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates, clearNavigation]);
       const panelRef = React.useRef(null);
       React.useEffect(() => { if (req) panelRef.current?.focus(); }, [tab, req?.id]);
-      const choose = id => { data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); };
+      const choose = id => { clearNavigation(); data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); setExpandedStories([]); setStoryReads({}); };
+      const toggleStory = React.useCallback(storyId => {
+        setExpandedStories(previous => previous.includes(storyId) ? previous.filter(id => id !== storyId) : [...previous, storyId]);
+      }, []);
+      const reloadStory = React.useCallback(storyId => {
+        const entry = storyReadControllers.current.get(storyId);
+        if (entry) { entry.controller.abort(); storyReadControllers.current.delete(storyId); }
+        setStoryReads(previous => { const next = { ...previous }; delete next[storyId]; return next; });
+        setStoryReload(value => value + 1);
+      }, []);
       const back = React.useCallback(() => {
         if (editor && !window.confirm(t('discardDraft'))) return;
         if (data.selectedId) { choose(null); return; }
@@ -4067,37 +4759,191 @@ window.__ModuleLoader__.load({
           setInsightOffset(Math.max(0, page.total - page.limit));
         }
       }, [tab, insight]);
-      const onSubmit = async (spec, payload, revision) => {
-        const result = await data.mutate(spec.action, payload, revision);
+      const onSubmit = async (spec, payload, revision, projection) => {
+        const result = await data.mutate(spec.action, payload, revision, 'mutate', projection ? { projection, current: readiness.current, channel: readinessChannel(projection.action, projection.observation.audience) } : {});
         if (result.ok) {
           setEditor(current => current?.id === spec.id ? null : current);
           if (['record_issue', 'resolve_issue', 'record_decision', 'checkpoint_decide'].includes(spec.action)) void data.refresh();
         }
         return result;
       };
-      const run = (action, payload) => data.mutate(action, payload, req?.revision, 'run');
-      const onNavigate = (name, nextScope) => { setTab(name); setScope(nextScope); if (name === 'tasks') setFocus('*'); };
+      const run = (action, payload, projection) => data.mutate(action, payload, projection?.observation.requirementRevision ?? req?.revision, 'run',
+        projection ? { projection, current: readiness.current, channel: readinessChannel(projection.action, projection.observation.audience) } : { channel: 'agent' });
+      const onNavigate = async (name, nextScope, ref = null) => {
+        if (editor) { setNavigationNotice('browse.finishDraft'); return; }
+        clearNavigation();
+        const ac = new AbortController(); navigationController.current = ac;
+        const token = navigationSequence.current;
+        if (!ref) { setTab(name); setScope(nextScope); if (name === 'tasks') setFocus('*'); return; }
+        const sourceNode = document.activeElement;
+        navigationReturn.current = { tab, scope, focus, insightOffset, timelineScroll: root.current?.querySelector('.ks-timeline-scroll')?.scrollLeft, expanded: [...(root.current?.querySelectorAll('.ks-timeline details[open]') || [])].map(node => node.id), taskId: readingTaskId, navigation, node: sourceNode, focusId: sourceNode?.id, objectKey: sourceNode?.closest?.('[data-ks-object]')?.getAttribute('data-ks-object'), scroll: root.current?.scrollTop,
+          storyId: sourceNode?.closest?.('[data-ks-story-reader]')?.getAttribute('data-ks-story-reader') || null, storyExpanded: [...expandedStories] };
+        let location = resolveObjectLocation(ref, req);
+        setNavigationNotice(null);
+        if (location.missing && ref.type === 'relation') {
+          try {
+            let offset = 0, revision = null;
+            for (let pages = 0; pages < 2048; pages++) {
+              const envelope = await rpc(ctx, sessionId, { type: 'query', view: 'relations', requirementId: req.id, offset, limit: 100 }, ac.signal);
+              if (ac.signal.aborted || token !== navigationSequence.current) return;
+              const page = assertOK(envelope);
+              if (envelope.requirementId !== req.id || !Number.isSafeInteger(envelope.revision) || revision !== null && envelope.revision !== revision
+                || page.offset !== offset || page.limit !== 100 || !Array.isArray(page.relations) || typeof page.hasMore !== 'boolean'
+                || page.hasMore && (!Number.isSafeInteger(page.nextOffset) || page.nextOffset <= offset)) throw uiError('protocol', 'INVALID_RELATION_PAGE', 'readiness.invalid');
+              revision = envelope.revision;
+              const row = page.relations.find(row => row.id === ref.id);
+              if (row) { location = { view: 'dependencies', scope: '*', ref, row }; break; }
+              if (!page.hasMore) break;
+              if (pages === 2047) throw uiError('protocol', 'RELATION_PAGE_LIMIT', 'readiness.invalid');
+              offset = page.nextOffset;
+            }
+          } catch (error) { if (ac.signal.aborted || token !== navigationSequence.current) return; location = { ...location, error }; }
+        }
+        if (location.missing && location.detail) {
+          try {
+            const envelope = await rpc(ctx, sessionId, { type: 'query', view: location.detail, requirementId: req.id, [location.detail + 'Id']: ref.id }, ac.signal);
+            if (ac.signal.aborted || token !== navigationSequence.current) return;
+            const result = assertOK(envelope), row = result[location.detail];
+            const stage = arr(req.stages).find(stage => stage.id === row?.stageId), task = arr(req.tasks).find(task => task.id === row?.taskId);
+            const attempt = arr(req.attempts).find(attempt => attempt.id === row?.attemptId);
+            if (envelope.requirementId !== req.id || row?.id !== ref.id || row.requirementId && row.requirementId !== req.id
+              || row.stageId && !stage || row.taskId && (!task || row.stageId && task.stageId !== row.stageId)
+              || row.attemptId && (!attempt || row.taskId && attempt.taskId !== row.taskId)
+              || row.storyId && (!arr(req.stories).some(story => story.id === row.storyId)
+                || stage && (stage.storyId || '') !== row.storyId || task && (task.storyId || '') !== row.storyId)) throw uiError('protocol', 'INVALID_DETAIL', 'readiness.invalid');
+            // A separately read record is only a detail, never merged into current admission facts.
+            location = { ...location, detailRow: row };
+          } catch (error) { if (ac.signal.aborted || token !== navigationSequence.current) return; location = { ...location, error }; }
+        }
+        if (ac.signal.aborted || token !== navigationSequence.current) return;
+        setNavigation({ ref, location, token });
+        setTab(location.view || 'projectOverview'); setScope(location.scope ?? '*'); setFocus('*');
+        if (location.missing) setNavigationNotice(location.detailRow ? 'readiness.detailOnly' : 'readiness.targetMissing');
+      };
+      React.useEffect(() => {
+        clearNavigation();
+        setExpandedStories([]); setStoryReads({});
+        return () => { navigationSequence.current++; navigationController.current?.abort(); navigationReturn.current = null; };
+      }, [req?.id, sessionId, clearNavigation]);
+      React.useEffect(() => () => {
+        for (const entry of storyReadControllers.current.values()) entry.controller.abort();
+        storyReadControllers.current.clear();
+      }, [req?.id, sessionId]);
+      React.useEffect(() => {
+        const controllers = storyReadControllers.current;
+        const wanted = new Set(expandedStories);
+        for (const [storyId, entry] of controllers) {
+          if (!wanted.has(storyId) || entry.identity !== storyIdentity) { entry.controller.abort(); controllers.delete(storyId); }
+        }
+        setStoryReads(previous => {
+          const next = {};
+          for (const [storyId, value] of Object.entries(previous)) if (wanted.has(storyId) && value.identity === storyIdentity) next[storyId] = value;
+          return Object.keys(next).length === Object.keys(previous).length ? previous : next;
+        });
+        if (!req || !sessionId) return;
+        const known = new Set(arr(req.stories).map(story => story.id));
+        const read = (payload, signal) => rpc(ctx, sessionId, payload, signal);
+        for (const storyId of expandedStories) {
+          if (!known.has(storyId)) continue;
+          const existing = storyReadsRef.current[storyId];
+          if (existing?.identity === storyIdentity && (existing.status === 'ready' || controllers.has(storyId))) continue;
+          const controller = new AbortController();
+          const generation = ++storyReadSequence.current;
+          controllers.set(storyId, { controller, identity: storyIdentity });
+          setStoryReads(previous => ({ ...previous, [storyId]: { status: 'loading', identity: storyIdentity, generation } }));
+          const active = () => !controller.signal.aborted && controllers.get(storyId)?.controller === controller;
+          readReadinessFacts(read, req, sessionId, storyId, controller.signal, active, generation).then(result => {
+            if (!active()) return;
+            controllers.delete(storyId);
+            setStoryReads(previous => previous[storyId]?.generation === generation
+              ? { ...previous, [storyId]: { status: 'ready', identity: storyIdentity, generation, facts: result.facts } } : previous);
+          }, error => {
+            if (!active()) return;
+            controllers.delete(storyId);
+            const status = ['READINESS_UNAVAILABLE', 'UNKNOWN_ACTION', 'INVALID_INPUT'].includes(error?.code) ? 'unavailable'
+              : error?.code === 'READINESS_REVISION_CHANGED' ? 'stale' : 'error';
+            setStoryReads(previous => previous[storyId]?.generation === generation
+              ? { ...previous, [storyId]: { status, identity: storyIdentity, generation, error } } : previous);
+          });
+        }
+      }, [storyIdentity, expandedStoryKey, storyReload]);
+      React.useEffect(() => {
+        if (!navigation || !root.current || scope !== navigation.location.scope || navigation.location.missing
+          || ['dependencies', 'traceability'].includes(tab) && ['idle', 'loading'].includes(insight.status)) return undefined;
+        const token = navigation.token;
+        const frame = window.requestAnimationFrame(() => {
+          if (token !== navigationSequence.current || !root.current) return;
+          const node = [...root.current.querySelectorAll('[data-ks-object]')].find(node => node.getAttribute('data-ks-object') === navigation.ref.type + ':' + navigation.ref.id);
+          if (!node) { setNavigationNotice('readiness.targetNotVisible'); panelRef.current?.focus(); return; }
+          for (let parent = node.parentElement; parent && parent !== root.current; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
+          setNavigationNotice(null); node.scrollIntoView({ block: 'center', behavior: 'auto' }); node.focus({ preventScroll: true });
+        });
+        return () => window.cancelAnimationFrame(frame);
+      }, [navigation, tab, scope, readingTaskId, insight.status, req?.revision]);
+      const observedNavigation = React.useRef(null);
+      React.useEffect(() => {
+        if (!navigation || navigation.location.missing || navigation.location.scope !== scope || !['requirement', 'story', 'stage'].includes(navigation.ref.type)
+          || observedNavigation.current === navigation.token || readiness.status !== 'ready') return;
+        observedNavigation.current = navigation.token; void readiness.observe(navigation.ref);
+      }, [navigation, scope, readiness.status]);
+      const returnToReading = () => {
+        const previous = navigationReturn.current; if (!previous) return;
+        clearNavigation();
+        const token = navigationSequence.current;
+        setNavigation(previous.navigation ? { ...previous.navigation, token } : previous.taskId ? { ref: { type: 'task', id: previous.taskId }, location: { taskId: previous.taskId, scope: previous.scope }, token } : null);
+        setTab(previous.tab); setScope(previous.scope); setFocus(previous.focus);
+        if (Array.isArray(previous.storyExpanded)) setExpandedStories(previous.storyExpanded);
+        if (previous.tab === 'timeline') { insightLatest.current = true; setInsightOffset(previous.insightOffset); }
+        readingReturn.current = { ...previous, token };
+      };
+      React.useEffect(() => {
+        const previous = readingReturn.current;
+        if (!previous || previous.tab !== tab || previous.scope !== scope) return undefined;
+        if (tab === 'timeline' && (insight.status === 'idle' || insight.status === 'loading'
+          || insight.status === 'ready' && insight.data?.summary?.events.offset !== previous.insightOffset)) return undefined;
+        const frame = window.requestAnimationFrame(() => {
+          if (previous.token !== navigationSequence.current || !root.current || readingReturn.current !== previous) return;
+          readingReturn.current = null;
+          for (const id of previous.expanded || []) { const details = document.getElementById(id); if (root.current.contains(details)) details.open = true; }
+          root.current.scrollTop = previous.scroll || 0;
+          const timeline = root.current.querySelector('.ks-timeline-scroll'); if (timeline) timeline.scrollLeft = previous.timelineScroll || 0;
+          const exact = previous.node?.isConnected ? previous.node
+            : [...root.current.querySelectorAll('[id], [data-ks-object]')].find(node => previous.focusId && node.id === previous.focusId);
+          if (exact) exact.focus({ preventScroll: true });
+          else if (previous.storyId) {
+            const story = root.current.querySelector('[data-ks-story-reader="' + previous.storyId + '"]');
+            if (story) { (story.querySelector('.ks-story-toggle') || story).focus({ preventScroll: true }); setNavigationNotice('overview.storyFocusFallback'); }
+            else { panelRef.current?.focus(); setNavigationNotice('readiness.focusFallback'); }
+          } else {
+            const object = [...root.current.querySelectorAll('[data-ks-object]')].find(node => previous.objectKey && node.getAttribute('data-ks-object') === previous.objectKey);
+            if (object) object.focus({ preventScroll: true });
+            else { panelRef.current?.focus(); setNavigationNotice('readiness.focusFallback'); }
+          }
+        });
+        return () => window.cancelAnimationFrame(frame);
+      }, [tab, scope, insight, navigation, readingTaskId]);
       const instanceId = React.useId();
       const panelId = instanceId + '-panel';
       const facts = req ? overviewFacts(req, scope) : null;
       const needs = facts ? facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length : 0;
       const scopedStories = arr(req?.stories).filter(story => scope === '*' || story.id === scope);
       const scopedTasks = facts ? facts.tasks : [];
-      const accepted = scopedTasks.filter(task => task.status === 'accepted').length;
+      const acceptedCounts = readinessCounts(readiness, req, scope);
       const scopedArtifacts = arr(req?.artifacts).filter(artifact => recordInScope(req, artifact, scope) && !artifactRecordContext(req, artifact).history);
       const scopedPending = facts ? facts.stages.filter(stage => stage.status === 'waiting_confirmation').length : 0;
       const panels = {
-        projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t }),
-        tasks: () => h(TasksView, { req, scope, open, run, disabled, nativeAvailable: cap?.nativeExecution === true, view, onView: setView, focus, onFocus: setFocus, sessionId, onNavigate, t }),
+        projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { clearNavigation(); setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t,
+          readiness, acceptedCounts, expandedStories, storyReads, onToggleStory: toggleStory, reloadStory }),
+        tasks: () => h(TasksView, { req, scope, open, disabled, nativeAvailable: cap?.nativeExecution === true, view, onView: value => { clearNavigation(); setView(value); }, focus, onFocus: value => { clearNavigation(); setFocus(value); }, sessionId, onNavigate, navigation, onSelection: setReadingTaskId, onReadingIntent: clearNavigation, t }),
         evidence: () => h(EvidenceView, { ctx, sessionId, req, scope, open, disabled, onNavigate, t }),
-        stages: () => h(StagesView, { req, scope, open, disabled, onReports: () => setTab('reports'), onNavigate, t }),
+        stages: () => h(StagesView, { req, scope, open, disabled, onReports: () => { clearNavigation(); setTab('reports'); }, onNavigate, t }),
         stories: () => h(StoriesView, { req, scope, open, disabled, onNavigate, t }),
         reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, onNavigate, t }),
         integration: () => h(IntegrationView, { req, scope, open, disabled, onNavigate, t }),
         history: () => h(HistoryView, { ctx, sessionId, req, t }),
-        dependencies: () => h(InsightDependencies, { state: insight, req, onNavigate, t }),
-        traceability: () => h(InsightTraceability, { state: insight, t }),
-        timeline: () => h(InsightTimeline, { state: insight, t, onPage: setInsightOffset }),
+        dependencies: () => h(InsightDependencies, { state: insight, req, onNavigate, navigation, t }),
+        traceability: () => h(InsightTraceability, { state: insight, req, navigation, t }),
+        timeline: () => h(InsightTimeline, { state: insight, t, ctx, sessionId, requirementId: req.id, onNavigate, onPage: offset => { clearNavigation(); insightLatest.current = true; setInsightOffset(offset); } }),
         design: () => h(DesignView, { ctx, sessionId, req, scope, open, disabled, t }),
       };
       const listed = data.overview.requirements.filter(row =>
@@ -4131,7 +4977,7 @@ window.__ModuleLoader__.load({
       const currentGroup = groupOf(tab);
       const switchGroup = group => {
         const next = group[2].includes(tab) ? tab : (group[0] === 'delivery' ? 'stories' : group[2][0]);
-        setTab(next);
+        clearNavigation(); setTab(next);
         if (group[0] === 'work') setFocus('*');
       };
       const moveGroup = (event, group) => {
@@ -4145,16 +4991,16 @@ window.__ModuleLoader__.load({
       };
       if (settingsOpen) return h(SettingsPage, { ctx, preferences, closeLabel: t('settings.back'), onClose: () => setSettingsOpen(false) });
       const storyChoices = storyScopeChoices(req, scope, t);
-      return h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
+      return h(ReadinessContext.Provider, { value: { state: readiness, current: readiness.current, req, cap, open, run, onNavigate, busy: data.writeBusy || !!data.pending || !!editor } }, h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
         h('header', { className: 'ks-top' },
           h(Button, { ghost: true, small: true, onClick: back, 'aria-label': req ? t('allProjects') : t('back') }, h(Glyph, { name: 'back' }), req ? t('allProjects') : t('back')),
-          req ? h('h1', { className: 'ks-title', title: req.title }, req.title) : h('h1', { className: 'ks-title' }, t('title')),
+          req ? h('h1', { className: 'ks-title', title: req.title, 'data-ks-object': 'requirement:' + req.id, tabIndex: -1 }, req.title) : h('h1', { className: 'ks-title' }, t('title')),
           req && h(Status, { value: req.status, kind: 'requirement', t }),
           !req && data.overview.loaded && h('span', { className: 'ks-pill' }, data.overview.total),
           h('span', { className: 'ks-spacer' }),
           h('div', { className: 'ks-toolbar' },
             sessionId && h(IconButton, { label: t('refresh'), disabled: data.listBusy || data.detailBusy || data.writeBusy, onClick: data.refresh }, h(Glyph, { name: 'refresh' })),
-            h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => setSettingsOpen(true) }, h(Glyph, { name: 'settings' })),
+            h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => { clearNavigation(); setSettingsOpen(true); } }, h(Glyph, { name: 'settings' })),
             !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, h(Glyph, { name: 'plus' }), t('newRequirement')),
             req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),
               h('div', null,
@@ -4186,7 +5032,7 @@ window.__ModuleLoader__.load({
             editor && h('div', { className: 'ks-modal ks-modal-top', 'data-ks-modal-top': 'true', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) discardEditor(); } },
               h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('action.' + editor.action), tabIndex: -1, ref: editorPane, onKeyDown: editorKeyDown },
                 h(ActionForm, { key: editor.id, ctx, sessionId, projectRoot: data.projectRoot, capabilities: editor.action === 'create_requirement' ? data.projectCapabilities : cap, requirement: req, spec: editor,
-                  onClose: () => { if (!data.writeBusy) setEditor(null); }, onSubmit, writeBusy: data.writeBusy, unresolved: !!data.pending, onNavigate, t }))),
+                  onClose: () => { if (!data.writeBusy) setEditor(null); }, onSubmit, writeBusy: data.writeBusy, unresolved: !!data.pending, onNavigate, readiness, t }))),
             !data.selectedId && h(React.Fragment, null,
               h('div', { className: 'ks-searchrow' },
                 h('input', { type: 'search', placeholder: t('searchProjects'), 'aria-label': t('searchProjects'), value: query, onChange: event => setQuery(event.target.value) }),
@@ -4244,16 +5090,26 @@ window.__ModuleLoader__.load({
             data.selectedId && data.detailBusy && h('p', { className: 'ks-help', role: 'status', style: { padding: '6px 0' } }, t(req ? 'updating' : 'loading')),
             data.selectedId && !req && h('p', { className: 'ks-help', style: { padding: '6px 0' } }, t('loading')),
             req && h(React.Fragment, null,
+              h('div', { className: 'ks-readiness-status', role: 'status', tabIndex: 0 },
+                t('readiness.state.' + readiness.status), ' · ', t('readiness.observationHint'),
+                h(Button, { small: true, disabled: locked || readiness.status === 'loading', onClick: () => void readiness.observe(null) }, t('readiness.refresh')),
+                readiness.error && h('details', null, h('summary', null, t('errorDetails')), h('pre', { className: 'ks-code' }, pretty({ code: readiness.error.code, message: readiness.error.message, details: readiness.error.details })))),
+              (navigation || navigationNotice) && h(Note, { role: 'status' },
+                navigationNotice && h('p', null, t(navigationNotice)), navigation && h('p', { className: 'ks-help' }, navigation.ref.type + ' · ' + navigation.ref.id),
+                navigationReturn.current && h(Button, { small: true, onClick: returnToReading }, t('readiness.return')),
+                navigation?.location?.detailRow && h('details', { open: true }, h('summary', null, t('details')), h('pre', { className: 'ks-code' }, pretty(navigation.location.detailRow))),
+                navigation?.location?.error && h('pre', { className: 'ks-code' }, pretty({ code: navigation.location.error.code, message: navigation.location.error.message }))),
               data.waitError && h(Note, { tone: 'warning' }, h('p', null, t('watchUnavailable')), h(Button, { small: true, onClick: data.refresh }, t('refresh'))),
               req.goal && h('p', { className: 'ks-project-goal', title: req.goal }, req.goal),
               h('div', { className: 'ks-statline' },
-                h('span', null, t('acceptedCount', { accepted, total: scopedTasks.length })),
+                h('span', null, acceptedCounts && acceptedCounts.total > 0 ? t('readiness.acceptedCount', acceptedCounts)
+                  : acceptedCounts ? t('overview.storyNoTasks') : t('readiness.countsUnavailable')),
                 h('span', null, t('storyCount', { count: scopedStories.length })),
                 h('span', null, t('resultCount', { count: scopedArtifacts.length })),
                 scopedPending > 0 && h('span', { className: 'ks-warnline' }, t('stageDecisions', { count: scopedPending })),
                 h('span', { className: 'ks-grow' }),
                 storyChoices.length > 0 && h('label', { className: 'ks-scope' }, t('scopeShort'),
-                  h('select', { value: scope, onChange: event => setScope(event.target.value) }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),
+                  h('select', { value: scope, onChange: event => { clearNavigation(); setScope(event.target.value); setExpandedStories([]); setStoryReads({}); } }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),
                     storyChoices.map(item => h('option', { value: item.value, key: item.value }, item.label))))),
               readOnly && (req.archive?.archivedAt
                 ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: locked,
@@ -4267,12 +5123,12 @@ window.__ModuleLoader__.load({
                   t(group[1]), group[0] === 'overview' && needs > 0 && h('span', { className: 'ks-pill warn' }, needs));
               })),
               currentGroup[2].length > 1
-                ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => setTab(name) }, t(SUB_LABELS[name] || name))))
+                ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => { clearNavigation(); setTab(name); } }, t(SUB_LABELS[name] || name))))
                 : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),
               currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),
               h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, ref: panelRef, tabIndex: -1, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),
               tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),
-              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled: locked || !capKnown, t })))));
+              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled: locked || !capKnown, t }))))));
     }
     /* KEYSTONE_END_VIEWS */
 

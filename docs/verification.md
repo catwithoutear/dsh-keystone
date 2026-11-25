@@ -4,6 +4,16 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
 
+## 2026-11-24 追踪体验三 Story 实现与容器渲染（未发布）
+
+分支 `feat/tracking-experience`，基线 `109b17392b028bbbc534e7551064e94cca7dd37b`。范围是 S3 统一准入与阻塞解释、S2 可读事件与十五类定位、S1 Story 追踪总览；代码、独立审阅与真实容器渲染的证据都在 Keystone 与 `.changes/keystone-tracking-experience/`。
+
+- 源码与测试：客户端六目标（`client.src.js`、生成的 `client.js`、中英文 locale、`test/client-data.test.js`、`test/client-workbench.test.js`）累计修改，其余 45 个上下文来源逐字节保护。本机 Node 22.22.3 下 `node --test test/*.js` **581 通过、0 失败、0 跳过**；`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（18 入口）与 `git diff --check` 均通过。
+- 干净检出模拟（排除 `node_modules/.git/.cache/dist`，不设 `NODE_PATH`）：`node --test test/*.js` 484 通过、0 失败、31 跳过；跳过全部是 `mountTest` 因可选依赖缺失而显式跳过的 DOM 用例，不是通过。CI 不安装 devDependencies，因此 CI 中这 31 项不执行，属已声明局限。
+- 独立审阅：S1 完整深审给 READY_WITH_NOTES（0 个 P1/P2）、S1 r02 简化审阅给 0 个 P1/P2 并把两处修复判为最小、S1 r03 交付前增量复验给 PASS。S3 wait 分类补修、S2 P4B 代码各自有独立深审与复验；四个相关问题（对象型 entityType 崩溃、重新基准化丢草稿、只读 wait 误标未知、CI 静态导入阻断）均已修复并关闭。
+- 真实渲染（隔离容器，不碰本机 profile）：镜像运行时与当前安装 `app.asar` 的 `dsh/` 子树逐字节相同（20675 文件，逐文件 SHA 清单再取 SHA 为 `8a56e22a…`）；离线安装 `dsh-keystone@0.7.6` 后驱动真实页面。证据见 `.changes/keystone-tracking-experience/reviews/materials/render-s1-r02/`：亮/暗首屏、820 宽、键盘焦点环、键盘展开、返回焦点、零任务工程。实测两个 Story 行分别显示 `1 / 2` 与 `0 / 1`，工程级问题不重复计入每个 Story，无横向溢出，零任务工程显示“—”而非 `0 / 0`，键盘 Enter 可展开/收起，返回后焦点精确回到 `ks-story-latest-*` 且无假提示。
+- 未覆盖：390 窄屏无法干净取证（该宿主在 ≤390 切换移动布局，侧栏以全宽抽屉覆盖面板）；真实鼠标路径、Electron/GTK 窗口、真实模型、Node 24 业务测试与 CI 实跑、旧库导入、极限性能未验证。`render-s1-r01` 的截图带宿主“预览版说明/开始使用”遮罩，只作历史，不可用于色彩或窄屏结论。
+
 ## 未发布：原生 Workflow / Team 委派接入
 
 日期：2026-11-19。基线 `b49c9ab6a5c7ef884d2e3497da6ab10430082997`，工作分支 `feat/tracking-experience`。变更材料见[原生委派变更](../.changes/keystone-native-delegation/README.md)。此节保留前轮r03源码证据；随后用户明确授权的合并与首次实装另节记录，不改写当时的未覆盖项。

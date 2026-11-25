@@ -9,6 +9,18 @@ there is no npm publication.
 
 ### Added
 
+- Story tracking overview: each Story row shows current stage, latest result with history labels, separated pending reasons and result entries; accepted n/m comes only from the Host readiness projection, with explicit empty states and no invented percentages. Expanding a Story reads its complete paginated scope, and returning restores tab, scope, expansion, scroll and focus.
+- Readable domain events with exact object navigation: event descriptions keep the historical wording produced by the Host, raw identifiers and actor/revision stay traceable, and UI navigation reuses the existing resolver for fifteen reference types with missing-reference fallbacks.
+- Shared readiness guidance in the UI and Agent queries: recommendations and blockers come from the same read-only projection, including missing artifacts, stale evidence, dependency, reassessment, unknown execution and real-user confirmation conditions.
+
+### Fixed
+
+- Read-only wait no longer reports itself as an unknown write when an HTTP failure or a fixed-Agent network rejection occurs; real writes keep their unknown state and original request identity.
+- ActionForm keeps edits typed while a rebase read is in flight and discards superseded results as a whole instead of overwriting the newer draft, base revision or projection.
+- Timeline renders non-string raw entity types without crashing while preserving the Host value for detail inspection.
+- Client tests load without optional React/DOM packages: the optional dependencies stay dynamically imported, so the CI test step no longer fails at module load in a clean checkout.
+- A project with no execution tasks shows an explicit empty state instead of a `0 / 0` accepted fraction.
+
 - Managed expert tasks use native Workflow execution with a guard before child creation when the required public APIs and working directory are available, and connect to the user's enabled Agent Team board. Other task directories retain exact-directory spawn execution.
 - Attempts retain real Workflow, Team task and child links, coordination diagnostics, and explicit Team finalization responsibility after cold recovery. Execution completion continues to submit work for separate acceptance.
 

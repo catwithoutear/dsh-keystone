@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { SqliteStore } from '../src/store.js';
 import { KeystoneEngine } from '../src/engine.js';
+import { fixture as hostFixture, scopeData } from './host-fixtures.js';
+import { buildInsight } from '../src/insight.js';
 
 // Execute actual client data helpers; consumer cases below also use real Engine state.
 // This does not mount React, load the Client DI container or emulate the GUI.
@@ -68,14 +70,14 @@ test('a checkpoint can rebase only an unrelated revision and never retarget a ne
 test('stop eligibility includes unknown and cancelling responsibility and excludes terminal attempts', () => {
   for (const status of ['dispatching', 'running', 'unknown', 'cancelling']) assert.equal(activeAttempt({ status }), true);
   for (const status of ['completed', 'failed', 'interrupted']) assert.equal(activeAttempt({ status }), false);
-  assert.match(source, /activeAttempt\(attempt\) && h\(Button,[\s\S]*?run\('cancel'/);
+  assert.match(source, /activeAttempt\(attempt\) && h\(ProjectedButton, \{ action: 'cancel', seed: \{ attemptId: attempt.id \}/);
   const attemptControls = source.slice(source.indexOf('    function Attempts('), source.indexOf('    function TaskCard('));
   assert.doesNotMatch(attemptControls, /nativeAvailable/);
 });
 
 // Exercise the actual production projection without loading React or emulating the GUI.
 const boardSource = source.slice(source.indexOf('    /* KEYSTONE_BOARD_HELPERS_START */'), source.indexOf('    /* KEYSTONE_BOARD_HELPERS_END */'));
-const { taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext } = runInNewContext(`${basic}\n${eligibility}\n${helpers}\n${boardSource}\n({taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext})`);
+const { taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext, storyReadingFacts } = runInNewContext(`${basic}\n${eligibility}\n${helpers}\n${boardSource}\n({taskLane, projectCounts, taskAttentionReason, canCompactTaskSummary, storyScopeChoices, metadataLocation, stagePrerequisites, knownStageBlockers, nextStageInScope, entityReference, errorReferences, groupFields, displayStageTitle, recordInScope, issueInScope, decisionInScope, overviewFacts, boardLanes, artifactRecordContext, storyReadingFacts})`);
 const insightSource = source.slice(source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_END */'));
 const { graphChildren, defaultExpanded, visibleGraphNodes, visibleGraphEdges, ancestorIds, timelineGroups, eventFamily } = runInNewContext(`${basic}\n${insightSource}\n({graphChildren, defaultExpanded, visibleGraphNodes, visibleGraphEdges, ancestorIds, timelineGroups, eventFamily})`);
 const graphModel = {
@@ -382,6 +384,119 @@ test('all accepted tasks do not turn an active stage into completion or invent o
   assert.equal(facts.recentArtifacts.length, 0);
 });
 
+function storyReadingFixture() {
+  return {
+    id: 'requirement', revision: 7, status: 'active',
+    stories: [{ id: 'story-a', title: 'Story A', goal: 'A goal', scope: 'A scope', status: 'active', version: 1, required: true },
+      { id: 'story-b', title: 'Story B', goal: 'B goal', scope: 'B scope', status: 'active', version: 1, required: false }],
+    stages: [
+      { id: 'stage-waiting', storyId: 'story-a', stageKey: 'validation', title: 'Validation', status: 'waiting_confirmation', reportId: 'report-a', contentVersion: 2, evidenceVersion: 3, iteration: 1 },
+      { id: 'stage-active', storyId: 'story-a', stageKey: 'implementation', title: 'Implementation', status: 'active', contentVersion: 1, evidenceVersion: 1, iteration: 1 },
+      { id: 'stage-done', storyId: 'story-a', stageKey: 'scope', title: 'Scope', status: 'completed', contentVersion: 1, evidenceVersion: 1, iteration: 1 },
+      { id: 'stage-reassess', storyId: 'story-b', stageKey: 'design', title: 'Design', status: 'completed', needsReassessment: true, contentVersion: 1, evidenceVersion: 1, iteration: 1 },
+      { id: 'stage-shared', storyId: null, stageKey: 'validation', title: 'Shared validation', status: 'active', contentVersion: 1, evidenceVersion: 1, iteration: 1 },
+    ],
+    tasks: [
+      boardTask({ id: 'task-accepted', storyId: 'story-a', stageId: 'stage-done', status: 'accepted', attemptIds: [] }),
+      boardTask({ id: 'task-review', storyId: 'story-a', stageId: 'stage-active', status: 'submitted', attemptIds: [] }),
+      boardTask({ id: 'task-attention', storyId: 'story-a', stageId: 'stage-active', needsReassessment: true, attemptIds: [] }),
+      boardTask({ id: 'task-unknown', storyId: 'story-a', stageId: 'stage-active', attemptIds: ['attempt-unknown'] }),
+    ],
+    attempts: [{ id: 'attempt-unknown', taskId: 'task-unknown', status: 'unknown' }],
+    reports: [{ id: 'report-a', stageId: 'stage-waiting', version: 4, contentVersion: 2, evidenceVersion: 3, iteration: 1 }],
+    checkpoints: [{ id: 'checkpoint-a', stageId: 'stage-waiting', decision: 'pending', reportId: 'report-a', reportVersion: 4, contentVersion: 2, evidenceVersion: 3 }],
+    issues: [{ id: 'issue-a', storyId: 'story-a', status: 'open', severity: 'blocking' }],
+    artifacts: [
+      { id: 'artifact-old', storyId: 'story-a', stageId: 'stage-active', title: 'Old result', kind: 'document', applicable: true, createdAt: '2026-11-18T00:00:00Z' },
+      { id: 'artifact-new', storyId: 'story-a', stageId: 'stage-active', title: 'New result', kind: 'document', applicable: true, createdAt: '2026-11-20T00:00:00Z' },
+    ],
+  };
+}
+const storyReadiness = () => ({ status: 'ready', facts: [
+  { targetType: 'story', targetId: 'story-a', facts: { acceptedCurrent: 1, totalNonCancelled: 4 }, observation: { revision: 7 } },
+  { targetType: 'story', targetId: 'story-b', facts: { acceptedCurrent: 0, totalNonCancelled: 0 }, observation: { revision: 7 } },
+], observations: [] });
+
+test('Story reading keeps acceptance, submission, reassessment, unknown execution and confirmation separate', () => {
+  const req = storyReadingFixture(), readiness = storyReadiness();
+  const row = storyReadingFacts(req, req.stories[0], readiness);
+  assert.deepEqual({ ...row.counts }, { accepted: 1, total: 4 }, 'Host story n/m is consumed verbatim');
+  assert.deepEqual(Array.from(row.current, stage => stage.id), ['stage-waiting', 'stage-active']);
+  assert.equal(row.artifacts[0].id, 'artifact-new', 'latest result by recorded time');
+  assert.deepEqual(Array.from(row.open, checkpoint => checkpoint.id), ['checkpoint-a']);
+  assert.deepEqual(Array.from(row.submitted, task => task.id), ['task-review']);
+  assert.deepEqual(Array.from(row.attention, task => task.id), ['task-attention']);
+  assert.deepEqual(Array.from(row.unknown, task => task.id), ['task-unknown']);
+  assert.deepEqual(Array.from(row.reassessment, stage => stage.id), []);
+  assert.deepEqual(Array.from(row.issues, issue => issue.id), ['issue-a']);
+  assert.equal(row.stages.every(stage => stage.storyId === 'story-a'), true, 'shared stages never join a Story row');
+  assert.equal(Object.hasOwn(row, 'percent'), false);
+  assert.equal(Object.hasOwn(row, 'weight'), false);
+  const stale = storyReadingFacts(req, req.stories[0], { facts: [{ targetType: 'story', targetId: 'story-a',
+    facts: { acceptedCurrent: 1, totalNonCancelled: 4 }, observation: { revision: 6 } }] });
+  assert.equal(stale.counts, null, 'another revision never supplies the current count');
+  const empty = storyReadingFacts(req, req.stories[1], readiness);
+  assert.deepEqual({ ...empty.counts }, { accepted: 0, total: 0 });
+  assert.equal(empty.tasks.length, 0);
+  assert.deepEqual(Array.from(empty.reassessment, stage => stage.id), ['stage-reassess']);
+  assert.equal(empty.artifacts.length, 0);
+});
+
+test('Story reading excludes project-level unowned issues while overview scope still sees them', () => {
+  const base = storyReadingFixture();
+  const projectIssue = { id: 'issue-project', status: 'open', severity: 'advisory', title: 'Project level' };
+  const req = { ...base, issues: [...base.issues, projectIssue] };
+  const row = storyReadingFacts(req, req.stories[0], storyReadiness());
+  assert.deepEqual(Array.from(row.issues, issue => issue.id), ['issue-a'], 'an unowned issue must not be counted inside every Story');
+  assert.equal(issueInScope(req, projectIssue, 'story-a'), true, 'overview scope still lists project-level issues');
+  assert.deepEqual(Array.from(overviewFacts(req, '*').issues, issue => issue.id).sort(), ['issue-a', 'issue-project']);
+  const other = storyReadingFacts(req, req.stories[1], storyReadiness());
+  assert.deepEqual(Array.from(other.issues, issue => issue.id), [], 'a Story never inherits another Story issue');
+});
+
+test('overview Story rows show stage, latest result, pending reasons and result entry without fake progress', () => {
+  const api = renderClient(), req = storyReadingFixture(), readiness = storyReadiness();
+  const navigation = [], toggled = [];
+  const tree = api.ProjectOverview({ req, scope: '*', onNavigate: (...args) => navigation.push(args), onTasks() {}, canDecide: false, t: translate,
+    readiness, acceptedCounts: { accepted: 1, total: 4 }, expandedStories: ['story-a', 'story-b'], storyReads: {}, toggleStory: () => {}, reloadStory() {},
+    onToggleStory: id => toggled.push(id) });
+  const text = treeText(tree);
+  assert.ok(text.includes('Story A')); assert.ok(text.includes('Story B'));
+  assert.ok(text.includes(translate('overview.storyAcceptedCount', { accepted: 1, total: 4 })));
+  assert.ok(text.includes(translate('overview.storyNoTasks')), 'Story B shows no fake zero tasks');
+  assert.ok(text.includes(translate('overview.storyNoResults')), 'Story B shows no fake result');
+  assert.ok(text.includes(translate('overview.storyPendingConfirm', { count: 1 })));
+  assert.ok(text.includes(translate('overview.storyPendingReview', { count: 1 })));
+  assert.ok(text.includes(translate('overview.storyPendingAttention', { count: 1 })));
+  assert.ok(text.includes(translate('overview.storyPendingUnknown', { count: 1 })));
+  assert.ok(text.includes(translate('overview.storyPendingIssues', { count: 1 })));
+  assert.ok(text.includes(translate('overview.storyPendingReassessment', { count: 1 })));
+  assert.ok(!text.includes(translate('overview.storyNoPending')), 'a pending Story never claims nothing is pending');
+  assert.ok(text.includes(translate('overview.storyNoActiveStage')));
+  assert.ok(!/\b0\s?%|\b100\s?%/.test(text), 'no invented percentage');
+  assert.ok(!text.includes('0 / 0'), 'an empty Story never renders a zero fraction');
+  const buttons = nodes(tree).filter(node => node.type === 'Button' && node.props);
+  assert.equal(buttons.filter(node => node.props['data-ks-story-shared-stage'] === 'stage-shared').length, 1, 'shared stage appears once');
+  assert.equal(buttons.filter(node => node.props['data-ks-story-stage'] === 'stage-shared').length, 0, 'shared stage never repeats inside a Story');
+  assert.equal(nodes(tree).filter(node => node.props?.id === 'ks-story-toggle-story-a')[0].props['aria-expanded'], true);
+  nodes(tree).find(node => node.props?.id === 'ks-story-toggle-story-b').props.onClick();
+  assert.deepEqual(toggled, ['story-b']);
+  nodes(tree).find(node => node.type === 'Button' && node.props['data-ks-story-result'] === 'artifact-new').props.onClick();
+  assert.deepEqual(JSON.parse(JSON.stringify(navigation.at(-1))), ['evidence', 'story-a', { type: 'artifact', id: 'artifact-new' }], 'result entry targets the exact artifact');
+  assert.ok(text.includes(translate('overview.storyReadingLoading')), 'an expanded Story without facts never invents them');
+});
+
+test('Story reading copy stays bilingual with matching placeholders', async () => {
+  const [en, zh] = await Promise.all(['en', 'zh'].map(async language => JSON.parse(await readFile(new URL(`../locale/${language}.json`, import.meta.url), 'utf8'))));
+  const keys = Object.keys(en).filter(key => key.startsWith('overview.story') || key === 'overview.sharedStagesOnce' || key === 'overview.stageAcceptedCount');
+  assert.ok(keys.length >= 30, `Story reading copy present (${keys.length})`);
+  for (const key of keys) {
+    assert.equal(typeof zh[key], 'string', key);
+    const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
+    assert.deepEqual(placeholders(zh[key]), placeholders(en[key]), key);
+  }
+});
+
 test('board uses occupied lanes in attention-first order while preserving explicit empty-state browsing', () => {
   const tasks = [boardTask({ id: 'normal' }), boardTask({ id: 'uncertain' }), boardTask({ id: 'accepted', status: 'accepted' })];
   const req = { attempts: [boardAttempt({ taskId: 'uncertain', status: 'cancelling' })] };
@@ -530,8 +645,8 @@ const nodes = value => !value || typeof value !== 'object' ? [] : Array.isArray(
 const treeText = value => value == null || typeof value === 'boolean' ? '' : typeof value !== 'object' ? String(value) : Array.isArray(value) ? value.map(treeText).join('\n') : treeText(value.children);
 function renderClient(context = {}) {
   return runInNewContext(`${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${fileSource}\n${labelSource}\n${choiceSource}\n${fieldSource}\n${reportHelpersSource}\n${reportsViewSource}\n${presenceSource}\n${deliverySource}\n${overviewSource}\n${panelSource}\n({referenceChoices,referenceLabel,entityReference,choicesFor,SchemaField,FormFields,overviewFacts,stageAttentionReason,checkpointBindingCurrent,ProjectOverview,panels,ReportsView,when,localizedErrorText,historyActionLabel,actorLabel,historyEntityLabel,checkPresence,DeliveryRecord})`,
-    { MESSAGES: messages, h: element, React: { useId: () => 'fixture-field' }, Button: 'Button', Status: 'Status', StoryName: 'StoryName', ActionButton: 'ActionButton', Values: 'Values', Note: 'Note', Empty: 'Empty', URL, Uint8Array, TextEncoder, TextDecoder, Blob,
-      req: null, scope: '*', cap: { canDecide: false }, t: translate, onNavigate() {}, ...context });
+    { MESSAGES: messages, h: element, React: { useId: () => 'fixture-field' }, Button: 'Button', ProjectedButton: 'ProjectedButton', ReadinessPanel: 'ReadinessPanel', Status: 'Status', StoryName: 'StoryName', ActionButton: 'ActionButton', Values: 'Values', Note: 'Note', Empty: 'Empty', URL, Uint8Array, TextEncoder, TextDecoder, Blob,
+      req: null, scope: '*', cap: { canDecide: false }, t: translate, onNavigate() {}, readiness: null, acceptedCounts: null, expandedStories: [], storyReads: {}, toggleStory() {}, reloadStory() {}, ...context });
 }
 const fixtureBoundary = title => ({ title, goal: 'Observable fixture result', scope: 'Client regression fixture', nonGoals: ['No external operations'], acceptance: ['Result recorded'], qualityChecks: [] });
 function clientEngine(t) {
@@ -663,13 +778,42 @@ test('actual panels-to-overview button wiring preserves Story/shared/all scope w
   const req = { id: 'project', stories: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], stages: [], attempts: [], checkpoints: [], reports: [], issues: [], artifacts: [], tasks: [] };
   for (const storyId of [null, 'a', 'b']) req.tasks.push(boardTask({ id: 'attention-' + storyId, title: 'Attention', storyId, needsReassessment: true }), boardTask({ id: 'review-' + storyId, title: 'Review', storyId, status: 'submitted' }));
   for (const scope of ['a', '', '*']) for (const [label, lane] of [['overview.checkAttention', 'attention'], ['overview.reviewTasks', 'submitted'], ['overview.viewTasks', '*']]) {
-    const navigation = { scope, tab: 'projectOverview', focus: '*' }, scopeWrites = [];
-    const api = renderClient({ req, scope, setScope: value => { scopeWrites.push(value); navigation.scope = value; }, setTab: value => { navigation.tab = value; }, setFocus: value => { navigation.focus = value; } });
+    const navigation = { scope, tab: 'projectOverview', focus: '*' }, scopeWrites = []; let invalidations = 0;
+    const api = renderClient({ req, scope, clearNavigation: () => { invalidations++; }, setScope: value => { scopeWrites.push(value); navigation.scope = value; }, setTab: value => { navigation.tab = value; }, setFocus: value => { navigation.focus = value; } });
     const mountedArguments = api.panels.projectOverview();
     const tree = api.ProjectOverview(mountedArguments.props);
     nodes(tree).find(node => node.type === 'Button' && node.children.includes(translate(label))).props.onClick();
     assert.deepEqual(navigation, { scope, tab: 'tasks', focus: lane }); assert.equal(scopeWrites.length, 0);
+    assert.equal(invalidations, 1);
   }
+});
+
+test('a not-started stage never asks the user to update a report that does not exist', () => {
+  const stage = { id: 'stage-pending', storyId: 'story-a', stageKey: 'validation', status: 'pending', contentVersion: 1, iteration: 1 };
+  const req = { id: 'req', revision: 3, stories: [{ id: 'story-a', title: 'Story A' }], stages: [stage], tasks: [], criteria: [],
+    issues: [], attempts: [], artifacts: [], checkpoints: [], reports: [], integrations: [], verifications: [], relations: [] };
+  const readiness = { status: 'ready', facts: [{ targetType: 'stage', targetId: stage.id,
+    facts: { reportCurrent: false, requiresUserConfirmation: false }, observation: { revision: 3 } }], observations: [] };
+  const args = { req, scope: '*', readiness, acceptedCounts: { accepted: 0, total: 0 }, expandedStories: ['story-a'],
+    storyReads: { 'story-a': { status: 'ready', facts: readiness.facts } }, onToggleStory() {}, onNavigate() {}, onTasks() {}, canDecide: false, t: translate };
+  const api = renderClient();
+  const pending = treeText(api.ProjectOverview(args));
+  assert.doesNotMatch(pending, /请先更新说明|Update it before confirming/);
+  const active = { ...args, req: { ...req, stages: [{ ...stage, status: 'active' }] } };
+  assert.match(treeText(api.ProjectOverview(active)), /请先更新说明/);
+});
+
+test('a project with no execution tasks never renders an invented 0 / 0 acceptance fraction', () => {
+  const req = { id: 'empty', revision: 1, stories: [{ id: 's', title: 'Empty story' }], stages: [], tasks: [], criteria: [],
+    issues: [], attempts: [], artifacts: [], checkpoints: [], reports: [], integrations: [], verifications: [], relations: [] };
+  const readiness = { status: 'ready', facts: [{ targetType: 'story', targetId: 's',
+    facts: { acceptedCurrent: 0, totalNonCancelled: 0 }, observation: { revision: 1 } }], observations: [] };
+  const api = renderClient({ req, scope: '*', readiness });
+  const tree = api.ProjectOverview({ req, scope: '*', readiness, acceptedCounts: { accepted: 0, total: 0 },
+    onNavigate() {}, onTasks() {}, canDecide: false, t: translate });
+  const text = treeText(tree);
+  assert.doesNotMatch(text, /0\s*\/\s*0/, 'an empty project must not show a zero fraction');
+  assert.match(text, /尚无执行任务/);
 });
 
 test('unanchored relative artifact paths are rejected before any current-viewer file call', async () => {
@@ -811,4 +955,416 @@ test('contract validator messages are localized too', () => {
   const api = renderClient();
   assert.equal(api.localizedErrorText({ message: 'Value is not in the allowed enumeration.' }, translate), translate('errmsg.invalidEnum'));
   assert.equal(api.localizedErrorText({ message: 'Accepted task has no applicable submitted result artifact.' }, translate), translate('errmsg.acceptedNoResult'));
+});
+
+// Readiness runs the production page reader/identity/channel helpers against real Service/Engine/SQLite.
+// Transport perturbations below are controlled inputs, not another business model or a React mount.
+const readinessSource = part('    /* KEYSTONE_READINESS_HELPERS_START */', '    /* KEYSTONE_READINESS_HELPERS_END */');
+const rpcSource = part('    function uiError(', '    const ICON_PATHS =');
+const prettySource = source.match(/    const pretty =[^\n]+/)[0];
+const readinessApi = (fetch = async () => { throw new Error('No HTTP'); }) => runInNewContext(
+  `${basic}\n${prettySource}\n${rpcSource}\n${readinessSource}\n({rpc, assertOK, checkReadiness, readReadinessFacts, readinessCurrent, readinessChannel, readinessIntent, readinessCounts, readinessScope, resolveObjectLocation})`,
+  { fetch, Error, URL, AbortController, Date, Set, Map, JSON });
+const readinessQuery = (f, query, source = 'agent') => f.service.handle(f.leader, JSON.parse(JSON.stringify(query)), source, source === 'user' ? { commandId: 'read-only-test' } : {});
+const canonical = value => JSON.parse(JSON.stringify(value));
+
+test('readiness pages retain single-owner business facts, actual nextOffset and per-response observations without cached actions', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask();
+  for (let i = 0; i < 101; i++) await f.mutate('add_task', { ...scopeData('Page task ' + i), stageId: task.stageId, storyId: task.storyId, inputs: 'Input', outputs: 'Result', assignee: 'fixture' });
+  const req = await f.read(), api = readinessApi(), calls = [], pages = [], ac = new AbortController();
+  const before = JSON.stringify(req);
+  const result = await api.readReadinessFacts(async query => { calls.push(canonical(query)); const value = await readinessQuery(f, query); pages.push(value.result); return value; }, req, f.leader.id, '*', ac.signal);
+  assert.ok(calls.some(query => query.storyId === task.storyId && query.offset > 0));
+  for (let i = 0; i < calls.length - 1; i++) if (pages[i].hasMore) assert.equal(calls[i + 1].offset, pages[i].nextOffset);
+  assert.ok(calls.every(query => query.view === 'readiness' && query.scope === undefined && query.limit === 100));
+  assert.equal(new Set(result.facts.map(row => row.targetType + ':' + row.targetId)).size, result.facts.length);
+  assert.equal(result.facts.filter(row => row.targetType === 'task').length, req.tasks.length);
+  assert.ok(result.facts.every(row => !Object.hasOwn(row, 'actions')));
+  assert.ok(result.observations.every(row => row.generatedAt && row.audience.kind === 'agent' && row.sessionId === f.leader.id));
+  const story = result.facts.find(row => row.targetType === 'story' && row.targetId === task.storyId);
+  assert.deepEqual(canonical(story.observation.scope), {}); // Root wins intentionally duplicated Story summaries.
+  assert.deepEqual(canonical(api.readinessCounts({ status: 'ready', ...result }, req, '*')), { accepted: 0, total: req.tasks.length });
+  assert.equal(JSON.stringify(await f.read()), before);
+});
+
+test('Story/shared reads use legal scopes and missing rows never establish current acceptance', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read(), api = readinessApi();
+  for (const scope of [task.storyId, '']) {
+    const queries = [];
+    const result = await api.readReadinessFacts(query => { queries.push(canonical(query)); return readinessQuery(f, query); }, req, f.leader.id, scope, new AbortController().signal);
+    assert.ok(queries.every(query => query.scope === undefined && query.storyId !== 'shared' && query.storyId !== '*'));
+    if (scope) assert.ok(result.facts.some(row => row.targetType === 'task' && row.targetId === task.id));
+    else assert.ok(result.facts.filter(row => row.targetType === 'task').every(row => row.storyId == null));
+  }
+  assert.equal(api.readinessCounts({ facts: [] }, req, '*'), null);
+  assert.equal(api.readinessCounts({ facts: [{ observation: { revision: req.revision - 1 } }] }, req, '*'), null);
+});
+
+test('real readiness DTO identity, row membership, pagination and authority fields are checked before consumption', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read(), api = readinessApi();
+  const query = { type: 'query', view: 'readiness', requirementId: req.id, taskId: task.id, offset: 0, limit: 1 };
+  const original = await readinessQuery(f, query);
+  assert.equal(api.checkReadiness(original, req, f.leader.id, { taskId: task.id }, 0, 1).items[0].targetId, task.id);
+  for (const change of [
+    e => e.result.schemaVersion++, e => e.result.view = 'insight', e => e.requirementId = 'other', e => e.result.audience.sessionId = 'other',
+    e => e.result.audience.kind = 'runtime', e => e.result.generatedAt = 'not a date', e => e.result.items[0].targetId = 'foreign',
+    e => e.result.items[0].storyId = 'foreign', e => e.result.items[0].actions[0].actorAllowed = 'true',
+    e => e.result.items[0].actions[0].firstOnly = false, e => e.result.items[0].actions[0].seed.decision = 'approved',
+    e => e.result.nextOffset = 0, e => e.result.items = [], e => e.result.items.push(e.result.items[0]),
+  ]) {
+    const value = structuredClone(original); change(value);
+    assert.throws(() => api.checkReadiness(value, req, f.leader.id, { taskId: task.id }, 0, 1));
+  }
+  const value = structuredClone(original); value.revision++; value.result.requirementRevision++;
+  assert.throws(() => api.checkReadiness(value, req, f.leader.id, { taskId: task.id }, 0, 1), { code: 'READINESS_REVISION_CHANGED' });
+});
+
+test('mixed-revision reads, cancellation and late replies reject the whole fact read', async t => {
+  const f = await hostFixture(t); await f.readyTask(); const req = await f.read(), api = readinessApi(); let calls = 0;
+  await assert.rejects(api.readReadinessFacts(async query => {
+    if (calls++) await f.mutate('record_issue', { title: 'New revision', detail: 'Observed change', severity: 'advisory', owner: 'fixture' });
+    return readinessQuery(f, query);
+  }, req, f.leader.id, '*', new AbortController().signal), { code: 'READINESS_REVISION_CHANGED' });
+  const current = await f.read(), ac = new AbortController(); let settle;
+  const pending = api.readReadinessFacts(() => new Promise(resolve => { settle = resolve; }), current, f.leader.id, '*', ac.signal);
+  const envelope = await readinessQuery(f, { type: 'query', view: 'readiness', requirementId: current.id, offset: 0, limit: 100 });
+  ac.abort(); settle(envelope);
+  await assert.rejects(pending, { code: 'CANCELLED' });
+  const signal = new AbortController().signal;
+  assert.equal(api.readinessCurrent('session/req/scope', 'session/req/scope', 1, 1, signal), true);
+  assert.equal(api.readinessCurrent('old-session/req/scope', 'new-session/req/scope', 1, 1, signal), false);
+  assert.equal(api.readinessCurrent('same', 'same', 1, 2, signal), false);
+  assert.equal(api.readinessCurrent('same', 'same', 1, 1, ac.signal), false);
+});
+
+test('same-revision caller observations choose their own trusted channel and retain exact seed/CAS identity', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read(), api = readinessApi();
+  const query = { type: 'query', view: 'readiness', requirementId: req.id, taskId: task.id, offset: 0, limit: 1 };
+  const agent = api.checkReadiness(await readinessQuery(f, query), req, f.leader.id, { taskId: task.id }, 0, 1);
+  const user = api.checkReadiness(await readinessQuery(f, query, 'user'), req, f.leader.id, { taskId: task.id }, 0, 1);
+  const a = agent.items[0].actions.find(row => row.action === 'dispatch'), u = user.items[0].actions.find(row => row.action === 'dispatch');
+  assert.equal(agent.requirementRevision, user.requirementRevision);
+  assert.equal(api.readinessChannel(a, agent.audience), 'agent');
+  assert.equal(api.readinessChannel(u, user.audience), 'user');
+  assert.equal(api.readinessIntent(agent, a, { taskId: task.id }, req, f.leader.id), true);
+  assert.equal(api.readinessIntent(agent, a, { taskId: 'another' }, req, f.leader.id), false);
+  assert.equal(api.readinessIntent(agent, a, { taskId: task.id }, { ...req, revision: req.revision + 1 }, f.leader.id), false);
+  assert.equal(api.readinessIntent(agent, a, { taskId: task.id }, req, 'another-session'), false);
+  assert.equal(api.readinessChannel({ actorAllowed: false, userCommandAvailable: true, action: 'cancel' }, agent.audience), 'user');
+  assert.equal(api.readinessChannel({ actorAllowed: false, userCommandAvailable: true, action: 'checkpoint_decide' }, agent.audience), 'user');
+  assert.equal(api.readinessChannel({ actorAllowed: false, userCommandAvailable: true, action: 'dispatch' }, agent.audience), null);
+});
+
+test('explicit Agent writes never fall back to user commands and readiness fallback audiences match transport', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read(); let commands = 0;
+  const ctx = { remote: { commands: { async execute(session, command, options, signal) {
+    commands++; assert.equal(session, f.leader.id); assert.ok(command.startsWith('/keystone ')); assert.equal(signal.aborted, false);
+    return { ok: true, value: { result: { kind: 'success', text: JSON.stringify(await readinessQuery(f, JSON.parse(command.slice('/keystone '.length)), 'user')) } } };
+  } } } };
+  const query = { type: 'query', view: 'readiness', requirementId: req.id, taskId: task.id, offset: 0, limit: 1 };
+  const write = { type: 'run', action: 'dispatch', requirementId: req.id, expectedRevision: req.revision, requestId: 'unchanged-intent', data: { taskId: task.id } };
+  const api = readinessApi(); const envelope = await api.rpc(ctx, f.leader.id, query, new AbortController().signal);
+  assert.equal(envelope.result.audience.kind, 'user'); assert.equal(commands, 1);
+  await assert.rejects(api.rpc(ctx, f.leader.id, write, new AbortController().signal, 'agent'), error => error.code === 'RPC_FAILED' && error.uncertain === true);
+  assert.equal(commands, 1);
+  const agentEnvelope = await readinessQuery(f, query);
+  const http = readinessApi(async () => ({ ok: true, json: async () => ({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(agentEnvelope) } } }) }));
+  assert.equal((await http.rpc(ctx, f.leader.id, query, new AbortController().signal)).result.audience.kind, 'agent');
+  const mismatch = readinessApi(async () => ({ ok: true, json: async () => ({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } }) }));
+  await assert.rejects(mismatch.rpc(ctx, f.leader.id, query, new AbortController().signal), { code: 'READINESS_CHANNEL_MISMATCH' });
+});
+
+test('fixed Agent rejects malformed HTTP wrappers, preserves abort and keeps default query compatibility', async () => {
+  const write = { type: 'run', action: 'dispatch', requestId: 'fixed-agent', expectedRevision: 7, data: { taskId: 'task' } };
+  let commands = 0;
+  const envelope = { ok: true, result: { audience: { kind: 'user' } } };
+  const ctx = { remote: { commands: { execute: async () => { commands++; return { ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } }; } } } };
+  for (const value of [null, false, 0, true, [], {}, 'invalid']) {
+    const api = readinessApi(async () => ({ ok: true, json: async () => value }));
+    await assert.rejects(api.rpc(ctx, 'session', write, new AbortController().signal, 'agent'), error => error.uncertain === true);
+  }
+  assert.equal(commands, 0);
+  const fallback = readinessApi(async () => ({ ok: true, json: async () => null }));
+  assert.equal((await fallback.rpc(ctx, 'session', { type: 'query', view: 'overview' }, new AbortController().signal)).ok, true);
+  assert.equal(commands, 1);
+  const ac = new AbortController();
+  const abort = readinessApi(async () => { ac.abort(); throw Object.assign(new Error('Aborted'), { name: 'AbortError' }); });
+  await assert.rejects(abort.rpc(ctx, 'session', write, ac.signal, 'agent'), { name: 'AbortError' });
+  assert.equal(commands, 1);
+});
+
+for (const [label, fetchFailure, channels] of [
+  ['HTTP 503', async () => ({ ok: false, status: 503 }), [null, 'agent']],
+  ...[404, 405].map(status => [`fixed Agent HTTP ${status}`, async () => ({ ok: false, status }), ['agent']]),
+  ['fixed Agent network rejection', async () => { throw new Error('Network rejected'); }, ['agent']],
+]) test(`${label} keeps read-only waits definite and real writes uncertain`, async () => {
+  let fetches = 0, commands = 0;
+  const ac = new AbortController();
+  const wait = { type: 'run', action: 'wait', requirementId: 'requirement', data: { afterRevision: 7, timeoutMs: 30000 } };
+  const ctx = { remote: { commands: { execute: async () => { commands++; assert.fail('No user-command fallback'); } } } };
+  for (const channel of channels) {
+    let sent;
+    const api = readinessApi(async (url, options) => {
+      fetches++; assert.equal(url, '/api/keystone/action'); assert.equal(options.signal, ac.signal);
+      sent = JSON.parse(options.body); return fetchFailure();
+    });
+    let failure;
+    try { await api.rpc(ctx, 'session', wait, ac.signal, channel); } catch (error) { failure = error; }
+    assert.equal(failure?.layer, 'rpc'); assert.equal(failure?.code, 'RPC_FAILED');
+    assert.equal(failure.uncertain, false);
+    assert.deepEqual(sent, { sessionId: 'session', payload: wait });
+    for (const [payload, uncertain] of [
+      [{ type: 'query', view: 'overview' }, false],
+      [{ type: 'mutate', action: 'record_issue', requestId: 'original-mutate', expectedRevision: 7, data: { title: 'Issue' } }, true],
+      [{ type: 'run', action: 'dispatch', requestId: 'original-dispatch', expectedRevision: 7, data: { taskId: 'task' } }, true],
+    ]) {
+      const original = structuredClone(payload);
+      await assert.rejects(api.rpc(ctx, 'session', payload, ac.signal, channel), error => {
+        assert.equal(error.layer, 'rpc'); assert.equal(error.code, 'RPC_FAILED'); assert.equal(error.uncertain, uncertain);
+        return true;
+      });
+      assert.deepEqual(sent, { sessionId: 'session', payload: original });
+      assert.deepEqual(payload, original);
+    }
+  }
+  assert.equal(fetches, channels.length * 4); assert.equal(commands, 0);
+});
+
+test('default wait retains network and HTTP compatibility fallback, command failures and abort identity', async () => {
+  const payload = { type: 'run', action: 'wait', requirementId: 'requirement', data: { afterRevision: 7, timeoutMs: 30000 } };
+  const envelope = { ok: true, result: { changed: false, requirement: { id: 'requirement', revision: 7 } } };
+  for (const fetchFailure of [async () => { throw new Error('Network rejected'); }, ...[404, 405].map(status => async () => ({ ok: false, status }))]) {
+    for (const commandFails of [false, true]) {
+      let fetches = 0, commands = 0;
+      const ac = new AbortController();
+      const api = readinessApi(async () => { fetches++; return fetchFailure(); });
+      const ctx = { remote: { commands: { execute: async (session, line, attachments, signal) => {
+        commands++; assert.equal(session, 'session'); assert.deepEqual(JSON.parse(line.slice('/keystone '.length)), payload);
+        assert.equal(line, '/keystone ' + JSON.stringify(payload)); assert.equal(attachments.length, 0); assert.equal(signal, ac.signal);
+        if (commandFails) throw new Error('Command rejected');
+        return { ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } };
+      } } } };
+      if (commandFails) await assert.rejects(api.rpc(ctx, 'session', payload, ac.signal), error => {
+        assert.equal(error.code, 'RPC_FAILED'); assert.equal(error.message, 'Command rejected'); assert.equal(error.uncertain, false); return true;
+      });
+      else assert.deepEqual(canonical(await api.rpc(ctx, 'session', payload, ac.signal)), envelope);
+      assert.equal(fetches, 1); assert.equal(commands, 1);
+    }
+  }
+  for (const channel of [null, 'agent']) {
+    const ac = new AbortController(), original = Object.assign(new Error('Aborted'), { name: 'AbortError' });
+    let commands = 0;
+    const api = readinessApi(async () => { ac.abort(); throw original; });
+    const ctx = { remote: { commands: { execute: async () => { commands++; } } } };
+    await assert.rejects(api.rpc(ctx, 'session', payload, ac.signal, channel), error => error === original);
+    assert.equal(commands, 0);
+  }
+});
+
+test('incomplete successful command wrappers retain write uncertainty but keep query and wait failures definite', async t => {
+  const wrappers = [
+    ['missing value', { ok: true }], ['null value', { ok: true, value: null }],
+    ['false value', { ok: true, value: false }], ['numeric value', { ok: true, value: 0 }],
+    ['string value', { ok: true, value: 'invalid' }], ['array value', { ok: true, value: [] }],
+    ['missing result', { ok: true, value: {} }], ['null result', { ok: true, value: { result: null } }],
+    ['false result', { ok: true, value: { result: false } }], ['numeric result', { ok: true, value: { result: 0 } }],
+    ['string result', { ok: true, value: { result: 'invalid' } }], ['array result', { ok: true, value: { result: [] } }],
+  ];
+  for (const [label, wrapper] of wrappers) await t.test(label, async () => {
+    let commands = 0;
+    const api = readinessApi(async () => ({ ok: true, json: async () => wrapper }));
+    const ctx = { remote: { commands: { execute: async () => { commands++; return wrapper; } } } };
+    for (const channel of ['agent', 'user']) for (const [payload, uncertain] of [
+      [{ type: 'mutate', action: 'record_issue' }, true], [{ type: 'run', action: 'dispatch' }, true],
+      [{ type: 'query', view: 'overview' }, false], [{ type: 'run', action: 'wait' }, false],
+    ]) {
+      await assert.rejects(api.rpc(ctx, 'session', payload, new AbortController().signal, channel), error =>
+        error.layer === 'command' && error.code === 'COMMAND_UNAVAILABLE' && error.uncertain === uncertain,
+      `${label}: ${channel} ${payload.action || payload.view}`);
+      if (channel === 'agent') assert.equal(commands, 0, 'No user-command fallback for an Agent intent');
+    }
+    assert.equal(commands, 4);
+  });
+});
+
+test('normal RPC envelopes preserve real query/wait results and definite Host refusals', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read();
+  let commands = 0;
+  const ctx = { remote: { commands: { execute: async () => { commands++; assert.fail('Agent must stay on HTTP'); } } } };
+  const api = readinessApi(async (_url, options) => ({ ok: true, json: async () => ({ ok: true, value: { result: {
+    kind: 'success', text: JSON.stringify(await f.raw(JSON.parse(options.body).payload)),
+  } } }) }));
+  for (const payload of [
+    { type: 'query', view: 'requirement', requirementId: req.id },
+    { type: 'run', action: 'wait', requirementId: req.id, data: { afterRevision: req.revision, timeoutMs: 0 } },
+  ]) {
+    const envelope = await api.rpc(ctx, f.leader.id, payload, new AbortController().signal, 'agent');
+    assert.equal(api.assertOK(envelope).requirement.id, req.id);
+    assert.equal(envelope.revision, req.revision);
+    if (payload.action === 'wait') assert.equal(envelope.result.changed, false);
+  }
+  for (const [code, payload] of [
+    ['STALE_REVISION', { type: 'run', action: 'dispatch', requirementId: req.id, requestId: 'stale-wrapper-control',
+      expectedRevision: req.revision - 1, data: { taskId: task.id } }],
+    ['USER_ONLY', { type: 'mutate', action: 'record_verification', requirementId: req.id, requestId: 'user-only-wrapper-control',
+      expectedRevision: req.revision, data: { targetType: 'requirement', targetId: req.id, targetVersion: req.version,
+        check: req.acceptance[0], result: 'passed', basis: 'user_acceptance', evidence: 'Agent has no user authority' } }],
+  ]) {
+    const envelope = await api.rpc(ctx, f.leader.id, payload, new AbortController().signal, 'agent');
+    assert.equal(envelope.ok, false); assert.equal(envelope.error.code, code);
+    assert.throws(() => api.assertOK(envelope), error => error.layer === 'business' && error.code === code && error.uncertain === false);
+  }
+  assert.equal(commands, 0); assert.equal(f.controls.length, 0); assert.equal((await f.read()).revision, req.revision);
+});
+
+test('explicit Agent channel rejects empty HTTP JSON before user-acceptance verification can cross authority', async t => {
+  for (const value of [null, false, 0]) await t.test(JSON.stringify(value), async t => {
+    const f = await hostFixture(t); await f.create();
+    const req = await f.read();
+    // record_verification uses HTTP; its user_acceptance basis is enforced by the Engine.
+    // checkpoint_decide would choose command transport before HTTP and cannot reproduce this defect.
+    const payload = { type: 'mutate', action: 'record_verification', requirementId: req.id, expectedRevision: req.revision,
+      requestId: 'empty-http-' + String(value), data: { targetType: 'requirement', targetId: req.id, targetVersion: req.version,
+        check: req.acceptance[0], result: 'passed', basis: 'user_acceptance', evidence: 'Must require a real user command' } };
+    assert.equal((await f.raw(payload)).error.code, 'USER_ONLY');
+    let commands = 0;
+    const ctx = { remote: { commands: { execute: async (_session, line, _attachments, signal) => {
+      commands++;
+      return { ok: true, value: { result: await f.service.command({ agent: f.leader, commandId: 'real-user-command', signal, rawInput: line.slice('/keystone '.length) }) } };
+    } } } };
+    let fetches = 0;
+    const api = readinessApi(async () => { fetches++; return { ok: true, json: async () => value }; });
+    let failure;
+    try { await api.rpc(ctx, f.leader.id, payload, new AbortController().signal, 'agent'); } catch (error) { failure = error; }
+    const after = await f.read();
+    t.diagnostic(JSON.stringify({ value, fetches, commands, revisionDelta: after.revision - req.revision, userAcceptanceSaved: after.verifications.some(row => row.basis === 'user_acceptance') }));
+    assert.equal(fetches, 1); assert.equal(commands, 0);
+    assert.equal(failure?.code, 'RPC_FAILED'); assert.equal(failure?.uncertain, true);
+    assert.equal(after.revision, req.revision);
+    assert.equal(after.verifications.some(row => row.basis === 'user_acceptance'), false);
+  });
+});
+
+test('an Agent write saved before an empty HTTP reply retains its actor and key for replay', async t => {
+  const f = await hostFixture(t); await f.create(); const req = await f.read();
+  const payload = { type: 'mutate', action: 'record_issue', requirementId: req.id, expectedRevision: req.revision,
+    requestId: 'saved-before-empty-reply', data: { title: 'Saved once', detail: 'Temporary fixture only', severity: 'advisory', owner: 'fixture' } };
+  let commands = 0, calls = 0;
+  const ctx = { remote: { commands: { execute: async (_session, line, _attachments, signal) => {
+    commands++;
+    return { ok: true, value: { result: await f.service.command({ agent: f.leader, commandId: 'different-actor', signal, rawInput: line.slice('/keystone '.length) }) } };
+  } } } };
+  const api = readinessApi(async (_url, options) => {
+    assert.deepEqual(JSON.parse(options.body).payload, payload);
+    const saved = await f.raw(JSON.parse(options.body).payload);
+    assert.equal(saved.ok, true, JSON.stringify(saved));
+    return { ok: true, json: async () => calls++ === 0 ? null : { ok: true, value: { result: { kind: 'success', text: JSON.stringify(saved) } } } };
+  });
+  await assert.rejects(api.rpc(ctx, f.leader.id, payload, new AbortController().signal, 'agent'), error => error.uncertain === true);
+  assert.equal(commands, 0);
+  assert.equal((await f.read()).revision, req.revision + 1); // The first write really committed.
+  assert.equal((await api.rpc(ctx, f.leader.id, payload, new AbortController().signal, 'agent')).ok, true);
+  assert.equal(commands, 0); assert.equal((await f.read()).revision, req.revision + 1);
+  assert.equal((await f.read()).issues.filter(row => row.title === 'Saved once').length, 1);
+});
+
+test('exact navigation follows real object IDs and ownership, never a guessed detail endpoint or same title', async t => {
+  const f = await hostFixture(t); const { task } = await f.readyTask(); const req = await f.read(), api = readinessApi();
+  for (const [type, row, view] of [['requirement', req, 'projectOverview'], ['story', req.stories[0], 'stories'], ['stage', req.stages[0], 'stages'], ['task', task, 'tasks'], ['artifact', req.artifacts[0], 'evidence'], ['report', req.reports[0], 'reports'], ['criterion', req.criteria[0], 'traceability']]) {
+    const location = api.resolveObjectLocation({ type, id: row.id, title: 'Untrusted different title' }, req);
+    assert.equal(location.view, view); assert.equal(location.row.id, row.id); assert.equal(location.missing, undefined);
+  }
+  assert.equal(api.resolveObjectLocation({ type: 'task', id: task.id }, req).taskId, task.id);
+  for (const type of ['artifact', 'attempt', 'report']) assert.equal(api.resolveObjectLocation({ type, id: 'missing' }, req).detail, type);
+  for (const type of ['task', 'criterion', 'verification', 'unknown']) {
+    const location = api.resolveObjectLocation({ type, id: 'missing' }, req);
+    assert.equal(location.missing, true); assert.equal(location.detail, null); assert.equal(location.view, 'projectOverview');
+  }
+});
+
+test('production projected controls keep business, user command and local busy constraints separate', async t => {
+  const f = await hostFixture(t); await f.create({ policy: { mode: 'every_stage', checkpoints: [] } });
+  let req = await f.read(); const stage = req.stages.find(row => row.stageKey === 'scope');
+  await f.mutate('start_stage', { stageId: stage.id }); await f.report(stage.id); req = await f.read();
+  const checkpoint = req.checkpoints.find(row => row.stageId === stage.id);
+  const envelope = await readinessQuery(f, { type: 'query', view: 'readiness', requirementId: req.id, stageId: stage.id, offset: 0, limit: 1 });
+  const api = readinessApi(), observation = api.checkReadiness(envelope, req, f.leader.id, { stageId: stage.id }, 0, 1);
+  const cpAction = observation.items[0].actions.find(row => row.action === 'checkpoint_decide');
+  assert.equal(cpAction.actorAllowed, false); assert.equal(cpAction.userCommandAvailable, true);
+  let opened, checks = 0, isCurrent = true;
+  const context = { req, cap: { canMutate: false, canDecide: false }, busy: false, current: value => isCurrent && value === observation,
+    state: { status: 'ready', observation, observe: target => { checks++; assert.equal(target.id, stage.id); } },
+    open: (...args) => { opened = args; }, run: () => assert.fail('Checkpoint must open a form') };
+  const component = runInNewContext(`${basic}\n${readinessSource}\n${part('    function ReadinessReason(', '    function useWorkbench(')}\n({ProjectedButton})`,
+    { h: element, React: { useContext: () => context }, ReadinessContext: {}, Button: 'Button', MESSAGES: messages, window: { confirm: () => true } }).ProjectedButton;
+  const render = () => component({ action: 'checkpoint_decide', seed: binding(checkpoint), t: translate });
+  let tree = render(), button = nodes(tree).find(row => row.type === 'Button');
+  assert.equal(button.props.disabled, false); button.props.onClick();
+  assert.equal(opened[0], 'checkpoint_decide'); assert.equal(opened[1].checkpointId, checkpoint.id);
+  assert.equal(opened[1].reportId, checkpoint.reportId); assert.equal(opened[1].reportVersion, checkpoint.reportVersion);
+  assert.equal(opened[1].decision, undefined); assert.equal(opened[2].projection.observation, observation);
+  opened = null; context.busy = true; button = nodes(render()).find(row => row.type === 'Button');
+  assert.equal(button.props.disabled, true); button.props.onClick(); assert.equal(opened, null);
+  context.busy = false; cpAction.business = 'blocked'; button = nodes(render()).find(row => row.type === 'Button');
+  assert.equal(button.props.disabled, true); button.props.onClick(); assert.equal(opened, null);
+  cpAction.business = 'needs_input'; cpAction.userCommandAvailable = false; button = nodes(render()).find(row => row.type === 'Button');
+  assert.equal(button.props.disabled, true);
+  isCurrent = false; tree = render(); button = nodes(tree).find(row => row.type === 'Button'); button.props.onClick();
+  assert.equal(checks, 1); assert.equal(opened, null); // A stale action can only request another observation.
+});
+
+const eventApi = runInNewContext(`${basic}\n${prettySource}\n${source.match(/    const text =[^\n]+/)[0]}\n${insightSource}\n${part('    function internalActionLabel(', '    function actorLabel(')}\n({eventPresentation, eventFocusId})`, { MESSAGES: messages });
+const eventTranslate = language => (key, values = {}) => String(messages[key]?.[language] ?? key).replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+
+test('event localization consumes the real immutable description after rename, cancellation and supersession', async t => {
+  const f = await hostFixture(t), { task, stage } = await f.readyTask();
+  const artifact = (await f.mutate('register_artifact', { stageId: stage.id, taskId: task.id, title: '原成果', kind: 'analysis', uri: 'inline:old-event' })).result.entity;
+  const criterion = (await f.read()).criteria.find(row => row.ownerId === task.id);
+  await f.mutate('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, criterionId: criterion.id, check: criterion.text, result: 'passed', basis: 'tool_run', evidence: 'fixture task check' });
+  await f.mutate('submit_task', { taskId: task.id, artifactIds: [artifact.id], summary: '当时提交' });
+  await f.mutate('review_task', { taskId: task.id, decision: 'accepted', summary: '当时评审', checks: [{ criterionId: criterion.id, result: 'passed', evidence: 'fixture review' }] });
+  await f.mutate('register_artifact', { stageId: stage.id, taskId: task.id, title: '替代成果', kind: 'analysis', uri: 'inline:new-event', supersedes: artifact.id });
+  await f.mutate('update_task', { taskId: task.id, title: '当前已改名任务', reason: 'future rename' });
+  await f.mutate('cancel_task', { taskId: task.id, reason: 'later cancellation' });
+  const envelope = await f.raw({ type: 'query', view: 'insight', requirementId: f.requirementId, offset: 0, limit: 100 });
+  assert.equal(envelope.ok, true);
+  const event = envelope.result.timeline.find(row => row.action === 'review_task'), original = JSON.stringify(event);
+  assert.equal(event.refs.items.find(ref => ref.id === task.id).title, '当前已改名任务');
+  assert.equal(event.description.params.statusAtEvent, 'accepted');
+  for (const [language, expected] of [[0, { heading: task.title + ' · Review and accept results', kind: 'Recorded at the time', summary: '当时评审', facts: ['Status at the time: Awaiting acceptance → Accepted', 'Version at the time: 1 → 1', 'Decision recorded at the time: Accepted'] }],
+    [1, { heading: task.title + ' · 任务验收', kind: '事件当时的记录', summary: '当时评审', facts: ['当时状态：待验收 → 任务已验收', '当时版本：1 → 1', '当时记录的决定：任务已验收'] }]]) {
+    assert.deepEqual(canonical(eventApi.eventPresentation(event, eventTranslate(language))), expected);
+  }
+  assert.equal(JSON.stringify(event), original); assert.equal((await f.read()).tasks.find(row => row.id === task.id).status, 'cancelled');
+});
+
+test('fixed Host DTO budgets, unavailable refs and legacy unknown missing values have explicit localized fallbacks', () => {
+  const requirement = { id: 'r', revision: 3, stories: [], stages: [], tasks: [], criteria: [], issues: [], attempts: [], integrations: [] };
+  const row = buildInsight({ requirement, trace: { rows: [] }, relations: { relations: [] }, events: { events: [
+    { seq: 8, eventId: 'unicode 😀', schemaVersion: 1, type: 'task.submitted', payload: { entityType: 'task', entityId: 'old-task', action: 'submit_task', after: { id: 'old-task', title: '中😀'.repeat(80), summary: '😀'.repeat(200), dependencies: Array.from({ length: 25 }, (_, index) => 'missing-' + index) } } },
+  ], offset: 9, limit: 1, total: 10, hasMore: false, nextOffset: null } }).timeline[0];
+  assert.equal(row.refs.total, 26); assert.equal(row.refs.items.length, 20); assert.equal(row.refs.truncated, true);
+  assert.ok(row.refs.items.every(ref => ref.available === false)); assert.equal(row.descriptionTruncation.titleAtEvent.truncated, true); assert.equal(row.descriptionTruncation.summaryAtEvent.totalBytes, 800);
+  assert.deepEqual(row.refs.detailQuery, { view: 'events', requirementId: 'r', offset: 9, limit: 1 });
+  for (const language of [0, 1]) {
+    const presentation = eventApi.eventPresentation(row, eventTranslate(language));
+    assert.ok(presentation.heading.startsWith(row.description.titleAtEvent)); assert.equal(presentation.summary, row.description.summaryAtEvent); assert.deepEqual([...presentation.facts], []);
+  }
+  for (const [event, expected] of [[{ type: 'future.type', entityType: { toString: 'task' }, action: {}, description: { reasonKey: 'event.unknown', params: {} } }, '未识别的事件；下方保留原始标识'], [{ type: 'legacy.history' }, '旧版记录；缺少的事实未记录']]) {
+    const result = eventApi.eventPresentation(event, eventTranslate(1));
+    assert.equal(result.kind, expected); assert.equal(result.heading, '对象未记录 · 动作未识别，详见事件详情'); assert.deepEqual([...result.facts], []); assert.equal(result.summary, null);
+  }
+  assert.equal(eventApi.eventFocusId({ eventId: 'unicode 😀' }), 'ks-event-unicode%20%F0%9F%98%80-summary');
+  const resolver = readinessApi().resolveObjectLocation, req = { id: 'r', decisions: [{ id: 'decision', title: 'same' }], relations: [{ id: 'relation', fromId: 'original-from', toId: 'original-to' }] };
+  assert.equal(resolver({ type: 'decision', id: 'decision' }, req).view, 'reports'); assert.equal(resolver({ type: 'relation', id: 'relation' }, req).view, 'dependencies');
+  for (const ref of [{ type: {}, id: 'decision' }, { type: 'decision', id: 'same' }, { type: 'relation', id: 'missing' }]) assert.equal(resolver(ref, req).missing, true);
+});
+
+test('all current Host reason keys have two explicit localizations and unknown diagnostics stay generic', async () => {
+  const files = await Promise.all(['engine', 'service', 'runtime'].map(name => readFile(new URL('../src/' + name + '.js', import.meta.url), 'utf8')));
+  const keys = new Set(files.flatMap(text => [...text.matchAll(/['"](readiness\.[a-z_]+)['"]/g)].map(match => match[1])));
+  for (const match of files[1].matchAll(/scopeAdmission\('([^']+)'/g)) keys.add('readiness.' + match[1]);
+  const missing = [...keys].filter(key => !messages[key]?.[0] || !messages[key]?.[1]);
+  assert.deepEqual(missing, []);
+  assert.match(part('    function ReadinessReason(', '    function ReadinessPanel('), /own\(MESSAGES, reason.reasonKey\) \? reason.reasonKey : 'readiness.reasonUnknown'/);
 });

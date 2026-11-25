@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { ensure, KeystoneError } from './errors.js';
 import { activeCriteria, criterionById, syncOwner } from './criteria.js';
-import { activeRelations, relationRecord, storyDependencies, taskDependencies } from './relations.js';
+import { activeRelations, relationRecord, storyDependencies as storedStoryDependencies, taskDependencies as storedTaskDependencies } from './relations.js';
 import { buildInsight } from './insight.js';
-import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery, validateRunRequest, teamFinalizationNotice, mergeCoordinationError, LIMITS } from './contracts.js';
+import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, getRunContract, validateExecute, validateActor, validateQuery, validateRunRequest, teamFinalizationNotice, mergeCoordinationError, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
 
 const id = type => `${type}-${randomUUID()}`;
@@ -17,11 +17,21 @@ const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt:
   workspace: 'workspaces', integration: 'integrations' };
 const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
 const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'skills'];
+// The tag is diagnostic only: old code/message/details and serialized errors stay identical.
+function admission(reasonKey, ...args) {
+  try { ensure(...args); }
+  catch (cause) {
+    Object.defineProperty(cause, 'admissionReasonKey', { value: reasonKey });
+    throw cause;
+  }
+}
+const READINESS_INDEX = Symbol('readiness request index');
 const childActions = ['submit_task', 'register_artifact', 'record_verification', 'record_issue'];
 const hostActions = ['bind_workspace', 'queue_integration', 'record_integration'];
 
 function entity(r, type, identity) {
-  const value = type === 'requirement' ? (r.id === identity ? r : null)
+  const value = r[READINESS_INDEX] ? r[READINESS_INDEX].entities.get(type)?.get(identity)
+    : type === 'requirement' ? (r.id === identity ? r : null)
     : type === 'criterion' ? criterionById(r, identity)
     : type === 'relation' ? (r.relations ?? []).find(relation => relation.id === identity) ?? null
     : r[collections[type]]?.find(e => e.id === identity);
@@ -32,24 +42,24 @@ function stageOf(r, task) { return entity(r, 'stage', task.stageId); }
 function storyOf(r, task) { return task.storyId ? entity(r, 'story', task.storyId) : null; }
 function outcome(r, value = r, type = 'requirement') { return { requirement: r, entity: value, entityType: type }; }
 function assignFields(target, data, fields) { for (const key of fields) if (Object.hasOwn(data, key)) target[key] = structuredClone(data[key]); }
-function requireActive(r) { ensure(r.status === 'active', 'STAGE_BLOCKED', 'Requirement is not active.', { status: r.status, reason: r.pauseReason }); }
+function requireActive(r) { admission('readiness.requirement_inactive', r.status === 'active', 'STAGE_BLOCKED', 'Requirement is not active.', { status: r.status, reason: r.pauseReason }); }
 const CODE_DELIVERY_KINDS = ['review_branch', 'pull_request', 'integrated_branch'];
 function assertStoryWorkspaceReady(r, s) {
   if (!s.storyId || !CODE_DELIVERY_KINDS.includes(r.delivery.kind)) return;
   const story = entity(r, 'story', s.storyId);
-  ensure(story.workspaceId, 'WORKSPACE_MISMATCH', 'Bind the verified workspace before starting or reopening this Story activity.',
+  admission('readiness.story_workspace_missing', story.workspaceId, 'WORKSPACE_MISMATCH', 'Bind the verified workspace before starting or reopening this Story activity.',
     { storyId: story.id, stageId: s.id, action: 'bind_workspace', delivery: r.delivery.kind });
 }
 function editableStage(s, active = false) {
-  ensure(!s.skipRequested, 'STAGE_BLOCKED', 'Reopen the N/A activity before introducing applicable work.', { stageId: s.id });
-  ensure(!terminalStage(s), 'STAGE_BLOCKED', 'Reopen the completed activity before changing its content.', { stageId: s.id });
-  if (active) ensure(['active', 'waiting_confirmation'].includes(s.status), 'STAGE_BLOCKED', 'Activity must be started first.', { stageId: s.id, status: s.status });
+  admission('readiness.stage_not_applicable', !s.skipRequested, 'STAGE_BLOCKED', 'Reopen the N/A activity before introducing applicable work.', { stageId: s.id });
+  admission('readiness.stage_terminal', !terminalStage(s), 'STAGE_BLOCKED', 'Reopen the completed activity before changing its content.', { stageId: s.id });
+  if (active) admission('readiness.stage_not_started', ['active', 'waiting_confirmation'].includes(s.status), 'STAGE_BLOCKED', 'Activity must be started first.', { stageId: s.id, status: s.status });
 }
 function touchContent(s) { s.contentVersion++; if (s.status === 'waiting_confirmation') s.status = 'active'; }
 function taskAttempts(r, t) { return r.attempts.filter(a => a.taskId === t.id); }
 function noActiveAttempt(r, t) {
   const attempts = taskAttempts(r, t).filter(activeAttempt);
-  ensure(attempts.length === 0, 'WORKSPACE_BUSY', 'An execution still owns task responsibility; reconcile it before retrying or changing inputs.', { taskId: t.id, attemptIds: attempts.map(a => a.id) });
+  admission('readiness.task_execution_active', attempts.length === 0, 'WORKSPACE_BUSY', 'An execution still owns task responsibility; reconcile it before retrying or changing inputs.', { taskId: t.id, attemptIds: attempts.map(a => a.id) });
 }
 function* storedAttempts(store) {
   let offset = 0;
@@ -79,8 +89,10 @@ function inputVersion(r, t) {
   return { requirementVersion: r.version, sharedVersion: r.shared.version, storyVersion: storyOf(r, t)?.version ?? null,
     taskVersion: t.version, dependencyVersions: dependencyVersions(r, t), storyDependencyVersions: storyDependencyVersions(r, t) };
 }
+function taskDependencies(r, task) { return r[READINESS_INDEX]?.taskDependencies.get(task.id) ?? storedTaskDependencies(r, task); }
+function storyDependencies(r, story) { return story ? r[READINESS_INDEX]?.storyDependencies.get(story.id) ?? storedStoryDependencies(r, story) : []; }
 function validationPass() { return { tasks: new Set(), stories: new Map() }; }
-function currentTaskInput(r, t, input, checked = validationPass()) {
+function currentTaskInput(r, t, input, checked = r[READINESS_INDEX]?.checked ?? validationPass()) {
   // Only an explicitly unaffected Story may reuse its previous overall baseline.
   if (!input || t.needsReassessment || input.taskVersion !== t.version || input.storyVersion !== (storyOf(r, t)?.version ?? null)) return false;
   if (!t.storyId && !terminalStage(stageOf(r, t))
@@ -157,6 +169,7 @@ function verificationsFor(r, type, target) {
   return latestVerifications(r, v => v.targetType === type && v.targetId === target.id && v.targetVersion === stableVersion(type, target));
 }
 function verificationsForStage(r, s) {
+  if (r[READINESS_INDEX]) return latestVerifications(r, v => r[READINESS_INDEX].stageVerifications.get(s.id)?.has(v.id));
   return latestVerifications(r, v => {
     const target = entity(r, v.targetType, v.targetId);
     return v.targetVersion === stableVersion(v.targetType, target) && evidenceStages(r, v.targetType, target).some(stage => stage.id === s.id);
@@ -166,7 +179,7 @@ const criterionIdsFor = data => ({ acceptance: Object.hasOwn(data, 'acceptance')
   quality: Object.hasOwn(data, 'qualityChecks') ? data.qualityCheckIds : undefined });
 function passing(v, acceptance = false) { return v?.result === 'passed' || (!acceptance && v?.result === 'not_applicable' && !!v.reason?.trim()); }
 function assertRequiredArtifacts(r, s, artifactIds) {
-  for (const kind of s.requiredArtifacts) ensure(artifactIds.some(key => {
+  for (const kind of s.requiredArtifacts) admission('readiness.required_artifact_missing', artifactIds.some(key => {
     const artifact = entity(r, 'artifact', key);
     return artifact.kind === kind && currentArtifact(r, artifact);
   }), 'MISSING_ARTIFACT', 'Required artifact kind is missing from the report.', { stageId: s.id, kind });
@@ -177,7 +190,7 @@ function assertCriteria(r, type, target, acceptance = target.acceptance ?? [], q
   if (criteria.length > 0) {
     for (const criterion of criteria) {
       const verification = latestCriterionVerification(r, type, target, criterion);
-      ensure(passing(verification, criterion.kind === 'acceptance'), 'CHECK_FAILED', 'A required criterion has not passed for the current content version.',
+      admission('readiness.criterion_not_passed', passing(verification, criterion.kind === 'acceptance'), 'CHECK_FAILED', 'A required criterion has not passed for the current content version.',
         { targetType: type, targetId: target.id, targetVersion: stableVersion(type, target), criterionId: criterion.id, check: criterion.text, result: verification?.result ?? 'missing' });
     }
     const active = new Map(criteria.map(criterion => [criterion.id, criterion]));
@@ -193,15 +206,15 @@ function assertCriteria(r, type, target, acceptance = target.acceptance ?? [], q
       }
     }
     const failed = [...latest.values()].filter(verification => !passing(verification));
-    ensure(failed.length === 0, 'CHECK_FAILED', 'Current failed or unrun checks block completion.', { verificationIds: failed.map(v => v.id) });
+    admission('readiness.current_checks_not_passed', failed.length === 0, 'CHECK_FAILED', 'Current failed or unrun checks block completion.', { verificationIds: failed.map(v => v.id) });
     return verifications;
   }
   for (const check of [...acceptance, ...quality]) {
     const v = verifications.find(v => v.check === check);
-    ensure(passing(v, acceptance.includes(check)), 'CHECK_FAILED', 'A required check has not passed for the current content version.', { targetType: type, targetId: target.id, targetVersion: stableVersion(type, target), check, result: v?.result ?? 'missing' });
+    admission('readiness.check_not_passed', passing(v, acceptance.includes(check)), 'CHECK_FAILED', 'A required check has not passed for the current content version.', { targetType: type, targetId: target.id, targetVersion: stableVersion(type, target), check, result: v?.result ?? 'missing' });
   }
   const failed = verifications.filter(v => !passing(v));
-  ensure(failed.length === 0, 'CHECK_FAILED', 'Current failed or unrun checks block completion.', { verificationIds: failed.map(v => v.id) });
+  admission('readiness.current_checks_not_passed', failed.length === 0, 'CHECK_FAILED', 'Current failed or unrun checks block completion.', { verificationIds: failed.map(v => v.id) });
   return verifications;
 }
 function issueApplies(r, issue, { stage, task, story } = {}) {
@@ -214,18 +227,18 @@ function issueApplies(r, issue, { stage, task, story } = {}) {
 }
 function assertIssues(r, context = {}) {
   const issues = r.issues.filter(i => i.status === 'open' && i.severity === 'blocking' && issueApplies(r, i, context));
-  ensure(issues.length === 0, 'STAGE_BLOCKED', 'Unresolved blocking issues remain.', { issueIds: issues.map(i => i.id) });
+  admission('readiness.blocking_issues', issues.length === 0, 'STAGE_BLOCKED', 'Unresolved blocking issues remain.', { issueIds: issues.map(i => i.id) });
 }
-function assertTaskAccepted(r, t, checked = validationPass()) {
+function assertTaskAccepted(r, t, checked = r[READINESS_INDEX]?.checked ?? validationPass()) {
   if (checked.tasks.has(t.id)) return;
-  ensure(t.status === 'accepted' && !t.needsReassessment && currentTaskInput(r, t, t.submittedInputVersion, checked), 'DEPENDENCY_UNMET', 'Task has not been accepted on current inputs.', { taskId: t.id, status: t.status, needsReassessment: t.needsReassessment });
-  ensure((t.submittedArtifactIds ?? []).some(key => submittedArtifact(r, t, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Accepted task has no applicable submitted result artifact.', { taskId: t.id });
+  admission('readiness.task_acceptance_not_current', t.status === 'accepted' && !t.needsReassessment && currentTaskInput(r, t, t.submittedInputVersion, checked), 'DEPENDENCY_UNMET', 'Task has not been accepted on current inputs.', { taskId: t.id, status: t.status, needsReassessment: t.needsReassessment });
+  admission('readiness.task_submitted_artifact_missing', (t.submittedArtifactIds ?? []).some(key => submittedArtifact(r, t, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Accepted task has no applicable submitted result artifact.', { taskId: t.id });
   assertCriteria(r, 'task', t);
   assertIssues(r, { task: t, stage: stageOf(r, t) });
   checked.tasks.add(t.id);
 }
-function assertStoryLocalResults(r, story, checked = validationPass()) {
-  for (const s of stagesForScope(r, story.id)) ensure(stageSatisfied(r, s), 'STAGE_BLOCKED', 'Story local activities or confirmations are incomplete/stale.', { stageId: s.id, status: s.status });
+function assertStoryLocalResults(r, story, checked = r[READINESS_INDEX]?.checked ?? validationPass()) {
+  for (const s of stagesForScope(r, story.id)) admission('readiness.story_activities_incomplete', stageSatisfied(r, s), 'STAGE_BLOCKED', 'Story local activities or confirmations are incomplete/stale.', { stageId: s.id, status: s.status });
   for (const task of r.tasks.filter(t => t.storyId === story.id)) {
     noActiveAttempt(r, task);
     if (task.status !== 'cancelled') assertTaskAccepted(r, task, checked);
@@ -233,7 +246,7 @@ function assertStoryLocalResults(r, story, checked = validationPass()) {
   assertCriteria(r, 'story', story);
   assertIssues(r, { story });
 }
-function validStoryCompletion(r, story, checked = validationPass()) {
+function validStoryCompletion(r, story, checked = r[READINESS_INDEX]?.checked ?? validationPass()) {
   if (checked.stories.has(story.id)) return checked.stories.get(story.id);
   if (story.status !== 'completed' || story.needsReassessment) return false;
   try {
@@ -251,13 +264,13 @@ function validStoryCompletion(r, story, checked = validationPass()) {
     throw error;
   }
 }
-function assertStoryDependencies(r, story, checked = validationPass()) {
+function assertStoryDependencies(r, story, checked = r[READINESS_INDEX]?.checked ?? validationPass()) {
   for (const dependency of storyDependencies(r, story)) {
     const source = entity(r, 'story', dependency.storyId);
     const satisfied = dependency.stageKey
       ? r.stages.some(s => s.storyId === source.id && s.stageKey === dependency.stageKey && stageSatisfied(r, s))
       : validStoryCompletion(r, source, checked);
-    ensure(satisfied, 'DEPENDENCY_UNMET', 'Story prerequisite is not satisfied.', { storyId: story.id, prerequisiteStoryId: source.id, stageKey: dependency.stageKey ?? null });
+    admission('readiness.story_dependency_unmet', satisfied, 'DEPENDENCY_UNMET', 'Story prerequisite is not satisfied.', { storyId: story.id, prerequisiteStoryId: source.id, stageKey: dependency.stageKey ?? null });
   }
 }
 function prerequisiteStages(r, s) {
@@ -276,19 +289,19 @@ function prerequisiteStages(r, s) {
   return [...new Map(s.dependsOn.flatMap(instances).map(stage => [stage.id, stage])).values()];
 }
 function assertStagePrerequisites(r, s) {
-  for (const previous of prerequisiteStages(r, s)) ensure(stageSatisfied(r, previous), 'DEPENDENCY_UNMET', 'Activity prerequisite is incomplete or stale.', { stageId: s.id, prerequisiteStageId: previous.id, status: previous.status });
+  for (const previous of prerequisiteStages(r, s)) admission('readiness.stage_dependency_unmet', stageSatisfied(r, previous), 'DEPENDENCY_UNMET', 'Activity prerequisite is incomplete or stale.', { stageId: s.id, prerequisiteStageId: previous.id, status: previous.status });
   if (s.storyId) assertStoryDependencies(r, entity(r, 'story', s.storyId));
   if (s.requiresStoriesCompleted) {
     const unfinished = r.stories.filter(story => story.required && !validStoryCompletion(r, story));
-    ensure(unfinished.length === 0, 'DEPENDENCY_UNMET', 'Shared delivery waits only for its required Stories.', { storyIds: unfinished.map(story => story.id) });
+    admission('readiness.stage_required_stories_incomplete', unfinished.length === 0, 'DEPENDENCY_UNMET', 'Shared delivery waits only for its required Stories.', { storyIds: unfinished.map(story => story.id) });
   }
 }
 function assertTaskReady(r, t) {
   requireActive(r);
   const s = stageOf(r, t);
-  ensure(s.status === 'active' && !s.needsReassessment, 'STAGE_BLOCKED', 'Task activity is not active on a valid baseline.', { stageId: s.id, status: s.status });
+  admission('readiness.task_stage_inactive', s.status === 'active' && !s.needsReassessment, 'STAGE_BLOCKED', 'Task activity is not active on a valid baseline.', { stageId: s.id, status: s.status });
   assertStagePrerequisites(r, s);
-  ensure(t.status === 'planned' && !t.needsReassessment, 'STAGE_BLOCKED', 'Task is not ready for a new execution.', { taskId: t.id, status: t.status, needsReassessment: t.needsReassessment });
+  admission('readiness.task_not_planned', t.status === 'planned' && !t.needsReassessment, 'STAGE_BLOCKED', 'Task is not ready for a new execution.', { taskId: t.id, status: t.status, needsReassessment: t.needsReassessment });
   noActiveAttempt(r, t);
   for (const key of taskDependencies(r, t)) assertTaskAccepted(r, entity(r, 'task', key));
   assertIssues(r, { task: t, stage: s });
@@ -423,6 +436,387 @@ function appendVerification(r, data, actor) {
   return v;
 }
 
+// Shared pure prefixes stop at the first unknown form selection or Host boundary.
+// Write methods keep their remaining checks and effects in their original order.
+function assertMutableRequirement(r, action, data) {
+  if (r) {
+    const maintenance = ['set_archived', '_purge_archive', 'transfer_leader'];
+    const delegationDiagnostic = action === '_link_delegation' && Object.hasOwn(data, 'coordinationError')
+      && !['workflowRunId', 'teamTaskId', 'childSessionId'].some(key => Object.hasOwn(data, key));
+    if (archived(r)) admission('readiness.requirement_archived', maintenance.includes(action) || delegationDiagnostic, 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
+    admission('readiness.requirement_cancelled', r.status !== 'cancelled' || maintenance.includes(action), 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
+    if (r.status === 'delivered') admission('readiness.requirement_delivered', delegationDiagnostic || ['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
+  }
+}
+
+function assertTaskAcknowledgement(r, taskId) {
+  const task = entity(r, 'task', taskId);
+  editableStage(stageOf(r, task));
+  noActiveAttempt(r, task);
+  admission('readiness.task_reassessment_not_needed', task.needsReassessment, 'INVALID_INPUT', 'Task does not require input reassessment.');
+  admission('readiness.task_cancelled', task.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled task cannot be reassessed.');
+  return task;
+}
+
+function assertStageStart(r, stageId) {
+  requireActive(r);
+  const s = entity(r, 'stage', stageId);
+  admission('readiness.stage_not_fresh_pending', s.status === 'pending' && !s.needsReassessment, 'STAGE_BLOCKED', 'Activity is not a fresh pending activity.', { stageId: s.id, status: s.status });
+  assertStagePrerequisites(r, s);
+  assertStoryWorkspaceReady(r, s);
+  return s;
+}
+
+function assertStageReopen(r, stageId) {
+  const s = entity(r, 'stage', stageId);
+  admission('readiness.stage_not_reopenable', terminalStage(s) || s.status === 'waiting_confirmation' || s.needsReassessment || s.skipRequested, 'STAGE_BLOCKED', 'Only a completed, waiting, N/A or invalidated activity can be reopened.');
+  assertStoryWorkspaceReady(r, s);
+  for (const task of r.tasks.filter(t => t.stageId === s.id)) noActiveAttempt(r, task);
+  return s;
+}
+
+function assertTaskSubmission(r, taskId) {
+  const task = entity(r, 'task', taskId);
+  editableStage(stageOf(r, task), true);
+  admission('readiness.task_not_submittable', ['planned', 'running', 'submitted'].includes(task.status) && !task.needsReassessment, 'STAGE_BLOCKED', 'Task cannot submit on cancelled, accepted or stale inputs.');
+  return task;
+}
+
+function assertTaskReview(r, taskId) {
+  const task = entity(r, 'task', taskId);
+  editableStage(stageOf(r, task), true);
+  noActiveAttempt(r, task);
+  admission('readiness.task_submission_not_current', task.status === 'submitted' && currentTaskInput(r, task, task.submittedInputVersion), 'STAGE_BLOCKED', 'Only a current submitted result can be reviewed.');
+  return task;
+}
+
+function assertStageReport(r, stageId) {
+  const s = entity(r, 'stage', stageId);
+  editableStage(s, true);
+  return s;
+}
+
+function assertStageAdvance(r, stageId) {
+  requireActive(r);
+  const s = entity(r, 'stage', stageId);
+  admission('readiness.stage_not_advanceable', ['active', 'waiting_confirmation'].includes(s.status) && !s.needsReassessment, 'STAGE_BLOCKED', 'Only an active, reassessed activity can advance.', { stageId: s.id, status: s.status });
+  return s;
+}
+
+function assertCheckpointPending(r, checkpointId) {
+  requireActive(r);
+  const checkpoint = entity(r, 'checkpoint', checkpointId);
+  const s = entity(r, 'stage', checkpoint.stageId);
+  admission('readiness.checkpoint_not_pending', s.status === 'waiting_confirmation' && ['pending', 'deferred'].includes(checkpoint.decision), 'STAGE_BLOCKED', 'Checkpoint is not awaiting a decision.');
+  return { checkpoint, stage: s };
+}
+
+function assertIntegrationQueue(r, storyId) {
+  const story = entity(r, 'story', storyId);
+  admission('readiness.integration_workspace_missing', story.workspaceId, 'WORKSPACE_MISMATCH', 'Integration needs a verified source worktree.');
+  assertStoryDependencies(r, story);
+  assertStoryLocalResults(r, story);
+  return story;
+}
+
+function assertIntegrationRecord(r, integrationId) {
+  const integration = entity(r, 'integration', integrationId);
+  const story = entity(r, 'story', integration.storyId);
+  admission('readiness.integration_queue_stale', integration.status === 'queued' && integration.storyVersion === story.version, 'BASELINE_CHANGED', 'Integration queue entry is stale or superseded.');
+  return integration;
+}
+
+function assertStoryCompletion(r, storyId) {
+  requireActive(r);
+  const story = entity(r, 'story', storyId);
+  admission('readiness.story_cancelled', story.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled Story is not complete.');
+  assertStoryDependencies(r, story);
+  assertStoryLocalResults(r, story);
+  if (r.delivery.kind === 'integrated_branch') {
+    const integration = r.integrations.findLast(i => i.storyId === story.id && i.status !== 'superseded');
+    admission('readiness.story_integration_missing', integration?.status === 'integrated' && integration.storyVersion === story.version, 'CHECK_FAILED', 'Story requires current integration evidence.');
+    assertCriteria(r, 'integration', integration, [], []);
+  }
+  return story;
+}
+
+function assertRequirementDelivery(r) {
+  requireActive(r);
+  const unfinished = r.stories.filter(story => story.required && !validStoryCompletion(r, story));
+  admission('readiness.required_stories_incomplete', unfinished.length === 0, 'DEPENDENCY_UNMET', 'Required Stories are not delivered.', { storyIds: unfinished.map(story => story.id) });
+  for (const s of stagesForScope(r, null)) admission('readiness.requirement_activities_incomplete', stageSatisfied(r, s), 'STAGE_BLOCKED', 'Requirement activities or confirmations are incomplete/stale.', { stageId: s.id });
+  assertIssues(r);
+  return assertCriteria(r, 'requirement', r);
+}
+
+function assertRunLeader(r, actor) {
+  admission('readiness.run_not_leader', actor.kind !== 'runtime' && r.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can organize execution.');
+}
+function assertCancellationAuthority(attempt, actor, managedCancel) {
+  admission('readiness.cancel_not_parent_or_managed', managedCancel || actor.kind === 'user' || actor.sessionId === attempt.parentSessionId,
+    'FORBIDDEN', 'A new leader cannot impersonate the original parent; request an explicit user stop.');
+}
+
+function readinessTargets(r, query) {
+  const story = query.storyId ? entity(r, 'story', query.storyId) : null;
+  const stage = query.stageId ? entity(r, 'stage', query.stageId) : null;
+  const task = query.taskId ? entity(r, 'task', query.taskId) : null;
+  ensure(!story || (!stage && !task) || (stage ?? task).storyId === story.id,
+    'INVALID_INPUT', 'readiness target does not belong to the requested Story.');
+  const rows = task ? [['task', task]] : stage ? [['stage', stage], ...r.tasks.filter(t => t.stageId === stage.id).map(t => ['task', t])]
+    : story ? [['story', story], ...stagesForScope(r, story.id).map(s => ['stage', s]), ...r.tasks.filter(t => t.storyId === story.id).map(t => ['task', t])]
+      : [['requirement', r], ...r.stories.map(s => ['story', s]), ...stagesForScope(r, null).map(s => ['stage', s])];
+  const order = ['requirement', 'story', 'stage', 'task'];
+  return rows.sort(([a, x], [b, y]) => order.indexOf(a) - order.indexOf(b) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+}
+
+/** Strict read-only closure, before any legacy Boolean wrapper can swallow a broken reference.
+ * The shallow request view borrows arrays; only its private indexes/filtered diagnostics are new.
+ * It is never installed on the stored aggregate, nor shared with another request.
+ */
+function readinessPass(original, query, binding) {
+  const index = { entities: new Map(), taskDependencies: new Map(), storyDependencies: new Map(),
+    stageVerifications: new Map(), checked: validationPass() };
+  const r = { ...original, [READINESS_INDEX]: index };
+  index.entities.set('requirement', new Map([[r.id, r]]));
+  for (const [type, name] of Object.entries({ ...collections, criterion: 'criteria', relation: 'relations' })) {
+    index.entities.set(type, new Map((r[name] ?? []).map(value => [value.id, value])));
+  }
+  for (const task of r.tasks) index.taskDependencies.set(task.id, storedTaskDependencies(r, task));
+  for (const story of r.stories) index.storyDependencies.set(story.id, storedStoryDependencies(r, story));
+  const targets = readinessTargets(r, query);
+  const positive = (value, fields, type) => ensure(value && fields.every(key => Number.isSafeInteger(value[key]) && value[key] > 0),
+    'STORAGE_CORRUPT', 'Required readiness version metadata is invalid.', { type, id: value?.id, fields });
+  positive(r.shared, ['version'], 'shared');
+  const seen = new Set(), visiting = new Set(), relatedStories = new Set(), relatedStages = new Set(), relatedTasks = new Set();
+  const at = (type, id, path) => {
+    try { return entity(r, type, id); }
+    catch (cause) {
+      if (cause instanceof KeystoneError && cause.code === 'NOT_FOUND') cause.details.referencePath = path;
+      throw cause;
+    }
+  };
+  const visit = (key, work) => {
+    ensure(!visiting.has(key), 'CYCLE', 'Required readiness references contain a cycle.', { id: key });
+    if (seen.has(key)) return;
+    visiting.add(key); work(); visiting.delete(key); seen.add(key);
+  };
+  const definitions = new Map(r.template.stages.map(s => [s.stageKey, s]));
+  function template(key) {
+    visit(`template:${key}`, () => {
+      const definition = definitions.get(key);
+      ensure(definition, 'STORAGE_CORRUPT', 'Required activity template definition is missing.', { stageKey: key });
+      for (const dependency of definition.dependsOn) template(dependency);
+    });
+  }
+  function stageInstance(storyId, key, path) {
+    const instance = r.stages.find(s => s.storyId === storyId && s.stageKey === key);
+    ensure(instance, 'STORAGE_CORRUPT', 'Required activity template instance is missing.', { storyId, stageKey: key, referencePath: path });
+    return instance;
+  }
+  function prerequisiteInstances(storyId, key, path) {
+    template(key);
+    visit(`prerequisite:${storyId}:${key}`, () => {
+      const definition = definitions.get(key);
+      if (definition.scope === 'requirement') stageInstance(null, key, path);
+      else {
+        const owners = storyId ? [storyId] : r.stories.filter(s => s.required && s.status !== 'cancelled').map(s => s.id);
+        if (owners.length) for (const owner of owners) stageInstance(owner, key, path);
+        // With no required Stories, the existing prerequisite rule falls back through template ancestors.
+        else for (const dependency of definition.dependsOn) prerequisiteInstances(null, dependency, path);
+      }
+    });
+  }
+  function verification(v) {
+    visit(`verification:${v.id}`, () => {
+      at(v.targetType, v.targetId, `verification:${v.id}.targetId`);
+      if (v.criterionId) {
+        const c = at('criterion', v.criterionId, `verification:${v.id}.criterionId`);
+        ensure(c.ownerType === v.targetType && c.ownerId === v.targetId, 'STORAGE_CORRUPT', 'Verification criterion owner is inconsistent.', { verificationId: v.id, criterionId: c.id });
+      }
+    });
+  }
+  function artifact(a) {
+    visit(`artifact:${a.id}`, () => {
+      if (a.applicable === false || r.artifacts.some(newer => newer.supersedes === a.id && newer.applicable !== false)) return;
+      at('stage', a.stageId, `artifact:${a.id}.stageId`);
+      if (a.taskId) {
+        const task = at('task', a.taskId, `artifact:${a.id}.taskId`);
+        ensure(task.stageId === a.stageId, 'STORAGE_CORRUPT', 'Artifact and task activity ownership is inconsistent.', { artifactId: a.id, taskId: task.id });
+      }
+      if (a.attemptId) {
+        const attempt = at('attempt', a.attemptId, `artifact:${a.id}.attemptId`);
+        ensure(attempt.taskId === a.taskId, 'STORAGE_CORRUPT', 'Artifact and attempt ownership is inconsistent.', { artifactId: a.id, attemptId: attempt.id });
+      }
+    });
+  }
+  function report(value) {
+    visit(`report:${value.id}`, () => {
+      positive(value, ['version', 'contentVersion', 'evidenceVersion', 'iteration'], 'report');
+      at('stage', value.stageId, `report:${value.id}.stageId`);
+      for (const key of value.artifactIds) artifact(at('artifact', key, `report:${value.id}.artifactIds`));
+      for (const key of value.verificationIds) verification(at('verification', key, `report:${value.id}.verificationIds`));
+    });
+  }
+  function input(value, path) {
+    if (!value) return; // No previous input/report is a normal business state.
+    for (const dep of value.dependencyVersions ?? []) {
+      at('task', dep.taskId, `${path}.dependencyVersions`);
+      for (const key of dep.artifactIds) artifact(at('artifact', key, `${path}.dependencyVersions.artifactIds`));
+    }
+    for (const dep of value.storyDependencyVersions ?? []) {
+      at('story', dep.storyId, `${path}.storyDependencyVersions`);
+      if (dep.stageKey) template(dep.stageKey);
+      for (const item of dep.reports) {
+        const owner = at('stage', item.stageId, `${path}.storyDependencyVersions.reports`);
+        ensure(owner.storyId === dep.storyId, 'STORAGE_CORRUPT', 'Input milestone belongs to another Story.', { storyId: dep.storyId, stageId: item.stageId });
+        if (item.reportId) {
+          const saved = at('report', item.reportId, `${path}.storyDependencyVersions.reportId`);
+          ensure(saved.stageId === item.stageId, 'STORAGE_CORRUPT', 'Input milestone report belongs to another activity.', { stageId: item.stageId, reportId: item.reportId });
+          report(saved);
+        }
+      }
+    }
+  }
+  function criteria(type, value) {
+    for (const v of r.verifications) if (v.targetType === type && v.targetId === value.id && v.targetVersion === stableVersion(type, value)) verification(v);
+  }
+  function story(value, full = false) {
+    visit(`story:${value.id}:${full}`, () => {
+      positive(value, ['version'], 'story');
+      relatedStories.add(value.id);
+      if (value.workspaceId) {
+        const workspace = at('workspace', value.workspaceId, `story:${value.id}.workspaceId`);
+        ensure(workspace.storyId === value.id, 'STORAGE_CORRUPT', 'Workspace belongs to another Story.', { storyId: value.id, workspaceId: workspace.id });
+      }
+      for (const dep of storyDependencies(r, value)) {
+        const source = at('story', dep.storyId, `story:${value.id}.dependency`);
+        if (dep.stageKey) {
+          template(dep.stageKey);
+          story(source);
+          stage(stageInstance(source.id, dep.stageKey, `story:${value.id}.dependency.stageKey`));
+        } else story(source, true);
+      }
+      if (full) {
+        for (const definition of r.template.stages.filter(s => s.scope === 'story')) stageInstance(value.id, definition.stageKey, `story:${value.id}.activities`);
+        for (const s of stagesForScope(r, value.id)) stage(s, true);
+        for (const t of r.tasks.filter(t => t.storyId === value.id)) task(t);
+        criteria('story', value);
+        for (const i of r.integrations.filter(i => i.storyId === value.id && i.status !== 'superseded')) {
+          at('story', i.storyId, `integration:${i.id}.storyId`);
+          for (const key of i.verificationIds) verification(at('verification', key, `integration:${i.id}.verificationIds`));
+          criteria('integration', i);
+        }
+      }
+    });
+  }
+  function stage(value, full = false) {
+    visit(`stage:${value.id}:${full}`, () => {
+      positive(value, ['contentVersion', 'evidenceVersion', 'iteration'], 'stage');
+      relatedStages.add(value.id);
+      template(value.stageKey);
+      if (value.definitionKey) template(value.definitionKey);
+      for (const key of value.dependsOn) prerequisiteInstances(value.storyId, key, `stage:${value.id}.dependsOn`);
+      if (value.storyId) story(at('story', value.storyId, `stage:${value.id}.storyId`));
+      if (value.reportId) {
+        const current = at('report', value.reportId, `stage:${value.id}.reportId`);
+        ensure(current.stageId === value.id, 'STORAGE_CORRUPT', 'Current report belongs to another activity.', { stageId: value.id, reportId: current.id });
+        report(current);
+      }
+      for (const previous of prerequisiteStages(r, value)) stage(previous);
+      if (value.requiresStoriesCompleted) for (const s of r.stories.filter(s => s.required)) story(s, true);
+      for (const cp of r.checkpoints.filter(cp => cp.stageId === value.id && ['pending', 'deferred'].includes(cp.decision))) {
+        at('stage', cp.stageId, `checkpoint:${cp.id}.stageId`);
+        const checkpointReport = at('report', cp.reportId, `checkpoint:${cp.id}.reportId`);
+        ensure(checkpointReport.stageId === cp.stageId, 'STORAGE_CORRUPT', 'Checkpoint report belongs to another activity.', { checkpointId: cp.id, reportId: cp.reportId });
+        report(checkpointReport);
+      }
+      if (full) for (const t of r.tasks.filter(t => t.stageId === value.id)) task(t);
+    });
+  }
+  function task(value) {
+    visit(`task:${value.id}`, () => {
+      positive(value, ['version'], 'task');
+      relatedTasks.add(value.id);
+      const owner = at('stage', value.stageId, `task:${value.id}.stageId`);
+      ensure((value.storyId ?? null) === owner.storyId, 'STORAGE_CORRUPT', 'Task and activity responsibility are inconsistent.', { taskId: value.id, stageId: owner.id });
+      stage(owner);
+      if (value.storyId) story(at('story', value.storyId, `task:${value.id}.storyId`));
+      for (const key of taskDependencies(r, value)) task(at('task', key, `task:${value.id}.dependency`));
+      for (const key of value.attemptIds) {
+        const a = at('attempt', key, `task:${value.id}.attemptIds`);
+        ensure(a.taskId === value.id, 'STORAGE_CORRUPT', 'Attempt task ownership is inconsistent.', { taskId: value.id, attemptId: a.id });
+        if (key === value.attemptIds.at(-1)) input(a.inputVersion, `attempt:${a.id}.inputVersion`);
+      }
+      for (const key of new Set([...value.artifactIds, ...(value.submittedArtifactIds ?? [])])) artifact(at('artifact', key, `task:${value.id}.artifactIds`));
+      input(value.submittedInputVersion, `task:${value.id}.submittedInputVersion`);
+      criteria('task', value);
+    });
+  }
+  for (const [type, target] of targets) {
+    if (type === 'task') task(target);
+    else if (type === 'stage') stage(target, true);
+    else if (type === 'story') story(target, true);
+    else {
+      for (const s of r.stories.filter(s => s.required)) story(s, true);
+      for (const definition of r.template.stages.filter(s => s.scope === 'requirement')) stageInstance(null, definition.stageKey, 'requirement.activities');
+      for (const s of stagesForScope(r, null)) stage(s, true);
+      criteria('requirement', r);
+    }
+  }
+  if (binding) task(at('task', binding.taskId, 'binding.taskId'));
+  index.attemptIds = r.attempts.filter(attempt => relatedTasks.has(attempt.taskId)).map(attempt => attempt.id);
+  // Only current blocking diagnostics participating in this closure are mandatory.
+  r.issues = r.issues.filter(issue => {
+    if (issue.status !== 'open' || issue.severity !== 'blocking') return false;
+    const anchored = issue.storyId || issue.stageId || issue.taskId;
+    const hasKnownAnchor = ['story', 'stage', 'task'].some(type => index.entities.get(type).has(issue[`${type}Id`]));
+    const relevant = !anchored || relatedStories.has(issue.storyId) || relatedStages.has(issue.stageId) || relatedTasks.has(issue.taskId) || !hasKnownAnchor;
+    if (relevant) for (const type of ['story', 'stage', 'task']) if (issue[`${type}Id`]) at(type, issue[`${type}Id`], `issue:${issue.id}.${type}Id`);
+    return relevant;
+  });
+  for (const stageId of relatedStages) {
+    const ids = new Set();
+    const s = entity(r, 'stage', stageId);
+    for (const v of r.verifications) {
+      const owner = index.entities.get(v.targetType)?.get(v.targetId);
+      // Historical optional targets outside the closure do not poison a narrow read.
+      if (!owner || v.targetVersion !== stableVersion(v.targetType, owner)) continue;
+      if (v.targetType === 'stage' ? owner.id !== stageId
+        : v.targetType === 'task' ? owner.stageId !== stageId
+          : v.targetType === 'story' ? owner.id !== s.storyId || !evidenceStages(r, v.targetType, owner).some(candidate => candidate.id === stageId)
+            : s.storyId !== null || !evidenceStages(r, v.targetType, owner).some(candidate => candidate.id === stageId)) continue;
+      verification(v);
+      ids.add(v.id);
+    }
+    index.stageVerifications.set(s.id, ids);
+  }
+  return { r, targets, index };
+}
+
+function readinessReason(r, cause, targetType, targetId) {
+  // Only explicitly marked guard branches are representable as a business refusal.
+  if (!(cause instanceof KeystoneError) || !cause.admissionReasonKey) throw cause;
+  const refs = new Map();
+  const add = (type, id) => {
+    if (typeof id !== 'string') return;
+    const value = entity(r, type, id);
+    refs.set(`${type}:${id}`, { type, id, title: value.title ?? value.text ?? null });
+  };
+  add(targetType, targetId);
+  const fields = { taskId: 'task', taskIds: 'task', stageId: 'stage', prerequisiteStageId: 'stage', storyId: 'story',
+    storyIds: 'story', prerequisiteStoryId: 'story', artifactId: 'artifact', attemptId: 'attempt', attemptIds: 'attempt', criterionId: 'criterion',
+    issueIds: 'issue', verificationId: 'verification', verificationIds: 'verification', reportId: 'report' };
+  for (const [key, type] of Object.entries(fields)) {
+    const value = cause.details[key];
+    for (const id of Array.isArray(value) ? value : [value]) if (id != null) add(type, id);
+  }
+  return { code: cause.code, reasonKey: cause.admissionReasonKey, message: cause.message,
+    params: Object.fromEntries(Object.entries(cause.details).filter(([, value]) => value === null || ['string', 'number', 'boolean'].includes(typeof value))),
+    refs: [...refs.values()], detailQuery: { view: 'readiness', requirementId: r.id,
+      ...(targetType === 'requirement' ? {} : { [`${targetType}Id`]: targetId }) } };
+}
+
 /** The only owner of business completion rules. All methods and transactions are synchronous. */
 export class KeystoneEngine {
   constructor(store) { this.store = store; }
@@ -436,6 +830,7 @@ export class KeystoneEngine {
     const r = this.store.get(requirementId);
     ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId });
     let result;
+    ensure(view !== 'readiness', 'FORBIDDEN', 'readiness requires the trusted Service observation context.');
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
@@ -457,6 +852,122 @@ export class KeystoneEngine {
     else if (['artifact', 'attempt', 'report'].includes(view)) result = { [view]: entity(r, view, request[`${view}Id`]) };
     else result = { requirement: r };
     return { ok: true, result, requirementId: r.id, revision: r.revision };
+  }
+
+  /** Internal trusted seam. Public queries cannot provide actorScope or arbitrary action data. */
+  readiness(original, query, actorScope) {
+    validateQuery(query);
+    const { actor, binding = null } = actorScope;
+    const { r, targets, index } = readinessPass(original, query, binding);
+    const runFacts = actorScope.readRunFacts ? actorScope.readRunFacts(index.attemptIds) : actorScope.runFacts ?? {};
+    const assess = (work, type, id) => {
+      try { work(); return null; }
+      catch (cause) { return readinessReason(r, cause, type, id); }
+    };
+    const current = new Map();
+    const taskCurrent = task => {
+      if (!current.has(task.id)) current.set(task.id, assess(() => {
+        noActiveAttempt(r, task); assertTaskAccepted(r, task, index.checked);
+      }, 'task', task.id));
+      return current.get(task.id);
+    };
+    const candidate = (type, action, targetType, targetId, seed, prefix, hostChecks = []) => {
+      const requiredFields = (type === 'run' ? getRunContract(action) : getContract(action)).schema.required.filter(key => !Object.hasOwn(seed, key));
+      let authorityReason = null;
+      const authority = () => {
+        if (type === 'mutate') {
+          // The source gate is before binding, just as it is in handleAdmitted.
+          admission('readiness.user_source_required', actor.kind === 'user' || !USER_ACTIONS.includes(action),
+            'USER_ONLY', '该操作只能来自真实用户命令，Agent 无权代为决定。');
+          actorScope.assertChildScope?.(action, seed);
+          this.authorize({ action, data: seed }, actor, r);
+        } else {
+          admission('readiness.child_run_forbidden', !binding, 'FORBIDDEN', '专家不能通过 Keystone 改写总分派计划。');
+          assertRunLeader(r, actor);
+          if (action === 'cancel') {
+            const attempt = entity(r, 'attempt', seed.attemptId);
+            if (activeAttempt(attempt)) {
+              const managed = runFacts.managedCancelByAttempt?.[attempt.id];
+              admission('readiness.cancel_authority_unconfirmed', typeof managed === 'boolean' || actor.kind === 'user' || actor.sessionId === attempt.parentSessionId,
+                'RUNTIME_UNCONFIRMED', '停止权限的受管运行事实尚未核对。', { attemptId: attempt.id });
+              assertCancellationAuthority(attempt, actor, managed === true);
+            }
+          }
+        }
+      };
+      authorityReason = assess(authority, targetType, targetId);
+      const businessReason = assess(() => {
+        if (type === 'mutate' || action === 'dispatch') assertMutableRequirement(r, action, seed);
+        if (action === 'dispatch') {
+          admission('readiness.provider_unavailable', runFacts.nativeAvailable !== false, 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
+        }
+        prefix();
+      }, targetType, targetId);
+      let userCommandAvailable = false;
+      if (USER_ACTIONS.includes(action)) userCommandAvailable = Boolean(actorScope.userCommandAvailable && !binding);
+      if (action === 'cancel') userCommandAvailable = Boolean(actorScope.userCommandAvailable && !binding && r.leaderSessionId === actor.sessionId);
+      return { type, action, targetType, targetId, business: businessReason ? 'blocked' : requiredFields.length ? 'needs_input'
+        : hostChecks.length ? 'needs_host_check' : 'eligible', actorAllowed: !authorityReason, userCommandAvailable,
+        firstOnly: true, businessReason, authorityReason, requiredFields, hostChecks: [...hostChecks], seed: { ...seed } };
+    };
+    const items = targets.map(([type, target]) => {
+      const actions = [], facts = {};
+      const mutate = (action, seed, prefix, hostChecks = []) => actions.push(candidate('mutate', action, type, target.id, seed, prefix, hostChecks));
+      if (type === 'requirement') {
+        mutate('deliver_requirement', {}, () => assertRequirementDelivery(r), r.delivery.kind !== 'documents' ? ['delivery_git_baseline'] : []);
+      } else if (type === 'story') {
+        const tasks = r.tasks.filter(t => t.storyId === target.id && t.status !== 'cancelled');
+        facts.totalNonCancelled = tasks.length;
+        facts.acceptedCurrent = tasks.filter(t => !taskCurrent(t)).length;
+        mutate('queue_integration', { storyId: target.id }, () => assertIntegrationQueue(r, target.id), ['source_and_target_git']);
+        for (const integration of r.integrations.filter(i => i.storyId === target.id && i.status !== 'superseded').sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+          mutate('record_integration', { integrationId: integration.id }, () => assertIntegrationRecord(r, integration.id), ['integration_ancestry_and_frozen_target']);
+        }
+        mutate('complete_story', { storyId: target.id }, () => assertStoryCompletion(r, target.id), r.delivery.kind !== 'documents' ? ['delivery_git_baseline'] : []);
+      } else if (type === 'stage') {
+        facts.reportId = target.reportId;
+        facts.reportCurrent = Boolean(freshReport(r, target));
+        facts.requiresUserConfirmation = needsHuman(r, target);
+        const report = stageReport(r, target);
+        facts.matchingCheckpointId = report ? r.checkpoints.find(cp => cp.stageId === target.id && cp.reportId === report.id
+          && cp.contentVersion === target.contentVersion && cp.evidenceVersion === target.evidenceVersion && ['pending', 'deferred'].includes(cp.decision))?.id ?? null : null;
+        mutate('start_stage', { stageId: target.id }, () => assertStageStart(r, target.id));
+        mutate('reopen_stage', { stageId: target.id }, () => assertStageReopen(r, target.id));
+        mutate('report_stage', { stageId: target.id }, () => assertStageReport(r, target.id));
+        mutate('advance_stage', { stageId: target.id }, () => this.assertStageExit(r, assertStageAdvance(r, target.id)));
+        for (const cp of r.checkpoints.filter(cp => cp.stageId === target.id && ['pending', 'deferred'].includes(cp.decision)).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+          // reportId/reportVersion are intentionally not guessed as submitted form choices.
+          mutate('checkpoint_decide', { checkpointId: cp.id }, () => assertCheckpointPending(r, cp.id));
+        }
+      } else {
+        facts.acceptedCurrent = !taskCurrent(target);
+        facts.acceptanceReason = current.get(target.id);
+        const hostChecks = ['execution_directory_and_git', 'cross_project_writer_lock', 'native_route'];
+        if (runFacts.nativeAvailable !== true && runFacts.nativeAvailable !== false) hostChecks.unshift('native_availability_unconfirmed');
+        actions.push(candidate('run', 'dispatch', type, target.id, { taskId: target.id }, () => {
+          actorScope.assertDispatchWorkspace?.(target);
+          assertTaskReady(r, target);
+        }, hostChecks));
+        mutate('acknowledge_task', { taskId: target.id }, () => assertTaskAcknowledgement(r, target.id));
+        mutate('submit_task', { taskId: target.id }, () => assertTaskSubmission(r, target.id));
+        mutate('review_task', { taskId: target.id }, () => assertTaskReview(r, target.id));
+        for (const attempt of taskAttempts(r, target).filter(activeAttempt).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+          actions.push(candidate('run', 'cancel', type, target.id, { attemptId: attempt.id }, () => {}, ['native_stop_delivery_and_release']));
+          actions.push(candidate('run', 'reconcile', type, target.id, { attemptId: attempt.id }, () => {}, ['native_execution_observation']));
+        }
+      }
+      return { targetType: type, targetId: target.id, storyId: type === 'story' ? target.id : target.storyId ?? null,
+        title: target.title, status: target.status, version: type === 'stage' ? target.contentVersion : target.version,
+        needsReassessment: Boolean(target.needsReassessment), ...(type === 'stage' ? { contentVersion: target.contentVersion,
+          evidenceVersion: target.evidenceVersion, iteration: target.iteration } : {}), facts, actions };
+    });
+    const { offset = 0, limit = 50 } = query;
+    const page = items.slice(offset, offset + limit);
+    return { view: 'readiness', schemaVersion: 1, requirementId: r.id, requirementRevision: r.revision,
+      generatedAt: now(), audience: { kind: actor.kind, sessionId: actor.sessionId,
+        isLeader: r.leaderSessionId === actor.sessionId, boundTaskId: binding?.taskId ?? null },
+      items: page, total: items.length, offset, limit, hasMore: offset + page.length < items.length,
+      nextOffset: offset + page.length < items.length ? offset + page.length : null };
   }
 
   relations(r, { offset = 0, limit = 50, kind, fromType, toType } = {}) {
@@ -554,10 +1065,10 @@ export class KeystoneEngine {
       } else if (action !== '_purge_archive') ensure(r?.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can initiate this host operation.');
       return;
     }
-    ensure(actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
+    admission('readiness.runtime_not_actor', actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
     if (action === 'set_archived' && actor.kind === 'user' && actor.commandId) return;
     if (USER_ACTIONS.includes(action)) {
-      ensure(actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
+      admission('readiness.user_command_required', actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
       return; // The host verifies this real user's canonical project, including explicit recovery takeover.
     }
     if (!r || actor.sessionId === r.leaderSessionId) return;
@@ -567,13 +1078,13 @@ export class KeystoneEngine {
         const task = entity(r, 'task', taskId);
         const latest = r.attempts.find(a => a.id === task.attemptIds.at(-1));
         if (latest?.childSessionId === actor.sessionId && currentTaskInput(r, task, latest.inputVersion)) {
-          if (action === 'register_artifact') ensure(data.stageId === task.stageId, 'FORBIDDEN', 'Child artifact must belong to its bound task activity.');
-          if (action === 'record_issue') ensure((!data.stageId || data.stageId === task.stageId) && (!data.storyId || data.storyId === task.storyId), 'FORBIDDEN', 'Child issue cannot target another responsibility.');
+          if (action === 'register_artifact') admission('readiness.child_artifact_stage', data.stageId === task.stageId, 'FORBIDDEN', 'Child artifact must belong to its bound task activity.');
+          if (action === 'record_issue') admission('readiness.child_issue_scope', (!data.stageId || data.stageId === task.stageId) && (!data.storyId || data.storyId === task.storyId), 'FORBIDDEN', 'Child issue cannot target another responsibility.');
           return;
         }
       }
     }
-    throw new KeystoneError('NOT_LEADER', 'This session is neither the effective leader nor the bound task executor.', { leaderSessionId: r.leaderSessionId });
+    admission('readiness.not_leader', false, 'NOT_LEADER', 'This session is neither the effective leader nor the bound task executor.', { leaderSessionId: r.leaderSessionId });
   }
 
   acceptRun(request, actor, { managedCancel = false } = {}) {
@@ -582,14 +1093,13 @@ export class KeystoneEngine {
     ensure(['cancel', 'reconcile'].includes(request.action), 'UNKNOWN_ACTION', 'Only stop and observation intents use this acceptance path.');
     let accepted = false;
     const receipt = this.store.transact(request, actor, r => {
-      ensure(actor.kind !== 'runtime' && r.leaderSessionId === actor.sessionId, 'NOT_LEADER', 'Only the current leader can organize execution.');
+      assertRunLeader(r, actor);
     }, r => {
       const attempt = request.data.attemptId ? entity(r, 'attempt', request.data.attemptId) : null;
       accepted = true;
       if (request.action === 'cancel') {
         if (activeAttempt(attempt)) {
-          ensure(managedCancel || actor.kind === 'user' || actor.sessionId === attempt.parentSessionId,
-            'FORBIDDEN', 'A new leader cannot impersonate the original parent; request an explicit user stop.');
+          assertCancellationAuthority(attempt, actor, managedCancel);
           this._attempt_status(r, { attemptId: attempt.id, status: 'cancelling',
             reason: '停止意图已保存；尚未证明原生请求送达或执行结束。' });
         }
@@ -611,14 +1121,7 @@ export class KeystoneEngine {
     validateActor(actor);
     validateExecute(request);
     return this.store.transact(request, actor, r => this.authorize(request, actor, r), r => {
-      if (r) {
-        const maintenance = ['set_archived', '_purge_archive', 'transfer_leader'];
-        const delegationDiagnostic = request.action === '_link_delegation' && Object.hasOwn(request.data, 'coordinationError')
-          && !['workflowRunId', 'teamTaskId', 'childSessionId'].some(key => Object.hasOwn(request.data, key));
-        if (archived(r)) ensure(maintenance.includes(request.action) || delegationDiagnostic, 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
-        ensure(r.status !== 'cancelled' || maintenance.includes(request.action), 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
-        if (r.status === 'delivered') ensure(delegationDiagnostic || ['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(request.action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
-      }
+      assertMutableRequirement(r, request.action, request.data);
       if (hostActions.includes(request.action)) {
         ensure(hostFacts, 'HOST_OPERATION_REQUIRED', 'This action requires trusted host/Git facts.', { action: request.action });
         let action, data;
@@ -867,11 +1370,7 @@ export class KeystoneEngine {
   }
 
   acknowledge_task(r, data) {
-    const task = entity(r, 'task', data.taskId);
-    editableStage(stageOf(r, task));
-    noActiveAttempt(r, task);
-    ensure(task.needsReassessment, 'INVALID_INPUT', 'Task does not require input reassessment.');
-    ensure(task.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled task cannot be reassessed.');
+    const task = assertTaskAcknowledgement(r, data.taskId);
     this.resetTask(r, task);
     task.reassessmentReason = data.reason;
     touchContent(stageOf(r, task));
@@ -879,21 +1378,14 @@ export class KeystoneEngine {
   }
 
   start_stage(r, data) {
-    requireActive(r);
-    const s = entity(r, 'stage', data.stageId);
-    ensure(s.status === 'pending' && !s.needsReassessment, 'STAGE_BLOCKED', 'Activity is not a fresh pending activity.', { stageId: s.id, status: s.status });
-    assertStagePrerequisites(r, s);
-    assertStoryWorkspaceReady(r, s);
+    const s = assertStageStart(r, data.stageId);
     s.status = 'active';
     if (s.storyId) entity(r, 'story', s.storyId).status = 'active';
     return outcome(r, s, 'stage');
   }
 
   reopen_stage(r, data) {
-    const s = entity(r, 'stage', data.stageId);
-    ensure(terminalStage(s) || s.status === 'waiting_confirmation' || s.needsReassessment || s.skipRequested, 'STAGE_BLOCKED', 'Only a completed, waiting, N/A or invalidated activity can be reopened.');
-    assertStoryWorkspaceReady(r, s);
-    for (const task of r.tasks.filter(t => t.stageId === s.id)) noActiveAttempt(r, task);
+    const s = assertStageReopen(r, data.stageId);
     const affected = new Set([s.id]);
     let changed;
     do {
@@ -1011,9 +1503,7 @@ export class KeystoneEngine {
   }
 
   submit_task(r, data, actor) {
-    const task = entity(r, 'task', data.taskId);
-    editableStage(stageOf(r, task), true);
-    ensure(['planned', 'running', 'submitted'].includes(task.status) && !task.needsReassessment, 'STAGE_BLOCKED', 'Task cannot submit on cancelled, accepted or stale inputs.');
+    const task = assertTaskSubmission(r, data.taskId);
     let attempt;
     if (data.attemptId) {
       attempt = entity(r, 'attempt', data.attemptId);
@@ -1058,10 +1548,7 @@ export class KeystoneEngine {
   }
 
   review_task(r, data, actor) {
-    const task = entity(r, 'task', data.taskId);
-    editableStage(stageOf(r, task), true);
-    noActiveAttempt(r, task);
-    ensure(task.status === 'submitted' && currentTaskInput(r, task, task.submittedInputVersion), 'STAGE_BLOCKED', 'Only a current submitted result can be reviewed.');
+    const task = assertTaskReview(r, data.taskId);
     const criteria = activeCriteria(r, 'task', task.id);
     const resolved = data.checks.map(check => {
       ensure(check.criterion || check.criterionId, 'INVALID_INPUT', 'Review check needs criterion text or criterionId.');
@@ -1103,8 +1590,7 @@ export class KeystoneEngine {
   }
 
   report_stage(r, data) {
-    const s = entity(r, 'stage', data.stageId);
-    editableStage(s, true);
+    const s = assertStageReport(r, data.stageId);
     ensure(data.artifactIds.length > 0, 'MISSING_ARTIFACT', 'A stage report needs a discoverable result artifact.');
     for (const key of data.artifactIds) {
       const artifact = entity(r, 'artifact', key);
@@ -1123,40 +1609,38 @@ export class KeystoneEngine {
     assertStagePrerequisites(r, s);
     assertIssues(r, { stage: s });
     const currentReport = stageReport(r, s);
-    ensure(freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions before advancing.',
+    admission('readiness.stage_report_stale', freshReport(r, s), 'STALE_REPORT', 'Create a report for the current content and evidence versions before advancing.',
       { stageId: s.id, contentVersion: s.contentVersion, evidenceVersion: s.evidenceVersion,
         reportId: currentReport?.id ?? null, reportContentVersion: currentReport?.contentVersion ?? null,
         reportEvidenceVersion: currentReport?.evidenceVersion ?? null,
         reason: currentReport ? 'The report was created for an older content or evidence version.' : 'No report exists for this activity.' });
     const report = stageReport(r, s);
     if (s.skipRequested) {
-      ensure(s.optional && s.skipReason && r.tasks.filter(t => t.stageId === s.id).every(t => t.status === 'cancelled'), 'STAGE_BLOCKED', 'N/A no longer satisfies the optional-activity constraints.');
+      admission('readiness.stage_not_applicable_stale', s.optional && s.skipReason && r.tasks.filter(t => t.stageId === s.id).every(t => t.status === 'cancelled'), 'STAGE_BLOCKED', 'N/A no longer satisfies the optional-activity constraints.');
       return;
     }
     const tasks = r.tasks.filter(t => t.stageId === s.id && t.status !== 'cancelled');
     for (const task of tasks) {
       noActiveAttempt(r, task);
       assertTaskAccepted(r, task);
-      ensure(report.artifactIds.some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Report omits a required current submitted task result.', { taskId: task.id });
+      admission('readiness.report_task_result_missing', report.artifactIds.some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Report omits a required current submitted task result.', { taskId: task.id });
     }
     assertRequiredArtifacts(r, s, report.artifactIds);
-    for (const key of report.artifactIds) ensure(currentArtifact(r, entity(r, 'artifact', key)), 'STALE_REPORT', 'Report references a superseded artifact.', { artifactId: key });
+    for (const key of report.artifactIds) admission('readiness.report_artifact_stale', currentArtifact(r, entity(r, 'artifact', key)), 'STALE_REPORT', 'Report references a superseded artifact.', { artifactId: key });
     // Stage checks are contract gates: N/A applies to the whole optional activity via skip_stage, not to a named check.
     assertCriteria(r, 'stage', s, s.checks, []);
     const missingEvidence = [];
     for (const verification of verificationsForStage(r, s)) {
-      ensure(passing(verification), 'CHECK_FAILED', 'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
+      admission('readiness.stage_verification_not_passed', passing(verification), 'CHECK_FAILED', 'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
       if (!report.verificationIds.includes(verification.id)) missingEvidence.push({ verificationId: verification.id,
         target: verification.targetType, targetId: verification.targetId, check: verification.check });
     }
-    ensure(missingEvidence.length === 0, 'STALE_REPORT', 'Report omits current applicable verification evidence; add every listed verificationId to report_stage.verificationIds.',
+    admission('readiness.report_verification_missing', missingEvidence.length === 0, 'STALE_REPORT', 'Report omits current applicable verification evidence; add every listed verificationId to report_stage.verificationIds.',
       { stageId: s.id, verificationIds: missingEvidence.map(item => item.verificationId), missing: missingEvidence });
   }
 
   advance_stage(r, data) {
-    requireActive(r);
-    const s = entity(r, 'stage', data.stageId);
-    ensure(['active', 'waiting_confirmation'].includes(s.status) && !s.needsReassessment, 'STAGE_BLOCKED', 'Only an active, reassessed activity can advance.', { stageId: s.id, status: s.status });
+    const s = assertStageAdvance(r, data.stageId);
     this.assertStageExit(r, s);
     if (needsHuman(r, s)) {
       const report = stageReport(r, s);
@@ -1176,10 +1660,7 @@ export class KeystoneEngine {
   }
 
   checkpoint_decide(r, data, actor) {
-    requireActive(r);
-    const checkpoint = entity(r, 'checkpoint', data.checkpointId);
-    const s = entity(r, 'stage', checkpoint.stageId);
-    ensure(s.status === 'waiting_confirmation' && ['pending', 'deferred'].includes(checkpoint.decision), 'STAGE_BLOCKED', 'Checkpoint is not awaiting a decision.');
+    const { checkpoint, stage: s } = assertCheckpointPending(r, data.checkpointId);
     ensure(checkpoint.reportId === data.reportId && checkpoint.reportVersion === data.reportVersion && s.reportId === data.reportId && freshReport(r, s)
       && checkpoint.contentVersion === s.contentVersion && checkpoint.evidenceVersion === s.evidenceVersion,
     'STALE_REPORT', 'User decision must name the exact current report and evidence versions.');
@@ -1377,10 +1858,7 @@ export class KeystoneEngine {
   }
 
   _queue_integration(r, data) {
-    const story = entity(r, 'story', data.storyId);
-    ensure(story.workspaceId, 'WORKSPACE_MISMATCH', 'Integration needs a verified source worktree.');
-    assertStoryDependencies(r, story);
-    assertStoryLocalResults(r, story);
+    const story = assertIntegrationQueue(r, data.storyId);
     const previous = r.integrations.filter(i => i.storyId === story.id);
     for (const integration of previous) if (integration.status !== 'superseded') integration.status = 'superseded';
     const integration = { ...structuredClone(data), id: id('integration'), version: Math.max(0, ...previous.map(i => i.version)) + 1,
@@ -1392,9 +1870,7 @@ export class KeystoneEngine {
   }
 
   _record_integration(r, data) {
-    const integration = entity(r, 'integration', data.integrationId);
-    const story = entity(r, 'story', integration.storyId);
-    ensure(integration.status === 'queued' && integration.storyVersion === story.version, 'BASELINE_CHANGED', 'Integration queue entry is stale or superseded.');
+    const integration = assertIntegrationRecord(r, data.integrationId);
     ensure(data.targetCommit === integration.targetCommit && data.targetTree === integration.targetTree, 'BASELINE_CHANGED', 'Combination verification must bind the frozen target commit and tree.');
     const current = assertCriteria(r, 'integration', integration, [], []);
     ensure(data.verificationIds.length > 0 && current.some(v => v.result === 'passed'), 'CHECK_FAILED', 'Integration needs passed combination verification.');
@@ -1419,27 +1895,13 @@ export class KeystoneEngine {
   }
 
   complete_story(r, data) {
-    requireActive(r);
-    const story = entity(r, 'story', data.storyId);
-    ensure(story.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled Story is not complete.');
-    assertStoryDependencies(r, story);
-    assertStoryLocalResults(r, story);
-    if (r.delivery.kind === 'integrated_branch') {
-      const integration = r.integrations.findLast(i => i.storyId === story.id && i.status !== 'superseded');
-      ensure(integration?.status === 'integrated' && integration.storyVersion === story.version, 'CHECK_FAILED', 'Story requires current integration evidence.');
-      assertCriteria(r, 'integration', integration, [], []);
-    }
+    const story = assertStoryCompletion(r, data.storyId);
     story.status = 'completed'; story.summary = data.summary; story.needsReassessment = false; story.completedAt = now();
     return outcome(r, story, 'story');
   }
 
   deliver_requirement(r, data) {
-    requireActive(r);
-    const unfinished = r.stories.filter(story => story.required && !validStoryCompletion(r, story));
-    ensure(unfinished.length === 0, 'DEPENDENCY_UNMET', 'Required Stories are not delivered.', { storyIds: unfinished.map(story => story.id) });
-    for (const s of stagesForScope(r, null)) ensure(stageSatisfied(r, s), 'STAGE_BLOCKED', 'Requirement activities or confirmations are incomplete/stale.', { stageId: s.id });
-    assertIssues(r);
-    const checks = assertCriteria(r, 'requirement', r);
+    const checks = assertRequirementDelivery(r);
     for (const v of checks) ensure(data.verificationIds.includes(v.id), 'CHECK_FAILED', 'Delivery omits applicable overall verification.', { verificationId: v.id });
     for (const key of data.verificationIds) ensure(checks.some(v => v.id === key), 'STALE_EVIDENCE', 'Delivery check is stale or belongs to another object.', { verificationId: key });
     ensure(data.artifactIds.length > 0, 'MISSING_ARTIFACT', 'Delivery needs a discoverable result.');

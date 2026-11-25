@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, validateExecute, validateActor, validateQuery } from '../src/contracts.js';
+import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, getRunContract, validateRunRequest, validateExecute, validateActor, validateQuery } from '../src/contracts.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate, getTemplates } from '../src/templates.js';
 import { KeystoneError } from '../src/errors.js';
 
@@ -145,4 +145,57 @@ test('relation actions and relation query filters are accepted', () => {
   validateExecute({ ...base(), action: 'remove_relation', data: { relationId: 'relation-1', reason: 'Coverage moved' } });
   validateQuery({ view: 'relations', requirementId: 'req', kind: 'implements', fromType: 'story', toType: 'criterion' });
   validateQuery({ view: 'relations', requirementId: 'req', kind: 'depends_on' });
+});
+
+test('run contracts expose the exact isolated data schemas used by validation', () => {
+  const identity = { type: 'string', minLength: 1, maxLength: 256 };
+  const expected = {
+    dispatch: { properties: { taskId: identity }, required: ['taskId'] },
+    cancel: { properties: { attemptId: identity }, required: ['attemptId'] },
+    reconcile: { properties: { attemptId: identity }, required: [] },
+    wait: { properties: { afterRevision: { type: 'integer', minimum: 0 },
+      timeoutMs: { type: 'integer', minimum: 0, maximum: 30000 } }, required: ['afterRevision'] },
+  };
+  for (const [action, schema] of Object.entries(expected)) assert.deepEqual(getRunContract(action), {
+    action, schema: { type: 'object', ...schema, additionalProperties: false },
+  });
+  const changed = getRunContract('dispatch');
+  changed.schema.required.length = 0;
+  changed.schema.properties.taskId.minLength = 0;
+  changed.schema.properties.injected = { type: 'boolean' };
+  assert.deepEqual(getRunContract('dispatch').schema.required, ['taskId']);
+  assert.equal(getRunContract('cancel').schema.properties.attemptId.minLength, 1);
+  assert.equal(getContract('add_task').schema.properties.assignee.minLength, 1);
+  assert.throws(() => getRunContract('__proto__'), error => {
+    assert.equal(error.code, 'UNKNOWN_ACTION'); assert.equal(error.message, 'Unknown Keystone run action.');
+    assert.deepEqual(error.details, {}); return true;
+  });
+});
+
+test('run validation retains envelope-before-data refusal order and exact errors', () => {
+  const request = (action, data) => ({ action, requirementId: 'req', requestId: 'intent', expectedRevision: 1, data });
+  const cases = [
+    [null, 'UNKNOWN_ACTION', 'Unknown Keystone run action.', {}],
+    [{ action: 'invalid' }, 'UNKNOWN_ACTION', 'Unknown Keystone run action.', {}],
+    [{ action: 'dispatch' }, 'INVALID_INPUT', 'Required field is missing.', { path: '$.requirementId' }],
+    [{ action: 'dispatch', requirementId: 'req', data: {} }, 'INVALID_INPUT', 'Required field is missing.', { path: '$.requestId' }],
+    [{ action: 'dispatch', requirementId: 'req', requestId: 'intent', data: {} }, 'INVALID_INPUT', 'Required field is missing.', { path: '$.expectedRevision' }],
+    [{ ...request('dispatch', {}), expectedRevision: 0 }, 'INVALID_INPUT', 'Integer is out of range.', { path: '$.expectedRevision' }],
+    [request('dispatch', {}), 'INVALID_INPUT', 'Required field is missing.', { path: '$.data.taskId' }],
+    [request('dispatch', { taskId: 'task', injected: true }), 'INVALID_INPUT', 'Unknown field.', { path: '$.data.injected' }],
+    [request('dispatch', { taskId: ' ' }), 'INVALID_INPUT', 'Text cannot be empty.', { path: '$.data.taskId' }],
+    [request('cancel', {}), 'INVALID_INPUT', 'Required field is missing.', { path: '$.data.attemptId' }],
+    [{ action: 'wait', requirementId: 'req', data: {} }, 'INVALID_INPUT', 'Required field is missing.', { path: '$.data.afterRevision' }],
+    [request('wait', { afterRevision: 0, timeoutMs: 30001 }), 'INVALID_INPUT', 'Integer is out of range.', { path: '$.data.timeoutMs' }],
+    [request('wait', { afterRevision: 0, attemptId: 'a' }), 'INVALID_INPUT', 'Unknown field.', { path: '$.data.attemptId' }],
+  ];
+  for (const [value, expectedCode, message, details] of cases) assert.throws(() => validateRunRequest(value), error => {
+    assert.ok(error instanceof KeystoneError); assert.equal(error.code, expectedCode);
+    assert.equal(error.message, message); assert.deepEqual(error.details, details); return true;
+  });
+  for (const value of [request('dispatch', { taskId: 'task' }), request('cancel', { attemptId: 'attempt' }),
+    request('reconcile', {}), request('reconcile', { attemptId: 'attempt' }),
+    { action: 'wait', requirementId: 'req', data: { afterRevision: 0, timeoutMs: 30000 } }]) {
+    assert.equal(validateRunRequest(value), value);
+  }
 });

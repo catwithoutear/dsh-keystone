@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { randomUUID } from 'node:crypto';
+import { fixture as hostFixture, scopeData } from './host-fixtures.js';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { buildInsight } from '../src/insight.js';
 
 const source = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
 const part = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
@@ -15,8 +19,8 @@ const permission = part('    function actionPermitted(', '    function useWorkbe
 // Use real React effects and DOM mounting; the RPC boundary alone is controlled.
 let domTools;
 try {
-  const [React, { createRoot }, { parseHTML }] = await Promise.all([import('react'), import('react-dom/client'), import('linkedom')]);
-  domTools = { React, createRoot, parseHTML };
+  const [React, { createRoot }, { parseHTML }, { renderToStaticMarkup }] = await Promise.all([import('react'), import('react-dom/client'), import('linkedom'), import('react-dom/server')]);
+  domTools = { React, createRoot, parseHTML, renderToStaticMarkup };
 } catch (error) {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
 }
@@ -52,6 +56,849 @@ async function mountHook(t, initialSession = 'first') {
   return { requests, render, settle, act: React.act, get state() { return state; }, document: window.document };
 }
 const overview = id => ({ requirements: [{ id, title: id }], total: 1, allTotal: 1, hasMore: false, nextOffset: 1, templates: [] });
+
+// Mount the complete production plugin with real React/DOM and a real isolated
+// KeystoneService. Only network delivery and browser layout/focus APIs are controlled.
+async function mountWorkbench(t, f, options = {}) {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+  let focused = window.document.body;
+  Object.defineProperty(window.document, 'activeElement', { configurable: true, get: () => focused });
+  window.HTMLElement.prototype.focus = function () { focused = this; };
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  // linkedom omits textarea.defaultValue reflection used by React on mount.
+  // Reflect the native text content only; this adds no form policy or layout model.
+  Object.defineProperty(window.HTMLTextAreaElement.prototype, 'defaultValue', { configurable: true, get() { return this.textContent; }, set(value) { this.textContent = String(value ?? ''); } });
+  // linkedom omits the native details.open attribute reflection (no layout emulation).
+  Object.defineProperty(window.HTMLElement.prototype, 'open', { configurable: true, get() { return this.hasAttribute('open'); }, set(value) { if (value) this.setAttribute('open', ''); else this.removeAttribute('open'); } });
+  const frames = new Map(); let frameId = 0;
+  window.requestAnimationFrame = callback => { frames.set(++frameId, callback); return frameId; };
+  window.cancelAnimationFrame = id => frames.delete(id);
+  const confirmations = [];
+  window.confirm = text => { confirmations.push(text); return options.confirm !== false; };
+  Object.defineProperty(window, 'crypto', { value: { randomUUID } });
+  const requests = [], held = [], slots = [], dictionaries = {}, inFlight = new Set();
+  let plugin, nextHold = null, session = f.leader.id;
+  const wrap = envelope => ({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } });
+  const deliver = async (payload, signal, channel) => {
+    const request = { payload, signal, channel, sessionId: session }; requests.push(request);
+    if (nextHold?.(payload) || payload.type === 'run' && payload.action === 'wait') {
+      nextHold = null;
+      return new Promise(resolve => { request.resolve = resolve; held.push(request); });
+    }
+    const operation = (async () => {
+      let envelope = await options.respond?.(payload);
+      if (!envelope) envelope = await f.raw(payload, channel, f.agents.get(session) || f.leader);
+      return options.networkWrapper ? options.networkWrapper(wrap(envelope), request) : wrap(envelope);
+    })();
+    inFlight.add(operation);
+    try { return await operation; } finally { inFlight.delete(operation); }
+  };
+  window.__ModuleLoader__ = { load: definition => { plugin = definition.factory(name => { assert.equal(name, 'react'); return React; }); } };
+  // The form seam exposes the production component and translator from the same
+  // factory; it changes no component body or dependency used by that component.
+  const executable = options.actionForm ? source.replace("    return {\n      inject: ['slots'", "    return { ActionForm, useT,\n      inject: ['slots'") : source;
+  runInNewContext(executable, { window, document: window.document, HTMLElement: window.HTMLElement, AbortController, console,
+    fetch: async (_url, request) => ({ ok: true, json: async () => deliver(JSON.parse(request.body).payload, request.signal, 'agent') }),
+  });
+  const ctx = {
+    locale: { subscribe: () => () => {}, getSnapshot: () => options.locale || 'en', register: (_ns, values) => { Object.assign(dictionaries, values); return () => {}; }, bind: () => key => dictionaries[options.locale || 'en']?.[key] || key },
+    effect: fn => fn(), inject: () => {}, slots: { inject: (_name, fn) => fn(), register: (entry, component) => slots.push({ entry, component }) },
+    layout: { selectPanel: () => {} }, get: () => null,
+    remote: { commands: { execute: async (_session, line, _attachments, signal) => deliver(JSON.parse(line.slice('/keystone '.length)), signal, 'user') } },
+  };
+  plugin.apply(ctx);
+  const Conversation = slots.find(row => row.entry.name === 'conversation.view').component;
+  const root = createRoot(window.document.getElementById('root'));
+  let unmounted = false;
+  const flush = async () => {
+    for (let round = 0; round < 30; round++) {
+      await React.act(async () => { await Promise.all([...inFlight]); });
+      if (!inFlight.size) return;
+    }
+    assert.fail('Workbench RPC feedback did not settle');
+  };
+  let formProps = options.actionForm;
+  function FormProbe(props) { return React.createElement(plugin.ActionForm, { ctx, ...props, t: plugin.useT(ctx) }); }
+  const render = async (id = session, overrides = {}) => {
+    session = id;
+    if (formProps) formProps = { ...formProps, ...overrides, sessionId: id };
+    await React.act(async () => root.render(formProps ? React.createElement(FormProbe, { ...formProps, key: formProps.spec.id }) : React.createElement(Conversation, { sessionId: id })));
+    await flush();
+  };
+  const unmount = async () => { if (!unmounted) { unmounted = true; await React.act(async () => root.unmount()); } };
+  t.after(async () => { await unmount(); for (const [key, descriptor] of Object.entries(previous)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; } });
+  const click = async node => { assert.ok(node, 'Expected a rendered control'); assert.equal(node.disabled, false, node.textContent); await React.act(async () => { node.focus(); node.dispatchEvent(new window.Event('click', { bubbles: true })); }); await flush(); };
+  const change = async (node, value) => {
+    assert.ok(node);
+    if (node.tagName === 'SELECT') for (const option of node.options) option.selected = option.value === value;
+    else node.value = value;
+    await React.act(async () => node.dispatchEvent(new window.Event('change', { bubbles: true }))); await flush();
+  };
+  const button = (label, within = window.document) => [...within.querySelectorAll('button')].find(node => node.textContent === label);
+  const flushFrames = async () => React.act(async () => { const pending = [...frames.values()]; frames.clear(); pending.forEach(callback => callback()); });
+  // linkedom does not implement React's native text-input change detection.
+  // Invoke the mounted node's actual production handler, with real state/effects.
+  const input = async (node, value) => {
+    assert.ok(node, 'Expected a mounted input'); assert.equal(node.disabled, false); assert.ok(!node.readOnly);
+    const props = node[Object.keys(node).find(key => key.startsWith('__reactProps$'))];
+    assert.equal(typeof props?.onChange, 'function');
+    await React.act(async () => { node.value = value; props.onChange({ target: node }); }); await flush();
+  };
+  await render();
+  if (!options.actionForm) await click(button(options.locale === 'zh' ? '打开' : 'Open'));
+  return { document: window.document, window, requests, held, confirmations, click, change, input, button, render, unmount, flushFrames,
+    hold: predicate => { nextHold = predicate; },
+    settle: async (request, envelope) => { await React.act(async () => request.resolve(wrap(envelope))); await flush(); },
+    get frames() { return frames.size; },
+  };
+}
+
+mountTest('production timeline renders literal raw entity types from the real Host projection', async t => {
+  const React = await import('react');
+  const { InsightTimeline } = runInNewContext(`${basic}\n${part('    /* KEYSTONE_INSIGHT_HELPERS_START */', '    /* KEYSTONE_INSIGHT_HELPERS_END */')}\n${part('    function internalActionLabel(', '    function historyEntityLabel(')}\n${part('    function InsightTimeline(', '    function DesignView(')}\n({InsightTimeline})`, {
+    React, h: React.createElement, MESSAGES: {}, Button: 'button', Note: 'aside', Empty: 'section',
+    when: value => value, shortId: value => value,
+  });
+  const requirement = { id: 'r', revision: 1, stories: [], stages: [], tasks: [], criteria: [], issues: [], attempts: [], integrations: [] };
+  for (const entityType of ['future.type', ['task'], {}, { toString: 'task' }]) await t.test(JSON.stringify(entityType), () => {
+    const data = buildInsight({ requirement, trace: { rows: [] }, relations: { relations: [] }, events: { total: 1, offset: 0, limit: 50, hasMore: false, nextOffset: null,
+      events: [{ seq: 1, eventId: 'e', type: 'future.type', revision: 1, occurredAt: '2026-11-23T00:00:00Z', payload: { action: 'future_action', entityType, entityId: 'original-id' } }] } });
+    assert.deepEqual(data.timeline[0].entityType, entityType, 'Host must preserve the raw entity type');
+    let markup;
+    assert.doesNotThrow(() => { markup = domTools.renderToStaticMarkup(React.createElement(InsightTimeline, { state: { status: 'ready', data }, t: key => key, onPage: () => {} })); });
+    assert.ok(markup.includes('future.type'));
+    const raw = JSON.parse(domTools.parseHTML(markup).document.querySelector('pre').textContent);
+    assert.deepEqual(raw.entityType, entityType, 'complete safe JSON output, without primitive coercion');
+    assert.deepEqual(raw.description, data.timeline[0].description); assert.deepEqual(raw.refs, data.timeline[0].refs);
+  });
+});
+
+// Real producers build all fifteen targets in an owned SQLite/Git fixture.
+// Host identity/native execution and DOM focus/layout remain controlled boundaries.
+async function eventFixture(t) {
+  const f = await hostFixture(t), git = promisify(execFile);
+  const runGit = (...args) => git('git', ['-C', f.root, ...args], { timeout: 10000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  await runGit('init', '-b', 'fixture-main');
+  await runGit('-c', 'user.name=Keystone test', '-c', 'user.email=keystone@example.invalid', 'commit', '--allow-empty', '-m', 'fixture baseline');
+  await f.create({ policy: { mode: 'every_stage', checkpoints: [] }, template: { id: 'event-client-fixture', version: '1', title: 'event fixture', stages: [
+    { stageKey: 'scope', scope: 'requirement', title: 'Scope', requiredArtifacts: ['scope-brief'] },
+    { stageKey: 'implementation', scope: 'story', title: 'Implementation' },
+  ] } });
+  const story = (await f.mutate('add_story', scopeData('同名', { acceptance: ['同文检查'] }))).result.entity;
+  const delivery = (await f.mutate('add_story', scopeData('同名', { acceptance: ['同文检查'] }))).result.entity;
+  const workspace = (await f.mutate('bind_workspace', { storyId: delivery.id, path: f.root })).result.entity;
+  const req = await f.read(), stage = req.stages.find(row => row.storyId === story.id), deliveryStage = req.stages.find(row => row.storyId === delivery.id);
+  await f.mutate('start_stage', { stageId: stage.id }); await f.mutate('start_stage', { stageId: deliveryStage.id });
+  const task = (await f.mutate('add_task', { ...scopeData('同名', { acceptance: ['同文检查'] }), stageId: stage.id, inputs: 'fixture input', outputs: 'fixture output', assignee: 'fixture', readOnly: true, skills: [] })).result.entity;
+  const artifact = (await f.mutate('register_artifact', { stageId: stage.id, taskId: task.id, kind: 'analysis', title: '同名', uri: 'inline:event-client', content: 'Actual registered evidence' })).result.entity;
+  const criterion = (await f.read()).criteria.find(row => row.ownerId === task.id);
+  const verification = (await f.mutate('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, criterionId: criterion.id, check: criterion.text, result: 'passed', basis: 'tool_run', evidence: 'isolated fixture check' })).result.entity;
+  const issue = (await f.mutate('record_issue', { taskId: task.id, title: '同名', detail: 'isolated fixture issue', severity: 'advisory', owner: 'fixture' })).result.entity;
+  const decision = (await f.mutate('record_decision', { title: '同名', reason: 'isolated fixture reason', decision: 'continue', storyIds: [story.id], taskIds: [task.id] })).result.entity;
+  const relation = (await f.mutate('add_relation', { kind: 'references', fromType: 'task', fromId: task.id, toType: 'criterion', toId: criterion.id, reason: 'exact criterion ID' })).result.entity;
+  await f.mutate('remove_relation', { relationId: relation.id, reason: 'history retained' });
+  const attempt = (await f.run('dispatch', { taskId: task.id })).result.entity;
+  const storyCheck = (await f.mutate('record_verification', { targetType: 'story', targetId: delivery.id, targetVersion: delivery.version, check: delivery.acceptance[0], result: 'passed', basis: 'tool_run', evidence: 'isolated fixture story check' })).result.entity;
+  const checkpoint = (await f.report(deliveryStage.id, { verificationIds: [storyCheck.id] })).result.entity;
+  await f.mutate('checkpoint_decide', { checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion, decision: 'approved', reason: 'fixture user command' }, 'user');
+  const integration = (await f.mutate('queue_integration', { storyId: delivery.id, sourceCommit: workspace.head, targetBranch: 'fixture-main' })).result.entity;
+  return { f, targets: { requirement: { id: f.requirementId }, story, stage, task, artifact, attempt, report: { id: checkpoint.reportId }, checkpoint, issue, decision, criterion, verification, integration, workspace, relation } };
+}
+const businessTables = f => Object.fromEntries(['requirements', 'requests', 'history', 'events'].map(table => [table, f.service.store.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
+const refControl = (mounted, type, id) => [...mounted.document.querySelectorAll('[data-ks-ref]')].find(node => node.getAttribute('data-ks-ref') === type + ':' + id);
+async function openTimeline(mounted, locale = 'en') {
+  await mounted.click(mounted.document.querySelector('[data-tab="insight"]'));
+  await mounted.click(mounted.button(locale === 'zh' ? '时间线' : 'Timeline'));
+}
+
+mountTest('complete production Workbench navigates fifteen real event ref classes by exact ID and returns to reading', async t => {
+  for (const locale of ['en', 'zh']) await t.test(locale, async t => {
+    const { f, targets } = await eventFixture(t), before = businessTables(f);
+    const mounted = await mountWorkbench(t, f, { locale }); await openTimeline(mounted, locale);
+    for (const [type, row] of Object.entries(targets)) {
+      const control = refControl(mounted, type, row.id); assert.ok(control, type + ' must have a real projected ref');
+      const focusId = control.id, reading = control.closest('.ks-timeline-event'); reading.open = true;
+      const technical = reading.querySelector('.ks-tech'); technical.open = true;
+      const readingId = reading.id, technicalId = technical.id;
+      await mounted.click(control); await mounted.flushFrames();
+      const target = [...mounted.document.querySelectorAll('[data-ks-object]')].find(node => node.getAttribute('data-ks-object') === type + ':' + row.id);
+      assert.ok(target, type + ' must render the exact target'); assert.equal(mounted.document.activeElement, target, type + ' programmatic focus');
+      if (type === 'story') assert.equal(mounted.document.querySelector('.ks-scope select').value, row.id);
+      if (type === 'criterion') assert.equal(target.textContent.includes('同文检查'), true);
+      if (type === 'relation') assert.match(target.textContent, /removed|已移除/);
+      await mounted.click(mounted.button(locale === 'zh' ? '返回原阅读位置' : 'Return to reading position')); await mounted.flushFrames();
+      assert.equal(mounted.document.getElementById(readingId).open, true, type + ' expanded event');
+      assert.equal(mounted.document.getElementById(technicalId).open, true, type + ' expanded trace');
+      assert.equal(mounted.document.activeElement.id, focusId, type + ' stable return focus after DOM replacement');
+    }
+    assert.deepEqual(businessTables(f), before, 'navigation and all reads must leave four business tables unchanged');
+    assert.equal(mounted.requests.filter(row => row.payload.type === 'mutate').length, 0);
+    t.diagnostic(locale + ': fifteen actual controls/targets and return-focus assertions; isolated mount, not browser layout');
+  });
+});
+
+mountTest('event original-page reads preserve raw identity and reject mismatches and late responses', async t => {
+  for (const fault of ['none', 'identity', 'request', 'late', 'unmount', 'session']) await t.test(fault, async t => {
+    const { f } = await eventFixture(t), before = businessTables(f);
+    const mounted = await mountWorkbench(t, f); await openTimeline(mounted);
+    const first = mounted.document.querySelector('.ks-timeline-event'); first.open = true;
+    const button = mounted.button('Open original event record', first);
+    mounted.hold(payload => payload.view === 'events'); await mounted.click(button);
+    const request = mounted.held.at(-1); assert.equal(request.payload.limit, 1); assert.equal(request.payload.offset, 0);
+    let result = await f.raw(request.payload); assert.equal(result.ok, true);
+    if (fault === 'identity') result.result.events[0].eventId = 'wrong-event';
+    if (fault === 'request') result = { ok: false, error: { code: 'NOT_FOUND', message: 'fixture missing original page' } };
+    if (fault === 'late') await mounted.click(mounted.document.querySelector('[data-tab="delivery"]'));
+    if (fault === 'unmount') await mounted.unmount();
+    if (fault === 'session') await mounted.render('second-session');
+    await mounted.settle(request, result); await mounted.flushFrames();
+    if (['late', 'unmount', 'session'].includes(fault)) { assert.equal(request.signal.aborted, true); assert.equal(mounted.document.querySelector('.ks-timeline-event'), null); }
+    else if (fault !== 'none') assert.match(first.textContent, /original event could not be confirmed/);
+    else {
+      const raw = JSON.parse([...first.querySelectorAll('pre')].at(-1).textContent);
+      assert.equal(raw.eventId, result.result.events[0].eventId); assert.equal(raw.seq, result.result.events[0].seq); assert.equal(raw.requirementId, f.requirementId);
+    }
+    assert.deepEqual(businessTables(f), before);
+  });
+});
+
+mountTest('relation navigation searches real original pages and late pages cannot overwrite the next target', async t => {
+  const f = await hostFixture(t), { task } = await f.readyTask();
+  for (let index = 0; index < 101; index++) {
+    const check = (await f.mutate('record_verification', { targetType: 'task', targetId: task.id, targetVersion: task.version, check: '分页记录 ' + index, result: 'passed', basis: 'agent_report', evidence: 'fixture pagination only' })).result.entity;
+    await f.mutate('add_relation', { kind: 'references', fromType: 'task', fromId: task.id, toType: 'verification', toId: check.id, reason: 'page ' + index });
+  }
+  const relation = (await f.read()).relations.at(-1), before = businessTables(f);
+  const mounted = await mountWorkbench(t, f, { respond: async payload => {
+    if (payload.view !== 'requirement') return null;
+    const envelope = await f.raw(payload); envelope.result.requirement.relations = []; return envelope;
+  } });
+  await openTimeline(mounted);
+  const source = refControl(mounted, 'relation', relation.id); source.closest('.ks-timeline-event').open = true;
+  await mounted.click(source); await mounted.flushFrames();
+  assert.deepEqual(mounted.requests.filter(row => row.payload.view === 'relations').map(row => row.payload.offset), [0, 100]);
+  assert.equal(mounted.document.activeElement.getAttribute('data-ks-object'), 'relation:' + relation.id);
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  mounted.hold(payload => payload.view === 'relations' && payload.offset === 100);
+  await mounted.click(refControl(mounted, 'relation', relation.id)); const held = mounted.held.at(-1);
+  assert.equal(held.payload.offset, 100);
+  await mounted.click(refControl(mounted, 'task', task.id)); await mounted.flushFrames();
+  assert.equal(held.signal.aborted, true);
+  await mounted.settle(held, await f.raw(held.payload)); await mounted.flushFrames();
+  assert.equal(mounted.document.activeElement.getAttribute('data-ks-object'), 'task:' + task.id);
+  assert.equal(mounted.document.querySelector('[data-ks-object="relation:' + relation.id + '"]'), null);
+  assert.deepEqual(businessTables(f), before);
+});
+
+mountTest('timeline return restores the older page, expanded trace, scrolling and stable focus after remount', async t => {
+  const { f, targets } = await eventFixture(t);
+  for (let index = 0; index < 60; index++) await f.mutate('record_decision', { title: 'Later record ' + index, reason: 'page boundary fixture', decision: 'continue', storyIds: [], taskIds: [] });
+  const before = businessTables(f), mounted = await mountWorkbench(t, f); await openTimeline(mounted);
+  assert.ok(mounted.requests.filter(row => row.payload.view === 'insight').at(-1).payload.offset > 0, 'initial latest page');
+  await mounted.click(mounted.button('Older'));
+  const offset = mounted.requests.filter(row => row.payload.view === 'insight').at(-1).payload.offset;
+  assert.equal(offset, 0);
+  const control = refControl(mounted, 'task', targets.task.id); assert.ok(control);
+  const eventId = control.closest('.ks-timeline-event').id, focusId = control.id;
+  control.closest('.ks-timeline-event').open = true; control.closest('.ks-timeline-event').querySelector('.ks-tech').open = true;
+  mounted.document.querySelector('.ks-root').scrollTop = 123; mounted.document.querySelector('.ks-timeline-scroll').scrollLeft = 47;
+  await mounted.click(control); await mounted.flushFrames();
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  assert.equal(mounted.requests.filter(row => row.payload.view === 'insight').at(-1).payload.offset, offset);
+  assert.equal(mounted.document.getElementById(eventId).open, true); assert.equal(mounted.document.getElementById(eventId).querySelector('.ks-tech').open, true);
+  assert.equal(mounted.document.activeElement.id, focusId); assert.equal(mounted.document.querySelector('.ks-root').scrollTop, 123); assert.equal(mounted.document.querySelector('.ks-timeline-scroll').scrollLeft, 47);
+  assert.deepEqual(businessTables(f), before);
+});
+
+mountTest('Story reading rows use real readiness facts, complete Story pages and honest empty states', async t => {
+  const f = await hostFixture(t), { stories, stage } = await f.readyTask();
+  for (let index = 0; index < 100; index++) await f.mutate('add_task', { title: 'Paged task ' + index, goal: 'Fixture-only paged task',
+    scope: 'Fixture-only paged task', nonGoals: [], acceptance: ['Recorded'], qualityChecks: [], stageId: stage.id, inputs: 'Fixture input', outputs: 'Recorded output', assignee: 'fixture' });
+  const requirement = await f.read(), story = stories[0], empty = stories[1];
+  assert.equal(requirement.tasks.filter(row => row.storyId === story.id).length, 101);
+  const before = businessTables(f), mounted = await mountWorkbench(t, f);
+  const overview = mounted.document.querySelector('.ks-overview');
+  assert.ok(overview.textContent.includes('Accepted 0 / 101'), 'the Host readiness n/m is shown verbatim');
+  assert.ok(overview.textContent.includes('No execution tasks yet'));
+  assert.ok(overview.textContent.includes('No registered results yet'));
+  assert.ok(!/\b0\s?%|\b100\s?%/.test(overview.textContent), 'no invented percentage');
+  assert.ok(!overview.textContent.includes('0 / 0'), 'an empty Story never renders a zero fraction');
+  const requestsBefore = mounted.requests.filter(row => row.payload.view === 'readiness' && row.payload.storyId === story.id).length;
+  await mounted.click(mounted.document.getElementById('ks-story-toggle-' + story.id));
+  const pages = mounted.requests.filter(row => row.payload.view === 'readiness' && row.payload.storyId === story.id).slice(requestsBefore);
+  const offsets = pages.map(row => row.payload.offset);
+  assert.ok(pages.length > 1, 'the Host caps one response below 101 Story rows, so a single first page is not the Story total');
+  assert.equal(offsets[0], 0);
+  assert.equal(new Set(offsets).size, offsets.length, 'no page is requested twice');
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b), 'pages advance through the full Story scope');
+  assert.ok(pages.every(row => row.payload.limit === 100));
+  assert.equal(mounted.document.querySelectorAll('[data-ks-story-task]').length, 101, 'the expanded Story lists every task row');
+  assert.match(mounted.document.querySelector('[data-ks-story-task]').textContent, /Current acceptance is not established/);
+  await mounted.click(mounted.document.getElementById('ks-story-toggle-' + empty.id));
+  const shared = (await f.read()).stages.find(row => row.stageKey === 'scope');
+  assert.equal(mounted.document.querySelectorAll('[data-ks-story-shared-stage="' + shared.id + '"]').length, 1, 'shared stage appears once');
+  assert.equal(mounted.document.querySelectorAll('[data-ks-story-stage="' + shared.id + '"]').length, 0, 'shared stage never repeats inside a Story panel');
+  assert.equal(mounted.document.querySelectorAll('[data-ks-story-stage="' + stage.id + '"]').length, 1, 'own stage appears once');
+  assert.deepEqual(businessTables(f), before);
+  t.diagnostic('101 real tasks forced readiness page 2; the expanded Story listed all rows and the shared stage rendered once');
+});
+
+mountTest('Story expansion restores tab, scope, open rows, focus and scroll after exact object navigation', async t => {
+  const { f, task, stories, mounted } = await navigationWorkbench(t);
+  const story = stories.find(row => row.id === task.storyId);
+  const before = businessTables(f);
+  await mounted.click(mounted.document.getElementById('ks-story-toggle-' + story.id));
+  const locate = mounted.document.getElementById('ks-story-task-' + task.id);
+  assert.ok(locate, 'the expanded Story exposes an exact task control');
+  assert.equal(locate.textContent, 'Locate task');
+  mounted.document.querySelector('.ks-root').scrollTop = 87;
+  await mounted.click(locate); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('[data-tab="work"]').getAttribute('aria-selected'), 'true');
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, story.id);
+  assert.ok(mounted.document.querySelector('[data-ks-object="task:' + task.id + '"]'), 'the exact task is located');
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('[data-tab="overview"]').getAttribute('aria-selected'), 'true');
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
+  assert.equal(mounted.document.getElementById('ks-story-toggle-' + story.id).getAttribute('aria-expanded'), 'true');
+  assert.equal(mounted.document.activeElement.id, 'ks-story-task-' + task.id, 'the exact Story control keeps focus');
+  assert.equal(mounted.document.querySelector('.ks-root').scrollTop, 87);
+  assert.equal(mounted.button('Return to reading position'), undefined);
+  assert.deepEqual(businessTables(f), before);
+  t.diagnostic('Story expansion survived exact task navigation with tab/scope/focus/scroll restored; no business write');
+});
+
+mountTest('late Story page reads cannot navigate back from a newer manual view', async t => {
+  const { f, task, stories, mounted } = await navigationWorkbench(t);
+  const story = stories.find(row => row.id === task.storyId);
+  mounted.hold(payload => payload.view === 'readiness' && payload.storyId === story.id);
+  await mounted.click(mounted.document.getElementById('ks-story-toggle-' + story.id));
+  const held = mounted.held.at(-1);
+  assert.ok(held, 'the expanded Story read is in flight');
+  assert.equal(held.payload.offset, 0); assert.equal(held.payload.limit, 100);
+  await mounted.click(mounted.document.querySelector('[data-tab="delivery"]'));
+  const panel = mounted.document.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby');
+  await mounted.settle(held, await f.raw(held.payload)); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby'), panel);
+  assert.equal(mounted.document.querySelector('[data-tab="delivery"]').getAttribute('aria-selected'), 'true');
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
+  assert.equal(mounted.button('Return to reading position'), undefined);
+});
+
+mountTest('return focuses the Story and explains when the original Story control disappeared', async t => {
+  const { f, task, stories, mounted } = await navigationWorkbench(t);
+  const story = stories.find(row => row.id === task.storyId);
+  await mounted.click(mounted.document.getElementById('ks-story-toggle-' + story.id));
+  await mounted.click(mounted.document.getElementById('ks-story-task-' + task.id)); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, story.id);
+  await f.mutate('cancel_task', { taskId: task.id, reason: 'focus fallback fixture' });
+  await mounted.click(mounted.document.querySelector('button[aria-label="Refresh"]'));
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  assert.equal(mounted.document.activeElement, mounted.document.getElementById('ks-story-toggle-' + story.id));
+  assert.match(mounted.document.body.textContent, /focus returned to its Story/i);
+});
+
+mountTest('opening the latest result returns focus to that exact Story control instead of a false fallback', async t => {
+  const { f, task, stories, mounted } = await navigationWorkbench(t);
+  const story = stories.find(row => row.id === task.storyId);
+  const latest = (await f.read()).artifacts.find(row => row.taskId === task.id);
+  const before = businessTables(f);
+  const entry = mounted.document.getElementById('ks-story-latest-' + story.id);
+  assert.ok(entry, 'the Story exposes an exact latest-result control');
+  mounted.document.querySelector('.ks-root').scrollTop = 64;
+  await mounted.click(entry); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('[data-tab="delivery"]').getAttribute('aria-selected'), 'true', 'evidence belongs to the delivery tab group');
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, story.id);
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  assert.equal(mounted.document.activeElement.id, 'ks-story-latest-' + story.id, 'the same result control regains focus');
+  assert.doesNotMatch(mounted.document.body.textContent, /focus returned to its Story/i, 'no false disappearance notice');
+  assert.equal(mounted.document.querySelector('.ks-root').scrollTop, 64);
+  assert.deepEqual(businessTables(f), before);
+  assert.ok(latest, 'fixture registered one exact artifact');
+});
+
+mountTest('missing current targets, unavailable refs and off-page criteria never select same text', async t => {
+  const { f, targets } = await eventFixture(t);
+  const mounted = await mountWorkbench(t, f, { respond: async payload => {
+    if (!['requirement', 'insight'].includes(payload.view)) return null;
+    const envelope = await f.raw(payload);
+    if (payload.view === 'requirement') envelope.result.requirement.issues = [];
+    else {
+      envelope.result.coverage = [];
+      // Controlled stale availability annotation; the real object stays in the fixture.
+      for (const event of envelope.result.timeline) for (const ref of event.refs.items) if (ref.type === 'workspace') ref.available = false;
+    }
+    return envelope;
+  } });
+  await openTimeline(mounted);
+  const unavailable = refControl(mounted, 'workspace', targets.workspace.id);
+  assert.equal(unavailable.disabled, true); assert.match(unavailable.parentElement.textContent, /Current object unavailable/);
+  await mounted.click(refControl(mounted, 'issue', targets.issue.id)); await mounted.flushFrames();
+  assert.match(mounted.document.body.textContent, /exact target is unavailable/);
+  assert.equal(mounted.document.querySelector('[data-ks-object="issue:' + targets.issue.id + '"]'), null);
+  assert.equal(mounted.requests.some(row => row.payload.view === 'issue'), false, 'no invented detail API');
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  await mounted.click(refControl(mounted, 'criterion', targets.criterion.id)); await mounted.flushFrames();
+  assert.equal(mounted.document.activeElement.getAttribute('data-ks-object'), 'criterion:' + targets.criterion.id);
+  assert.match(mounted.document.activeElement.textContent, /同文检查/);
+});
+
+mountTest('loading insight targets do not report a false missing target and foreign details remain explicit failures', async t => {
+  const { f, targets } = await eventFixture(t);
+  const mounted = await mountWorkbench(t, f, { respond: async payload => {
+    if (payload.view === 'requirement') { const envelope = await f.raw(payload); envelope.result.requirement.artifacts = []; return envelope; }
+    if (payload.view === 'artifact') { const envelope = await f.raw(payload); envelope.result.artifact.storyId = 'foreign-story'; return envelope; }
+    return null;
+  } });
+  await openTimeline(mounted);
+  mounted.hold(payload => payload.view === 'insight');
+  await mounted.click(refControl(mounted, 'criterion', targets.criterion.id)); const held = mounted.held.at(-1);
+  await mounted.flushFrames(); assert.doesNotMatch(mounted.document.body.textContent, /exact target has no visible row/);
+  await mounted.settle(held, await f.raw(held.payload)); await mounted.flushFrames();
+  assert.equal(mounted.document.activeElement.getAttribute('data-ks-object'), 'criterion:' + targets.criterion.id);
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  await mounted.click(refControl(mounted, 'artifact', targets.artifact.id)); await mounted.flushFrames();
+  assert.match(mounted.document.body.textContent, /INVALID_DETAIL/); assert.doesNotMatch(mounted.document.body.textContent, /separately read detail/);
+});
+
+// Real contract, fields and readonly readiness DTOs; only the form's read delivery
+// is deferred so edits can occur before the successful observation returns.
+async function rebaseForm(t, { json = false } = {}) {
+  assert.ok(domTools, 'Rebase regressions require React/ReactDOM/linkedom; do not silently skip');
+  const f = await hostFixture(t), { task } = await f.readyTask();
+  const artifact = (await f.mutate('register_artifact', { stageId: task.stageId, taskId: task.id, title: 'Form fixture', kind: 'document', uri: 'inline:form-fixture', content: 'Isolated form evidence' })).result.entity;
+  const snapshot = await f.read();
+  const query = { type: 'query', view: 'readiness', requirementId: f.requirementId, taskId: task.id, offset: 0, limit: 1 };
+  const original = (await f.raw(query)).result;
+  const originalAction = original.items[0].actions.find(row => row.action === 'submit_task');
+  assert.ok(originalAction);
+  const spec = { id: 'rebase-form', action: 'submit_task', sessionId: f.leader.id, projectRoot: f.root,
+    requirementId: f.requirementId, revision: snapshot.revision, snapshot, advanced: json,
+    seed: { ...originalAction.seed, summary: 'before click', artifactIds: [artifact.id] },
+    projection: { observation: original, action: originalAction } };
+  const added = (await f.mutate('add_task', { ...scopeData('New directory target'), stageId: task.stageId, inputs: 'fixture', outputs: 'fixture', assignee: 'fixture', readOnly: true, skills: [] })).result.entity;
+  const requirement = await f.read(), before = businessTables(f), reads = [], submissions = [];
+  let current = original;
+  const readiness = { current: observation => observation === current,
+    observe: target => new Promise((resolve, reject) => reads.push({ target, resolve, reject })) };
+  const mounted = await mountWorkbench(t, f, { actionForm: { spec, requirement, projectRoot: f.root,
+    capabilities: { canMutate: true }, writeBusy: false, unresolved: false, readiness, onNavigate: () => {}, onClose: () => {},
+    onSubmit: async (...args) => { submissions.push(args); return { ok: true }; } } });
+  const field = name => { const label = [...mounted.document.querySelectorAll('label')].find(node => node.textContent.replace(/\s*\*$/, '').trim() === name); return mounted.document.getElementById(label?.getAttribute('for')); };
+  const begin = async () => { await mounted.click(mounted.button('I reviewed the new snapshot; use its revision')); assert.ok(reads.length); return reads.at(-1); };
+  const settle = async (read, { error, transform = value => value, isCurrent = true } = {}) => {
+    const observation = transform((await f.raw(query)).result); current = isCurrent ? observation : null;
+    await domTools.React.act(async () => { if (error) read.reject(error); else read.resolve(observation); });
+  };
+  const assertReadOnly = () => assert.deepEqual(businessTables(f), before, 'Fixture preparation precedes this snapshot; form reads write none of four business tables');
+  return { f, task, added, mounted, spec, requirement, reads, submissions, field, begin, settle, assertReadOnly };
+}
+
+mountTest('ActionForm rebase preserves edits made during a successful deferred observation', async t => {
+  for (const mode of ['form', 'valid JSON', 'invalid JSON']) await t.test(mode, async t => {
+    const probe = await rebaseForm(t, { json: mode !== 'form' }), { mounted } = probe;
+    const read = await probe.begin();
+    const latest = mode === 'invalid JSON' ? '{latest invalid input' : mode === 'valid JSON' ? JSON.stringify({ ...probe.spec.seed, summary: 'typed while awaiting' }) : 'typed while awaiting';
+    await mounted.input(mode === 'form' ? probe.field('Summary') : mounted.document.querySelector('.ks-json'), latest);
+    await probe.settle(read);
+    assert.equal(mode === 'form' ? probe.field('Summary').value : mounted.document.querySelector('.ks-json').value, latest, 'A successful old read must preserve the literal latest input');
+    assert.match(mounted.document.querySelector('.ks-meta').textContent, new RegExp(String(probe.spec.revision) + '$'), 'Discarded result must not partially advance the base revision');
+    assert.doesNotMatch(mounted.document.body.textContent, /Using revision/);
+    assert.equal(mounted.document.querySelector('button[type="submit"]').disabled, true, 'Old projection/base remain stale');
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('ActionForm rebase commits an unedited result with its current directory, projection and revision', async t => {
+  for (const json of [false, true]) await t.test(json ? 'JSON' : 'form', async t => {
+    const probe = await rebaseForm(t, { json }), { mounted } = probe;
+    if (!json) assert.equal([...probe.field('Task').options].some(row => row.value === probe.added.id), false);
+    await probe.settle(await probe.begin());
+    assert.match(mounted.document.body.textContent, new RegExp('Using revision ' + probe.requirement.revision));
+    assert.equal(mounted.document.querySelector('button[type="submit"]').disabled, false);
+    if (json) assert.equal(JSON.parse(mounted.document.querySelector('.ks-json').value).summary, 'before click');
+    else { assert.equal(probe.field('Summary').value, 'before click'); assert.equal([...probe.field('Task').options].some(row => row.value === probe.added.id), true); }
+    const form = mounted.document.querySelector('form');
+    await domTools.React.act(async () => form.dispatchEvent(new mounted.window.Event('submit', { bubbles: true, cancelable: true })));
+    assert.equal(probe.submissions.length, 1);
+    const [spec, data, revision, projection] = probe.submissions[0];
+    assert.equal(spec, probe.spec); assert.equal(data.summary, 'before click'); assert.equal(revision, probe.requirement.revision);
+    assert.equal(projection.observation.requirementRevision, revision); assert.equal(projection.action.seed.taskId, probe.task.id);
+    probe.assertReadOnly(); // onSubmit is deliberately captured, not a business write.
+  });
+});
+
+mountTest('ActionForm rebase invalidates reads on reset, mode changes, changed targets and close', async t => {
+  for (const intent of ['reset', 'to JSON', 'to form', 'invalid mode switch', 'JSON target', 'form target', 'close', 'cancel']) await t.test(intent, async t => {
+    const json = ['to form', 'invalid mode switch', 'JSON target'].includes(intent);
+    const probe = await rebaseForm(t, { json }), { mounted } = probe;
+    if (intent === 'reset') await mounted.input(probe.field('Summary'), 'discarded by explicit reset');
+    const read = await probe.begin(); let expected = 'before click';
+    if (intent === 'reset') {
+      await mounted.click(mounted.button('Reset to captured data'));
+    } else if (intent === 'to JSON') await mounted.click(mounted.button('Use schema-prefilled JSON'));
+    else if (intent === 'to form') await mounted.click(mounted.button('Use form'));
+    else if (intent === 'invalid mode switch') {
+      expected = '{invalid mode input'; await mounted.input(mounted.document.querySelector('.ks-json'), expected);
+      await mounted.click(mounted.button('Use form')); assert.match(mounted.document.body.textContent, /INVALID_JSON/);
+    } else if (intent === 'JSON target') {
+      expected = JSON.stringify({ ...probe.spec.seed, taskId: probe.added.id, summary: 'new target draft' });
+      await mounted.input(mounted.document.querySelector('.ks-json'), expected);
+    } else if (intent === 'form target') await mounted.change(probe.field('Task'), '');
+    else await mounted.click(mounted.button(intent === 'close' ? 'Close' : 'Cancel editing'));
+    await probe.settle(read);
+    const textarea = mounted.document.querySelector('.ks-json');
+    if (intent === 'to JSON') assert.equal(JSON.parse(textarea.value).summary, expected);
+    else if (textarea) assert.equal(textarea.value, intent === 'to form' ? JSON.stringify(probe.spec.seed) : expected);
+    else assert.equal(probe.field('Summary').value, expected);
+    if (intent === 'form target') assert.equal(probe.field('Task').value, '');
+    assert.doesNotMatch(mounted.document.body.textContent, /Using revision/);
+    assert.match(mounted.document.querySelector('.ks-meta').textContent, new RegExp(String(probe.spec.revision) + '$'));
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('ActionForm rebase ignores responses after context replacement or unmount', async t => {
+  for (const change of ['requirement', 'session', 'projectRoot', 'ctx', 'spec', 'unmount']) await t.test(change, async t => {
+    const probe = await rebaseForm(t), { mounted } = probe;
+    const read = await probe.begin();
+    if (change === 'unmount') await mounted.unmount();
+    else if (change === 'session') await mounted.render('second-session');
+    else if (change === 'ctx') await mounted.render(undefined, { ctx: { locale: { subscribe: () => () => {}, getSnapshot: () => 'en', bind: () => key => key } } });
+    else await mounted.render(undefined, { [change]: change === 'projectRoot' ? '/changed-workspace' : change === 'spec' ? { ...probe.spec, id: 'new-spec', seed: { ...probe.spec.seed, summary: 'new editor input' } } : { ...probe.requirement, revision: probe.requirement.revision + 1 } });
+    await probe.settle(read);
+    assert.doesNotMatch(mounted.document.body.textContent, /Using revision/);
+    if (change !== 'unmount') assert.equal(mounted.document.querySelector('textarea:not(.ks-json)')?.value, change === 'spec' ? 'new editor input' : 'before click');
+    else assert.equal(mounted.document.querySelector('form'), null);
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('ActionForm rebase cannot regain ownership after a context changes away and back', async t => {
+  for (const context of ['session', 'requirement']) await t.test(context, async t => {
+    const probe = await rebaseForm(t), { mounted } = probe;
+    const read = await probe.begin();
+    if (context === 'session') { await mounted.render('second-session'); await mounted.render(probe.spec.sessionId); }
+    else { await mounted.render(undefined, { requirement: { ...probe.requirement } }); await mounted.render(undefined, { requirement: probe.requirement }); }
+    await probe.settle(read);
+    assert.doesNotMatch(mounted.document.body.textContent, /Using revision/);
+    assert.match(mounted.document.querySelector('.ks-meta').textContent, new RegExp(String(probe.spec.revision) + '$'));
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('ActionForm rebase keeps the newest request owner through old success and failure finalizers', async t => {
+  for (const order of ['old first', 'new first', 'old rejects']) await t.test(order, async t => {
+    const probe = await rebaseForm(t), { mounted } = probe;
+    const old = await probe.begin();
+    await mounted.input(probe.field('Summary'), 'new request input');
+    const latest = await probe.begin(); assert.notEqual(old, latest);
+    if (order === 'new first') {
+      await probe.settle(latest); await probe.settle(old);
+    } else { await probe.settle(old, order === 'old rejects' ? { error: new Error('old failed read') } : {}); await probe.settle(latest); }
+    assert.equal(probe.field('Summary').value, 'new request input');
+    assert.match(mounted.document.body.textContent, new RegExp('Using revision ' + probe.requirement.revision));
+    assert.doesNotMatch(mounted.document.body.textContent, /old failed read/);
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('ActionForm rebase retains seed/current guards and reports only a current read failure', async t => {
+  for (const fault of ['seed mismatch', 'not current', 'failure']) await t.test(fault, async t => {
+    const probe = await rebaseForm(t), { mounted } = probe;
+    const read = await probe.begin();
+    await probe.settle(read, fault === 'failure' ? { error: new Error('current failed read') } : fault === 'not current' ? { isCurrent: false } : {
+      transform: observation => { observation.items[0].actions.find(row => row.action === 'submit_task').seed.taskId = 'foreign-task'; return observation; },
+    });
+    assert.equal(probe.field('Summary').value, 'before click');
+    assert.doesNotMatch(mounted.document.body.textContent, /Using revision/);
+    assert.match(mounted.document.body.textContent, fault === 'failure' ? /current failed read/ : /READINESS_STALE/);
+    assert.equal(mounted.document.querySelector('button[type="submit"]').disabled, true);
+    probe.assertReadOnly();
+  });
+});
+
+mountTest('complete Workbench rebase preserves live edits with real useReadiness and refreshes on a later unedited attempt', async t => {
+  assert.ok(domTools, 'Real DOM dependencies are required');
+  const f = await hostFixture(t), { task } = await f.readyTask();
+  await f.mutate('register_artifact', { stageId: task.stageId, taskId: task.id, title: 'Workbench form fixture', kind: 'document', uri: 'inline:workbench-form', content: 'Isolated evidence' });
+  const capturedRevision = (await f.read()).revision;
+  const mounted = await mountWorkbench(t, f);
+  await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+  await mounted.click(mounted.button('View task and next steps'));
+  await mounted.click(mounted.button('Submit existing results'));
+  const summary = () => mounted.document.querySelector('.ks-editor textarea:not(.ks-json)');
+  await mounted.input(summary(), 'before click');
+  // Deliver the real revision watcher rather than clicking background controls
+  // behind the modal. Preparation writes only the isolated fixture.
+  await f.mutate('record_issue', { title: 'Concurrent work', detail: 'Fixture watcher delivery', severity: 'advisory', owner: 'fixture' });
+  const before = businessTables(f), currentRevision = (await f.read()).revision;
+  const watcher = mounted.held.find(row => row.payload.action === 'wait' && !row.signal.aborted);
+  assert.ok(watcher); await mounted.settle(watcher, await f.raw(watcher.payload));
+  const rebase = async () => {
+    mounted.hold(payload => payload.view === 'readiness' && payload.limit === 1);
+    await mounted.click(mounted.button('I reviewed the new snapshot; use its revision'));
+    const request = mounted.held.at(-1); assert.equal(request.payload.view, 'readiness'); return request;
+  };
+  const old = await rebase();
+  await mounted.input(summary(), 'typed while awaiting');
+  await mounted.settle(old, await f.raw(old.payload));
+  assert.equal(summary().value, 'typed while awaiting');
+  assert.equal(mounted.document.querySelector('.ks-editor button[type="submit"]').disabled, true);
+  assert.match(mounted.document.querySelector('.ks-editor .ks-meta').textContent, new RegExp(String(capturedRevision) + '$'));
+  assert.doesNotMatch(mounted.document.querySelector('.ks-editor').textContent, /Using revision/);
+  const latest = await rebase(); await mounted.settle(latest, await f.raw(latest.payload));
+  assert.equal(summary().value, 'typed while awaiting');
+  assert.match(mounted.document.querySelector('.ks-editor').textContent, new RegExp('Using revision ' + currentRevision));
+  assert.equal(mounted.document.querySelector('.ks-editor button[type="submit"]').disabled, false);
+  assert.deepEqual(businessTables(f), before, 'All post-preparation reads leave requirements/requests/history/events unchanged');
+  assert.equal(mounted.requests.filter(row => row.payload.type === 'mutate').length, 0);
+});
+
+const unavailableReadiness = payload => payload.view === 'readiness' ? { ok: false, error: { code: 'UNKNOWN_ACTION', message: 'Old Host readiness unavailable' } } : null;
+
+mountTest('complete Workbench exposes original run intent when readiness is unavailable or errors', async t => {
+  for (const code of ['UNKNOWN_ACTION', 'READINESS_FAILED']) await t.test(code, async t => {
+    const f = await hostFixture(t); const { task } = await f.readyTask();
+    const mounted = await mountWorkbench(t, f, { respond: payload => payload.view === 'readiness' ? { ok: false, error: { code, message: code } } : null });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('View task and next steps'));
+    const fallback = mounted.button('Try original action (Host checks apply) · Start execution');
+    assert.ok(fallback, 'Dispatch fallback must remain reachable');
+    await mounted.click(fallback);
+    const dispatch = mounted.requests.find(row => row.payload.type === 'run' && row.payload.action === 'dispatch');
+    assert.equal(dispatch.channel, 'agent'); assert.equal(dispatch.payload.data.taskId, task.id);
+    assert.equal(f.controls.length, 1);
+    for (const action of ['reconcile', 'cancel']) {
+      const label = action === 'cancel' ? 'Request stop' : 'Check execution status';
+      const control = mounted.button('Try original action (Host checks apply) · ' + label);
+      assert.ok(control, action + ' fallback must remain reachable');
+      await mounted.click(control);
+      const request = mounted.requests.filter(row => row.payload.type === 'run' && row.payload.action === action).at(-1);
+      assert.equal(request.channel, 'agent'); assert.equal(request.payload.data.attemptId, f.service.store.get(f.requirementId).attempts[0].id);
+    }
+    assert.equal(mounted.confirmations.length, 1);
+    assert.match(mounted.document.body.textContent, /Stop intent recorded/);
+  });
+});
+
+mountTest('complete Workbench original run keeps capability, busy, confirmation, CAS and uncertain retry guards', async t => {
+  for (const restriction of ['permission', 'native']) await t.test(restriction, async t => {
+    const f = await hostFixture(t); await f.readyTask();
+    const mounted = await mountWorkbench(t, f, { respond: async payload => {
+      if (payload.view === 'readiness') return unavailableReadiness(payload);
+      if (payload.view !== 'requirement') return null;
+      const value = await f.raw(payload);
+      value.capabilities[restriction === 'permission' ? 'canMutate' : 'nativeExecution'] = false;
+      return value;
+    } });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('View task and next steps'));
+    assert.equal(mounted.button('Try original action (Host checks apply) · Start execution').disabled, true);
+    assert.equal(mounted.requests.filter(row => row.payload.type === 'run' && row.payload.action !== 'wait').length, 0);
+  });
+  await t.test('busy and stale Host CAS', async t => {
+    const f = await hostFixture(t); await f.readyTask();
+    const mounted = await mountWorkbench(t, f, { respond: unavailableReadiness });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('View task and next steps'));
+    mounted.hold(payload => payload.type === 'run' && payload.action === 'dispatch');
+    await mounted.click(mounted.button('Try original action (Host checks apply) · Start execution'));
+    const request = mounted.held.at(-1);
+    assert.equal(mounted.button('Try original action (Host checks apply) · Start execution').disabled, true);
+    await f.mutate('record_issue', { title: 'Concurrent fixture write', detail: 'CAS guard must reject captured revision', severity: 'advisory', owner: 'fixture' });
+    const refused = await f.raw(request.payload); assert.equal(refused.error.code, 'STALE_REVISION');
+    await mounted.settle(request, refused);
+    assert.match(mounted.document.body.textContent, /STALE_REVISION/); assert.equal(f.controls.length, 0);
+    assert.equal(mounted.button('Retry the exact request'), undefined);
+    assert.doesNotMatch(mounted.document.body.textContent, /The operation outcome is unconfirmed\./);
+  });
+  await t.test('stop confirmation', async t => {
+    const f = await hostFixture(t); const { task } = await f.readyTask(); await f.run('dispatch', { taskId: task.id });
+    const mounted = await mountWorkbench(t, f, { respond: unavailableReadiness, confirm: false });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('Try original action (Host checks apply) · Request stop'));
+    assert.equal(mounted.confirmations.length, 1);
+    assert.equal(mounted.requests.filter(row => row.payload.action === 'cancel').length, 0);
+  });
+  await t.test('saved write and uncertain replay', async t => {
+    const f = await hostFixture(t); await f.readyTask();
+    const mounted = await mountWorkbench(t, f, { respond: unavailableReadiness });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('View task and next steps'));
+    mounted.hold(payload => payload.type === 'run' && payload.action === 'dispatch');
+    await mounted.click(mounted.button('Try original action (Host checks apply) · Start execution'));
+    const first = mounted.held.at(-1), saved = await f.raw(first.payload);
+    assert.equal(saved.ok, true); assert.equal(f.controls.length, 1);
+    await mounted.settle(first, null); // Write happened; only its response was lost/malformed.
+    mounted.hold(payload => payload.type === 'run' && payload.action === 'dispatch');
+    await mounted.click(mounted.button('Retry the exact request'));
+    const replay = mounted.held.at(-1);
+    assert.deepEqual(replay.payload, first.payload); assert.equal(first.channel, 'agent'); assert.equal(replay.channel, 'agent');
+    await mounted.settle(replay, await f.raw(replay.payload));
+    assert.equal(f.controls.length, 1);
+    assert.equal((await f.read()).revision, saved.revision);
+  });
+});
+
+mountTest('complete Workbench retains an incomplete dispatch receipt and replays the same saved intent once', async t => {
+  for (const [label, wrapper] of [
+    ['null result', { ok: true, value: { result: null } }],
+    ['missing result', { ok: true, value: {} }], ['null value', { ok: true, value: null }],
+    ['missing value', { ok: true }], ['non-object result', { ok: true, value: { result: false } }],
+  ]) for (const projected of [false, true]) await t.test(label + (projected ? ' projected' : ' original'), async t => {
+    const f = await hostFixture(t); const { task } = await f.readyTask();
+    let delivered = 0;
+    const mounted = await mountWorkbench(t, f, {
+      respond: projected ? undefined : unavailableReadiness,
+      networkWrapper: (response, request) => {
+        if (request.payload.action !== 'dispatch') return response;
+        assert.equal(JSON.parse(response.value.result.text).ok, true, 'Only a successful Host write is perturbed');
+        return delivered++ === 0 ? wrapper : response;
+      },
+    });
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('View task and next steps'));
+    if (projected && !mounted.button('Start execution')) await mounted.click(mounted.button('Check: Start execution'));
+    await mounted.click(mounted.button(projected ? 'Start execution' : 'Try original action (Host checks apply) · Start execution'));
+    const first = mounted.requests.find(row => row.payload.action === 'dispatch');
+    const saved = await f.read();
+    assert.equal(first.channel, 'agent'); assert.equal(first.payload.data.taskId, task.id);
+    assert.equal(saved.attempts.length, 1); assert.equal(saved.attempts[0].requestId, first.payload.requestId);
+    assert.equal(saved.attempts[0].inputVersion.taskVersion, task.version); assert.equal(f.controls.length, 1);
+    const retry = mounted.button('Retry the exact request');
+    t.diagnostic(JSON.stringify({ label, projected, savedAttempt: true, nativeStarts: f.controls.length,
+      retryVisible: !!retry, uncertainNotice: mounted.document.body.textContent.includes('The operation outcome is unconfirmed.'), channel: first.channel }));
+    assert.ok(retry, 'A saved dispatch with a missing result must retain its exact-request retry');
+    assert.equal(retry.disabled, false, 'The write finalizer must release busy');
+    assert.match(mounted.document.body.textContent, /The operation outcome is unconfirmed\./);
+    assert.ok(mounted.document.body.textContent.includes(first.payload.requestId));
+    await mounted.click(mounted.button('Refresh to check outcome'));
+    assert.equal(mounted.requests.filter(row => row.payload.action === 'dispatch').length, 1, 'Refreshing facts must not retry the write');
+    await mounted.click(mounted.button('Retry the exact request'));
+    const replay = mounted.requests.filter(row => row.payload.action === 'dispatch').at(-1);
+    assert.deepEqual(replay.payload, first.payload); assert.equal(replay.channel, first.channel); assert.equal(replay.sessionId, first.sessionId);
+    assert.equal(delivered, 2); assert.equal(f.controls.length, 1);
+    const after = await f.read();
+    assert.equal(after.revision, saved.revision); assert.equal(after.attempts.length, 1);
+    assert.equal(mounted.button('Retry the exact request'), undefined);
+    assert.doesNotMatch(mounted.document.body.textContent, /The operation outcome is unconfirmed\./);
+    assert.match(mounted.document.body.textContent, /Execution has been arranged/);
+    t.diagnostic(JSON.stringify({ label, projected, replaySamePayload: true, revisionUnchanged: true, nativeStarts: f.controls.length, pendingCleared: true }));
+  });
+});
+
+async function navigationWorkbench(t) {
+  const f = await hostFixture(t); const { task, stories } = await f.readyTask();
+  await f.mutate('register_artifact', { stageId: task.stageId, taskId: task.id, title: 'Task evidence', kind: 'document', uri: 'inline:task-evidence', content: 'Navigation fixture' });
+  const reportId = (await f.read()).reports[0].id;
+  const mounted = await mountWorkbench(t, f, { respond: async payload => {
+    if (!['requirement', 'readiness'].includes(payload.view)) return null;
+    const envelope = await f.raw(payload);
+    if (payload.view === 'requirement') envelope.result.requirement.reports = []; // Detail remains in the real Service.
+    else for (const row of envelope.result.items) if (row.targetType === 'task') row.facts.acceptanceReason = {
+      code: 'MISSING_ARTIFACT', reasonKey: 'readiness.targetMissing', params: {}, refs: [
+        { type: 'report', id: reportId, title: 'Delayed report' }, { type: 'report', id: 'missing-report', title: 'Missing report' },
+        { type: 'task', id: task.id, title: 'Exact task' },
+      ],
+    };
+    return envelope;
+  } });
+  return { f, task, stories, reportId, mounted };
+}
+
+mountTest('complete Workbench late detail success and NOT_FOUND cannot overwrite a newer group or subtab intent', async t => {
+  for (const [label, subtab] of [['Delayed report', false], ['Missing report', true]]) await t.test(label, async t => {
+    const { f, mounted } = await navigationWorkbench(t);
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    await mounted.click(mounted.button('Tasks'));
+    mounted.hold(payload => payload.view === 'report');
+    await mounted.click(mounted.button(label));
+    const detail = mounted.held.at(-1);
+    assert.equal(detail.payload.view, 'report');
+    await mounted.click(mounted.document.querySelector('[data-tab="delivery"]'));
+    if (subtab) await mounted.click(mounted.button('Results'));
+    const active = mounted.document.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby');
+    await mounted.settle(detail, await f.raw(detail.payload));
+    await mounted.flushFrames();
+    assert.equal(mounted.document.querySelector('[data-tab="delivery"]').getAttribute('aria-selected'), 'true', label);
+    assert.equal(mounted.document.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby'), active);
+    if (subtab) assert.equal(mounted.button('Results').getAttribute('aria-pressed'), 'true');
+    assert.equal(mounted.button('Return to reading position'), undefined);
+  });
+});
+
+mountTest('complete Workbench later scope, subtab and manual task reading invalidate pending detail ownership', async t => {
+  for (const intent of ['scope', 'subtab', 'task', 'legacy navigation', 'settings']) await t.test(intent, async t => {
+    const { f, task, stories, mounted } = await navigationWorkbench(t);
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    mounted.hold(payload => payload.view === 'report');
+    await mounted.click(mounted.button('Missing report'));
+    const detail = mounted.held.at(-1);
+    if (intent === 'scope') await mounted.change(mounted.document.querySelector('.ks-scope select'), stories[1].id);
+    if (intent === 'subtab') await mounted.click(mounted.button('Stages'));
+    if (intent === 'task') await mounted.click(mounted.button('View task and next steps'));
+    if (intent === 'legacy navigation') {
+      await mounted.click(mounted.button('View task and next steps'));
+      // Existing two-argument caller: no object ref or detail API is involved.
+      await mounted.click(mounted.button("View this task's results"));
+    }
+    if (intent === 'settings') await mounted.click(mounted.document.querySelector('button[aria-label="Settings"]'));
+    assert.equal(detail.signal.aborted, true, intent);
+    const snapshot = mounted.document.querySelector('[role="tabpanel"]')?.textContent;
+    await mounted.settle(detail, await f.raw(detail.payload)); await mounted.flushFrames();
+    assert.equal(mounted.document.querySelector('[role="tabpanel"]')?.textContent, snapshot, intent);
+    assert.equal(mounted.button('Return to reading position'), undefined);
+    if (intent === 'scope') assert.equal(mounted.document.querySelector('.ks-scope select').value, stories[1].id);
+    if (intent === 'task') assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+  });
+});
+
+mountTest('complete Workbench preserves exact cross-scope navigation, normal details, missing notice and reading return', async t => {
+  const { f, task, mounted } = await navigationWorkbench(t);
+  await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+  await mounted.click(mounted.button('Exact task')); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, task.storyId);
+  assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+  await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+  assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
+  assert.equal(mounted.document.querySelector('.ks-modal'), null);
+  assert.equal(mounted.document.activeElement.getAttribute('role'), 'tabpanel');
+  for (const [label, expected] of [['Delayed report', /separately read detail/], ['Missing report', /exact target is unavailable/]]) {
+    mounted.hold(payload => payload.view === 'report');
+    await mounted.click(mounted.button(label)); const request = mounted.held.at(-1);
+    await mounted.settle(request, await f.raw(request.payload));
+    assert.match(mounted.document.body.textContent, expected);
+    assert.ok(mounted.button('Return to reading position'));
+    await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
+    assert.equal(mounted.document.querySelector('[data-tab="work"]').getAttribute('aria-selected'), 'true');
+    assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
+  }
+});
+
+mountTest('complete Workbench session switch and unmount reject held details and return-focus frames', async t => {
+  for (const intent of ['session', 'unmount', 'return frame']) await t.test(intent, async t => {
+    const { f, mounted } = await navigationWorkbench(t);
+    await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+    mounted.hold(payload => payload.view === 'report');
+    await mounted.click(mounted.button('Delayed report')); const request = mounted.held.at(-1);
+    if (intent === 'session') await mounted.render('second-session');
+    if (intent === 'unmount') await mounted.unmount();
+    if (intent === 'return frame') {
+      await mounted.settle(request, await f.raw(request.payload));
+      await mounted.click(mounted.button('Return to reading position'));
+      await mounted.click(mounted.document.querySelector('[data-tab="delivery"]'));
+      const focus = mounted.document.activeElement;
+      await mounted.flushFrames(); assert.equal(mounted.document.activeElement, focus);
+    } else {
+      assert.equal(request.signal.aborted, true);
+      await mounted.settle(request, await f.raw(request.payload)); await mounted.flushFrames();
+      assert.equal(mounted.button('Return to reading position'), undefined);
+    }
+  });
+});
 
 mountTest('initial hook mount accepts the first overview without focus or manual refresh', async t => {
   const mounted = await mountHook(t);

@@ -69,6 +69,18 @@ export class KeystoneRuntime {
 
   available() { return Boolean(this.ctx.subagents?.getProvider('spawn')); }
 
+  /** Request-local scalar observation only; no holder escapes and no native operation runs. */
+  readRunFacts(attemptIds) {
+    let nativeAvailable = 'unknown';
+    try { nativeAvailable = this.available(); } catch { /* Availability has not been established. */ }
+    const managedCancelByAttempt = Object.create(null);
+    for (const id of attemptIds) {
+      try { managedCancelByAttempt[id] = this.records.has(id); }
+      catch { managedCancelByAttempt[id] = 'unknown'; }
+    }
+    return { nativeAvailable, managedCancelByAttempt };
+  }
+
   delegationCapabilities(agent) { return this.delegation.capabilities(agent); }
 
   linkDelegation(record, data) {
@@ -102,14 +114,22 @@ export class KeystoneRuntime {
       result: { requirement, entity: attempt, entityType: 'attempt', replayed: true } };
   }
 
-  async executionLocation(entry, requirement, task, signal) {
+  executionWorkspace(requirement, task) {
     const story = requirement.stories.find(item => item.id === task.storyId);
     const workspace = requirement.workspaces.find(item => item.id === story?.workspaceId);
+    if (!workspace) {
+      try { ensure(task.readOnly || requirement.delivery.kind === 'documents', 'WORKSPACE_MISMATCH', '代码写入任务必须先绑定实际工作区。', { taskId: task.id }); }
+      catch (cause) { Object.defineProperty(cause, 'admissionReasonKey', { value: 'readiness.dispatch_workspace_missing' }); throw cause; }
+    }
+    return workspace;
+  }
+
+  async executionLocation(entry, requirement, task, signal) {
+    const workspace = this.executionWorkspace(requirement, task);
     if (workspace) {
       const baseline = await validateWorkspace(entry.root, workspace, { signal });
       return { cwd: baseline.path, baseline };
     }
-    ensure(task.readOnly || requirement.delivery.kind === 'documents', 'WORKSPACE_MISMATCH', '代码写入任务必须先绑定实际工作区。', { taskId: task.id });
     const cwd = await canonicalDirectory(entry.root);
     return { cwd, baseline: {} };
   }
