@@ -257,14 +257,19 @@ export function validateActor(actor) {
   return actor;
 }
 
-export function validateRunRequest(request) {
-  const action = request?.action;
+export function getRunContract(action) {
   ensure(['dispatch', 'cancel', 'reconcile', 'wait'].includes(action), 'UNKNOWN_ACTION', 'Unknown Keystone run action.');
-  const waiting = action === 'wait';
-  const data = waiting ? object({ afterRevision: { type: 'integer', minimum: 0 },
+  const schema = action === 'wait' ? object({ afterRevision: { type: 'integer', minimum: 0 },
     timeoutMs: { type: 'integer', minimum: 0, maximum: 30000 } }, ['afterRevision'])
     : action === 'dispatch' ? object({ taskId: id }, ['taskId'])
       : object({ attemptId: id }, action === 'cancel' ? ['attemptId'] : []);
+  return { action, schema: structuredClone(schema) };
+}
+
+export function validateRunRequest(request) {
+  const action = request?.action;
+  const data = getRunContract(action).schema;
+  const waiting = action === 'wait';
   validate(request, object({ action: enumeration('dispatch', 'cancel', 'reconcile', 'wait'), requirementId: id,
     requestId: id, expectedRevision: integer, data }, ['action', 'requirementId', 'data',
     ...(waiting ? [] : ['requestId', 'expectedRevision'])]), '$');
@@ -272,14 +277,20 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
-    requirementId: id, storyId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+    requirementId: id, storyId: id, stageId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     workspaceRoot: text, scope: enumeration('workspace', 'all'), archive: enumeration('exclude', 'include', 'only'),
     status: enumeration('active', 'paused', 'delivered', 'cancelled'),
     offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 },
     parts: { type: 'array', items: enumeration('summary', 'status', 'graph', 'coverage', 'timeline'), minItems: 1, uniqueItems: true } }, ['view']), '$');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (request.view === 'readiness') {
+    const allowed = ['view', 'requirementId', 'storyId', 'stageId', 'taskId', 'offset', 'limit'];
+    for (const key of Object.keys(request)) ensure(allowed.includes(key), 'INVALID_INPUT', 'Field does not apply to readiness.', { field: key });
+    ensure(!(request.stageId && request.taskId), 'INVALID_INPUT', 'readiness stageId and taskId are mutually exclusive.');
+  }
+  if (request.view !== 'readiness') ensure(request.stageId === undefined, 'INVALID_INPUT', 'stageId only applies to readiness.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   if (request.view === 'workspaces') ensure(!request.requirementId, 'INVALID_INPUT', 'Workspace discovery does not take a requirementId.');
   if (request.view !== 'overview') for (const key of ['workspaceRoot', 'scope', 'archive', 'status']) {

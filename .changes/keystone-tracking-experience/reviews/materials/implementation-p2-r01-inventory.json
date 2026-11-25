@@ -1,0 +1,342 @@
+{
+  "snapshot_digest": "sha256:44ff4353b3d337a1537b0fbbcaa0692e88868b44d960176ace76fda48615902d",
+  "target_paths": [
+    "index.js",
+    "src/contracts.js",
+    "src/engine.js",
+    "src/runtime.js",
+    "src/service.js",
+    "src/tools.js",
+    "test/contracts.test.js",
+    "test/core.test.js",
+    "test/host-actions.test.js",
+    "test/readiness-core.test.js",
+    "test/readiness-service.test.js"
+  ],
+  "files": [
+    {
+      "path": ".changes/keystone-tracking-experience/decisions/DR-001-readiness-read-seam.md",
+      "sha256": "sha256:7b2b2b3eb2a9b5249fb1754e15dc02cedb0d425bbf38469dd4e19d52a9365edc",
+      "bytes": 5722,
+      "line_count": 44
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/design.md",
+      "sha256": "sha256:4491e2178c660b5e65bcdcb817454c9c04a1a6f1814b1382661186ae813e47fa",
+      "bytes": 27516,
+      "line_count": 183
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/01-problem.md",
+      "sha256": "sha256:afa33aa05037a79440a920eb0ba74fa6b3ca0ffbd67be09e09afaa7940ab2ab0",
+      "bytes": 5791,
+      "line_count": 58
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/02-code-topology.md",
+      "sha256": "sha256:abeefcda40194751f426837efad318a9987f1f92cbacb4f8f9581e3d8a58aa3e",
+      "bytes": 6696,
+      "line_count": 62
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/03-class-design.md",
+      "sha256": "sha256:1e67e13273aba90c99e23bf1c04afd4c2b4c91b5833b870d934babceb89e9845",
+      "bytes": 22247,
+      "line_count": 136
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/04-runtime-flow.md",
+      "sha256": "sha256:67c8596e4ca116ccffba9a683ee784528a5a51fb0ba4eddc0ce43b72cb1de52a",
+      "bytes": 10731,
+      "line_count": 93
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/05-error-model.md",
+      "sha256": "sha256:e3663a109b46e432a2e18f8e53aba6b776f0dae921469e3d04b8acf72f35290e",
+      "bytes": 5852,
+      "line_count": 52
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/06-implementation-plan.md",
+      "sha256": "sha256:89e65326ab61cb0a5178340daf7c76e234d2dc772ead0c16d6624914c5ccddba",
+      "bytes": 13166,
+      "line_count": 63
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/07-constraints.md",
+      "sha256": "sha256:fa086c5f8bf79c1e022da6dedcabde3d9c8073c52ea11835f441d66ae6f2e932",
+      "bytes": 8354,
+      "line_count": 72
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/implementation-design/README.md",
+      "sha256": "sha256:e2b9a2a400ceeb33f5378236e2dc240b04a85fb023073d119654c4cdbe53fdaf",
+      "bytes": 4572,
+      "line_count": 46
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/reviews/implementation-p1-r01.md",
+      "sha256": "sha256:7871e98b069d72f67659a4e1550845ec380b496f9c116bdaa521ad3756c79b65",
+      "bytes": 10939,
+      "line_count": 106
+    },
+    {
+      "path": ".changes/keystone-tracking-experience/tasks/slice-003-s3-host-readiness.md",
+      "sha256": "sha256:d478e64931105e557649625b24bec1f33b094b3dcdbf6829db7b63284efea4db",
+      "bytes": 8775,
+      "line_count": 58
+    },
+    {
+      "path": ".rules/development.md",
+      "sha256": "sha256:90b0d726223f5e8b385c28ad461df16b4c076fc83a46bab4062790d35b6d915e",
+      "bytes": 7128,
+      "line_count": 100
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "sha256:3e997bf88ed5b647c31f53fb9465a6359c2a7fad80ea8bf60018fdf826b583fa",
+      "bytes": 19501,
+      "line_count": 204
+    },
+    {
+      "path": "client.src.js",
+      "sha256": "sha256:7dba264278c7ba36856a9dc5687f9d7e07421ea601969d02dda33bb44ddbe218",
+      "bytes": 357876,
+      "line_count": 4315
+    },
+    {
+      "path": "index.js",
+      "sha256": "sha256:71aeefbb4078974d5fc6c3c326bb817137b722228198873043cb7e62ece8eccc",
+      "bytes": 3663,
+      "line_count": 73
+    },
+    {
+      "path": "package.json",
+      "sha256": "sha256:09d7b7474308cc27045c996a644db24d0a4dc430397694d2399da22deee1e962",
+      "bytes": 1615,
+      "line_count": 66
+    },
+    {
+      "path": "scripts/check.mjs",
+      "sha256": "sha256:571fab649d4b6446c92a7471b674781d80d2bb4f996b2c2fe3ee4468b844056d",
+      "bytes": 6995,
+      "line_count": 99
+    },
+    {
+      "path": "src/config.js",
+      "sha256": "sha256:9394e1a9b2359b53eaccde46c2773ee7b2976441d02bac431f378b99856b7f81",
+      "bytes": 2461,
+      "line_count": 52
+    },
+    {
+      "path": "src/contracts.js",
+      "sha256": "sha256:7cab6567aaf76960ca14f35a5efa670cc768b84944fc9f45d2bb96176246f614",
+      "bytes": 24760,
+      "line_count": 301
+    },
+    {
+      "path": "src/criteria.js",
+      "sha256": "sha256:32161045cebddec3d85752499cfebd6138cd4c78960d2a5157d8ce51a40db862",
+      "bytes": 4839,
+      "line_count": 98
+    },
+    {
+      "path": "src/delegation.js",
+      "sha256": "sha256:b96a3971104919f1d53c1377e363bb4214ee6bc9878b3c586b4aadc87ee01f1a",
+      "bytes": 12765,
+      "line_count": 243
+    },
+    {
+      "path": "src/engine.js",
+      "sha256": "sha256:e0196e73d5cec41ef038278f7c56d04d7966f872e73a321dfb573ee625332d9c",
+      "bytes": 126860,
+      "line_count": 1967
+    },
+    {
+      "path": "src/errors.js",
+      "sha256": "sha256:10ad396ddf25c26e8c77cdd52dbe063cbc19b31442dd55d37bdbd784ecfa2e73",
+      "bytes": 990,
+      "line_count": 28
+    },
+    {
+      "path": "src/events.js",
+      "sha256": "sha256:85f38b1954845bfaa757a11d7d733fcda8c3401c8933aef6593f965e7e363e78",
+      "bytes": 2169,
+      "line_count": 61
+    },
+    {
+      "path": "src/git.js",
+      "sha256": "sha256:ef7977875799e2b185180a9d25ca76539df1f5a42ac61f2ea555017a08f10141",
+      "bytes": 8076,
+      "line_count": 155
+    },
+    {
+      "path": "src/insight.js",
+      "sha256": "sha256:fa42c04b8147e5bfe56cf7554bb99d54e053ea9095e8ee2b8ba2dc7587f3584a",
+      "bytes": 6545,
+      "line_count": 98
+    },
+    {
+      "path": "src/relations.js",
+      "sha256": "sha256:7c60044de3d8ea786655d4a5b8a7c4cd628dafeb71442e7821fa34a0bbe851d8",
+      "bytes": 2333,
+      "line_count": 48
+    },
+    {
+      "path": "src/runtime.js",
+      "sha256": "sha256:fa81b96ce90d79d380ca00c1224967e39ed97fb5576434276b0d8f5ad8326909",
+      "bytes": 30570,
+      "line_count": 536
+    },
+    {
+      "path": "src/service.js",
+      "sha256": "sha256:adc7a350d04875d6d75ab1d3c55552815cf7052e893365da73866c7d652517df",
+      "bytes": 34499,
+      "line_count": 602
+    },
+    {
+      "path": "src/storage.js",
+      "sha256": "sha256:f89a883ce4ef9759a3645f16add64f848bbad59894c8cb965c6c858e382d0f15",
+      "bytes": 29045,
+      "line_count": 517
+    },
+    {
+      "path": "src/store.js",
+      "sha256": "sha256:5721852d9a944ae3d6c77c16d0cbd5e241a2e4f0dbc68a258deb652692520297",
+      "bytes": 32470,
+      "line_count": 478
+    },
+    {
+      "path": "src/templates.js",
+      "sha256": "sha256:fd76f4b41896243d129be8e4496aca0d0c5348566e503feec4228865bec0bc5e",
+      "bytes": 4255,
+      "line_count": 90
+    },
+    {
+      "path": "src/tools.js",
+      "sha256": "sha256:90c325a5b97ea79387f0d0e64a0310e7b1a0b73ff38e24434bd6e9aace4c502c",
+      "bytes": 24437,
+      "line_count": 278
+    },
+    {
+      "path": "test/browser/insight-graph-click.mjs",
+      "sha256": "sha256:ecd7e495db8f1efddad951061383333d8282c2124965f191c26f567ada5eb5f8",
+      "bytes": 8271,
+      "line_count": 155
+    },
+    {
+      "path": "test/client-data.test.js",
+      "sha256": "sha256:4fcd5627a86a919cdc6f40bd6849161012eec623202276b82c0681b6f2154302",
+      "bytes": 61927,
+      "line_count": 814
+    },
+    {
+      "path": "test/client-workbench.test.js",
+      "sha256": "sha256:0ddf0967844f62d6c1769830375862bbc2049102af7a1611573cf5c3ae07b98e",
+      "bytes": 19125,
+      "line_count": 271
+    },
+    {
+      "path": "test/contracts.test.js",
+      "sha256": "sha256:dffebba42be9d012511ed89b7f0772c242f0c7acced1b324f78957253f69efe4",
+      "bytes": 13965,
+      "line_count": 201
+    },
+    {
+      "path": "test/coordination-diagnostic.test.js",
+      "sha256": "sha256:3fc1514a6e97aca6f016146ba4cbb4a8cb26924ce7a6cb5eb45dfa661175193f",
+      "bytes": 4338,
+      "line_count": 75
+    },
+    {
+      "path": "test/core.test.js",
+      "sha256": "sha256:3cad39d2694e66dae017116e5ca14e3a7b55af2c1c50273b133f4377f7f27f61",
+      "bytes": 136424,
+      "line_count": 1707
+    },
+    {
+      "path": "test/delegation-core.test.js",
+      "sha256": "sha256:745b70c32d8cf7dc436b2bc50145d7a5dc3670cb2a91e841322fe6fed0f59796",
+      "bytes": 29922,
+      "line_count": 412
+    },
+    {
+      "path": "test/delegation-replay.test.js",
+      "sha256": "sha256:dae2c53768f562d1f7ea302f34faaff962dcb02a8c9593df408dbc39915e6e34",
+      "bytes": 1723,
+      "line_count": 30
+    },
+    {
+      "path": "test/delegation.test.js",
+      "sha256": "sha256:ebf99f4bfc87fe06293b523a5e21c49017c061b7cc4c49b5d444dd884a468f1d",
+      "bytes": 44068,
+      "line_count": 803
+    },
+    {
+      "path": "test/events.test.js",
+      "sha256": "sha256:5ef3274c18232fe81dd66b7404f010d096a6edf1e5a1fd61393d49ec89a375f5",
+      "bytes": 1460,
+      "line_count": 22
+    },
+    {
+      "path": "test/git.test.js",
+      "sha256": "sha256:6e327da3741a8f3e1dfcfbfb4115b3e3d4fa8c0f6b41d19f3fd91e02dbe844f0",
+      "bytes": 9363,
+      "line_count": 153
+    },
+    {
+      "path": "test/host-actions.test.js",
+      "sha256": "sha256:c2161b926eb7c62e7124e239db50d335ac429f5ed94d8b35b21922fe75a82fb8",
+      "bytes": 7728,
+      "line_count": 131
+    },
+    {
+      "path": "test/host-fixtures.js",
+      "sha256": "sha256:529a697e6a775a2b985fb480847c3c249ed799f63908fd2ae3e6480f9368e76f",
+      "bytes": 20357,
+      "line_count": 357
+    },
+    {
+      "path": "test/project-routing.test.js",
+      "sha256": "sha256:d9b02574c412afe9e6b06e3539b0dd1d19aab1e26093bc2f0f5e6ea8fe02de68",
+      "bytes": 11147,
+      "line_count": 194
+    },
+    {
+      "path": "test/readiness-core.test.js",
+      "sha256": "sha256:c2fce066062298ee011ac497409a514f8065765175253fd2964f32e18fe2345d",
+      "bytes": 21387,
+      "line_count": 264
+    },
+    {
+      "path": "test/readiness-service.test.js",
+      "sha256": "sha256:1278e978a4d5a6e5d0c0cc14160605c23012f77912d9cce56fd1ff92449e7c91",
+      "bytes": 17601,
+      "line_count": 242
+    },
+    {
+      "path": "test/runtime.test.js",
+      "sha256": "sha256:8b77280429360d3e818e312d860e7a891e768d622d8b4c571717f02e242a58c2",
+      "bytes": 18835,
+      "line_count": 350
+    },
+    {
+      "path": "test/service.test.js",
+      "sha256": "sha256:0db86abe9718db22c90e3a5653f48431200c5b59d3ad2d88693708e8f75a3023",
+      "bytes": 42535,
+      "line_count": 662
+    },
+    {
+      "path": "test/storage.test.js",
+      "sha256": "sha256:00684ab66accb99233b327271713bb35792411ec7fa8e2470460fd8d6c9a4bb2",
+      "bytes": 45027,
+      "line_count": 734
+    },
+    {
+      "path": "test/store.test.js",
+      "sha256": "sha256:12814783e43b98e13475cd0cbbbc9a1ec6fb5e5b52816667c2bdb9264067dd3d",
+      "bytes": 22633,
+      "line_count": 338
+    }
+  ]
+}

@@ -1,0 +1,3626 @@
+{
+ "format": "review-source-reads",
+ "version": 1,
+ "reader": "agent-55",
+ "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+ "created_at": "2026-11-24T09:28:00.445Z",
+ "target_paths": [
+  "client.src.js",
+  "client.js",
+  "locale/en.json",
+  "locale/zh.json",
+  "test/client-data.test.js",
+  "test/client-workbench.test.js"
+ ],
+ "entries": [
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "client.src.js",
+   "sha256": "sha256:3ba0c098e0176d8143c6494de0ce3b5b1975c0fa6187a356029d0a9ca9da6121",
+   "start_line": 540,
+   "end_line": 600,
+   "via": "bash sed -n 540,600p (client message table incl overview.storyNoTasks)",
+   "lines": [
+    {
+     "number": 540,
+     "text": "      \"stageState.pending\": [\"Not started\",\"未开始\"],"
+    },
+    {
+     "number": 541,
+     "text": "      \"stageState.current\": [\"Current\",\"当前\"],"
+    },
+    {
+     "number": 542,
+     "text": "      \"stageState.confirm\": [\"Awaiting decision\",\"待确认\"],"
+    },
+    {
+     "number": 543,
+     "text": "      \"stageState.blocked\": [\"Blocked\",\"阻塞\"],"
+    },
+    {
+     "number": 544,
+     "text": "      \"stageState.done\": [\"Done\",\"已完成\"],"
+    },
+    {
+     "number": 545,
+     "text": "      \"overview.noActiveStage\": [\"No stage is active in this scope.\",\"此范围没有正在推进的阶段。\"],"
+    },
+    {
+     "number": 546,
+     "text": "      \"overview.heldCount\": [\"{count} tasks still hold execution responsibility.\",\"{count} 个任务仍有执行责任占用。\"],"
+    },
+    {
+     "number": 547,
+     "text": "      \"overview.viewTasks\": [\"All tasks\",\"全部任务\"],"
+    },
+    {
+     "number": 548,
+     "text": "      \"overview.needsAction\": [\"Needs you\",\"需要你处理\"],"
+    },
+    {
+     "number": 549,
+     "text": "      \"overview.noRecordedActions\": [\"Nothing is waiting for you here.\",\"当前没有登记的待处理事项。\"],"
+    },
+    {
+     "number": 550,
+     "text": "      \"overview.attentionCount\": [\"{count} tasks need attention\",\"{count} 个任务需要处理\"],"
+    },
+    {
+     "number": 551,
+     "text": "      \"overview.checkAttention\": [\"Fix tasks\",\"去处理\"],"
+    },
+    {
+     "number": 552,
+     "text": "      \"overview.reviewCount\": [\"{count} results to review\",\"{count} 项结果待验收\"],"
+    },
+    {
+     "number": 553,
+     "text": "      \"overview.reviewTasks\": [\"Review results\",\"去验收\"],"
+    },
+    {
+     "number": 554,
+     "text": "      \"overview.yourConfirmation\": [\"A stage needs your confirmation\",\"有阶段需要你确认\"],"
+    },
+    {
+     "number": 555,
+     "text": "      \"overview.waitingConfirmation\": [\"A stage is waiting for confirmation\",\"有阶段等待确认\"],"
+    },
+    {
+     "number": 556,
+     "text": "      \"overview.viewConfirmation\": [\"Review and confirm\",\"查看并确认\"],"
+    },
+    {
+     "number": 557,
+     "text": "      \"overview.viewIssue\": [\"View issue\",\"查看问题\"],"
+    },
+    {
+     "number": 558,
+     "text": "      \"overview.noStages\": [\"No stage records yet.\",\"尚无阶段记录。\"],"
+    },
+    {
+     "number": 559,
+     "text": "      \"overview.viewStages\": [\"Stage details\",\"阶段详情\"],"
+    },
+    {
+     "number": 560,
+     "text": "      \"overview.recentResults\": [\"Recent results\",\"最近成果\"],"
+    },
+    {
+     "number": 561,
+     "text": "      \"overview.noResults\": [\"No results registered yet.\",\"尚未登记成果。\"],"
+    },
+    {
+     "number": 562,
+     "text": "      \"overview.viewResults\": [\"All results\",\"全部成果\"],"
+    },
+    {
+     "number": 563,
+     "text": "      \"overview.activeRuns\": [\"{count} executions active\",\"{count} 个执行正在进行\"],"
+    },
+    {
+     "number": 564,
+     "text": "      \"overview.heldExecution\": [\"Execution responsibility is still held\",\"执行责任仍在占用\"],"
+    },
+    {
+     "number": 565,
+     "text": "      \"overview.storyReading\": [\"Story tracking\",\"Story 追踪\"],"
+    },
+    {
+     "number": 566,
+     "text": "      \"overview.storyReadingHelp\": [\"Current stage, latest result, pending reason, and result entry for each Story.\",\"每个 Story 的当前阶段、最近结果、待处理原因与成果入口。\"],"
+    },
+    {
+     "number": 567,
+     "text": "      \"overview.storyStageLabel\": [\"Current stage\",\"当前阶段\"],"
+    },
+    {
+     "number": 568,
+     "text": "      \"overview.storyResultLabel\": [\"Latest result\",\"最近结果\"],"
+    },
+    {
+     "number": 569,
+     "text": "      \"overview.storyPendingLabel\": [\"Pending\",\"待处理原因\"],"
+    },
+    {
+     "number": 570,
+     "text": "      \"overview.storyNoActiveStage\": [\"No active stage\",\"尚无进行中阶段\"],"
+    },
+    {
+     "number": 571,
+     "text": "      \"overview.storyNoTasks\": [\"No execution tasks yet\",\"尚无执行任务\"],"
+    },
+    {
+     "number": 572,
+     "text": "      \"overview.storyNoResults\": [\"No registered results yet\",\"尚无登记成果\"],"
+    },
+    {
+     "number": 573,
+     "text": "      \"overview.storyNoPending\": [\"Nothing pending\",\"无待处理原因\"],"
+    },
+    {
+     "number": 574,
+     "text": "      \"overview.storyAcceptedCount\": [\"Accepted {accepted} / {total}\",\"已验收 {accepted} / {total}\"],"
+    },
+    {
+     "number": 575,
+     "text": "      \"overview.stageAcceptedCount\": [\"Accepted {accepted} / {total}\",\"已验收 {accepted} / {total}\"],"
+    },
+    {
+     "number": 576,
+     "text": "      \"overview.storyCountsUnavailable\": [\"Current acceptance unavailable\",\"当前验收不可用\"],"
+    },
+    {
+     "number": 577,
+     "text": "      \"overview.storyPendingConfirm\": [\"{count} waiting for confirmation\",\"{count} 项等待确认\"],"
+    },
+    {
+     "number": 578,
+     "text": "      \"overview.storyPendingReview\": [\"{count} results to review\",\"{count} 项结果待审阅\"],"
+    },
+    {
+     "number": 579,
+     "text": "      \"overview.storyPendingAttention\": [\"{count} tasks need attention\",\"{count} 个任务需处理\"],"
+    },
+    {
+     "number": 580,
+     "text": "      \"overview.storyPendingUnknown\": [\"{count} executions unconfirmed\",\"{count} 项执行未确认\"],"
+    },
+    {
+     "number": 581,
+     "text": "      \"overview.storyPendingReassessment\": [\"{count} stages need reassessment\",\"{count} 个阶段需重评\"],"
+    },
+    {
+     "number": 582,
+     "text": "      \"overview.storyPendingStaleReport\": [\"{count} stage reports are stale\",\"{count} 个阶段汇报已过期\"],"
+    },
+    {
+     "number": 583,
+     "text": "      \"overview.storyPendingIssues\": [\"{count} open issues\",\"{count} 个未解决问题\"],"
+    },
+    {
+     "number": 584,
+     "text": "      \"overview.storyStages\": [\"Stages\",\"阶段\"],"
+    },
+    {
+     "number": 585,
+     "text": "      \"overview.storyTasks\": [\"Tasks\",\"任务\"],"
+    },
+    {
+     "number": 586,
+     "text": "      \"overview.storyResults\": [\"Results\",\"成果\"],"
+    },
+    {
+     "number": 587,
+     "text": "      \"overview.storyNoStages\": [\"This Story has no stage records yet.\",\"该 Story 尚无阶段记录。\"],"
+    },
+    {
+     "number": 588,
+     "text": "      \"overview.storyNoTaskRows\": [\"This Story has no execution tasks.\",\"该 Story 尚无执行任务。\"],"
+    },
+    {
+     "number": 589,
+     "text": "      \"overview.storyOpenStage\": [\"Locate stage\",\"定位阶段\"],"
+    },
+    {
+     "number": 590,
+     "text": "      \"overview.storyOpenTask\": [\"Locate task\",\"定位任务\"],"
+    },
+    {
+     "number": 591,
+     "text": "      \"overview.storyResultEntry\": [\"Open latest result\",\"打开最近成果\"],"
+    },
+    {
+     "number": 592,
+     "text": "      \"overview.storyAllResults\": [\"All results\",\"全部成果\"],"
+    },
+    {
+     "number": 593,
+     "text": "      \"overview.storyReadingLoading\": [\"Reading this Story's complete readiness pages…\",\"正在读取该 Story 的完整准入分页…\"],"
+    },
+    {
+     "number": 594,
+     "text": "      \"overview.storyReadingFailed\": [\"The detailed read for this Story failed; saved records remain available.\",\"该 Story 的详情读取失败；已保存记录仍可查看。\"],"
+    },
+    {
+     "number": 595,
+     "text": "      \"overview.storyReadingUnavailable\": [\"Detailed readiness is unavailable on this Host; saved records remain available.\",\"当前宿主不提供该 Story 的详细准入事实；已保存记录仍可查看。\"],"
+    },
+    {
+     "number": 596,
+     "text": "      \"overview.storyReadingStale\": [\"These Story details came from an older revision. Refresh before relying on them.\",\"该 Story 详情来自旧 revision；请刷新后再判断。\"],"
+    },
+    {
+     "number": 597,
+     "text": "      \"overview.storyReadingRetry\": [\"Read this Story again\",\"重新读取该 Story\"],"
+    },
+    {
+     "number": 598,
+     "text": "      \"overview.storyNeedsConfirm\": [\"Needs confirmation\",\"等待确认\"],"
+    },
+    {
+     "number": 599,
+     "text": "      \"overview.sharedStagesOnce\": [\"Shared project work (shown once)\",\"共享工程工作（只显示一次）\"],"
+    },
+    {
+     "number": 600,
+     "text": "      \"overview.storyFocusFallback\": [\"The original control is gone; focus returned to its Story.\",\"原控件已不在，焦点已回到对应 Story。\"],"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "client.src.js",
+   "sha256": "sha256:3ba0c098e0176d8143c6494de0ce3b5b1975c0fa6187a356029d0a9ca9da6121",
+   "start_line": 2257,
+   "end_line": 2275,
+   "via": "bash grep+sed readinessCounts",
+   "lines": [
+    {
+     "number": 2257,
+     "text": "    function readinessCounts(state, req, scope) {"
+    },
+    {
+     "number": 2258,
+     "text": "      if (!state || !state.facts?.length || state.facts.some(row => row.observation.revision !== req?.revision)) return null;"
+    },
+    {
+     "number": 2259,
+     "text": "      const story = state.facts.find(row => row.targetType === 'story' && row.targetId === scope);"
+    },
+    {
+     "number": 2260,
+     "text": "      if (story) return { accepted: story.facts.acceptedCurrent, total: story.facts.totalNonCancelled };"
+    },
+    {
+     "number": 2261,
+     "text": "      const tasks = arr(req.tasks).filter(row => row.status !== 'cancelled' && (scope === '*' || (row.storyId || '') === scope));"
+    },
+    {
+     "number": 2262,
+     "text": "      const rows = tasks.map(task => state.facts.find(row => row.targetType === 'task' && row.targetId === task.id));"
+    },
+    {
+     "number": 2263,
+     "text": "      if (rows.some(row => typeof row?.facts.acceptedCurrent !== 'boolean')) return null;"
+    },
+    {
+     "number": 2264,
+     "text": "      return { accepted: rows.filter(row => row.facts.acceptedCurrent).length, total: rows.length };"
+    },
+    {
+     "number": 2265,
+     "text": "    }"
+    },
+    {
+     "number": 2266,
+     "text": "    function resolveObjectLocation(ref, req) {"
+    },
+    {
+     "number": 2267,
+     "text": "      if (!ref || typeof ref.type !== 'string' || typeof ref.id !== 'string' || !ref.id) return { missing: true, view: 'projectOverview', scope: '*' };"
+    },
+    {
+     "number": 2268,
+     "text": "      const collections = { story: 'stories', stage: 'stages', task: 'tasks', artifact: 'artifacts', attempt: 'attempts', report: 'reports', issue: 'issues', criterion: 'criteria', verification: 'verifications', checkpoint: 'checkpoints', integration: 'integrations', workspace: 'workspaces', decision: 'decisions', relation: 'relations' };"
+    },
+    {
+     "number": 2269,
+     "text": "      const row = ref.type === 'requirement' ? req?.id === ref.id ? req : null : arr(req?.[collections[ref.type]]).find(row => row.id === ref.id);"
+    },
+    {
+     "number": 2270,
+     "text": "      if (!row) return { missing: true, view: 'projectOverview', scope: '*', ref, detail: ['artifact', 'attempt', 'report'].includes(ref.type) ? ref.type : null };"
+    },
+    {
+     "number": 2271,
+     "text": "      const ownerType = ref.type === 'criterion' ? row.ownerType : ref.type === 'verification' ? row.targetType : null;"
+    },
+    {
+     "number": 2272,
+     "text": "      const ownerId = ref.type === 'criterion' ? row.ownerId : row.targetId;"
+    },
+    {
+     "number": 2273,
+     "text": "      const owner = ownerType && ['requirement', 'story', 'task', 'stage'].includes(ownerType) ? resolveObjectLocation({ type: ownerType, id: ownerId }, req) : null;"
+    },
+    {
+     "number": 2274,
+     "text": "      const task = arr(req.tasks).find(task => task.id === row.taskId);"
+    },
+    {
+     "number": 2275,
+     "text": "      const stage = arr(req.stages).find(stage => stage.id === row.stageId);"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "client.src.js",
+   "sha256": "sha256:3ba0c098e0176d8143c6494de0ce3b5b1975c0fa6187a356029d0a9ca9da6121",
+   "start_line": 3781,
+   "end_line": 3990,
+   "via": "bash diff of r02 reads excerpt vs current",
+   "lines": [
+    {
+     "number": 3781,
+     "text": "    function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t, readiness = null, acceptedCounts = null,"
+    },
+    {
+     "number": 3782,
+     "text": "      expandedStories = [], storyReads = {}, onToggleStory = null, reloadStory = null }) {"
+    },
+    {
+     "number": 3783,
+     "text": "      const facts = overviewFacts(req, scope);"
+    },
+    {
+     "number": 3784,
+     "text": "      const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;"
+    },
+    {
+     "number": 3785,
+     "text": "      const running = facts.tasks.filter(task => ['running', 'dispatching', 'cancelling'].includes(task.status)).length;"
+    },
+    {
+     "number": 3786,
+     "text": "      const submitted = facts.submittedTasks.length;"
+    },
+    {
+     "number": 3787,
+     "text": "      const storyTitle = id => (arr(req.stories).find(story => story.id === id) || {}).title || t('sharedStages');"
+    },
+    {
+     "number": 3788,
+     "text": "      const summarize = rows => rows.slice(0, 3).map(item => item.title).join(' · ') + (rows.length > 3 ? ' …' : '');"
+    },
+    {
+     "number": 3789,
+     "text": "      const summarizeTasks = rows => rows.slice(0, 2).map(task => [task.title, storyTitle(task.storyId),"
+    },
+    {
+     "number": 3790,
+     "text": "        taskAttentionReason(req, task) ? t(taskAttentionReason(req, task)) : ''].filter(Boolean).join(' · ')).join(' | ');"
+    },
+    {
+     "number": 3791,
+     "text": "      const groups = [];"
+    },
+    {
+     "number": 3792,
+     "text": "      for (const stage of facts.stages) {"
+    },
+    {
+     "number": 3793,
+     "text": "        const key = stage.storyId || '';"
+    },
+    {
+     "number": 3794,
+     "text": "        let group = groups.find(row => row.key === key);"
+    },
+    {
+     "number": 3795,
+     "text": "        if (!group) { group = { key, stages: [] }; groups.push(group); }"
+    },
+    {
+     "number": 3796,
+     "text": "        group.stages.push(stage);"
+    },
+    {
+     "number": 3797,
+     "text": "      }"
+    },
+    {
+     "number": 3798,
+     "text": "      const active = facts.stages.filter(stage => stage.status === 'active');"
+    },
+    {
+     "number": 3799,
+     "text": "      const focusRow = ({ key, title, detail, action, onClick, primary = false }) => h('div', { className: 'ks-focus-row', key },"
+    },
+    {
+     "number": 3800,
+     "text": "        h('span', { className: 'ks-grow' }, h('strong', null, title), detail && h('p', { className: 'ks-help' }, detail)),"
+    },
+    {
+     "number": 3801,
+     "text": "        action && h(Button, { small: true, primary, onClick }, action));"
+    },
+    {
+     "number": 3802,
+     "text": "      const metrics = ["
+    },
+    {
+     "number": 3803,
+     "text": "        { key: 'attention', label: t('overview.needsAction'), value: attention, focus: 'attention', tone: attention > 0 ? 'attention' : '' },"
+    },
+    {
+     "number": 3804,
+     "text": "        { key: 'running', label: t('lane.running'), value: running, focus: 'running', tone: '' },"
+    },
+    {
+     "number": 3805,
+     "text": "        { key: 'submitted', label: t('lane.submitted'), value: submitted, focus: 'submitted', tone: '' },"
+    },
+    {
+     "number": 3806,
+     "text": "        { key: 'accepted', label: t('lane.accepted'), value: acceptedCounts && acceptedCounts.total > 0 ? acceptedCounts.accepted + ' / ' + acceptedCounts.total : '—',"
+    },
+    {
+     "number": 3807,
+     "text": "          title: acceptedCounts && acceptedCounts.total > 0 ? t('readiness.acceptedCount', acceptedCounts)"
+    },
+    {
+     "number": 3808,
+     "text": "            : acceptedCounts ? t('overview.storyNoTasks') : t('readiness.countsUnavailable'), focus: 'accepted', tone: '' },"
+    },
+    {
+     "number": 3809,
+     "text": "      ];"
+    },
+    {
+     "number": 3810,
+     "text": "      const focus = h('section', { className: 'ks-focus' + (attention === 0 ? ' ks-focus-empty' : ''), 'aria-label': t('overview.needsAction') },"
+    },
+    {
+     "number": 3811,
+     "text": "        h('div', { className: 'ks-focus-head' }, h('h2', null, t('overview.needsAction')), attention > 0 && h('span', { className: 'ks-pill warn' }, attention)),"
+    },
+    {
+     "number": 3812,
+     "text": "        facts.checkpoints.map(checkpoint => {"
+    },
+    {
+     "number": 3813,
+     "text": "          const stage = facts.stages.find(item => item.id === checkpoint.stageId);"
+    },
+    {
+     "number": 3814,
+     "text": "          return focusRow({ key: checkpoint.id, primary: true,"
+    },
+    {
+     "number": 3815,
+     "text": "            title: t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation'),"
+    },
+    {
+     "number": 3816,
+     "text": "            detail: [displayStageTitle(req, stage, t), stage?.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),"
+    },
+    {
+     "number": 3817,
+     "text": "            action: t('overview.viewConfirmation'), onClick: () => onNavigate('reports', stage?.storyId || '') });"
+    },
+    {
+     "number": 3818,
+     "text": "        }),"
+    },
+    {
+     "number": 3819,
+     "text": "        facts.attentionTasks.length > 0 && focusRow({ key: 'attention-tasks',"
+    },
+    {
+     "number": 3820,
+     "text": "          title: t('overview.attentionCount', { count: facts.attentionTasks.length }),"
+    },
+    {
+     "number": 3821,
+     "text": "          detail: summarizeTasks(facts.attentionTasks), action: t('overview.checkAttention'), onClick: () => onTasks('attention') }),"
+    },
+    {
+     "number": 3822,
+     "text": "        facts.submittedTasks.length > 0 && focusRow({ key: 'submitted-tasks',"
+    },
+    {
+     "number": 3823,
+     "text": "          title: t('overview.reviewCount', { count: facts.submittedTasks.length }),"
+    },
+    {
+     "number": 3824,
+     "text": "          detail: summarizeTasks(facts.submittedTasks), action: t('overview.reviewTasks'), onClick: () => onTasks('submitted') }),"
+    },
+    {
+     "number": 3825,
+     "text": "        facts.attentionStages.map(stage => {"
+    },
+    {
+     "number": 3826,
+     "text": "          const reason = stageAttentionReason(req, stage);"
+    },
+    {
+     "number": 3827,
+     "text": "          return focusRow({ key: stage.id, title: displayStageTitle(req, stage, t),"
+    },
+    {
+     "number": 3828,
+     "text": "            detail: [t(reason), stage.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),"
+    },
+    {
+     "number": 3829,
+     "text": "            action: t(reason === 'overview.stageReassessment' ? 'overview.viewStages' : 'overview.updateReport'),"
+    },
+    {
+     "number": 3830,
+     "text": "            onClick: () => onNavigate(reason === 'overview.stageReassessment' ? 'stages' : 'reports', stage.storyId || '') });"
+    },
+    {
+     "number": 3831,
+     "text": "        }),"
+    },
+    {
+     "number": 3832,
+     "text": "        facts.issues.map(issue => focusRow({ key: issue.id, title: issue.title, detail: enumLabel(issue.severity, t),"
+    },
+    {
+     "number": 3833,
+     "text": "          action: t('overview.viewIssue'), onClick: () => onNavigate('reports', scope) })),"
+    },
+    {
+     "number": 3834,
+     "text": "        attention === 0 && h('p', { className: 'ks-empty-line' }, t('overview.noRecordedActions')));"
+    },
+    {
+     "number": 3835,
+     "text": "      const factsBand = h('section', { className: 'ks-facts', 'aria-label': t('overview.facts') }, metrics.map(metric => h('button', {"
+    },
+    {
+     "number": 3836,
+     "text": "        key: metric.key, type: 'button', className: 'ks-fact', 'data-tone': metric.tone, title: metric.title, onClick: () => onTasks(metric.focus) },"
+    },
+    {
+     "number": 3837,
+     "text": "        h('span', { className: 'ks-fact-value' }, metric.value), h('span', { className: 'ks-fact-label' }, metric.label))));"
+    },
+    {
+     "number": 3838,
+     "text": "      const results = facts.recentArtifacts;"
+    },
+    {
+     "number": 3839,
+     "text": "      const readingStories = scope === '' ? [] : arr(req?.stories).filter(story => scope === '*' || story.id === scope);"
+    },
+    {
+     "number": 3840,
+     "text": "      const sharedStages = facts.stages.filter(stage => stage.storyId == null);"
+    },
+    {
+     "number": 3841,
+     "text": "      const pendingLabels = row => {"
+    },
+    {
+     "number": 3842,
+     "text": "        const parts = [];"
+    },
+    {
+     "number": 3843,
+     "text": "        if (row.open.length) parts.push(t('overview.storyPendingConfirm', { count: row.open.length }));"
+    },
+    {
+     "number": 3844,
+     "text": "        if (row.submitted.length) parts.push(t('overview.storyPendingReview', { count: row.submitted.length }));"
+    },
+    {
+     "number": 3845,
+     "text": "        if (row.attention.length) parts.push(t('overview.storyPendingAttention', { count: row.attention.length }));"
+    },
+    {
+     "number": 3846,
+     "text": "        if (row.unknown.length) parts.push(t('overview.storyPendingUnknown', { count: row.unknown.length }));"
+    },
+    {
+     "number": 3847,
+     "text": "        if (row.reassessment.length) parts.push(t('overview.storyPendingReassessment', { count: row.reassessment.length }));"
+    },
+    {
+     "number": 3848,
+     "text": "        if (row.staleReports.length) parts.push(t('overview.storyPendingStaleReport', { count: row.staleReports.length }));"
+    },
+    {
+     "number": 3849,
+     "text": "        if (row.issues.length) parts.push(t('overview.storyPendingIssues', { count: row.issues.length }));"
+    },
+    {
+     "number": 3850,
+     "text": "        return parts.length ? parts.join(' · ') : t('overview.storyNoPending');"
+    },
+    {
+     "number": 3851,
+     "text": "      };"
+    },
+    {
+     "number": 3852,
+     "text": "      const reasonLabel = reason => !reason ? '' : t(own(MESSAGES, reason.reasonKey) ? reason.reasonKey : 'readiness.reasonUnknown');"
+    },
+    {
+     "number": 3853,
+     "text": "      const readingLine = (key, value, muted) => h('p', { className: 'ks-story-line' },"
+    },
+    {
+     "number": 3854,
+     "text": "        h('span', { className: 'ks-story-line-label' }, t(key)), h('span', { className: 'ks-story-line-value' + (muted ? ' ks-help' : '') }, value));"
+    },
+    {
+     "number": 3855,
+     "text": "      const storyRow = story => {"
+    },
+    {
+     "number": 3856,
+     "text": "        const row = storyReadingFacts(req, story, readiness);"
+    },
+    {
+     "number": 3857,
+     "text": "        const read = storyReads[story.id] || null;"
+    },
+    {
+     "number": 3858,
+     "text": "        const expanded = Array.isArray(expandedStories) && expandedStories.includes(story.id);"
+    },
+    {
+     "number": 3859,
+     "text": "        const toggleId = 'ks-story-toggle-' + story.id, panelId = 'ks-story-panel-' + story.id;"
+    },
+    {
+     "number": 3860,
+     "text": "        const countsText = row.counts ? (row.counts.total > 0 ? t('overview.storyAcceptedCount', row.counts) : t('overview.storyNoTasks'))"
+    },
+    {
+     "number": 3861,
+     "text": "          : t('overview.storyCountsUnavailable');"
+    },
+    {
+     "number": 3862,
+     "text": "        const pending = pendingLabels(row);"
+    },
+    {
+     "number": 3863,
+     "text": "        const latest = row.artifacts[0] || null;"
+    },
+    {
+     "number": 3864,
+     "text": "        const latestContext = latest ? artifactRecordContext(req, latest).history : null;"
+    },
+    {
+     "number": 3865,
+     "text": "        const factFor = (type, id) => arr(read?.facts).find(item => item.targetType === type && item.targetId === id);"
+    },
+    {
+     "number": 3866,
+     "text": "        return h('article', { className: 'ks-story-reader-row' + (expanded ? ' ks-expanded' : ''), key: story.id,"
+    },
+    {
+     "number": 3867,
+     "text": "          id: 'ks-story-reader-' + story.id, 'data-ks-object': 'story:' + story.id, 'data-ks-story-reader': story.id, tabIndex: -1 },"
+    },
+    {
+     "number": 3868,
+     "text": "          h('div', { className: 'ks-story-reader-head' },"
+    },
+    {
+     "number": 3869,
+     "text": "            h('button', { type: 'button', className: 'ks-card-title ks-story-toggle', id: toggleId, 'aria-expanded': expanded, 'aria-controls': panelId,"
+    },
+    {
+     "number": 3870,
+     "text": "              onClick: () => onToggleStory?.(story.id) }, story.title),"
+    },
+    {
+     "number": 3871,
+     "text": "            h('span', { className: 'ks-badge' }, t(story.required ? 'required' : 'optional')),"
+    },
+    {
+     "number": 3872,
+     "text": "            h(Status, { kind: 'story', value: story.status, t }),"
+    },
+    {
+     "number": 3873,
+     "text": "            h('span', { className: 'ks-story-count', title: countsText }, countsText)),"
+    },
+    {
+     "number": 3874,
+     "text": "          readingLine('overview.storyStageLabel', row.current.length"
+    },
+    {
+     "number": 3875,
+     "text": "            ? row.current.slice(0, 2).map(stage => displayStageTitle(req, stage, t)).join(' · ') + (row.current.length > 2 ? ' …' : '')"
+    },
+    {
+     "number": 3876,
+     "text": "            : t('overview.storyNoActiveStage'), !row.current.length),"
+    },
+    {
+     "number": 3877,
+     "text": "          readingLine('overview.storyResultLabel', latest"
+    },
+    {
+     "number": 3878,
+     "text": "            ? h(React.Fragment, null, latest.title, ' · ', t(latestContext || 'result.registered'))"
+    },
+    {
+     "number": 3879,
+     "text": "            : t('overview.storyNoResults'), !latest),"
+    },
+    {
+     "number": 3880,
+     "text": "          readingLine('overview.storyPendingLabel', pending, pending === t('overview.storyNoPending')),"
+    },
+    {
+     "number": 3881,
+     "text": "          h('div', { className: 'ks-toolbar ks-story-actions' },"
+    },
+    {
+     "number": 3882,
+     "text": "            h(Button, { small: true, id: 'ks-story-stages-' + story.id, onClick: () => onNavigate('stages', story.id) }, t('overview.storyStages')),"
+    },
+    {
+     "number": 3883,
+     "text": "            h(Button, { small: true, id: 'ks-story-tasks-' + story.id, onClick: () => onNavigate('tasks', story.id) }, t('overview.storyTasks')),"
+    },
+    {
+     "number": 3884,
+     "text": "            h(Button, { small: true, id: 'ks-story-results-' + story.id, onClick: () => onNavigate('evidence', story.id) }, t('overview.storyAllResults')),"
+    },
+    {
+     "number": 3885,
+     "text": "            latest && h(Button, { small: true, ghost: true, id: 'ks-story-latest-' + story.id, 'data-ks-story-result': latest.id,"
+    },
+    {
+     "number": 3886,
+     "text": "              onClick: () => onNavigate('evidence', story.id, { type: 'artifact', id: latest.id }) }, t('overview.storyResultEntry'))),"
+    },
+    {
+     "number": 3887,
+     "text": "          expanded && h('div', { className: 'ks-story-reader-panel', id: panelId, role: 'group', 'aria-labelledby': toggleId },"
+    },
+    {
+     "number": 3888,
+     "text": "            !read || read.status === 'loading' ? h('p', { className: 'ks-help' }, t('overview.storyReadingLoading'))"
+    },
+    {
+     "number": 3889,
+     "text": "              : read.status === 'ready' ? h(React.Fragment, null,"
+    },
+    {
+     "number": 3890,
+     "text": "                h('div', { className: 'ks-story-panel-group' },"
+    },
+    {
+     "number": 3891,
+     "text": "                  h('h4', null, t('overview.storyStages')),"
+    },
+    {
+     "number": 3892,
+     "text": "                  row.stages.length ? row.stages.map(stage => {"
+    },
+    {
+     "number": 3893,
+     "text": "                    const fact = factFor('stage', stage.id);"
+    },
+    {
+     "number": 3894,
+     "text": "                    return h('div', { className: 'ks-story-panel-row', key: stage.id, 'data-ks-story-stage': stage.id },"
+    },
+    {
+     "number": 3895,
+     "text": "                      h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)),"
+    },
+    {
+     "number": 3896,
+     "text": "                        h('p', { className: 'ks-help' }, t('stageStatus.' + stage.status),"
+    },
+    {
+     "number": 3897,
+     "text": "                          fact?.facts?.requiresUserConfirmation ? ' · ' + t('overview.storyNeedsConfirm') : '',"
+    },
+    {
+     "number": 3898,
+     "text": "                          fact?.facts?.reportCurrent === false ? ' · ' + t('overview.stageReportStale') : '')),"
+    },
+    {
+     "number": 3899,
+     "text": "                      h(Button, { small: true, id: 'ks-story-stage-' + stage.id, onClick: () => onNavigate('stages', story.id, { type: 'stage', id: stage.id }) }, t('overview.storyOpenStage')));"
+    },
+    {
+     "number": 3900,
+     "text": "                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoStages'))),"
+    },
+    {
+     "number": 3901,
+     "text": "                h('div', { className: 'ks-story-panel-group' },"
+    },
+    {
+     "number": 3902,
+     "text": "                  h('h4', null, t('overview.storyTasks')),"
+    },
+    {
+     "number": 3903,
+     "text": "                  row.tasks.length ? row.tasks.map(task => {"
+    },
+    {
+     "number": 3904,
+     "text": "                    const fact = factFor('task', task.id);"
+    },
+    {
+     "number": 3905,
+     "text": "                    const reason = taskAttentionReason(req, task);"
+    },
+    {
+     "number": 3906,
+     "text": "                    return h('div', { className: 'ks-story-panel-row', key: task.id, 'data-ks-story-task': task.id },"
+    },
+    {
+     "number": 3907,
+     "text": "                      h('span', { className: 'ks-grow' }, h('strong', null, task.title),"
+    },
+    {
+     "number": 3908,
+     "text": "                        h('p', { className: 'ks-help' }, fact ? t(fact.facts.acceptedCurrent ? 'readiness.acceptedCurrent' : 'readiness.acceptanceNotCurrent') : t('readiness.countsUnavailable'),"
+    },
+    {
+     "number": 3909,
+     "text": "                          reason ? ' · ' + t(reason) : '', fact?.facts?.acceptanceReason ? ' · ' + reasonLabel(fact.facts.acceptanceReason) : '')),"
+    },
+    {
+     "number": 3910,
+     "text": "                      h('span', { className: 'ks-meta' }, h(Status, { kind: 'task', value: task.status, t })),"
+    },
+    {
+     "number": 3911,
+     "text": "                      h(Button, { small: true, id: 'ks-story-task-' + task.id, onClick: () => onNavigate('tasks', story.id, { type: 'task', id: task.id }) }, t('overview.storyOpenTask')));"
+    },
+    {
+     "number": 3912,
+     "text": "                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoTaskRows'))),"
+    },
+    {
+     "number": 3913,
+     "text": "                h('div', { className: 'ks-story-panel-group' },"
+    },
+    {
+     "number": 3914,
+     "text": "                  h('h4', null, t('overview.storyResults')),"
+    },
+    {
+     "number": 3915,
+     "text": "                  row.artifacts.length ? row.artifacts.slice(0, 3).map(artifact => {"
+    },
+    {
+     "number": 3916,
+     "text": "                    const context = artifactRecordContext(req, artifact).history;"
+    },
+    {
+     "number": 3917,
+     "text": "                    return h('div', { className: 'ks-story-panel-row', key: artifact.id, 'data-ks-story-result': artifact.id },"
+    },
+    {
+     "number": 3918,
+     "text": "                      h('span', { className: 'ks-grow' }, h('strong', null, artifact.title), h('p', { className: 'ks-help' }, t(context || 'result.registered'))),"
+    },
+    {
+     "number": 3919,
+     "text": "                      h(Button, { small: true, id: 'ks-story-artifact-' + artifact.id, onClick: () => onNavigate('evidence', story.id, { type: 'artifact', id: artifact.id }) }, t('viewTarget')));"
+    },
+    {
+     "number": 3920,
+     "text": "                  }) : h('p', { className: 'ks-empty-line' }, t('overview.storyNoResults'))))"
+    },
+    {
+     "number": 3921,
+     "text": "              : h('div', null,"
+    },
+    {
+     "number": 3922,
+     "text": "                h('p', { className: 'ks-warnline' }, t(read.status === 'unavailable' ? 'overview.storyReadingUnavailable'"
+    },
+    {
+     "number": 3923,
+     "text": "                  : read.status === 'stale' ? 'overview.storyReadingStale' : 'overview.storyReadingFailed')),"
+    },
+    {
+     "number": 3924,
+     "text": "                reloadStory && h(Button, { small: true, onClick: () => reloadStory(story.id) }, t('overview.storyReadingRetry')))));"
+    },
+    {
+     "number": 3925,
+     "text": "      };"
+    },
+    {
+     "number": 3926,
+     "text": "      const storyReader = h('section', { className: 'ks-block ks-story-reader', 'aria-label': t('overview.storyReading') },"
+    },
+    {
+     "number": 3927,
+     "text": "        h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.storyReading')), h('span', { className: 'ks-meta' }, t('overview.storyReadingHelp'))),"
+    },
+    {
+     "number": 3928,
+     "text": "        sharedStages.length > 0 && h('div', { className: 'ks-story-shared' },"
+    },
+    {
+     "number": 3929,
+     "text": "          h('p', { className: 'ks-help' }, t('overview.sharedStagesOnce')),"
+    },
+    {
+     "number": 3930,
+     "text": "          h('div', { className: 'ks-toolbar' }, sharedStages.map(stage => h(Button, { key: stage.id, small: true, id: 'ks-story-shared-' + stage.id, 'data-ks-story-shared-stage': stage.id,"
+    },
+    {
+     "number": 3931,
+     "text": "            onClick: () => onNavigate('stages', '', { type: 'stage', id: stage.id }) },"
+    },
+    {
+     "number": 3932,
+     "text": "            displayStageTitle(req, stage, t) + ' · ' + t('stageStatus.' + stage.status))))),"
+    },
+    {
+     "number": 3933,
+     "text": "        readingStories.length ? h('div', { className: 'ks-story-reader-list' }, readingStories.map(storyRow))"
+    },
+    {
+     "number": 3934,
+     "text": "          : h('p', { className: 'ks-empty-line' }, t('overview.noStories')));"
+    },
+    {
+     "number": 3935,
+     "text": "      return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },"
+    },
+    {
+     "number": 3936,
+     "text": "        focus,"
+    },
+    {
+     "number": 3937,
+     "text": "        factsBand,"
+    },
+    {
+     "number": 3938,
+     "text": "        storyReader,"
+    },
+    {
+     "number": 3939,
+     "text": "        h('section', { className: 'ks-block' },"
+    },
+    {
+     "number": 3940,
+     "text": "          h('div', { className: 'ks-block-head' }, h('h2', null, t('stages')), h(Button, { small: true, onClick: () => onNavigate('stages', scope) }, t('overview.viewStages'))),"
+    },
+    {
+     "number": 3941,
+     "text": "          h('p', { className: 'ks-help', style: { margin: '-2px 0 6px' } }, t('pipelineHelp')),"
+    },
+    {
+     "number": 3942,
+     "text": "          groups.length ? h('div', { className: 'ks-pipe' }, groups.map(group => h('div', { className: 'ks-pipe-group', key: group.key || 'shared' },"
+    },
+    {
+     "number": 3943,
+     "text": "            h('div', { className: 'ks-pipe-label' }, group.key ? h(StoryName, { req, storyId: group.key, t }) : t('sharedStages')),"
+    },
+    {
+     "number": 3944,
+     "text": "            h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => {"
+    },
+    {
+     "number": 3945,
+     "text": "              const reason = stageAttentionReason(req, stage);"
+    },
+    {
+     "number": 3946,
+     "text": "              return h(React.Fragment, { key: stage.id },"
+    },
+    {
+     "number": 3947,
+     "text": "                index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),"
+    },
+    {
+     "number": 3948,
+     "text": "                h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status,"
+    },
+    {
+     "number": 3949,
+     "text": "                  title: [t('stageStatus.' + stage.status) || stage.status, reason ? t(reason) : ''].filter(Boolean).join(' · '),"
+    },
+    {
+     "number": 3950,
+     "text": "                  onClick: () => onNavigate('stages', group.key) },"
+    },
+    {
+     "number": 3951,
+     "text": "                  h('span', { className: 'ks-step-dot' }), displayStageTitle(req, stage, t), h('span', { className: 'ks-step-status' }, t('stepStatus.' + stage.status))));"
+    },
+    {
+     "number": 3952,
+     "text": "            })))))"
+    },
+    {
+     "number": 3953,
+     "text": "            : h('p', { className: 'ks-empty-line' }, t('overview.noStages'))),"
+    },
+    {
+     "number": 3954,
+     "text": "        h('section', { className: 'ks-block' },"
+    },
+    {
+     "number": 3955,
+     "text": "          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.currentWork')), h(Button, { small: true, onClick: () => onTasks('*') }, t('overview.viewTasks'))),"
+    },
+    {
+     "number": 3956,
+     "text": "          active.length ? h('div', null, active.map(stage => {"
+    },
+    {
+     "number": 3957,
+     "text": "            const rows = facts.tasks.filter(task => task.stageId === stage.id);"
+    },
+    {
+     "number": 3958,
+     "text": "            const known = rows.map(task => arr(readiness?.facts).find(item => item.targetType === 'task' && item.targetId === task.id))"
+    },
+    {
+     "number": 3959,
+     "text": "              .filter(item => typeof item?.facts?.acceptedCurrent === 'boolean');"
+    },
+    {
+     "number": 3960,
+     "text": "            return h('div', { className: 'ks-work-row', key: stage.id },"
+    },
+    {
+     "number": 3961,
+     "text": "              h('span', { className: 'ks-grow' }, h('strong', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, stage.storyId ? h(StoryName, { req, storyId: stage.storyId, t }) : t('sharedStages'))),"
+    },
+    {
+     "number": 3962,
+     "text": "              rows.length > 0 && h('span', { className: 'ks-help' }, known.length === rows.length"
+    },
+    {
+     "number": 3963,
+     "text": "                ? t('overview.stageAcceptedCount', { accepted: known.filter(item => item.facts.acceptedCurrent).length, total: rows.length })"
+    },
+    {
+     "number": 3964,
+     "text": "                : t('readiness.countsUnavailable')),"
+    },
+    {
+     "number": 3965,
+     "text": "              h(Status, { kind: 'stage', value: stage.status, t }));"
+    },
+    {
+     "number": 3966,
+     "text": "          })) : h('p', { className: 'ks-empty-line' }, t('overview.noActiveStage')),"
+    },
+    {
+     "number": 3967,
+     "text": "          facts.heldTasks.length > 0 && h('p', { className: 'ks-help' }, t('overview.heldCount', { count: facts.heldTasks.length }))),"
+    },
+    {
+     "number": 3968,
+     "text": "        h('section', { className: 'ks-block' },"
+    },
+    {
+     "number": 3969,
+     "text": "          h('div', { className: 'ks-block-head' }, h('h2', null, t('overview.recentResults')), h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('overview.viewResults'))),"
+    },
+    {
+     "number": 3970,
+     "text": "          results.length ? results.map(artifact => h('div', { className: 'ks-result-row', key: artifact.id },"
+    },
+    {
+     "number": 3971,
+     "text": "            h('div', { className: 'ks-result-main' }, h('p', { className: 'ks-result-title' }, artifact.title),"
+    },
+    {
+     "number": 3972,
+     "text": "              h('p', { className: 'ks-result-note' }, artifactRecordContext(req, artifact).history ? t(artifactRecordContext(req, artifact).history) : t('result.registered'))),"
+    },
+    {
+     "number": 3973,
+     "text": "            h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('viewTarget'))))"
+    },
+    {
+     "number": 3974,
+     "text": "            : h('p', { className: 'ks-empty-line' }, t('overview.noResults'))));"
+    },
+    {
+     "number": 3975,
+     "text": "    }"
+    },
+    {
+     "number": 3976,
+     "text": "    function deliveryLabel(delivery, t) {"
+    },
+    {
+     "number": 3977,
+     "text": "      if (!delivery) return t('notRecorded');"
+    },
+    {
+     "number": 3978,
+     "text": "      const kind = own(MESSAGES, 'enum.' + delivery.kind) ? t('enum.' + delivery.kind) : delivery.kind || t('notRecorded');"
+    },
+    {
+     "number": 3979,
+     "text": "      return kind + ' · ' + (delivery.target || t('notRecorded'));"
+    },
+    {
+     "number": 3980,
+     "text": "    }"
+    },
+    {
+     "number": 3981,
+     "text": "    function DeliveryRecord({ req, t }) {"
+    },
+    {
+     "number": 3982,
+     "text": "      if (req.status !== 'delivered' && !req.deliveryResult) return null;"
+    },
+    {
+     "number": 3983,
+     "text": "      const result = req.deliveryResult;"
+    },
+    {
+     "number": 3984,
+     "text": "      return h('section', { className: 'ks-block', 'aria-label': t('deliveryRecord') },"
+    },
+    {
+     "number": 3985,
+     "text": "        h('div', { className: 'ks-block-head' }, h('h2', null, t('deliveryRecord')), h(Status, { value: req.status, kind: 'requirement', t })),"
+    },
+    {
+     "number": 3986,
+     "text": "        h('article', { className: 'ks-story-card' },"
+    },
+    {
+     "number": 3987,
+     "text": "          h('div', { className: 'ks-story-head' }, h('h3', null, deliveryLabel(req.delivery, t)),"
+    },
+    {
+     "number": 3988,
+     "text": "            result?.deliveredAt && h('span', { className: 'ks-meta' }, when(result.deliveredAt))),"
+    },
+    {
+     "number": 3989,
+     "text": "          h('span', { className: 'ks-stage-state', 'data-state': result ? 'done' : 'pending' }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t(result ? 'deliveryRecorded' : 'deliveryPlanned')),"
+    },
+    {
+     "number": 3990,
+     "text": "          result?.summary && h('p', { className: 'ks-report-summary' }, result.summary),"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "client.src.js",
+   "sha256": "sha256:3ba0c098e0176d8143c6494de0ce3b5b1975c0fa6187a356029d0a9ca9da6121",
+   "start_line": 4991,
+   "end_line": 5160,
+   "via": "bash diff of r02 reads excerpt vs current",
+   "lines": [
+    {
+     "number": 4991,
+     "text": "      };"
+    },
+    {
+     "number": 4992,
+     "text": "      if (settingsOpen) return h(SettingsPage, { ctx, preferences, closeLabel: t('settings.back'), onClose: () => setSettingsOpen(false) });"
+    },
+    {
+     "number": 4993,
+     "text": "      const storyChoices = storyScopeChoices(req, scope, t);"
+    },
+    {
+     "number": 4994,
+     "text": "      return h(ReadinessContext.Provider, { value: { state: readiness, current: readiness.current, req, cap, open, run, onNavigate, busy: data.writeBusy || !!data.pending || !!editor } }, h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },"
+    },
+    {
+     "number": 4995,
+     "text": "        h('header', { className: 'ks-top' },"
+    },
+    {
+     "number": 4996,
+     "text": "          h(Button, { ghost: true, small: true, onClick: back, 'aria-label': req ? t('allProjects') : t('back') }, h(Glyph, { name: 'back' }), req ? t('allProjects') : t('back')),"
+    },
+    {
+     "number": 4997,
+     "text": "          req ? h('h1', { className: 'ks-title', title: req.title, 'data-ks-object': 'requirement:' + req.id, tabIndex: -1 }, req.title) : h('h1', { className: 'ks-title' }, t('title')),"
+    },
+    {
+     "number": 4998,
+     "text": "          req && h(Status, { value: req.status, kind: 'requirement', t }),"
+    },
+    {
+     "number": 4999,
+     "text": "          !req && data.overview.loaded && h('span', { className: 'ks-pill' }, data.overview.total),"
+    },
+    {
+     "number": 5000,
+     "text": "          h('span', { className: 'ks-spacer' }),"
+    },
+    {
+     "number": 5001,
+     "text": "          h('div', { className: 'ks-toolbar' },"
+    },
+    {
+     "number": 5002,
+     "text": "            sessionId && h(IconButton, { label: t('refresh'), disabled: data.listBusy || data.detailBusy || data.writeBusy, onClick: data.refresh }, h(Glyph, { name: 'refresh' })),"
+    },
+    {
+     "number": 5003,
+     "text": "            h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => { clearNavigation(); setSettingsOpen(true); } }, h(Glyph, { name: 'settings' })),"
+    },
+    {
+     "number": 5004,
+     "text": "            !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, h(Glyph, { name: 'plus' }), t('newRequirement')),"
+    },
+    {
+     "number": 5005,
+     "text": "            req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),"
+    },
+    {
+     "number": 5006,
+     "text": "              h('div', null,"
+    },
+    {
+     "number": 5007,
+     "text": "                !req.archive?.archivedAt && req.status !== 'cancelled' && h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),"
+    },
+    {
+     "number": 5008,
+     "text": "                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),"
+    },
+    {
+     "number": 5009,
+     "text": "                ['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && h(Button, { small: true, ghost: true,"
+    },
+    {
+     "number": 5010,
+     "text": "                  disabled: locked || !actionPermitted(cap, 'set_archived', { archived: true }, req),"
+    },
+    {
+     "number": 5011,
+     "text": "                  onClick: () => open('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) }, t('archive.project')),"
+    },
+    {
+     "number": 5012,
+     "text": "                cap?.canTransfer === true && h(ActionButton, { action: 'transfer_leader', seed: { newSessionId: sessionId, reason: '' }, open, disabled: locked, t }),"
+    },
+    {
+     "number": 5013,
+     "text": "                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(ActionButton, { action: 'deliver_requirement', open, disabled, t }))))),"
+    },
+    {
+     "number": 5014,
+     "text": "        importWarnings.map((warning, index) => h(Note, { key: warning.code + ':' + (warning.stagePath || index), tone: 'warning', role: 'alert' },"
+    },
+    {
+     "number": 5015,
+     "text": "          h('p', null, h('strong', null, t('import.cleanupWarning'))),"
+    },
+    {
+     "number": 5016,
+     "text": "          h('div', { className: 'ks-meta' }, h('code', null, warning.code)),"
+    },
+    {
+     "number": 5017,
+     "text": "          h('p', null, warning.message),"
+    },
+    {
+     "number": 5018,
+     "text": "          (warning.stagePath || warning.cause) && h('details', { className: 'ks-tech' }, h('summary', null, t('errorDetails')),"
+    },
+    {
+     "number": 5019,
+     "text": "            h(Values, { t, pairs: [['import.stagePath', warning.stagePath]] }),"
+    },
+    {
+     "number": 5020,
+     "text": "            warning.cause && h('pre', { className: 'ks-code' }, pretty(warning.cause))))),"
+    },
+    {
+     "number": 5021,
+     "text": "        !sessionId ? h('section', { className: 'ks-welcome' }, h(Icon, { size: 44 }), h('h2', null, t('noSession')), h('p', null, t('sessionHelp')),"
+    },
+    {
+     "number": 5022,
+     "text": "          h(Button, { onClick: back }, t('openConversation')), h('p', { className: 'ks-help' }, t('noSessionSettings')))"
+    },
+    {
+     "number": 5023,
+     "text": "          : h(React.Fragment, null,"
+    },
+    {
+     "number": 5024,
+     "text": "            h(ErrorBox, { error: data.error, t, onClear: data.clearError, req, onNavigate }),"
+    },
+    {
+     "number": 5025,
+     "text": "            data.contextReceipt && h(Note, { tone: 'warning' }, h('p', null, t('recordedElsewhere')), h(Values, { t, pairs: [['projectRoot', data.contextReceipt.projectRoot], ['field.id', data.contextReceipt.requirementId], ['revision', data.contextReceipt.revision]] })),"
+    },
+    {
+     "number": 5026,
+     "text": "            data.notice && (data.notice === 'contextChanged' ? h(Note, { tone: 'warning', role: 'status' }, t(data.notice))"
+    },
+    {
+     "number": 5027,
+     "text": "              : h('p', { className: 'ks-feedback-success ks-help', role: 'status' }, t(data.notice === 'saved' ? 'savedBrief' : data.notice))),"
+    },
+    {
+     "number": 5028,
+     "text": "            data.pending && h(Note, { tone: 'warning' }, h('p', null, t('uncertain')), h('div', { className: 'ks-toolbar', style: { marginTop: 6 } }, h(Button, { small: true, disabled: data.writeBusy, onClick: data.refresh }, t('confirmOutcome')),"
+    },
+    {
+     "number": 5029,
+     "text": "              h(Button, { small: true, disabled: data.writeBusy, onClick: async () => { const result = await data.retry(); if (result.ok) setEditor(null); } }, t('retrySame'))), h('div', { className: 'ks-meta' }, t('requestId') + ': ' + data.pending.payload.requestId)),"
+    },
+    {
+     "number": 5030,
+     "text": "            quickstart && h(QuickstartDialog, { ctx, sessionId, projectRoot: data.projectRoot, disabled: locked, onClose: () => setQuickstart(false),"
+    },
+    {
+     "number": 5031,
+     "text": "              onManual: () => { setQuickstart(false); open('create_requirement'); }, t }),"
+    },
+    {
+     "number": 5032,
+     "text": "            editor && h('div', { className: 'ks-modal ks-modal-top', 'data-ks-modal-top': 'true', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) discardEditor(); } },"
+    },
+    {
+     "number": 5033,
+     "text": "              h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('action.' + editor.action), tabIndex: -1, ref: editorPane, onKeyDown: editorKeyDown },"
+    },
+    {
+     "number": 5034,
+     "text": "                h(ActionForm, { key: editor.id, ctx, sessionId, projectRoot: data.projectRoot, capabilities: editor.action === 'create_requirement' ? data.projectCapabilities : cap, requirement: req, spec: editor,"
+    },
+    {
+     "number": 5035,
+     "text": "                  onClose: () => { if (!data.writeBusy) setEditor(null); }, onSubmit, writeBusy: data.writeBusy, unresolved: !!data.pending, onNavigate, readiness, t }))),"
+    },
+    {
+     "number": 5036,
+     "text": "            !data.selectedId && h(React.Fragment, null,"
+    },
+    {
+     "number": 5037,
+     "text": "              h('div', { className: 'ks-searchrow' },"
+    },
+    {
+     "number": 5038,
+     "text": "                h('input', { type: 'search', placeholder: t('searchProjects'), 'aria-label': t('searchProjects'), value: query, onChange: event => setQuery(event.target.value) }),"
+    },
+    {
+     "number": 5039,
+     "text": "                h('select', { 'aria-label': t('catalog.workspace'), value: workspaceValue, onChange: event => changeWorkspace(event.target.value) },"
+    },
+    {
+     "number": 5040,
+     "text": "                  h('option', { value: 'current' }, t('catalog.currentWorkspace') + (currentWorkspace ? ' · ' + workspaceLabel(currentWorkspace) : '')),"
+    },
+    {
+     "number": 5041,
+     "text": "                  h('option', { value: 'all' }, t('catalog.allWorkspaces')),"
+    },
+    {
+     "number": 5042,
+     "text": "                  workspaceOptions.map(item => h('option', { key: item.path, value: item.path }, item.title || workspaceLabel(item.path))),"
+    },
+    {
+     "number": 5043,
+     "text": "                  catalogFilters.workspaceRoot && !workspaceOptions.some(item => item.path === catalogFilters.workspaceRoot)"
+    },
+    {
+     "number": 5044,
+     "text": "                    && h('option', { value: catalogFilters.workspaceRoot }, workspaceLabel(catalogFilters.workspaceRoot))),"
+    },
+    {
+     "number": 5045,
+     "text": "                h('select', { 'aria-label': t('catalog.archiveFilter'), value: catalogFilters.archive, onChange: event => changeArchive(event.target.value) },"
+    },
+    {
+     "number": 5046,
+     "text": "                  h('option', { value: 'exclude' }, t('catalog.archiveExclude')),"
+    },
+    {
+     "number": 5047,
+     "text": "                  h('option', { value: 'only' }, t('catalog.archiveOnly')),"
+    },
+    {
+     "number": 5048,
+     "text": "                  h('option', { value: 'include' }, t('catalog.archiveInclude'))),"
+    },
+    {
+     "number": 5049,
+     "text": "                h('select', { 'aria-label': t('filterStatus'), value: catalogFilters.status || '*', onChange: event => changeStatus(event.target.value) },"
+    },
+    {
+     "number": 5050,
+     "text": "                  h('option', { value: '*' }, t('allStatuses')), ['active', 'paused', 'delivered', 'cancelled'].map(value => h('option', { key: value, value }, t('requirementStatus.' + value)))),"
+    },
+    {
+     "number": 5051,
+     "text": "                h('span', { className: 'ks-spacer' }),"
+    },
+    {
+     "number": 5052,
+     "text": "                data.overview.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: listed.length, total: data.overview.total }))),"
+    },
+    {
+     "number": 5053,
+     "text": "              data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h('div', { className: 'ks-skeleton', key }, t('loading')))),"
+    },
+    {
+     "number": 5054,
+     "text": "              data.overview.loaded && !data.overview.requirements.length"
+    },
+    {
+     "number": 5055,
+     "text": "                ? (data.overview.allTotal > 0"
+    },
+    {
+     "number": 5056,
+     "text": "                  ? h('section', { className: 'ks-welcome' }, h('h2', null, t('noMatch')),"
+    },
+    {
+     "number": 5057,
+     "text": "                    h('p', null, t('catalog.noMatchScope')),"
+    },
+    {
+     "number": 5058,
+     "text": "                    h('div', { className: 'ks-toolbar' },"
+    },
+    {
+     "number": 5059,
+     "text": "                      catalogFilters.archive === 'exclude' && h(Button, { onClick: () => changeArchive('include') }, t('catalog.archiveInclude')),"
+    },
+    {
+     "number": 5060,
+     "text": "                      catalogFilters.scope !== 'all' && h(Button, { onClick: () => changeWorkspace('all') }, t('catalog.viewAllWorkspaces')),"
+    },
+    {
+     "number": 5061,
+     "text": "                      catalogFilters.archive !== 'exclude' && catalogFilters.scope === 'all'"
+    },
+    {
+     "number": 5062,
+     "text": "                        && h(Button, { onClick: clearListFilters }, t('clearFilters'))))"
+    },
+    {
+     "number": 5063,
+     "text": "                  : h('section', { className: 'ks-welcome' }, h('h2', null, t('emptyProject')), h('p', null, t('emptyProjectHelp')),"
+    },
+    {
+     "number": 5064,
+     "text": "                    h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, t('newRequirement'))))"
+    },
+    {
+     "number": 5065,
+     "text": "                : listed.length ? h('div', { className: 'ks-project-grid' }, listed.map(row => {"
+    },
+    {
+     "number": 5066,
+     "text": "                  const summary = projectCounts(row), rowProgress = taskProgress(row);"
+    },
+    {
+     "number": 5067,
+     "text": "                  const need = summary ? summary.waitingConfirmations + summary.submittedTasks : 0;"
+    },
+    {
+     "number": 5068,
+     "text": "                  return h('article', { className: 'ks-project-card' + (row.archivedAt ? ' ks-archived' : ''), key: row.id },"
+    },
+    {
+     "number": 5069,
+     "text": "                    h('div', { className: 'ks-project-head' }, h('h3', null, h('button', { type: 'button', className: 'ks-card-title', disabled: locked, onClick: () => choose(row.id) }, row.title)),"
+    },
+    {
+     "number": 5070,
+     "text": "                      row.archivedAt && h('span', { className: 'ks-badge info' }, t('catalog.archived')),"
+    },
+    {
+     "number": 5071,
+     "text": "                      h(Status, { value: row.status, kind: 'requirement', t })),"
+    },
+    {
+     "number": 5072,
+     "text": "                    summary ? h('div', { className: 'ks-project-status' },"
+    },
+    {
+     "number": 5073,
+     "text": "                      h('span', { className: 'ks-grow' }, need > 0 ? h('span', { className: 'ks-warnline' }, t('needsYouCount', { count: need })) : h('span', { className: 'ks-help' }, t('nothingNeedsYou'))),"
+    },
+    {
+     "number": 5074,
+     "text": "                      h('span', { className: 'ks-help' }, t('acceptedCount', rowProgress))) : h('span', { className: 'ks-help' }, t('countsUnavailable')),"
+    },
+    {
+     "number": 5075,
+     "text": "                    h('p', { className: 'ks-card-goal' }, row.goal || t('noSummary')),"
+    },
+    {
+     "number": 5076,
+     "text": "                    summary ? h('div', { className: 'ks-chips' },"
+    },
+    {
+     "number": 5077,
+     "text": "                      h('span', null, t('storyCount', { count: summary.stories })),"
+    },
+    {
+     "number": 5078,
+     "text": "                      summary.activeAttempts > 0 && h('span', null, t('overview.activeRuns', { count: summary.activeAttempts }))) : null,"
+    },
+    {
+     "number": 5079,
+     "text": "                    h('div', { className: 'ks-card-foot' },"
+    },
+    {
+     "number": 5080,
+     "text": "                      h('span', { className: 'ks-help' }, ["
+    },
+    {
+     "number": 5081,
+     "text": "                        row.project?.workspaceRoot?.split(/[\\\\\\\\/]/).filter(Boolean).at(-1) || '',"
+    },
+    {
+     "number": 5082,
+     "text": "                        row.archivedAt ? t('catalog.archivedAt', { date: when(row.archivedAt) }) : '',"
+    },
+    {
+     "number": 5083,
+     "text": "                        row.purgedAt ? t('catalog.purged') : row.expiresAt ? t('catalog.expiresAt', { date: when(row.expiresAt) }) : '',"
+    },
+    {
+     "number": 5084,
+     "text": "                      ].filter(Boolean).join(' · ')),"
+    },
+    {
+     "number": 5085,
+     "text": "                      h(Button, { small: true, disabled: locked, onClick: () => choose(row.id) }, t('openProject'))),"
+    },
+    {
+     "number": 5086,
+     "text": "                    h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['projectId', row.id], ['workspaceRoot', row.project?.workspaceRoot], ['dataPath', row.project?.dataPath], ['revision', row.revision], ['archive.archivedAt', row.archivedAt], ['archive.reasonLabel', row.archiveReason], ['archive.purgedAt', row.purgedAt]] })));"
+    },
+    {
+     "number": 5087,
+     "text": "                })) : data.overview.loaded && h(Empty, { t }, h('p', null, t('noMatch')), h(Button, { small: true, onClick: clearListFilters }, t('clearFilters'))),"
+    },
+    {
+     "number": 5088,
+     "text": "              h('div', { className: 'ks-toolbar', style: { marginTop: 10 } }, data.overview.hasMore && h(Button, { small: true, disabled: data.listBusy || !Number.isFinite(data.overview.nextOffset), onClick: data.loadMore }, t('loadMore'))),"
+    },
+    {
+     "number": 5089,
+     "text": "              h('div', { style: { marginTop: 14 } }, h(LegacyImport, { ctx, sessionId, disabled: locked || data.projectCapabilities?.canMutate !== true, onImported: data.refresh, onWarning: retainImportWarning, t }))),"
+    },
+    {
+     "number": 5090,
+     "text": "            data.selectedId && data.detailBusy && h('p', { className: 'ks-help', role: 'status', style: { padding: '6px 0' } }, t(req ? 'updating' : 'loading')),"
+    },
+    {
+     "number": 5091,
+     "text": "            data.selectedId && !req && h('p', { className: 'ks-help', style: { padding: '6px 0' } }, t('loading')),"
+    },
+    {
+     "number": 5092,
+     "text": "            req && h(React.Fragment, null,"
+    },
+    {
+     "number": 5093,
+     "text": "              h('div', { className: 'ks-readiness-status', role: 'status', tabIndex: 0 },"
+    },
+    {
+     "number": 5094,
+     "text": "                t('readiness.state.' + readiness.status), ' · ', t('readiness.observationHint'),"
+    },
+    {
+     "number": 5095,
+     "text": "                h(Button, { small: true, disabled: locked || readiness.status === 'loading', onClick: () => void readiness.observe(null) }, t('readiness.refresh')),"
+    },
+    {
+     "number": 5096,
+     "text": "                readiness.error && h('details', null, h('summary', null, t('errorDetails')), h('pre', { className: 'ks-code' }, pretty({ code: readiness.error.code, message: readiness.error.message, details: readiness.error.details })))),"
+    },
+    {
+     "number": 5097,
+     "text": "              (navigation || navigationNotice) && h(Note, { role: 'status' },"
+    },
+    {
+     "number": 5098,
+     "text": "                navigationNotice && h('p', null, t(navigationNotice)), navigation && h('p', { className: 'ks-help' }, navigation.ref.type + ' · ' + navigation.ref.id),"
+    },
+    {
+     "number": 5099,
+     "text": "                navigationReturn.current && h(Button, { small: true, onClick: returnToReading }, t('readiness.return')),"
+    },
+    {
+     "number": 5100,
+     "text": "                navigation?.location?.detailRow && h('details', { open: true }, h('summary', null, t('details')), h('pre', { className: 'ks-code' }, pretty(navigation.location.detailRow))),"
+    },
+    {
+     "number": 5101,
+     "text": "                navigation?.location?.error && h('pre', { className: 'ks-code' }, pretty({ code: navigation.location.error.code, message: navigation.location.error.message }))),"
+    },
+    {
+     "number": 5102,
+     "text": "              data.waitError && h(Note, { tone: 'warning' }, h('p', null, t('watchUnavailable')), h(Button, { small: true, onClick: data.refresh }, t('refresh'))),"
+    },
+    {
+     "number": 5103,
+     "text": "              req.goal && h('p', { className: 'ks-project-goal', title: req.goal }, req.goal),"
+    },
+    {
+     "number": 5104,
+     "text": "              h('div', { className: 'ks-statline' },"
+    },
+    {
+     "number": 5105,
+     "text": "                h('span', null, acceptedCounts && acceptedCounts.total > 0 ? t('readiness.acceptedCount', acceptedCounts)"
+    },
+    {
+     "number": 5106,
+     "text": "                  : acceptedCounts ? t('overview.storyNoTasks') : t('readiness.countsUnavailable')),"
+    },
+    {
+     "number": 5107,
+     "text": "                h('span', null, t('storyCount', { count: scopedStories.length })),"
+    },
+    {
+     "number": 5108,
+     "text": "                h('span', null, t('resultCount', { count: scopedArtifacts.length })),"
+    },
+    {
+     "number": 5109,
+     "text": "                scopedPending > 0 && h('span', { className: 'ks-warnline' }, t('stageDecisions', { count: scopedPending })),"
+    },
+    {
+     "number": 5110,
+     "text": "                h('span', { className: 'ks-grow' }),"
+    },
+    {
+     "number": 5111,
+     "text": "                storyChoices.length > 0 && h('label', { className: 'ks-scope' }, t('scopeShort'),"
+    },
+    {
+     "number": 5112,
+     "text": "                  h('select', { value: scope, onChange: event => { clearNavigation(); setScope(event.target.value); setExpandedStories([]); setStoryReads({}); } }, h('option', { value: '*' }, t('allStories')), h('option', { value: '' }, t('sharedStages')),"
+    },
+    {
+     "number": 5113,
+     "text": "                    storyChoices.map(item => h('option', { value: item.value, key: item.value }, item.label))))),"
+    },
+    {
+     "number": 5114,
+     "text": "              readOnly && (req.archive?.archivedAt"
+    },
+    {
+     "number": 5115,
+     "text": "                ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: locked,"
+    },
+    {
+     "number": 5116,
+     "text": "                  onUnarchive: () => open('set_archived', { archived: false, reason: '' }, { locked: ['archived'] }), t })"
+    },
+    {
+     "number": 5117,
+     "text": "                : h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t })),"
+    },
+    {
+     "number": 5118,
+     "text": "              h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label') }, GROUPS.map(group => {"
+    },
+    {
+     "number": 5119,
+     "text": "                const activeGroup = currentGroup[0] === group[0];"
+    },
+    {
+     "number": 5120,
+     "text": "                return h('button', { key: group[0], id: instanceId + '-tab-' + group[0], type: 'button', role: 'tab', 'data-tab': group[0], className: 'ks-tab',"
+    },
+    {
+     "number": 5121,
+     "text": "                  'aria-selected': activeGroup, 'aria-controls': panelId, tabIndex: activeGroup ? 0 : -1,"
+    },
+    {
+     "number": 5122,
+     "text": "                  onClick: () => switchGroup(group), onKeyDown: event => moveGroup(event, group) },"
+    },
+    {
+     "number": 5123,
+     "text": "                  t(group[1]), group[0] === 'overview' && needs > 0 && h('span', { className: 'ks-pill warn' }, needs));"
+    },
+    {
+     "number": 5124,
+     "text": "              })),"
+    },
+    {
+     "number": 5125,
+     "text": "              currentGroup[2].length > 1"
+    },
+    {
+     "number": 5126,
+     "text": "                ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => { clearNavigation(); setTab(name); } }, t(SUB_LABELS[name] || name))))"
+    },
+    {
+     "number": 5127,
+     "text": "                : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),"
+    },
+    {
+     "number": 5128,
+     "text": "              currentGroup[0] === 'delivery' && h(DeliveryRecord, { req, t }),"
+    },
+    {
+     "number": 5129,
+     "text": "              h('div', { className: 'ks-tabpanel', role: 'tabpanel', id: panelId, ref: panelRef, tabIndex: -1, 'aria-labelledby': instanceId + '-tab-' + currentGroup[0] }, panels[tab] ? panels[tab]() : panels.projectOverview()),"
+    },
+    {
+     "number": 5130,
+     "text": "              tab === 'projectOverview' && h(ProjectFacts, { req, data, cap, t }),"
+    },
+    {
+     "number": 5131,
+     "text": "              currentGroup[0] === 'records' && h(AdvancedChooser, { ctx, sessionId, req, capabilities: cap, open, disabled: locked || !capKnown, t }))))));"
+    },
+    {
+     "number": 5132,
+     "text": "    }"
+    },
+    {
+     "number": 5133,
+     "text": "    /* KEYSTONE_END_VIEWS */"
+    },
+    {
+     "number": 5134,
+     "text": ""
+    },
+    {
+     "number": 5135,
+     "text": "    return {"
+    },
+    {
+     "number": 5136,
+     "text": "      inject: ['slots', 'locale', 'layout', 'remote', 'remote.commands', 'remote.workspaceFiles'],"
+    },
+    {
+     "number": 5137,
+     "text": "      apply(ctx) {"
+    },
+    {
+     "number": 5138,
+     "text": "        ctx.effect(() => {"
+    },
+    {
+     "number": 5139,
+     "text": "          const dispose = ctx.locale.register(NS, DICTS);"
+    },
+    {
+     "number": 5140,
+     "text": "          return typeof dispose === 'function' ? dispose : undefined;"
+    },
+    {
+     "number": 5141,
+     "text": "        });"
+    },
+    {
+     "number": 5142,
+     "text": "        const t = ctx.locale.bind(NS);"
+    },
+    {
+     "number": 5143,
+     "text": "        const preferences = createPreferences();"
+    },
+    {
+     "number": 5144,
+     "text": "        ctx.inject(['configForms'], child => {"
+    },
+    {
+     "number": 5145,
+     "text": "          child.effect(() => preferences.connect(child.configForms.get('keystone')));"
+    },
+    {
+     "number": 5146,
+     "text": "        });"
+    },
+    {
+     "number": 5147,
+     "text": "        function Settings(props) { return h(SettingsPage, { ctx, preferences, onClose: typeof props.close === 'function' ? props.close : undefined }); }"
+    },
+    {
+     "number": 5148,
+     "text": "        function Main(props) {"
+    },
+    {
+     "number": 5149,
+     "text": "          const sessionId = props.useSessions(snapshot => Object.values(snapshot.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)?.id);"
+    },
+    {
+     "number": 5150,
+     "text": "          const activePanel = props.usePanelInfo(info => info.activePanelId);"
+    },
+    {
+     "number": 5151,
+     "text": "          return h(Workbench, { ctx, sessionId, mainActive: activePanel === 'keystone', preferences });"
+    },
+    {
+     "number": 5152,
+     "text": "        }"
+    },
+    {
+     "number": 5153,
+     "text": "        function Conversation(props) { return h(Workbench, { ctx, sessionId: props.sessionId, mainActive: false, preferences }); }"
+    },
+    {
+     "number": 5154,
+     "text": "        // The sidebar owns its button, label, and panel selection. This renderer is artwork only."
+    },
+    {
+     "number": 5155,
+     "text": "        function Sidebar(props) { return h(Icon, { size: props.size }); }"
+    },
+    {
+     "number": 5156,
+     "text": "        function Shortcut() {"
+    },
+    {
+     "number": 5157,
+     "text": "          const tr = useT(ctx);"
+    },
+    {
+     "number": 5158,
+     "text": "          return h(React.Fragment, null, h('style', null, ENTRY_CSS), h('button', { type: 'button', className: 'ks-shortcut', title: tr('title'), 'aria-label': tr('title'), onClick: () => ctx.layout.selectPanel('keystone') }, h(Icon, { size: 18 })));"
+    },
+    {
+     "number": 5159,
+     "text": "        }"
+    },
+    {
+     "number": 5160,
+     "text": "        const entries = ["
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-data.test.js",
+   "sha256": "sha256:34caaa6302dcd56c786a1ad72ea25f4ed452f2b0efd52bdac3c6ddd8fd3e7f82",
+   "start_line": 440,
+   "end_line": 486,
+   "via": "bash sed -n 440,485p",
+   "lines": [
+    {
+     "number": 440,
+     "text": "  assert.equal(empty.tasks.length, 0);"
+    },
+    {
+     "number": 441,
+     "text": "  assert.deepEqual(Array.from(empty.reassessment, stage => stage.id), ['stage-reassess']);"
+    },
+    {
+     "number": 442,
+     "text": "  assert.equal(empty.artifacts.length, 0);"
+    },
+    {
+     "number": 443,
+     "text": "});"
+    },
+    {
+     "number": 444,
+     "text": ""
+    },
+    {
+     "number": 445,
+     "text": "test('Story reading excludes project-level unowned issues while overview scope still sees them', () => {"
+    },
+    {
+     "number": 446,
+     "text": "  const base = storyReadingFixture();"
+    },
+    {
+     "number": 447,
+     "text": "  const projectIssue = { id: 'issue-project', status: 'open', severity: 'advisory', title: 'Project level' };"
+    },
+    {
+     "number": 448,
+     "text": "  const req = { ...base, issues: [...base.issues, projectIssue] };"
+    },
+    {
+     "number": 449,
+     "text": "  const row = storyReadingFacts(req, req.stories[0], storyReadiness());"
+    },
+    {
+     "number": 450,
+     "text": "  assert.deepEqual(Array.from(row.issues, issue => issue.id), ['issue-a'], 'an unowned issue must not be counted inside every Story');"
+    },
+    {
+     "number": 451,
+     "text": "  assert.equal(issueInScope(req, projectIssue, 'story-a'), true, 'overview scope still lists project-level issues');"
+    },
+    {
+     "number": 452,
+     "text": "  assert.deepEqual(Array.from(overviewFacts(req, '*').issues, issue => issue.id).sort(), ['issue-a', 'issue-project']);"
+    },
+    {
+     "number": 453,
+     "text": "  const other = storyReadingFacts(req, req.stories[1], storyReadiness());"
+    },
+    {
+     "number": 454,
+     "text": "  assert.deepEqual(Array.from(other.issues, issue => issue.id), [], 'a Story never inherits another Story issue');"
+    },
+    {
+     "number": 455,
+     "text": "});"
+    },
+    {
+     "number": 456,
+     "text": ""
+    },
+    {
+     "number": 457,
+     "text": "test('overview Story rows show stage, latest result, pending reasons and result entry without fake progress', () => {"
+    },
+    {
+     "number": 458,
+     "text": "  const api = renderClient(), req = storyReadingFixture(), readiness = storyReadiness();"
+    },
+    {
+     "number": 459,
+     "text": "  const navigation = [], toggled = [];"
+    },
+    {
+     "number": 460,
+     "text": "  const tree = api.ProjectOverview({ req, scope: '*', onNavigate: (...args) => navigation.push(args), onTasks() {}, canDecide: false, t: translate,"
+    },
+    {
+     "number": 461,
+     "text": "    readiness, acceptedCounts: { accepted: 1, total: 4 }, expandedStories: ['story-a', 'story-b'], storyReads: {}, toggleStory: () => {}, reloadStory() {},"
+    },
+    {
+     "number": 462,
+     "text": "    onToggleStory: id => toggled.push(id) });"
+    },
+    {
+     "number": 463,
+     "text": "  const text = treeText(tree);"
+    },
+    {
+     "number": 464,
+     "text": "  assert.ok(text.includes('Story A')); assert.ok(text.includes('Story B'));"
+    },
+    {
+     "number": 465,
+     "text": "  assert.ok(text.includes(translate('overview.storyAcceptedCount', { accepted: 1, total: 4 })));"
+    },
+    {
+     "number": 466,
+     "text": "  assert.ok(text.includes(translate('overview.storyNoTasks')), 'Story B shows no fake zero tasks');"
+    },
+    {
+     "number": 467,
+     "text": "  assert.ok(text.includes(translate('overview.storyNoResults')), 'Story B shows no fake result');"
+    },
+    {
+     "number": 468,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingConfirm', { count: 1 })));"
+    },
+    {
+     "number": 469,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingReview', { count: 1 })));"
+    },
+    {
+     "number": 470,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingAttention', { count: 1 })));"
+    },
+    {
+     "number": 471,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingUnknown', { count: 1 })));"
+    },
+    {
+     "number": 472,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingIssues', { count: 1 })));"
+    },
+    {
+     "number": 473,
+     "text": "  assert.ok(text.includes(translate('overview.storyPendingReassessment', { count: 1 })));"
+    },
+    {
+     "number": 474,
+     "text": "  assert.ok(!text.includes(translate('overview.storyNoPending')), 'a pending Story never claims nothing is pending');"
+    },
+    {
+     "number": 475,
+     "text": "  assert.ok(text.includes(translate('overview.storyNoActiveStage')));"
+    },
+    {
+     "number": 476,
+     "text": "  assert.ok(!/\\b0\\s?%|\\b100\\s?%/.test(text), 'no invented percentage');"
+    },
+    {
+     "number": 477,
+     "text": "  assert.ok(!text.includes('0 / 0'), 'an empty Story never renders a zero fraction');"
+    },
+    {
+     "number": 478,
+     "text": "  const buttons = nodes(tree).filter(node => node.type === 'Button' && node.props);"
+    },
+    {
+     "number": 479,
+     "text": "  assert.equal(buttons.filter(node => node.props['data-ks-story-shared-stage'] === 'stage-shared').length, 1, 'shared stage appears once');"
+    },
+    {
+     "number": 480,
+     "text": "  assert.equal(buttons.filter(node => node.props['data-ks-story-stage'] === 'stage-shared').length, 0, 'shared stage never repeats inside a Story');"
+    },
+    {
+     "number": 481,
+     "text": "  assert.equal(nodes(tree).filter(node => node.props?.id === 'ks-story-toggle-story-a')[0].props['aria-expanded'], true);"
+    },
+    {
+     "number": 482,
+     "text": "  nodes(tree).find(node => node.props?.id === 'ks-story-toggle-story-b').props.onClick();"
+    },
+    {
+     "number": 483,
+     "text": "  assert.deepEqual(toggled, ['story-b']);"
+    },
+    {
+     "number": 484,
+     "text": "  nodes(tree).find(node => node.type === 'Button' && node.props['data-ks-story-result'] === 'artifact-new').props.onClick();"
+    },
+    {
+     "number": 485,
+     "text": "  assert.deepEqual(JSON.parse(JSON.stringify(navigation.at(-1))), ['evidence', 'story-a', { type: 'artifact', id: 'artifact-new' }], 'result entry targets the exact artifact');"
+    },
+    {
+     "number": 486,
+     "text": "  assert.ok(text.includes(translate('overview.storyReadingLoading')), 'an expanded Story without facts never invents them');"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-data.test.js",
+   "sha256": "sha256:34caaa6302dcd56c786a1ad72ea25f4ed452f2b0efd52bdac3c6ddd8fd3e7f82",
+   "start_line": 640,
+   "end_line": 670,
+   "via": "bash sed -n 640,670p",
+   "lines": [
+    {
+     "number": 640,
+     "text": "const deliverySource = part('    function deliveryLabel(', '    function LeaderContinue(');"
+    },
+    {
+     "number": 641,
+     "text": "const overviewSource = part('    function ProjectOverview(', '    function LeaderContinue(');"
+    },
+    {
+     "number": 642,
+     "text": "const panelSource = part('      const panels = {', '      const listed = ');"
+    },
+    {
+     "number": 643,
+     "text": "const element = (type, props, ...children) => ({ type, props: props || {}, children });"
+    },
+    {
+     "number": 644,
+     "text": "const nodes = value => !value || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(nodes) : [value, ...nodes(value.children)];"
+    },
+    {
+     "number": 645,
+     "text": "const treeText = value => value == null || typeof value === 'boolean' ? '' : typeof value !== 'object' ? String(value) : Array.isArray(value) ? value.map(treeText).join('\\n') : treeText(value.children);"
+    },
+    {
+     "number": 646,
+     "text": "function renderClient(context = {}) {"
+    },
+    {
+     "number": 647,
+     "text": "  return runInNewContext(`${basic}\\n${eligibility}\\n${helpers}\\n${boardSource}\\n${fileSource}\\n${labelSource}\\n${choiceSource}\\n${fieldSource}\\n${reportHelpersSource}\\n${reportsViewSource}\\n${presenceSource}\\n${deliverySource}\\n${overviewSource}\\n${panelSource}\\n({referenceChoices,referenceLabel,entityReference,choicesFor,SchemaField,FormFields,overviewFacts,stageAttentionReason,checkpointBindingCurrent,ProjectOverview,panels,ReportsView,when,localizedErrorText,historyActionLabel,actorLabel,historyEntityLabel,checkPresence,DeliveryRecord})`,"
+    },
+    {
+     "number": 648,
+     "text": "    { MESSAGES: messages, h: element, React: { useId: () => 'fixture-field' }, Button: 'Button', ProjectedButton: 'ProjectedButton', ReadinessPanel: 'ReadinessPanel', Status: 'Status', StoryName: 'StoryName', ActionButton: 'ActionButton', Values: 'Values', Note: 'Note', Empty: 'Empty', URL, Uint8Array, TextEncoder, TextDecoder, Blob,"
+    },
+    {
+     "number": 649,
+     "text": "      req: null, scope: '*', cap: { canDecide: false }, t: translate, onNavigate() {}, readiness: null, acceptedCounts: null, expandedStories: [], storyReads: {}, toggleStory() {}, reloadStory() {}, ...context });"
+    },
+    {
+     "number": 650,
+     "text": "}"
+    },
+    {
+     "number": 651,
+     "text": "const fixtureBoundary = title => ({ title, goal: 'Observable fixture result', scope: 'Client regression fixture', nonGoals: ['No external operations'], acceptance: ['Result recorded'], qualityChecks: [] });"
+    },
+    {
+     "number": 652,
+     "text": "function clientEngine(t) {"
+    },
+    {
+     "number": 653,
+     "text": "  const store = new SqliteStore(':memory:'); t.after(() => store.close());"
+    },
+    {
+     "number": 654,
+     "text": "  const engine = new KeystoneEngine(store), actor = { kind: 'agent', sessionId: 'client-fixture-leader' };"
+    },
+    {
+     "number": 655,
+     "text": "  let serial = 0;"
+    },
+    {
+     "number": 656,
+     "text": "  const created = engine.execute({ action: 'create_requirement', requestId: `client-${++serial}`, data: { ...fixtureBoundary('Client fixture'), policy: { mode: 'every_stage', checkpoints: [] }, delivery: { kind: 'documents', target: 'Fixture result' } } }, actor);"
+    },
+    {
+     "number": 657,
+     "text": "  const requirementId = created.requirementId;"
+    },
+    {
+     "number": 658,
+     "text": "  const current = () => engine.query({ view: 'requirement', requirementId }).result.requirement;"
+    },
+    {
+     "number": 659,
+     "text": "  const run = (action, data, acting = actor) => engine.execute({ action, requirementId, expectedRevision: current().revision, requestId: `client-${++serial}`, data }, acting);"
+    },
+    {
+     "number": 660,
+     "text": "  const user = { kind: 'user', sessionId: actor.sessionId, commandId: 'client-fixture-user' };"
+    },
+    {
+     "number": 661,
+     "text": "  return { current, run, actor, user };"
+    },
+    {
+     "number": 662,
+     "text": "}"
+    },
+    {
+     "number": 663,
+     "text": "function waitingFixture(f) {"
+    },
+    {
+     "number": 664,
+     "text": "  const stageId = f.current().stages.find(row => row.stageKey === 'scope').id;"
+    },
+    {
+     "number": 665,
+     "text": "  f.run('start_stage', { stageId });"
+    },
+    {
+     "number": 666,
+     "text": "  const artifact = f.run('register_artifact', { stageId, kind: 'scope-brief', title: 'Fixture result', uri: 'file:///fixture.txt', content: 'Recorded result' }).result.entity;"
+    },
+    {
+     "number": 667,
+     "text": "  const report = () => f.run('report_stage', { stageId, summary: 'Fixture outcome', results: 'Result recorded', artifactIds: [artifact.id], verificationIds: f.current().verifications.map(row => row.id), risks: [], nextSteps: 'Review this report' });"
+    },
+    {
+     "number": 668,
+     "text": "  report();"
+    },
+    {
+     "number": 669,
+     "text": "  const checkpoint = f.run('advance_stage', { stageId }).result.entity;"
+    },
+    {
+     "number": 670,
+     "text": "  return { stageId, checkpoint, report };"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-data.test.js",
+   "sha256": "sha256:34caaa6302dcd56c786a1ad72ea25f4ed452f2b0efd52bdac3c6ddd8fd3e7f82",
+   "start_line": 786,
+   "end_line": 810,
+   "via": "bash grep -n + sed -n 793,810p",
+   "lines": [
+    {
+     "number": 786,
+     "text": "    assert.deepEqual(navigation, { scope, tab: 'tasks', focus: lane }); assert.equal(scopeWrites.length, 0);"
+    },
+    {
+     "number": 787,
+     "text": "    assert.equal(invalidations, 1);"
+    },
+    {
+     "number": 788,
+     "text": "  }"
+    },
+    {
+     "number": 789,
+     "text": "});"
+    },
+    {
+     "number": 790,
+     "text": ""
+    },
+    {
+     "number": 791,
+     "text": "test('a project with no execution tasks never renders an invented 0 / 0 acceptance fraction', () => {"
+    },
+    {
+     "number": 792,
+     "text": "  const req = { id: 'empty', revision: 1, stories: [{ id: 's', title: 'Empty story' }], stages: [], tasks: [], criteria: [],"
+    },
+    {
+     "number": 793,
+     "text": "    issues: [], attempts: [], artifacts: [], checkpoints: [], reports: [], integrations: [], verifications: [], relations: [] };"
+    },
+    {
+     "number": 794,
+     "text": "  const readiness = { status: 'ready', facts: [{ targetType: 'story', targetId: 's',"
+    },
+    {
+     "number": 795,
+     "text": "    facts: { acceptedCurrent: 0, totalNonCancelled: 0 }, observation: { revision: 1 } }], observations: [] };"
+    },
+    {
+     "number": 796,
+     "text": "  const api = renderClient({ req, scope: '*', readiness });"
+    },
+    {
+     "number": 797,
+     "text": "  const tree = api.ProjectOverview({ req, scope: '*', readiness, acceptedCounts: { accepted: 0, total: 0 },"
+    },
+    {
+     "number": 798,
+     "text": "    onNavigate() {}, onTasks() {}, canDecide: false, t: translate });"
+    },
+    {
+     "number": 799,
+     "text": "  const text = treeText(tree);"
+    },
+    {
+     "number": 800,
+     "text": "  assert.doesNotMatch(text, /0\\s*\\/\\s*0/, 'an empty project must not show a zero fraction');"
+    },
+    {
+     "number": 801,
+     "text": "  assert.match(text, /尚无执行任务/);"
+    },
+    {
+     "number": 802,
+     "text": "});"
+    },
+    {
+     "number": 803,
+     "text": ""
+    },
+    {
+     "number": 804,
+     "text": "test('unanchored relative artifact paths are rejected before any current-viewer file call', async () => {"
+    },
+    {
+     "number": 805,
+     "text": "  const calls = [], remote = { stat: async (...args) => { calls.push(['stat', ...args]); return { ok: true, value: fileMeta() }; }, readBytes: async (...args) => { calls.push(['readBytes', ...args]); return { ok: true, value: byteResult() }; } };"
+    },
+    {
+     "number": 806,
+     "text": "  for (const path of ['reports/result.txt', './result.txt', '../result.txt', 'C:result.txt', 'file:reports/result.txt']) {"
+    },
+    {
+     "number": 807,
+     "text": "    assert.throws(() => files.artifactLocation(path), { code: 'artifact-file/relative-path' });"
+    },
+    {
+     "number": 808,
+     "text": "    for (const actor of ['viewer-in-workspace-a', 'viewer-in-workspace-b']) await assert.rejects(files.readArtifactFile(remote, actor, path, false, new AbortController().signal), { code: 'artifact-file/relative-path' });"
+    },
+    {
+     "number": 809,
+     "text": "  }"
+    },
+    {
+     "number": 810,
+     "text": "  assert.equal(calls.length, 0);"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 1,
+   "end_line": 58,
+   "via": "bash sed -n 1,58p (optional DOM deps fallback)",
+   "lines": [
+    {
+     "number": 1,
+     "text": "import test from 'node:test';"
+    },
+    {
+     "number": 2,
+     "text": "import assert from 'node:assert/strict';"
+    },
+    {
+     "number": 3,
+     "text": "import { readFile } from 'node:fs/promises';"
+    },
+    {
+     "number": 4,
+     "text": "import { runInNewContext } from 'node:vm';"
+    },
+    {
+     "number": 5,
+     "text": "import { randomUUID } from 'node:crypto';"
+    },
+    {
+     "number": 6,
+     "text": "import { fixture as hostFixture, scopeData } from './host-fixtures.js';"
+    },
+    {
+     "number": 7,
+     "text": "import { execFile } from 'node:child_process';"
+    },
+    {
+     "number": 8,
+     "text": "import { promisify } from 'node:util';"
+    },
+    {
+     "number": 9,
+     "text": "import { buildInsight } from '../src/insight.js';"
+    },
+    {
+     "number": 10,
+     "text": ""
+    },
+    {
+     "number": 11,
+     "text": "const source = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');"
+    },
+    {
+     "number": 12,
+     "text": "const part = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));"
+    },
+    {
+     "number": 13,
+     "text": "const basic = part('    const arr =', '    /* KEYSTONE_BOARD_HELPERS_START */');"
+    },
+    {
+     "number": 14,
+     "text": "const metadata = part('    function metadataLocation(', '    function stagePrerequisites(');"
+    },
+    {
+     "number": 15,
+     "text": "const hook = part('    function useWorkbench(', '    const LONG_FIELDS');"
+    },
+    {
+     "number": 16,
+     "text": "const transport = part('    function uiError(', '    const ICON_PATHS');"
+    },
+    {
+     "number": 17,
+     "text": "const permission = part('    function actionPermitted(', '    function useWorkbench(');"
+    },
+    {
+     "number": 18,
+     "text": "// These optional local test dependencies are not bundled with the zero-runtime-dependency plugin."
+    },
+    {
+     "number": 19,
+     "text": "// Use real React effects and DOM mounting; the RPC boundary alone is controlled."
+    },
+    {
+     "number": 20,
+     "text": "let domTools;"
+    },
+    {
+     "number": 21,
+     "text": "try {"
+    },
+    {
+     "number": 22,
+     "text": "  const [React, { createRoot }, { parseHTML }, { renderToStaticMarkup }] = await Promise.all([import('react'), import('react-dom/client'), import('linkedom'), import('react-dom/server')]);"
+    },
+    {
+     "number": 23,
+     "text": "  domTools = { React, createRoot, parseHTML, renderToStaticMarkup };"
+    },
+    {
+     "number": 24,
+     "text": "} catch (error) {"
+    },
+    {
+     "number": 25,
+     "text": "  if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;"
+    },
+    {
+     "number": 26,
+     "text": "}"
+    },
+    {
+     "number": 27,
+     "text": "const mountTest = (name, fn) => test(name, { skip: !domTools && 'Requires local react, react-dom and linkedom test dependencies' }, fn);"
+    },
+    {
+     "number": 28,
+     "text": ""
+    },
+    {
+     "number": 29,
+     "text": "async function mountHook(t, initialSession = 'first') {"
+    },
+    {
+     "number": 30,
+     "text": "  const { React, createRoot, parseHTML } = domTools;"
+    },
+    {
+     "number": 31,
+     "text": "  const { window } = parseHTML('<html><body><div id=\"root\"></div></body></html>');"
+    },
+    {
+     "number": 32,
+     "text": "  const previous = Object.fromEntries(['window', 'document', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));"
+    },
+    {
+     "number": 33,
+     "text": "  Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });"
+    },
+    {
+     "number": 34,
+     "text": "  const requests = [];"
+    },
+    {
+     "number": 35,
+     "text": "  const rpc = (_ctx, sessionId, payload, signal) => new Promise((resolve, reject) => requests.push({ sessionId, payload, signal, resolve, reject }));"
+    },
+    {
+     "number": 36,
+     "text": "  const { useWorkbench } = runInNewContext(`${basic}\\n${metadata}\\n${transport}\\n${permission}\\n${hook}\\n({useWorkbench})`, {"
+    },
+    {
+     "number": 37,
+     "text": "    React, window, document: window.document, AbortController, uuid: randomUUID, fetch: async () => ({ ok: false, status: 404 }),"
+    },
+    {
+     "number": 38,
+     "text": "  });"
+    },
+    {
+     "number": 39,
+     "text": "  // Replace transport in this context through the captured ctx command, using the real envelope protocol."
+    },
+    {
+     "number": 40,
+     "text": "  const ctx = { remote: { commands: { execute: async (sessionId, line, _attachments, signal) => {"
+    },
+    {
+     "number": 41,
+     "text": "    const envelope = await rpc(ctx, sessionId, JSON.parse(line.slice('/keystone '.length)), signal);"
+    },
+    {
+     "number": 42,
+     "text": "    return { ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } };"
+    },
+    {
+     "number": 43,
+     "text": "  } } } };"
+    },
+    {
+     "number": 44,
+     "text": "  let state;"
+    },
+    {
+     "number": 45,
+     "text": "  function Probe({ sessionId }) { state = useWorkbench(ctx, sessionId); return React.createElement('output', null, state.overview.loaded ? 'loaded' : 'loading'); }"
+    },
+    {
+     "number": 46,
+     "text": "  const root = createRoot(window.document.getElementById('root'));"
+    },
+    {
+     "number": 47,
+     "text": "  const render = sessionId => React.act(async () => { root.render(React.createElement(Probe, { sessionId })); });"
+    },
+    {
+     "number": 48,
+     "text": "  const settle = (request, result, extra = {}) => React.act(async () => request.resolve({ ok: true, result, projectRoot: '/workspace/' + request.sessionId, storage: { root: '/home/keystone' }, ...extra }));"
+    },
+    {
+     "number": 49,
+     "text": "  t.after(async () => {"
+    },
+    {
+     "number": 50,
+     "text": "    await React.act(async () => root.unmount());"
+    },
+    {
+     "number": 51,
+     "text": "    for (const [key, descriptor] of Object.entries(previous)) {"
+    },
+    {
+     "number": 52,
+     "text": "      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];"
+    },
+    {
+     "number": 53,
+     "text": "    }"
+    },
+    {
+     "number": 54,
+     "text": "  });"
+    },
+    {
+     "number": 55,
+     "text": "  await render(initialSession);"
+    },
+    {
+     "number": 56,
+     "text": "  return { requests, render, settle, act: React.act, get state() { return state; }, document: window.document };"
+    },
+    {
+     "number": 57,
+     "text": "}"
+    },
+    {
+     "number": 58,
+     "text": "const overview = id => ({ requirements: [{ id, title: id }], total: 1, allTotal: 1, hasMore: false, nextOffset: 1, templates: [] });"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 217,
+   "end_line": 217,
+   "via": "bash grep -n fifteen event ref classes",
+   "lines": [
+    {
+     "number": 217,
+     "text": "mountTest('complete production Workbench navigates fifteen real event ref classes by exact ID and returns to reading', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 316,
+   "end_line": 316,
+   "via": "bash grep -n Story reading readiness pages",
+   "lines": [
+    {
+     "number": 316,
+     "text": "mountTest('Story reading rows use real readiness facts, complete Story pages and honest empty states', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 499,
+   "end_line": 499,
+   "via": "bash grep -n ActionForm rebase ownership",
+   "lines": [
+    {
+     "number": 499,
+     "text": "mountTest('ActionForm rebase preserves edits made during a successful deferred observation', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 592,
+   "end_line": 592,
+   "via": "bash grep -n newest request owner",
+   "lines": [
+    {
+     "number": 592,
+     "text": "mountTest('ActionForm rebase keeps the newest request owner through old success and failure finalizers', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 608,
+   "end_line": 608,
+   "via": "bash grep -n seed/current guards",
+   "lines": [
+    {
+     "number": 608,
+     "text": "mountTest('ActionForm rebase retains seed/current guards and reports only a current read failure', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "test/client-workbench.test.js",
+   "sha256": "sha256:b52cfe1a9a8e5db70380d25ed5d8d4626bc02b8013b826dbfef6c7104b397ce9",
+   "start_line": 687,
+   "end_line": 687,
+   "via": "bash grep -n run capability/busy/CAS guards",
+   "lines": [
+    {
+     "number": 687,
+     "text": "mountTest('complete Workbench original run keeps capability, busy, confirmation, CAS and uncertain retry guards', async t => {"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "scripts/check.mjs",
+   "sha256": "sha256:571fab649d4b6446c92a7471b674781d80d2bb4f996b2c2fe3ee4468b844056d",
+   "start_line": 1,
+   "end_line": 99,
+   "via": "bash sed -n 1,110p (file has 99 lines; range clipped to actual)",
+   "lines": [
+    {
+     "number": 1,
+     "text": "import assert from 'node:assert/strict';"
+    },
+    {
+     "number": 2,
+     "text": "import { readdir, readFile, stat } from 'node:fs/promises';"
+    },
+    {
+     "number": 3,
+     "text": "import { execFileSync } from 'node:child_process';"
+    },
+    {
+     "number": 4,
+     "text": "import { createHash } from 'node:crypto';"
+    },
+    {
+     "number": 5,
+     "text": "import path from 'node:path';"
+    },
+    {
+     "number": 6,
+     "text": "import { fileURLToPath } from 'node:url';"
+    },
+    {
+     "number": 7,
+     "text": "import { DEFAULT_ARTIFACT_KINDS, DEFAULT_TEMPLATE } from '../src/templates.js';"
+    },
+    {
+     "number": 8,
+     "text": "import { getContract } from '../src/contracts.js';"
+    },
+    {
+     "number": 9,
+     "text": ""
+    },
+    {
+     "number": 10,
+     "text": "const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');"
+    },
+    {
+     "number": 11,
+     "text": "const read = file => readFile(path.join(root, file), 'utf8');"
+    },
+    {
+     "number": 12,
+     "text": "const pkg = JSON.parse(await read('package.json'));"
+    },
+    {
+     "number": 13,
+     "text": "assert.equal(pkg.name, 'dsh-keystone');"
+    },
+    {
+     "number": 14,
+     "text": "assert.equal(pkg.type, 'module');"
+    },
+    {
+     "number": 15,
+     "text": "assert.equal(pkg.private, true);"
+    },
+    {
+     "number": 16,
+     "text": "assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.2.3-0');"
+    },
+    {
+     "number": 17,
+     "text": "assert.equal(pkg.engines.node, '>=22.13.0');"
+    },
+    {
+     "number": 18,
+     "text": "assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'], '>=3.18.6-alpha.1 <4');"
+    },
+    {
+     "number": 19,
+     "text": "assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0, 'No new runtime dependency is needed.');"
+    },
+    {
+     "number": 20,
+     "text": "for (const hook of ['preinstall', 'install', 'postinstall', 'prepare', 'prepack']) assert.equal(pkg.scripts?.[hook], undefined);"
+    },
+    {
+     "number": 21,
+     "text": "for (const name of ['.', './client', './icon', './locale/*.json']) assert.ok(pkg.exports[name]);"
+    },
+    {
+     "number": 22,
+     "text": "assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');"
+    },
+    {
+     "number": 23,
+     "text": "assert.equal(pkg.dsh.client.platform, 'web');"
+    },
+    {
+     "number": 24,
+     "text": "assert.equal(pkg.dsh.client.immediately, true);"
+    },
+    {
+     "number": 25,
+     "text": ""
+    },
+    {
+     "number": 26,
+     "text": "const source = (await readdir(path.join(root, 'src'))).filter(name => name.endsWith('.js')).map(name => `src/${name}`);"
+    },
+    {
+     "number": 27,
+     "text": "const files = ['index.js', 'client.js', ...source];"
+    },
+    {
+     "number": 28,
+     "text": "for (const file of files) {"
+    },
+    {
+     "number": 29,
+     "text": "  assert.ok((await stat(path.join(root, file))).isFile(), `${file} exists`);"
+    },
+    {
+     "number": 30,
+     "text": "  execFileSync(process.execPath, ['--check', path.join(root, file)], { stdio: 'pipe' });"
+    },
+    {
+     "number": 31,
+     "text": "  const text = await read(file);"
+    },
+    {
+     "number": 32,
+     "text": "  if (file !== 'client.js') {"
+    },
+    {
+     "number": 33,
+     "text": "    for (const match of text.matchAll(/from\\s+['\"]([^'\"]+)['\"]/g)) {"
+    },
+    {
+     "number": 34,
+     "text": "      assert.ok(match[1].startsWith('.') || match[1].startsWith('node:'), `Unexpected runtime import ${match[1]}`);"
+    },
+    {
+     "number": 35,
+     "text": "    }"
+    },
+    {
+     "number": 36,
+     "text": "  }"
+    },
+    {
+     "number": 37,
+     "text": "  assert.ok(file === 'index.js' ? pkg.files.includes(file) : file === 'client.js'"
+    },
+    {
+     "number": 38,
+     "text": "    ? pkg.files.includes(file) : pkg.files.includes('src/**/*.js'), `Distribution includes ${file}`);"
+    },
+    {
+     "number": 39,
+     "text": "}"
+    },
+    {
+     "number": 40,
+     "text": "execFileSync(process.execPath, ['--check', path.join(root, 'client.src.js')], { stdio: 'pipe' });"
+    },
+    {
+     "number": 41,
+     "text": "const clientSource = await read('client.src.js');"
+    },
+    {
+     "number": 42,
+     "text": "const builtClient = await read('client.js');"
+    },
+    {
+     "number": 43,
+     "text": "const clientSourceHash = createHash('sha256').update(clientSource).digest('hex');"
+    },
+    {
+     "number": 44,
+     "text": "assert.ok(builtClient.startsWith('/* generated by scripts/build-client.mjs'), 'client.js is generated by the build script.');"
+    },
+    {
+     "number": 45,
+     "text": "assert.ok(builtClient.includes(`@antv/g6 ${pkg.devDependencies['@antv/g6']}`), 'client.js vendor marker matches the pinned G6 version.');"
+    },
+    {
+     "number": 46,
+     "text": "assert.ok(builtClient.includes(`source-sha256: ${clientSourceHash}`), 'client.js is built from the current client.src.js.');"
+    },
+    {
+     "number": 47,
+     "text": "assert.ok(clientSource.includes(\"id: 'dsh-keystone'\") || clientSource.includes('id:\"dsh-keystone\"') || clientSource.includes('id: \"dsh-keystone\"'));"
+    },
+    {
+     "number": 48,
+     "text": "assert.ok(!/require\\(\\s*['\"]@deepseek-ai\\//.test(clientSource), 'Client cannot import private Harness UI packages.');"
+    },
+    {
+     "number": 49,
+     "text": "assert.ok(!/document\\.body\\.(append|replace)|createElement\\(\\s*['\"]iframe['\"]/.test(clientSource), 'Use allocated Slots, not an extra application.');"
+    },
+    {
+     "number": 50,
+     "text": "assert.ok(!/#[0-9a-f]{3,8}\\b|rgba?\\(/i.test(clientSource), 'UI colors must use Host theme tokens.');"
+    },
+    {
+     "number": 51,
+     "text": ""
+    },
+    {
+     "number": 52,
+     "text": "function leaves(value, prefix = '') {"
+    },
+    {
+     "number": 53,
+     "text": "  return Object.entries(value).flatMap(([key, item]) => typeof item === 'string'"
+    },
+    {
+     "number": 54,
+     "text": "    ? [[`${prefix}${key}`, item]] : leaves(item, `${prefix}${key}.`));"
+    },
+    {
+     "number": 55,
+     "text": "}"
+    },
+    {
+     "number": 56,
+     "text": "const locales = await Promise.all(['en', 'zh'].map(async language => JSON.parse(await read(`locale/${language}.json`))));"
+    },
+    {
+     "number": 57,
+     "text": "const messageTable = JSON.parse(clientSource.match(/\\/\\* KEYSTONE_MESSAGES_START \\*\\/\\s*([\\s\\S]*?)\\s*\\/\\* KEYSTONE_MESSAGES_END \\*\\//)[1]);"
+    },
+    {
+     "number": 58,
+     "text": "const basisEnum = getContract('record_verification').schema.properties.basis?.enum;"
+    },
+    {
+     "number": 59,
+     "text": "assert.ok(Array.isArray(basisEnum) && basisEnum.length > 0, 'record_verification declares an evidence basis enum.');"
+    },
+    {
+     "number": 60,
+     "text": "for (const value of basisEnum) assert.ok(messageTable[`enum.${value}`], `Every verification basis has a client label: ${value}`);"
+    },
+    {
+     "number": 61,
+     "text": "for (const [index, locale] of locales.entries()) {"
+    },
+    {
+     "number": 62,
+     "text": "  assert.deepEqual(Object.fromEntries(leaves(locale)), Object.fromEntries(Object.entries(messageTable).map(([key, pair]) => [key, pair[index]])), 'Exported locales match the actual client messages.');"
+    },
+    {
+     "number": 63,
+     "text": "}"
+    },
+    {
+     "number": 64,
+     "text": "for (const locale of locales) {"
+    },
+    {
+     "number": 65,
+     "text": "  assert.ok(locale.meta?.title?.trim() && locale.meta?.description?.trim(), 'Localized display metadata is required.');"
+    },
+    {
+     "number": 66,
+     "text": "}"
+    },
+    {
+     "number": 67,
+     "text": "assert.deepEqual(leaves(locales[0]).map(([key]) => key).sort(), leaves(locales[1]).map(([key]) => key).sort(), 'Bilingual keys stay balanced.');"
+    },
+    {
+     "number": 68,
+     "text": "const icon = await read('icon.svg');"
+    },
+    {
+     "number": 69,
+     "text": "assert.ok(Buffer.byteLength(icon) <= 256 * 1024);"
+    },
+    {
+     "number": 70,
+     "text": "assert.match(icon, /<svg\\b[^>]*xmlns=[\"']http:\\/\\/www\\.w3\\.org\\/2000\\/svg[\"']/);"
+    },
+    {
+     "number": 71,
+     "text": "assert.ok(!/<script|<foreignObject|\\bon\\w+\\s*=|(?:href|src)\\s*=\\s*[\"'](?:https?:|data:|javascript:)/i.test(icon), 'Icon is self-contained artwork.');"
+    },
+    {
+     "number": 72,
+     "text": "assert.match(icon, /<\\/svg>\\s*$/);"
+    },
+    {
+     "number": 73,
+     "text": "const shippedDocs = pkg.files.filter(name => name.startsWith('docs/'));"
+    },
+    {
+     "number": 74,
+     "text": "assert.deepEqual(shippedDocs, ['docs/requirements.md', 'docs/usage.md', 'docs/verification.md'],"
+    },
+    {
+     "number": 75,
+     "text": "  'The distribution allowlist ships exactly the three public docs; repository-only docs stay out.');"
+    },
+    {
+     "number": 76,
+     "text": ""
+    },
+    {
+     "number": 77,
+     "text": "const kinds = Object.values(DEFAULT_ARTIFACT_KINDS);"
+    },
+    {
+     "number": 78,
+     "text": "assert.equal(DEFAULT_TEMPLATE.version, '2');"
+    },
+    {
+     "number": 79,
+     "text": "assert.deepEqual(DEFAULT_TEMPLATE.stages.map(s => s.stageKey), ['scope', 'design', 'implementation', 'validation', 'delivery']);"
+    },
+    {
+     "number": 80,
+     "text": "const contracts = Object.fromEntries(DEFAULT_TEMPLATE.stages.map(s => [s.stageKey, s]));"
+    },
+    {
+     "number": 81,
+     "text": "for (const item of DEFAULT_TEMPLATE.stages) {"
+    },
+    {
+     "number": 82,
+     "text": "  for (const kind of item.requiredArtifacts) assert.ok(kinds.includes(kind), `Default stage ${item.stageKey} uses the documented artifact kind ${kind}.`);"
+    },
+    {
+     "number": 83,
+     "text": "  for (const check of item.checks) assert.ok(check.trim().length > 0, `Default stage ${item.stageKey} checks cannot be empty.`);"
+    },
+    {
+     "number": 84,
+     "text": "}"
+    },
+    {
+     "number": 85,
+     "text": "for (const key of ['scope', 'design', 'validation', 'delivery']) {"
+    },
+    {
+     "number": 86,
+     "text": "  assert.ok(contracts[key].requiredArtifacts.length > 0, `Default stage ${key} must declare required artifact kinds.`);"
+    },
+    {
+     "number": 87,
+     "text": "}"
+    },
+    {
+     "number": 88,
+     "text": "assert.equal(contracts.implementation.requiredArtifacts.length, 0, 'Implementation relies on accepted task artifacts instead of a duplicate stage document.');"
+    },
+    {
+     "number": 89,
+     "text": "for (const key of ['design', 'validation', 'delivery']) {"
+    },
+    {
+     "number": 90,
+     "text": "  assert.ok(contracts[key].checks.length > 0, `Default stage ${key} keeps a contract check.`);"
+    },
+    {
+     "number": 91,
+     "text": "}"
+    },
+    {
+     "number": 92,
+     "text": ""
+    },
+    {
+     "number": 93,
+     "text": "const patch = await read('cordis.patch.yml');"
+    },
+    {
+     "number": 94,
+     "text": "assert.match(patch, /id:\\s*keystone\\s*\\n\\s*name:\\s*dsh-keystone/);"
+    },
+    {
+     "number": 95,
+     "text": "for (const file of ['README.md', 'docs/usage.md', 'locale/en.json', 'locale/zh.json', 'icon.svg', 'cordis.patch.yml']) {"
+    },
+    {
+     "number": 96,
+     "text": "  assert.ok((await stat(path.join(root, file))).isFile());"
+    },
+    {
+     "number": 97,
+     "text": "}"
+    },
+    {
+     "number": 98,
+     "text": "console.log(`Verified ${files.length} JavaScript entry/modules, balanced locales, original SVG safety, and bundle manifest.`);"
+    },
+    {
+     "number": 99,
+     "text": "console.log('Static checks do not establish rendered appearance or native provider execution.');"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "locale/en.json",
+   "sha256": "sha256:f0b081f12851ff3718c71ed18a2bf484a008657ae7b80c9a0d98db479ae4dce9",
+   "start_line": 560,
+   "end_line": 565,
+   "via": "bash grep -n overview.storyNoTasks",
+   "lines": [
+    {
+     "number": 560,
+     "text": "  \"overview.storyResultLabel\": \"Latest result\","
+    },
+    {
+     "number": 561,
+     "text": "  \"overview.storyPendingLabel\": \"Pending\","
+    },
+    {
+     "number": 562,
+     "text": "  \"overview.storyNoActiveStage\": \"No active stage\","
+    },
+    {
+     "number": 563,
+     "text": "  \"overview.storyNoTasks\": \"No execution tasks yet\","
+    },
+    {
+     "number": 564,
+     "text": "  \"overview.storyNoResults\": \"No registered results yet\","
+    },
+    {
+     "number": 565,
+     "text": "  \"overview.storyNoPending\": \"Nothing pending\","
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "locale/en.json",
+   "sha256": "sha256:f0b081f12851ff3718c71ed18a2bf484a008657ae7b80c9a0d98db479ae4dce9",
+   "start_line": 925,
+   "end_line": 932,
+   "via": "bash grep -n readiness.acceptedCount/countsUnavailable",
+   "lines": [
+    {
+     "number": 925,
+     "text": "  \"readiness.originalForm\": \"Open original form (Host checks apply)\","
+    },
+    {
+     "number": 926,
+     "text": "  \"readiness.originalAction\": \"Try original action (Host checks apply)\","
+    },
+    {
+     "number": 927,
+     "text": "  \"readiness.openTask\": \"View task and next steps\","
+    },
+    {
+     "number": 928,
+     "text": "  \"readiness.refresh\": \"Refresh read-only facts\","
+    },
+    {
+     "number": 929,
+     "text": "  \"readiness.acceptedCount\": \"Currently accepted {accepted} / {total} tasks\","
+    },
+    {
+     "number": 930,
+     "text": "  \"readiness.countsUnavailable\": \"Current acceptance count is unavailable\","
+    },
+    {
+     "number": 931,
+     "text": "  \"readiness.return\": \"Return to reading position\","
+    },
+    {
+     "number": 932,
+     "text": "  \"readiness.detailOnly\": \"This separately read detail is not part of the current readiness observation.\","
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "locale/zh.json",
+   "sha256": "sha256:12c0621379c3a8b0f33713334de9fa9d3d88ce70f0f324735c56b30ec6388f97",
+   "start_line": 560,
+   "end_line": 565,
+   "via": "bash grep -n overview.storyNoTasks",
+   "lines": [
+    {
+     "number": 560,
+     "text": "  \"overview.storyResultLabel\": \"最近结果\","
+    },
+    {
+     "number": 561,
+     "text": "  \"overview.storyPendingLabel\": \"待处理原因\","
+    },
+    {
+     "number": 562,
+     "text": "  \"overview.storyNoActiveStage\": \"尚无进行中阶段\","
+    },
+    {
+     "number": 563,
+     "text": "  \"overview.storyNoTasks\": \"尚无执行任务\","
+    },
+    {
+     "number": 564,
+     "text": "  \"overview.storyNoResults\": \"尚无登记成果\","
+    },
+    {
+     "number": 565,
+     "text": "  \"overview.storyNoPending\": \"无待处理原因\","
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": "locale/zh.json",
+   "sha256": "sha256:12c0621379c3a8b0f33713334de9fa9d3d88ce70f0f324735c56b30ec6388f97",
+   "start_line": 925,
+   "end_line": 932,
+   "via": "bash grep -n readiness.acceptedCount/countsUnavailable",
+   "lines": [
+    {
+     "number": 925,
+     "text": "  \"readiness.originalForm\": \"打开原表单（由宿主检查）\","
+    },
+    {
+     "number": 926,
+     "text": "  \"readiness.originalAction\": \"尝试原操作（由宿主检查）\","
+    },
+    {
+     "number": 927,
+     "text": "  \"readiness.openTask\": \"查看任务与下一步\","
+    },
+    {
+     "number": 928,
+     "text": "  \"readiness.refresh\": \"刷新只读事实\","
+    },
+    {
+     "number": 929,
+     "text": "  \"readiness.acceptedCount\": \"当前有效验收 {accepted} / {total} 项任务\","
+    },
+    {
+     "number": 930,
+     "text": "  \"readiness.countsUnavailable\": \"当前有效验收数暂不可用\","
+    },
+    {
+     "number": 931,
+     "text": "  \"readiness.return\": \"返回原阅读位置\","
+    },
+    {
+     "number": 932,
+     "text": "  \"readiness.detailOnly\": \"此详情单独读取，不属于当前准入观察。\","
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/manifest.json",
+   "sha256": "sha256:dc095cbfb13e5e764626503fdeeb7818887d91522ac6c101a0d55daaf3dc2718",
+   "start_line": 1,
+   "end_line": 1,
+   "via": "cat manifest.json",
+   "lines": [
+    {
+     "number": 1,
+     "text": "{"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/verify.log",
+   "sha256": "sha256:3cc709298d19387729a7dab550cde946a2e81f88338f3aa9bf50cff78ec16339",
+   "start_line": 1,
+   "end_line": 19,
+   "via": "cat verify.log",
+   "lines": [
+    {
+     "number": 1,
+     "text": "url=http://172.17.0.2:3080/?token=pNPVFu8gYBpJg2jMHUJDwFH5J5HTIb-GYmgrfx7ii6g"
+    },
+    {
+     "number": 2,
+     "text": "rows=2"
+    },
+    {
+     "number": 3,
+     "text": "A=事件阅读与定位 | 必需 | 推进中 | 已验收 1 / 2 |  | 当前阶段 | 开展工作 |  | 最近结果 | 事件行结果 · 已登记 |  | 待处理原因 | 1 个未解决问题 |  | 阶段 | 任务 | 全部成果 | 打开最近成果"
+    },
+    {
+     "number": 4,
+     "text": "B=统一下一步与阻塞 | 必需 | 推进中 | 已验收 0 / 1 |  | 当前阶段 | 开展工作 |  | 最近结果 | 尚无登记成果 |  | 待处理原因 | 无待处理原因 |  | 阶段 | 任务 | 全部成果"
+    },
+    {
+     "number": 5,
+     "text": "seededZeroFraction=undefined"
+    },
+    {
+     "number": 6,
+     "text": "overflow1440={\"sw\":1440,\"cw\":1440}"
+    },
+    {
+     "number": 7,
+     "text": "overflow820={\"sw\":820,\"cw\":820}"
+    },
+    {
+     "number": 8,
+     "text": "overflow390={\"sw\":390,\"cw\":390}"
+    },
+    {
+     "number": 9,
+     "text": "expanded=true tasks=2 stages=2"
+    },
+    {
+     "number": 10,
+     "text": "afterEnterExpanded=true"
+    },
+    {
+     "number": 11,
+     "text": "afterOpen={\"tab\":\"delivery\",\"scope\":\"story-4ece5996-61ec-4d55-b3c3-32408927af88\"}"
+    },
+    {
+     "number": 12,
+     "text": "return={\"tab\":\"overview\",\"scope\":\"*\",\"activeId\":\"\",\"notice\":false}"
+    },
+    {
+     "number": 13,
+     "text": "errors="
+    },
+    {
+     "number": 14,
+     "text": "== empty project =="
+    },
+    {
+     "number": 15,
+     "text": "emptyText=需要你处理 |  | 当前没有登记的待处理事项。 |  | 0 | 需要你处理 | 0 | 执行中 | 0 | 待验收 | — | 任务已验收 | Story 追踪 | 每个 Story 的当前阶段、最近结果、待处理原因与成果入口。 |  | 共享工程工作（只显示一次） |  | 明确需求 · 未开始 | 制定方案 · 未开始 | 交付成果 · 未开始 | 空 Story | 必需 | 待开展 | 尚无执行任务 |  | 当前阶段 | 尚无进行中阶段 |  | 最近结果 | 尚无登记成果 |  | 待处理原因 | 无待处理原因 |  | 阶段 | 任务 | 全部成果 | 推进阶段 | 阶段详情 |  | 阶段推进、任务验收与工程交付分别记录。 |  | 工程公共工作 | 明确需求 | 未开始 | › | 制定方案 | 未开始 | › | 交付成果 | 未开始 | 空 Story | 开展工作 | 未开始 | › | 检查成果 | 未开始 | 正在做 | 全部任务 |  | 此范围没有正在推进的阶段。 |  | 最近成果 | 全部成果 |  | 尚未登记成果。"
+    },
+    {
+     "number": 16,
+     "text": "emptyZeroFraction=undefined"
+    },
+    {
+     "number": 17,
+     "text": "emptyMarkers={\"noTasks\":true,\"noResults\":true}"
+    },
+    {
+     "number": 18,
+     "text": "== done =="
+    },
+    {
+     "number": 19,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/empty.json",
+   "sha256": "sha256:2c39df72caa19d61c05b0cac22d5f8ba3cb7aaf367296ed304525cd5ba246454",
+   "start_line": 1,
+   "end_line": 1,
+   "via": "cat empty.json",
+   "lines": [
+    {
+     "number": 1,
+     "text": "{\"emptyRequirementId\":\"requirement-47105dcf-bcd9-42a8-904f-21341547a2da\"}"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/seed.json",
+   "sha256": "sha256:13cc1e06446163de1022ec209306ec2b15816752fdd014637badb4124c98450f",
+   "start_line": 1,
+   "end_line": 10,
+   "via": "cat seed.json",
+   "lines": [
+    {
+     "number": 1,
+     "text": "{"
+    },
+    {
+     "number": 2,
+     "text": "  \"requirementId\": \"requirement-8a9c8626-bbe4-4871-9baf-74f803b6d3ba\","
+    },
+    {
+     "number": 3,
+     "text": "  \"storyA\": \"story-4ece5996-61ec-4d55-b3c3-32408927af88\","
+    },
+    {
+     "number": 4,
+     "text": "  \"storyB\": \"story-4a6b1641-3efe-439c-9b30-e7b12bc8b7a7\","
+    },
+    {
+     "number": 5,
+     "text": "  \"implA\": \"stage-056a70d4-3eab-4376-ac3d-9543a2d20506\","
+    },
+    {
+     "number": 6,
+     "text": "  \"t1\": \"task-55fc00cc-b032-45e1-a946-e53c54fda400\","
+    },
+    {
+     "number": 7,
+     "text": "  \"t2\": \"task-53a1d3f6-1e88-4425-b734-98900413f9eb\","
+    },
+    {
+     "number": 8,
+     "text": "  \"storyATitle\": \"事件阅读与定位\","
+    },
+    {
+     "number": 9,
+     "text": "  \"storyBTitle\": \"统一下一步与阻塞\","
+    },
+    {
+     "number": 10,
+     "text": "  \"tasksA\": 2,"
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/runtime-identity.json",
+   "sha256": "sha256:cd0702497b62c1876861c3de876aae04d19d90d8a1dadd711e3a4a510cc71bcb",
+   "start_line": 1,
+   "end_line": 35,
+   "via": "cat runtime-identity.json",
+   "lines": [
+    {
+     "number": 1,
+     "text": "{"
+    },
+    {
+     "number": 2,
+     "text": "  \"container\": {"
+    },
+    {
+     "number": 3,
+     "text": "    \"image\": \"dsh-keystone-verify:0.2.2-rc.3-current\","
+    },
+    {
+     "number": 4,
+     "text": "    \"imageId\": \"sha256:c83ff7010c019ba455b803a2845a359abb5daf0b2f7c498ad86c309ead9cd14c\""
+    },
+    {
+     "number": 5,
+     "text": "  },"
+    },
+    {
+     "number": 6,
+     "text": "  \"runtime\": {"
+    },
+    {
+     "number": 7,
+     "text": "    \"files\": 20675,"
+    },
+    {
+     "number": 8,
+     "text": "    \"manifestSha256\": \"8a56e22aacbd83f8838b7e6909ef72bdc7cd2a803ac934a9b124461d864ef435\","
+    },
+    {
+     "number": 9,
+     "text": "    \"hostAsarDshManifestSha256\": \"8a56e22aacbd83f8838b7e6909ef72bdc7cd2a803ac934a9b124461d864ef435\","
+    },
+    {
+     "number": 10,
+     "text": "    \"method\": \"extract app.asar dsh subtree via .cache/compat/extract-asar-dsh.mjs (unpackedRoot app.asar.unpacked/dsh); sha256sum of LC_ALL=C sorted per-file sha256 list inside /opt/desktop-dsh\","
+    },
+    {
+     "number": 11,
+     "text": "    \"dshVersion\": \"0.2.2-rc.3\","
+    },
+    {
+     "number": 12,
+     "text": "    \"sameCode\": true"
+    },
+    {
+     "number": 13,
+     "text": "  },"
+    },
+    {
+     "number": 14,
+     "text": "  \"candidate\": {"
+    },
+    {
+     "number": 15,
+     "text": "    \"package\": \"dsh-keystone@0.7.6\","
+    },
+    {
+     "number": 16,
+     "text": "    \"tarball\": \"keystone.tgz\","
+    },
+    {
+     "number": 17,
+     "text": "    \"tarballSha256\": \"060c3625648af19ca7799c49ae955ca9a0a49d4d3accf5de33237a27fc499ca0\","
+    },
+    {
+     "number": 18,
+     "text": "    \"install\": \"dsh plugin --profile web add --offline --ignore-scripts\""
+    },
+    {
+     "number": 19,
+     "text": "  },"
+    },
+    {
+     "number": 20,
+     "text": "  \"isolation\": {"
+    },
+    {
+     "number": 21,
+     "text": "    \"network\": \"container started without external network; host-only access from the host to the container bridge IP\","
+    },
+    {
+     "number": 22,
+     "text": "    \"profile\": \"/tmp/keystone-home inside the container\","
+    },
+    {
+     "number": 23,
+     "text": "    \"hostProfileTouched\": false,"
+    },
+    {
+     "number": 24,
+     "text": "    \"repoCommit\": false"
+    },
+    {
+     "number": 25,
+     "text": "  },"
+    },
+    {
+     "number": 26,
+     "text": "  \"hostBrowser\": {"
+    },
+    {
+     "number": 27,
+     "text": "    \"tool\": \"agent-browser 0.27.0 on host\","
+    },
+    {
+     "number": 28,
+     "text": "    \"viewports\": ["
+    },
+    {
+     "number": 29,
+     "text": "      \"1440x900\","
+    },
+    {
+     "number": 30,
+     "text": "      \"820x900\","
+    },
+    {
+     "number": 31,
+     "text": "      \"390x900\""
+    },
+    {
+     "number": 32,
+     "text": "    ],"
+    },
+    {
+     "number": 33,
+     "text": "    \"media\": ["
+    },
+    {
+     "number": 34,
+     "text": "      \"light\","
+    },
+    {
+     "number": 35,
+     "text": "      \"dark\""
+    }
+   ]
+  },
+  {
+   "format": "review-source-reads",
+   "version": 1,
+   "reader": "agent-55",
+   "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+   "path": ".changes/keystone-tracking-experience/reviews/materials/render-s1-r01/bundle.sha256",
+   "sha256": "sha256:cae302b8eead108ae43f943f2548de8cf94f1233c004228c5a42c9fdfa0fe608",
+   "start_line": 1,
+   "end_line": 1,
+   "via": "cat bundle.sha256",
+   "lines": [
+    {
+     "number": 1,
+     "text": "060c3625648af19ca7799c49ae955ca9a0a49d4d3accf5de33237a27fc499ca0  /tmp/render-verify/keystone.tgz"
+    }
+   ]
+  }
+ ]
+}

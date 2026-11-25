@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-mode="slides">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSH Keystone（拱心石）— 团队介绍与投屏演示</title>
+<style>
+  :root {
+    --brand-blue: #2f5ab8;
+    --brand-blue-deep: #1e3a7a;
+    --brand-blue-soft: #eaf1ff;
+    --brand-gold: #d88e2a;
+    --brand-gold-soft: #fff4e0;
+    --accent-emerald: #0f9f6e;
+    --accent-emerald-soft: #e6f9f1;
+    --accent-purple: #6d4aff;
+    --accent-purple-soft: #f1edff;
+    --accent-rose: #d9465f;
+    --accent-rose-soft: #fdecef;
+
+    --bg-canvas: #eef2f8;
+    --bg-slide: #ffffff;
+    --bg-elevated: #f7f9fc;
+    --bg-topbar: rgba(255, 255, 255, 0.92);
+    --text-primary: #141c2c;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border: #dce4f0;
+    --border-strong: #c3d0e6;
+    --shadow-slide: 0 22px 60px -20px rgba(20, 35, 70, 0.18), 0 4px 16px rgba(20, 35, 70, 0.06);
+    --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.05);
+    --code-bg: #eef2f9;
+    --code-fg: #1e3a7a;
+  }
+
+  [data-theme="dark"] {
+    --brand-blue: #6094ff;
+    --brand-blue-deep: #93b7ff;
+    --brand-blue-soft: rgba(96, 148, 255, 0.14);
+    --brand-gold: #f0ab42;
+    --brand-gold-soft: rgba(240, 171, 66, 0.16);
+    --accent-emerald: #34d399;
+    --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+    --accent-purple: #a78bfa;
+    --accent-purple-soft: rgba(167, 139, 250, 0.15);
+    --accent-rose: #fb7185;
+    --accent-rose-soft: rgba(251, 113, 133, 0.15);
+
+    --bg-canvas: #0b1120;
+    --bg-slide: #11192c;
+    --bg-elevated: #17223a;
+    --bg-topbar: rgba(17, 25, 44, 0.92);
+    --text-primary: #eef4ff;
+    --text-secondary: #b6c4dc;
+    --text-muted: #8496b5;
+    --border: #253452;
+    --border-strong: #34486e;
+    --shadow-slide: 0 24px 70px -16px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.25);
+    --code-bg: #1c2a46;
+    --code-fg: #9ec0ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+  }
+
+  /* ---------- Top Control Bar ---------- */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .brand-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-gold-soft);
+    color: var(--brand-gold);
+    border: 1px solid rgba(216, 142, 42, 0.32);
+  }
+
+  .progress-wrap {
+    flex: 1;
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, var(--brand-blue), var(--brand-gold));
+    border-radius: 999px;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .page-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-slide);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--brand-blue); color: var(--brand-blue); transform: translateY(-1px); }
+  .btn.active { background: var(--brand-blue); color: #fff; border-color: var(--brand-blue); }
+  .btn-icon { padding: 6px 9px; }
+
+  /* ---------- Deck Stage (Slides Mode) ---------- */
+  .stage {
+    padding: 72px 24px 66px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-mode="scroll"] .stage {
+    justify-content: flex-start;
+    gap: 28px;
+    padding-bottom: 48px;
+  }
+
+  .slide {
+    width: min(1240px, 100%);
+    min-height: min(690px, calc(100vh - 148px));
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-slide);
+    padding: 36px 44px 32px;
+    position: relative;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    animation: slideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active { display: flex; }
+
+  [data-mode="scroll"] .slide {
+    display: flex;
+    min-height: 640px;
+    animation: none;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Slide Header */
+  .slide-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--brand-blue);
+    margin-bottom: 6px;
+  }
+  .eyebrow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brand-gold);
+  }
+  .slide-title {
+    font-size: clamp(22px, 2.3vw, 30px);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.3px;
+  }
+  .slide-sub {
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .time-pill {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .slide-foot {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Cover Slide ---------- */
+  .slide-cover {
+    background:
+      radial-gradient(circle at 86% 18%, rgba(216, 142, 42, 0.24), transparent 36%),
+      radial-gradient(circle at 14% 85%, rgba(57, 99, 184, 0.34), transparent 44%),
+      linear-gradient(135deg, #102042 0%, #193166 54%, #132245 100%);
+    color: #f3f7ff;
+    border-color: rgba(147, 183, 255, 0.22);
+    padding: 46px 52px 36px;
+  }
+  .cover-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+    font-weight: 600;
+    color: #dbe8ff;
+  }
+  .cover-main {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 36px;
+    align-items: center;
+    margin: 20px 0;
+  }
+  .cover-main h1 {
+    font-size: clamp(36px, 4.4vw, 54px);
+    font-weight: 850;
+    line-height: 1.12;
+    letter-spacing: -0.6px;
+    margin-bottom: 14px;
+  }
+  .cover-main h1 span { color: #f6ba59; }
+  .cover-lead {
+    font-size: clamp(16px, 1.55vw, 20px);
+    line-height: 1.55;
+    color: #cfe0ff;
+    margin-bottom: 24px;
+  }
+  .cover-pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .pillar {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 15px 18px;
+  }
+  .pillar-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f6ba59;
+    margin-bottom: 4px;
+  }
+  .pillar-title { font-size: 15.5px; font-weight: 700; margin-bottom: 5px; color: #fff; }
+  .pillar-desc { font-size: 13px; line-height: 1.5; color: #c9d9f6; }
+
+  .cover-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .cover-emblem svg {
+    width: 132px; height: 132px;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.35));
+    margin-bottom: 16px;
+  }
+  .cover-emblem-title { font-size: 18px; font-weight: 700; color: #fff; }
+  .cover-emblem-sub { font-size: 13px; color: #b7ccf2; margin-top: 4px; }
+
+  .agenda-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .agenda-item {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .agenda-item:hover { background: rgba(255, 255, 255, 0.15); }
+  .agenda-time { font-size: 11px; font-weight: 700; color: #f6ba59; }
+  .agenda-name { font-size: 13.5px; font-weight: 600; color: #fff; margin-top: 2px; }
+
+  /* ---------- Common Grids & Cards ---------- */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card p, .card li {
+    font-size: 13.8px;
+    line-height: 1.62;
+    color: var(--text-secondary);
+  }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+
+  .card-accent-blue { border-top: 3px solid var(--brand-blue); }
+  .card-accent-gold { border-top: 3px solid var(--brand-gold); }
+  .card-accent-emerald { border-top: 3px solid var(--accent-emerald); }
+  .card-accent-purple { border-top: 3px solid var(--accent-purple); }
+  .card-accent-rose { border-top: 3px solid var(--accent-rose); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .chip-blue { background: var(--brand-blue-soft); color: var(--brand-blue); }
+  .chip-gold { background: var(--brand-gold-soft); color: var(--brand-gold); }
+  .chip-emerald { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+  .chip-purple { background: var(--accent-purple-soft); color: var(--accent-purple); }
+  .chip-rose { background: var(--accent-rose-soft); color: var(--accent-rose); }
+
+  .callout {
+    border-radius: 12px;
+    padding: 13px 18px;
+    background: var(--brand-blue-soft);
+    border-left: 4px solid var(--brand-blue);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+  .callout strong { color: var(--brand-blue-deep); }
+  .callout.gold {
+    background: var(--brand-gold-soft);
+    border-left-color: var(--brand-gold);
+  }
+  .callout.gold strong { color: var(--brand-gold); }
+
+  /* ---------- Slide 2: Compare ---------- */
+  .compare-box {
+    border-radius: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .compare-before {
+    background: linear-gradient(180deg, var(--accent-rose-soft) 0%, var(--bg-elevated) 38%);
+    border-color: rgba(217, 70, 95, 0.28);
+  }
+  .compare-after {
+    background: linear-gradient(180deg, var(--accent-emerald-soft) 0%, var(--bg-elevated) 38%);
+    border-color: rgba(15, 159, 110, 0.3);
+  }
+  .compare-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 17px; font-weight: 800;
+  }
+  .compare-item {
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+  .compare-item-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary); }
+  .compare-item-desc { font-size: 13.2px; color: var(--text-secondary); line-height: 1.52; }
+
+  /* ---------- Slide 3: Interactive Architecture SVG ---------- */
+  .arch-wrap {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .arch-svg { width: 100%; height: auto; display: block; }
+  .arch-node { cursor: pointer; transition: opacity 0.18s, transform 0.18s; }
+  .arch-node:hover rect, .arch-node.selected rect { stroke-width: 2.6; filter: drop-shadow(0 6px 12px rgba(47, 90, 184, 0.2)); }
+  .arch-detail {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .arch-detail strong { color: var(--text-primary); }
+
+  /* ---------- Slide 5: Gates & Modes ---------- */
+  .gate-chain {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    position: relative;
+  }
+  .gate-step {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 15px;
+    position: relative;
+  }
+  .gate-step::after {
+    content: "→";
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 900;
+    color: var(--brand-gold);
+    font-size: 16px;
+    z-index: 2;
+  }
+  .gate-step:last-child::after { display: none; }
+  .gate-num { font-size: 11px; font-weight: 800; color: var(--brand-blue); margin-bottom: 4px; }
+  .gate-title { font-size: 14.5px; font-weight: 700; margin-bottom: 5px; }
+  .gate-desc { font-size: 12.6px; color: var(--text-secondary); line-height: 1.5; }
+
+  .evidence-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .mode-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 13.4px;
+  }
+  .mode-table th {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .mode-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .mode-table tr:last-child td { border-bottom: none; }
+
+  /* ---------- Slide 6: Interactive Workbench Preview ---------- */
+  .wb-shell {
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-card);
+  }
+  .wb-header {
+    background: var(--bg-slide);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wb-title {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 14px;
+  }
+  .wb-stats {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .wb-stat-pill {
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+  }
+  .wb-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 0;
+    background: var(--bg-slide);
+    border-bottom: 1px solid var(--border);
+  }
+  .wb-tab {
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 10px 10px 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wb-tab:hover { color: var(--brand-blue); background: var(--brand-blue-soft); }
+  .wb-tab.active {
+    background: var(--bg-elevated);
+    color: var(--brand-blue);
+    border-color: var(--border);
+    position: relative;
+    top: 1px;
+  }
+  .wb-content {
+    padding: 18px 20px;
+    min-height: 290px;
+  }
+  .wb-pane { display: none; }
+  .wb-pane.active { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+
+  .mock-panel {
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .mock-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .lane-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .lane {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+  }
+  .lane-h { font-size: 11.5px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .lane-card {
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 7px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+  .story-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated);
+    margin-bottom: 8px; font-size: 12.8px; gap: 8px;
+  }
+  .stage-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .st-p { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+  .st-done { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+  .st-now { background: var(--brand-blue-soft); color: var(--brand-blue); }
+  .st-wait { background: var(--brand-gold-soft); color: var(--brand-gold); }
+  .st-todo { background: var(--border); color: var(--text-muted); }
+
+  /* ---------- Slide 8: Demo Script ---------- */
+  .demo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .demo-step {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s;
+  }
+  .demo-step:hover, .demo-step.active {
+    border-color: var(--brand-blue);
+    transform: translateY(-2px);
+  }
+  .demo-step-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .step-badge {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--brand-blue); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+  }
+  .demo-talk {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--bg-slide);
+    border-left: 3px solid var(--brand-gold);
+    font-size: 12.6px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ---------- Bottom Navigation & Speaker Notes ---------- */
+  .bottombar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: var(--bg-topbar);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+  }
+  .nav-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+  }
+  .nav-dot.active { width: 24px; background: var(--brand-blue); }
+  .hint-keys { font-size: 12px; color: var(--text-muted); }
+
+  .notes-drawer {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(920px, calc(100% - 32px));
+    background: var(--bg-slide);
+    border: 1px solid var(--brand-gold);
+    border-radius: 14px;
+    box-shadow: var(--shadow-slide);
+    padding: 14px 18px;
+    z-index: 120;
+    display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-label {
+    font-size: 11.5px; font-weight: 800; color: var(--brand-gold);
+    margin-bottom: 5px; display: flex; justify-content: space-between;
+  }
+  .notes-text { font-size: 13.5px; line-height: 1.6; color: var(--text-primary); }
+
+  /* ---------- Overview Modal ---------- */
+  .overview-modal {
+    position: fixed; inset: 0;
+    background: rgba(11, 17, 32, 0.72);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+  .overview-modal.open { display: flex; }
+  .overview-box {
+    width: min(1040px, 100%);
+    max-height: 84vh;
+    overflow: auto;
+    background: var(--bg-slide);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .ov-item {
+    text-align: left;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: all 0.15s;
+  }
+  .ov-item:hover, .ov-item.current { border-color: var(--brand-blue); background: var(--brand-blue-soft); }
+  .ov-num { font-size: 11px; font-weight: 800; color: var(--brand-gold); }
+  .ov-title { font-size: 14px; font-weight: 700; margin-top: 4px; line-height: 1.35; }
+  .ov-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ---------- Responsive & Print ---------- */
+  @media (max-width: 960px) {
+    .slide { padding: 24px 20px; }
+    .cover-main, .grid-2, .grid-3, .grid-4, .gate-chain, .demo-grid, .wb-pane.active, .agenda-bar {
+      grid-template-columns: 1fr;
+    }
+    .gate-step::after { display: none; }
+    .lane-grid { grid-template-columns: repeat(2, 1fr); }
+    .hint-keys { display: none; }
+  }
+
+  @media print {
+    .topbar, .bottombar, .notes-drawer, .overview-modal { display: none !important; }
+    body { background: #fff !important; }
+    .stage { padding: 0; gap: 18px; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      box-shadow: none;
+      width: 100%;
+      min-height: 92vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP BAR ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <path fill="#3963B8" d="M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z"/>
+      <path fill="#D88E2A" d="M23 7h18l-4 23H27L23 7Z"/>
+    </svg>
+    <span>DSH Keystone · 拱心石</span>
+    <span class="brand-tag">v0.7.6</span>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="page-counter" id="pageCounter">01 / 10</span>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="btnOverview" title="快捷键 G">目录总览</button>
+    <button class="btn" id="btnNotes" title="快捷键 N">演讲备注</button>
+    <button class="btn" id="btnMode" title="切换幻灯片与长页浏览">长页模式</button>
+    <button class="btn" id="btnTheme" title="切换浅色与深色投屏主题">深色主题</button>
+    <button class="btn" id="btnFull" title="快捷键 F">全屏投屏</button>
+  </div>
+</header>
+
+<!-- ==================== SLIDES STAGE ==================== -->
+<main class="stage" id="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide slide-cover active" data-title="封面：DSH Keystone 团队介绍" data-note="开场用 30 秒定调：今天不是推广一个要大家手工填进度的汇报看板，而是介绍怎么让 AI 在 DeepSeek Harness 里有章法地自己带队推进复杂工程，并把过程事实和成果清晰呈现出来。">
+    <div class="cover-top">
+      <span class="cover-badge">DeepSeek Harness 工程协作与交付插件</span>
+      <span class="cover-badge">15 分钟团队分享 & 现场 Demo</span>
+    </div>
+
+    <div class="cover-main">
+      <div>
+        <h1>DSH <span>Keystone</span><br>拱心石</h1>
+        <p class="cover-lead">把“靠提示词和长对话维持的软约定”，变成带版本控制、阶段合同与可验证证据的本地工程事实底座。</p>
+        <div class="cover-pillars">
+          <div class="pillar">
+            <div class="pillar-num">核心定位 01</div>
+            <div class="pillar-title">辅助 AI 自主组织专家推进</div>
+            <div class="pillar-desc">主会话 Teamleader 拆解 Story 与任务契约，受管派发领域专家，目录写互斥、角色守边界、重启不失忆。</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">核心定位 02</div>
+            <div class="pillar-title">恰当展现进展与真实成果</div>
+            <div class="pillar-desc">进展是 AI 执行的副产品而非口头汇报：待办、看板、可预览下载产物、依赖图与验收证据链一目了然。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-emblem">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Keystone 图标">
+          <path fill="#6094FF" d="M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z"/>
+          <path fill="#F0AB42" d="M23 7h18l-4 23H27L23 7Z"/>
+        </svg>
+        <div class="cover-emblem-title">各守边界 · 彼此知情</div>
+        <div class="cover-emblem-sub">拱心石撑起多 Story 协作结构<br>面向 DSH 0.2.2 · 本地 SQLite 持久化</div>
+      </div>
+    </div>
+
+    <div class="agenda-bar">
+      <div class="agenda-item" data-jump="1">
+        <div class="agenda-time">01 · 开场 3 min</div>
+        <div class="agenda-name">为什么需要 Keystone？</div>
+      </div>
+      <div class="agenda-item" data-jump="3">
+        <div class="agenda-time">02 · 拆解 5 min</div>
+        <div class="agenda-name">两大核心定位与机制</div>
+      </div>
+      <div class="agenda-item" data-jump="7">
+        <div class="agenda-time">03 · 实操 5 min</div>
+        <div class="agenda-name">现场 4 步 Demo 演示</div>
+      </div>
+      <div class="agenda-item" data-jump="8">
+        <div class="agenda-time">04 · 收尾 2 min</div>
+        <div class="agenda-name">上手条件、边界与试点</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: WHY KEYSTONE -->
+  <section class="slide" data-title="痛点对比：为什么需要它？" data-note="切研发同事的真实痛点：大家现在用 AI 写简单脚本很爽，但一到跨模块、多轮修改的真实工程，最怕三件事——上下文压缩失忆、多个子代理同时改文件打架、AI 嘴上说改完了结果没跑测试或找不到产物。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>01 · 问题与定位</div>
+        <h2 class="slide-title">为什么单靠“纯对话”很难让 AI 扛起复杂工程？</h2>
+        <p class="slide-sub">随着任务跨度变长、协作角色变多，对话流本身不是工程状态机。</p>
+      </div>
+      <span class="time-pill">约 3 分钟</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="compare-box compare-before">
+          <div class="compare-head">
+            <span>纯对话推进复杂工程</span>
+            <span class="chip chip-rose">常见痛点</span>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">1. 上下文一压缩，AI 容易“失忆”或越界</div>
+            <div class="compare-item-desc">需求边界、不做清单、之前拍板的接口约定散在几百轮对话里，换个会话或压缩后很容易重做、改串模块。</div>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">2. 派多个子代理干活像“开盲盒”</div>
+            <div class="compare-item-desc">谁在改哪个目录、两个专家会不会同时写同一份代码、某个子代理卡死还是跑完了，全靠开发者肉眼盯终端。</div>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">3. “嘴上完成”难验证，产物藏在聊天记录里</div>
+            <div class="compare-item-desc">AI 宣称“已完成”，但哪些验收项真测过、测试报告和设计文档在哪，还得反复追问和翻历史记录。</div>
+          </div>
+        </div>
+
+        <div class="compare-box compare-after">
+          <div class="compare-head">
+            <span>引入 Keystone（拱心石）之后</span>
+            <span class="chip chip-emerald">工程事实驱动</span>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">1. 契约落盘 SQLite，跨会话/重启不丢状态</div>
+            <div class="compare-item-desc">目标、Story 边界、非目标、依赖与决策持久化保存在本地 <code>&lt;DSH_HOME&gt;/keystone</code>，随时精准恢复上下文。</div>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">2. 主会话按契约受管派发，写互斥、守边界</div>
+            <div class="compare-item-desc">Story 绑定真实 Git worktree；<code>keystone_run</code> 派发专家前核对目录/分支，重叠目录写任务互斥，只读任务并行。</div>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-title">3. 证据挂钩硬门槛，进展与成果自动上屏</div>
+            <div class="compare-item-desc">执行完成 ≠ 验收通过；必须配齐阶段必需产物与检查证据。结果自动投射到 5 页工作台，所见即所得。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout gold">
+        <strong>一句话记住它：</strong>Keystone 不是让人手工填进度条的“汇报看板”，而是 <strong>AI 自主带队推进工程的契约底座 + 面向开发者的成果工作台</strong>。
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>DSH Keystone v0.7.6 · 团队分享</span>
+      <span>从“软提示词记忆”升级为“硬工程事实库”</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ARCHITECTURE LOOP -->
+  <section class="slide" data-title="整体架构：从原始需求到可验证交付的闭环" data-note="这张图把两大定位串成一个闭环：左边是 AI 自主组织专家干活并过硬门槛，中间是本地 SQLite 事实库，右边是面向人的 5 个视图。投屏时可以直接点击图上的任意节点，下方会显示对应的详细职责。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>02 · 核心闭环架构</div>
+        <h2 class="slide-title">一图看懂 Keystone：AI 自主推进 × 事实自动展现</h2>
+        <p class="slide-sub">点击下方任意模块可查看说明 · 全链路 100% 本地运行，无外部服务依赖</p>
+      </div>
+      <span class="time-pill">核心总览</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="arch-wrap">
+        <svg class="arch-svg" viewBox="0 0 1120 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Keystone 核心闭环架构图">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3963B8"/>
+            </marker>
+            <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#D88E2A"/>
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F9F6E"/>
+            </marker>
+          </defs>
+
+          <!-- Group 1: Orchestration -->
+          <rect x="215" y="16" width="465" height="346" rx="16" fill="rgba(57,99,184,0.06)" stroke="#3963B8" stroke-dasharray="6 5" stroke-width="1.5"/>
+          <text x="234" y="42" font-size="13" font-weight="700" fill="#3963B8">定位一：辅助 AI 自主组织专家推进工程</text>
+
+          <!-- Group 2: Presentation -->
+          <rect x="855" y="16" width="250" height="346" rx="16" fill="rgba(15,159,110,0.06)" stroke="#0F9F6E" stroke-dasharray="6 5" stroke-width="1.5"/>
+          <text x="872" y="42" font-size="13" font-weight="700" fill="#0F9F6E">定位二：恰当展现进展与成果</text>
+
+          <!-- Arrows -->
+          <line x1="185" y1="188" x2="233" y2="188" stroke="#3963B8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+          <line x1="425" y1="138" x2="472" y2="112" stroke="#3963B8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+          <line x1="425" y1="226" x2="472" y2="255" stroke="#D88E2A" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+          <line x1="566" y1="158" x2="566" y2="200" stroke="#3963B8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+          <line x1="658" y1="262" x2="700" y2="208" stroke="#D88E2A" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+          <line x1="658" y1="115" x2="700" y2="168" stroke="#3963B8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+          <line x1="825" y1="188" x2="872" y2="96" stroke="#0F9F6E" stroke-width="2" marker-end="url(#arrowGreen)"/>
+          <line x1="825" y1="188" x2="872" y2="162" stroke="#0F9F6E" stroke-width="2" marker-end="url(#arrowGreen)"/>
+          <line x1="825" y1="188" x2="872" y2="228" stroke="#0F9F6E" stroke-width="2" marker-end="url(#arrowGreen)"/>
+          <line x1="825" y1="188" x2="872" y2="296" stroke="#0F9F6E" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+          <!-- Node: User / Quickstart -->
+          <g class="arch-node selected" data-key="user">
+            <rect x="16" y="130" width="168" height="116" rx="14" fill="var(--bg-slide)" stroke="#3963B8" stroke-width="2"/>
+            <text x="100" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#D88E2A">人类入口</text>
+            <text x="100" y="185" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--text-primary)">原始需求 / 拍板</text>
+            <text x="100" y="207" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">Quickstart 草稿立项</text>
+            <text x="100" y="226" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">选定人工验收节奏</text>
+          </g>
+
+          <!-- Node: Teamleader -->
+          <g class="arch-node" data-key="tl">
+            <rect x="236" y="120" width="188" height="136" rx="14" fill="var(--bg-slide)" stroke="#3963B8" stroke-width="2"/>
+            <text x="330" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#3963B8">主会话 AI</text>
+            <text x="330" y="174" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-primary)">Teamleader</text>
+            <text x="330" y="198" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">拆解 Story 与边界</text>
+            <text x="330" y="216" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">编排任务依赖与阶段</text>
+            <text x="330" y="234" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">独立 Review 与汇报</text>
+          </g>
+
+          <!-- Node: Experts -->
+          <g class="arch-node" data-key="exp">
+            <rect x="476" y="64" width="182" height="94" rx="14" fill="var(--bg-slide)" stroke="#6D4AFF" stroke-width="2"/>
+            <text x="567" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#6D4AFF">keystone_run 派发</text>
+            <text x="567" y="110" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text-primary)">受管领域专家</text>
+            <text x="567" y="130" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Workflow agent() / spawn</text>
+            <text x="567" y="146" text-anchor="middle" font-size="11" fill="var(--text-secondary)">可选联动 Agent Teams</text>
+          </g>
+
+          <!-- Node: Gate -->
+          <g class="arch-node" data-key="gate">
+            <rect x="476" y="204" width="182" height="122" rx="14" fill="var(--bg-slide)" stroke="#D88E2A" stroke-width="2"/>
+            <text x="567" y="229" text-anchor="middle" font-size="11" font-weight="700" fill="#D88E2A">确定性事务内核</text>
+            <text x="567" y="252" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text-primary)">硬门槛校验</text>
+            <text x="567" y="274" text-anchor="middle" font-size="11" fill="var(--text-secondary)">写目录互斥 · worktree 校验</text>
+            <text x="567" y="292" text-anchor="middle" font-size="11" fill="var(--text-secondary)">阶段合同 · 逐项 Review</text>
+            <text x="567" y="310" text-anchor="middle" font-size="11" fill="var(--text-secondary)">乐观锁 expectedRevision</text>
+          </g>
+
+          <!-- Node: SQLite DB -->
+          <g class="arch-node" data-key="db">
+            <rect x="704" y="118" width="122" height="140" rx="16" fill="var(--brand-blue-soft)" stroke="#3963B8" stroke-width="2.2"/>
+            <text x="765" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#3963B8">HOME 持久层</text>
+            <text x="765" y="176" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--text-primary)">SQLite</text>
+            <text x="765" y="198" text-anchor="middle" font-size="11" fill="var(--text-secondary)">工程状态与事件</text>
+            <text x="765" y="216" text-anchor="middle" font-size="11" fill="var(--text-secondary)">审计历史与回执</text>
+            <text x="765" y="234" text-anchor="middle" font-size="11" fill="var(--text-secondary)">原生输出产物</text>
+          </g>
+
+          <!-- View Nodes -->
+          <g class="arch-node" data-key="v1">
+            <rect x="875" y="64" width="214" height="58" rx="11" fill="var(--bg-slide)" stroke="#0F9F6E" stroke-width="1.8"/>
+            <text x="982" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text-primary)">概览 · Overview</text>
+            <text x="982" y="108" text-anchor="middle" font-size="11.2" fill="var(--text-secondary)">待你处理 + 多 Story 真实阶段</text>
+          </g>
+          <g class="arch-node" data-key="v2">
+            <rect x="875" y="133" width="214" height="58" rx="11" fill="var(--bg-slide)" stroke="#0F9F6E" stroke-width="1.8"/>
+            <text x="982" y="157" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text-primary)">工作 · Work</text>
+            <text x="982" y="177" text-anchor="middle" font-size="11.2" fill="var(--text-secondary)">事实驱动任务看板 + 阶段面板</text>
+          </g>
+          <g class="arch-node" data-key="v3">
+            <rect x="875" y="202" width="214" height="58" rx="11" fill="var(--bg-slide)" stroke="#0F9F6E" stroke-width="1.8"/>
+            <text x="982" y="226" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text-primary)">交付 · Delivery</text>
+            <text x="982" y="246" text-anchor="middle" font-size="11.2" fill="var(--text-secondary)">计划 vs 成果（预览/原字节下载）</text>
+          </g>
+          <g class="arch-node" data-key="v4">
+            <rect x="875" y="271" width="214" height="58" rx="11" fill="var(--bg-slide)" stroke="#0F9F6E" stroke-width="1.8"/>
+            <text x="982" y="295" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text-primary)">记录 & 洞察</text>
+            <text x="982" y="315" text-anchor="middle" font-size="11.2" fill="var(--text-secondary)">汇报确认 · G6 依赖图 · 验收追踪</text>
+          </g>
+        </svg>
+
+        <div class="arch-detail" id="archDetail">
+          <div><strong>人类入口（Quickstart & 验收策略）：</strong>不需要先学一堆概念，直接输入一段原始需求，由草稿会话拆解草案；人类确认后立项并选定介入频率（每阶段 / 指定阶段 / 自主推进）。</div>
+          <span class="chip chip-blue">可点击图上模块</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>定位一驱动执行，事实库沉淀真相，定位二负责呈现</span>
+      <span>100% 内联矢量渲染 · 离线投屏可用</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: PILLAR 1 PART A -->
+  <section class="slide" data-title="定位一（上）：AI 如何有章法地组织专家推进" data-note="重点讲清楚为什么 AI 带队不会失控：从 Quickstart 低门槛起步，到 Git worktree 与目录互斥保护代码库，再到复用 DSH 原生 Workflow/spawn/Agent Teams，最后到需求基线变化自动失效防过期硬写。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>03 · 定位一：AI 自主组织专家（执行与协同）</div>
+        <h2 class="slide-title">把“放任自由的多代理”变成“守契约的工程团队”</h2>
+        <p class="slide-sub">四个关键机制，确保主会话 AI 组织专家干活时有边界、不冲突、不断链。</p>
+      </div>
+      <span class="time-pill">定位一 · 1/2</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card card-accent-blue">
+          <h3><span class="chip chip-blue">01</span>Quickstart 低门槛立项</h3>
+          <ul>
+            <li>只需写一段<strong>原始需求</strong>，Keystone 在当前工作区启动草稿会话，由 Agent 分析并产出工程草案（含 Story、范围与验收项）。</li>
+            <li>草案须经用户确认才正式创建工程；<strong>创建前不生成 Task，也不替用户验收</strong>，随时可切换“手动填写”精控字段。</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-gold">
+          <h3><span class="chip chip-gold">02</span>Story 边界与 Git Worktree 强绑定</h3>
+          <ul>
+            <li>每个 Story 明确<strong>目标、范围、非目标、依赖与验收项</strong>，相邻 Story 彼此知情、各守边界。</li>
+            <li>代码交付类 Story 必须先绑定已有 <strong>Git worktree</strong>（未绑定直接拒绝启动阶段）；派发前核对真实目录、分支和提交，<strong>重叠目录写任务互斥，只读任务可并行</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-purple">
+          <h3><span class="chip chip-purple">03</span>原生执行与 Agent Teams 联动</h3>
+          <ul>
+            <li>通过 <code>keystone_run</code> 统一派发：目录匹配时走 DSH 原生 <strong>Workflow <code>agent()</code></strong>，跨目录走精确目录 <strong><code>spawn</code></strong>，全程继承宿主模型配置。</li>
+            <li>若用户开启了 <strong>Agent Teams</strong>，自动创建协作任务并关联成员；但 Team 完成仅表示协作进度，绝不替代工程验收，也不抢夺人工改派。</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-emerald">
+          <h3><span class="chip chip-emerald">04</span>基线联动与持久化恢复</h3>
+          <ul>
+            <li>需求基线变更时，已有进展的 Story <strong>默认全部标记失效</strong>，只有逐条登记理由的豁免才保留旧基线，防止专家拿着过期设计硬写。</li>
+            <li>全部状态与事件落盘 <code>&lt;DSH_HOME&gt;/keystone/keystone.sqlite</code>（schema5），会话压缩、重启或切换终端后完整恢复，<strong>超时/断线不盲目重派也不静默标完成</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>子代理职责清晰：只登记自身任务产物与检查，无权越级推进阶段</span>
+      <span>适合 C++ 多模块/多 worktree 并行改造</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PILLAR 1 PART B -->
+  <section class="slide" data-title="定位一（下）：硬门槛校验与三种自主节奏" data-note="这一页解决团队最大的顾虑——“让 AI 自主推进会不会放飞自我？” 明确两点：第一，四道门禁层层把关且证据分 6 类实话实说；第二，人介入多少由团队按风险自由选，人工签字永远归人。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>04 · 定位一：AI 自主组织专家（质量与节奏控制）</div>
+        <h2 class="slide-title">不认“嘴上完成”：硬门槛把关 + 自主度按需选择</h2>
+        <p class="slide-sub">把执行结束、任务验收、阶段交付与需求交付彻底拆开，杜绝“一跑完就宣称大功告成”。</p>
+      </div>
+      <span class="time-pill">定位一 · 2/2</span>
+    </div>
+
+    <div class="slide-body">
+      <!-- 4-step gate chain -->
+      <div class="gate-chain">
+        <div class="gate-step">
+          <div class="gate-num">GATE 01 · 执行提交</div>
+          <div class="gate-title">专家交付 <code>submitted</code></div>
+          <div class="gate-desc">受管专家结束后保留全文、停止原因与产物摘要，任务仅进入“待验收”，不自动通过。</div>
+        </div>
+        <div class="gate-step">
+          <div class="gate-num">GATE 02 · 独立任务验收</div>
+          <div class="gate-title">逐项核查 <code>review_task</code></div>
+          <div class="gate-desc">Leader 按任务验收项逐条比对（精确文本或 <code>criterionId</code>），记录真实 <code>review</code> 证据才 <code>accepted</code>。</div>
+        </div>
+        <div class="gate-step">
+          <div class="gate-num">GATE 03 · 阶段合同汇报</div>
+          <div class="gate-title">配齐产物 <code>report_stage</code></div>
+          <div class="gate-desc">范围/设计/验证/交付阶段均有合同，必须登记必需成果及全部当前验证通过，缺一项即拒收。</div>
+        </div>
+        <div class="gate-step">
+          <div class="gate-num">GATE 04 · 最终需求交付</div>
+          <div class="gate-title">整体验收 <code>deliver</code></div>
+          <div class="gate-desc">核验需求级 acceptance、质量检查及真实 Git 祖先关系/交付记录，与局部任务成功严格区分。</div>
+        </div>
+      </div>
+
+      <!-- Evidence types -->
+      <div class="evidence-strip">
+        <strong style="color:var(--text-primary)">诚实登记 6 类证据来源：</strong>
+        <span class="chip chip-emerald">tool_run 命令实测</span>
+        <span class="chip chip-emerald">ci_run 流水线</span>
+        <span class="chip chip-blue">review 独立评审</span>
+        <span class="chip chip-purple">user_acceptance 真人确认</span>
+        <span class="chip chip-gold">external_record 外部发布</span>
+        <span class="chip chip-rose">agent_report 仅作声明</span>
+      </div>
+
+      <!-- 3 human checkpoint modes -->
+      <table class="mode-table">
+        <thead>
+          <tr>
+            <th style="width:18%">验收模式</th>
+            <th style="width:42%">Teamleader 推进规则</th>
+            <th style="width:40%">适用场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>每阶段验收</strong></td>
+            <td>每个适用阶段形成汇报后暂停，等待用户针对当前内容与证据版本拍板。</td>
+            <td>高风险核心模块改动、架构重构、新人初次试跑。</td>
+          </tr>
+          <tr>
+            <td><strong>指定阶段验收</strong></td>
+            <td>每阶段均保留完整汇报，仅在选定关键节点（如方案 + 交付）等待人工确认。</td>
+            <td><strong>日常研发主力推荐</strong>：放手写代码，把好“设计”和“交付”两道关。</td>
+          </tr>
+          <tr>
+            <td><strong>自主推进</strong></td>
+            <td>不额外插入人工审批节点，但<strong>阶段合同、任务 Review 与质量门槛全部照常卡死</strong>。</td>
+            <td>需求边界极清晰、自动化测试完备的常规迭代或文档/工具类工程。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="slide-foot">
+      <span>核心铁律：人工确认与负责人移交不在 Agent 工具白名单内，AI 永远无法代签</span>
+      <span>自主模式记为“策略推进”，绝不伪装成“用户已批准”</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: PILLAR 2 PART A (INTERACTIVE WORKBENCH) -->
+  <section class="slide" data-title="定位二（上）：5 大工作台视图交互预览" data-note="这一页专门为投屏做了交互式模拟工作台！你可以直接点顶部的 5 个页签——概览、工作、交付、记录、洞察——一边点一边给同事讲解每个视图到底看什么。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>05 · 定位二：恰当展现进展与成果（5 视图工作台）</div>
+        <h2 class="slide-title">不翻聊天记录，5 个页签一眼看清工程全貌</h2>
+        <p class="slide-sub">直接点击下方模拟工作台的页签切换预览 · 从 DSH 侧栏「拱心石」一键进入</p>
+      </div>
+      <span class="time-pill">可交互演示</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="wb-shell">
+        <div class="wb-header">
+          <div class="wb-title">
+            <span class="chip chip-blue">进行中</span>
+            <span>示例工程：备份引擎快照索引并发优化</span>
+          </div>
+          <div class="wb-stats">
+            <span class="wb-stat-pill">任务验收 <strong>4 / 6</strong></span>
+            <span class="wb-stat-pill">计划交付 <strong>2</strong></span>
+            <span class="wb-stat-pill">已有成果 <strong>5</strong></span>
+            <span class="wb-stat-pill" style="border-color:var(--brand-gold);color:var(--brand-gold)">待确认 <strong>1</strong></span>
+          </div>
+        </div>
+
+        <div class="wb-tabs" role="tablist">
+          <button class="wb-tab active" data-pane="overview">1. 概览</button>
+          <button class="wb-tab" data-pane="work">2. 工作</button>
+          <button class="wb-tab" data-pane="delivery">3. 交付</button>
+          <button class="wb-tab" data-pane="records">4. 记录</button>
+          <button class="wb-tab" data-pane="insight">5. 洞察</button>
+        </div>
+
+        <div class="wb-content">
+          <!-- Pane 1: Overview -->
+          <div class="wb-pane active" id="pane-overview">
+            <div class="mock-panel">
+              <div class="mock-title">按公共工作 / Story 分组的真实阶段推进（无虚假百分比）</div>
+              <div class="story-row">
+                <strong>公共工作（范围与架构）</strong>
+                <div class="stage-pills"><span class="st-p st-done">范围 ✓</span><span class="st-p st-done">设计 ✓</span><span class="st-p st-todo">交付</span></div>
+              </div>
+              <div class="story-row">
+                <strong>Story A · 索引分段锁重构</strong>
+                <div class="stage-pills"><span class="st-p st-done">实施 ✓</span><span class="st-p st-wait">验证 · 待你确认</span></div>
+              </div>
+              <div class="story-row">
+                <strong>Story B · 压测基准与指标采集</strong>
+                <div class="stage-pills"><span class="st-p st-now">实施 · 专家运行中</span><span class="st-p st-todo">验证</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>概览页解决什么问题？</h3>
+              <ul>
+                <li><strong>需要你处理</strong>：只列真实待办（待确认汇报、待验收任务、需注意项与已登记问题）。</li>
+                <li><strong>真实多线进度</strong>：各 Story 独立推进，清晰展示谁卡在确认、谁在运行。</li>
+                <li><strong>无记录 ≠ 无风险</strong>：没有待办时只陈述事实，不虚构“健康度 95%”。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pane 2: Work -->
+          <div class="wb-pane" id="pane-work">
+            <div class="mock-panel" style="grid-column: 1 / -1;">
+              <div class="mock-title">事实驱动 5 泳道看板（状态由执行与验收事件自动投影，不靠拖拽篡改）</div>
+              <div class="lane-grid">
+                <div class="lane">
+                  <div class="lane-h"><span>待执行</span><span class="chip chip-blue">1</span></div>
+                  <div class="lane-card"><strong>T-06</strong> 整理集成说明与回滚核对</div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><span style="color:var(--brand-blue)">执行中</span><span class="chip chip-blue">1</span></div>
+                  <div class="lane-card" style="border-left:3px solid var(--brand-blue)"><strong>T-05</strong> 编写并发压测用例<br><span style="color:var(--text-muted)">Workflow agent · 运行中</span></div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><span style="color:var(--brand-gold)">待验收</span><span class="chip chip-gold">1</span></div>
+                  <div class="lane-card" style="border-left:3px solid var(--brand-gold)"><strong>T-04</strong> 跑通 ASan/TSan 回归<br><span style="color:var(--text-muted)">已提交 · 等待 review</span></div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><span style="color:var(--accent-emerald)">已验收</span><span class="chip chip-emerald">3</span></div>
+                  <div class="lane-card" style="border-left:3px solid var(--accent-emerald)"><strong>T-01~03</strong> 锁拆分实现与单测 ✓</div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><span style="color:var(--accent-rose)">需处理</span><span class="chip chip-rose">0</span></div>
+                  <div class="lane-card" style="color:var(--text-muted)">输入失效 / 未知执行 / 返工项会集中浮出</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 3: Delivery -->
+          <div class="wb-pane" id="pane-delivery">
+            <div class="mock-panel">
+              <div class="mock-title">计划交付 vs 已有成果（含设计分段与原文件操作）</div>
+              <div class="story-row">
+                <div><strong>📄 并发锁设计方案.md</strong> <span class="chip chip-purple">design</span><div style="font-size:11.5px;color:var(--text-muted)">校验依据：review 通过 · 关联公共设计阶段</div></div>
+                <div><span class="chip chip-blue">就地预览</span> <span class="chip chip-emerald">下载原件</span></div>
+              </div>
+              <div class="story-row">
+                <div><strong>📊 TSan 压力测试报告.txt</strong> <span class="chip chip-emerald">test-report</span><div style="font-size:11.5px;color:var(--text-muted)">校验依据：tool_run 实测通过 · 0 data race</div></div>
+                <div><span class="chip chip-blue">就地预览</span> <span class="chip chip-emerald">下载原件</span></div>
+              </div>
+              <div class="story-row">
+                <div><strong>🧩 锁层级架构图.svg</strong> <span class="chip chip-gold">设计成品</span><div style="font-size:11.5px;color:var(--text-muted)">支持 Mermaid / PlantUML / SVG / PNG · 评审记录只追加</div></div>
+                <div><span class="chip chip-blue">预览</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>成果看得懂、拿得走</h3>
+              <ul>
+                <li><strong>先看人话，再看技术</strong>：优先展示名称、摘要、关联工作与检查依据；内部 ID、路径和原始 JSON 折叠收起。</li>
+                <li><strong>安全预览与完整下载</strong>：按会话权限读取本地文件，下载核对字节大小与中途变化，防半截文件。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pane 4: Records -->
+          <div class="wb-pane" id="pane-records">
+            <div class="mock-panel">
+              <div class="mock-title">待确认汇报优先 + 全生命周期审计留痕</div>
+              <div class="story-row" style="border-left:3px solid var(--brand-gold)">
+                <div><strong>待你确认：Story A · 验证阶段汇报 v2</strong><div style="font-size:11.5px;color:var(--text-muted)">含 2 份成果 · 4 条 passed 证据 · 针对确切版本签批</div></div>
+                <span class="chip chip-gold">确认 / 退回 / 暂缓</span>
+              </div>
+              <div class="story-row">
+                <div><strong>决策记录 #D-03</strong>：采用读写分段锁替代全局互斥锁</div>
+                <span class="chip chip-blue">已生效</span>
+              </div>
+              <div class="story-row">
+                <div><strong>工作区与集成</strong>：绑定 <code>.worktree/lock-opt</code> · 核对真实 Git 祖先提交</div>
+                <span class="chip chip-emerald">已核验</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>每一步决定都有据可查</h3>
+              <ul>
+                <li><strong>精确版本签批</strong>：旧确认绝不解锁已变更的新成果，返工保留历史报告。</li>
+                <li><strong>完整活动日志</strong>：按本地时间记录动作、操作者、对象与原因，支持展开原始数据查证。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pane 5: Insight -->
+          <div class="wb-pane" id="pane-insight">
+            <div class="mock-panel">
+              <div class="mock-title">只读洞察视图：依赖图 + 验收追踪表 + 按天时间轴</div>
+              <div class="story-row">
+                <div><strong>🕸️ G6 交互依赖图</strong>（预构建 AntV G6，零运行时联网）<div style="font-size:11.5px;color:var(--text-muted)">支持点选节点、层级展开、居中定位与语义关系查看（implements / blocks / contract_with）</div></div>
+                <span class="chip chip-purple">只读图谱</span>
+              </div>
+              <div class="story-row">
+                <div><strong>✅ 验收追踪表</strong><div style="font-size:11.5px;color:var(--text-muted)">需求验收项 → Story/Task 实现覆盖 → 最新证据来源（tool_run / review）</div></div>
+                <span class="chip chip-emerald">逐项对齐</span>
+              </div>
+              <div class="story-row">
+                <div><strong>📅 按天时间轴</strong><div style="font-size:11.5px;color:var(--text-muted)">快速复盘需求推进节奏、关键决策与卡点耗时</div></div>
+                <span class="chip chip-blue">复盘视图</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>用结构与证据证明“真做完了”</h3>
+              <ul>
+                <li><strong>覆盖率一目了然</strong>：哪条需求验收项还没被任何 Story/Task 覆盖、哪条只有口头声明缺实测，一眼扫清。</li>
+                <li><strong>只读不改状态</strong>：看图复盘零误操作风险。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>响应式适配 1440 / 820 / 480 / 390 宽度 · 支持键盘操作</span>
+      <span>五个页签是导航层级，底层数据同源一致</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: PILLAR 2 PART B (WHY APPROPRIATE) -->
+  <section class="slide" data-title="定位二（下）：为什么是“恰当展现”？" data-note="总结一下 Keystone 在展示上的四个克制：不编造假进度、不把原始 JSON 糊在脸上、分清计划与真实产物、归档软清理留住证据链。这也是为什么普通成员和评审者都能直接看懂。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>06 · 定位二：恰当展现进展与成果（设计原则）</div>
+        <h2 class="slide-title">克制而直白：给工程师看“真相”，不给老板画“饼图”</h2>
+        <p class="slide-sub">为什么 Keystone 的呈现方式更适合研发团队日常协作与复盘？</p>
+      </div>
+      <span class="time-pill">展示哲学</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card card-accent-blue">
+          <h3>🚫 绝不造假进度条</h3>
+          <p>工程目录与概览页<strong>绝不用“任务验收比”冒充整个工程完成率</strong>，也不生成虚构的“健康度评分”。多个 Story 各自展示真实阶段与阻塞，好就是好，卡就是卡。</p>
+        </div>
+        <div class="card card-accent-gold">
+          <h3>👁️ 对阅读者友好，技术细节折叠收起</h3>
+          <p>默认先呈现<strong>业务名称、做了什么、交付物与验证依据</strong>；内部 UUID、作者对象、文件路径、SHA 校验值和原始 JSON 统一折叠在技术信息层，不干扰决策视线。</p>
+        </div>
+        <div class="card card-accent-emerald">
+          <h3>📦 严格区分“打算交”和“真交出”</h3>
+          <p>建项时写的拟交付文档只是<strong>计划目标</strong>，不会凭空生成文件；“已有成果”只认实际登记且挂接了有效证据的 Artifact，过期/失效证据绝不冒充当前验收依据。</p>
+        </div>
+        <div class="card card-accent-purple">
+          <h3>🗄️ 归档软清理，证据链长久可查</h3>
+          <p>完结工程可归档隐藏并置只读；到期自动清理仅删除大体积 <code>outputs</code> 原始输出目录，<strong>核心工程记录、事件、决策与验收证据永久保留</strong>，不做硬删除。</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>展示的本质：</strong>不是让开发者多写一份周报，而是把 AI 在推进过程中自然产生的<strong>状态、产物与检验记录</strong>，整理成人类一眼就能验收和复盘的界面。
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>不增加人工填表负担 · 进展即执行副产品</span>
+      <span>支持导出/下载原件 · 方便跨团队评审</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: LIVE DEMO PLAYBOOK -->
+  <section class="slide" data-title="现场 Demo 剧本：5 分钟 4 步演示法" data-note="老杨，这一页是现场 Demo 的实战提纲。建议提前准备一个 1~2 个 Story 的真实小需求（甚至提前跑好一个已完成 Story + 现场实时跑第二个），4 步控制在 5 分钟内，节奏非常紧凑。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>07 · 现场 Demo 剧本</div>
+        <h2 class="slide-title">5 分钟现场演示：4 步跑通“AI 带队 + 成果上屏”</h2>
+        <p class="slide-sub">建议选用 1~2 个 Story 的真实小功能，现场展示效果最具说服力</p>
+      </div>
+      <span class="time-pill">约 5 分钟</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="demo-grid">
+        <div class="demo-step active">
+          <div class="demo-step-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="step-badge">1</span>
+              <strong>Quickstart 一段话建项</strong>
+            </div>
+            <span class="chip chip-blue">~1 min</span>
+          </div>
+          <p style="font-size:13.3px;color:var(--text-secondary)">在 Keystone 新建工程输入自然语言需求 → 观察草稿会话自动拆解 Story、边界与验收项 → 选定「指定阶段验收」确认创建。</p>
+          <div class="demo-talk"><strong>讲解看点：</strong>不用手填复杂表单，但创建前必须由人确认边界与节奏。</div>
+        </div>
+
+        <div class="demo-step">
+          <div class="demo-step-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="step-badge">2</span>
+              <strong>派发受管专家推进任务</strong>
+            </div>
+            <span class="chip chip-purple">~1.5 min</span>
+          </div>
+          <p style="font-size:13.3px;color:var(--text-secondary)">主会话 AI 绑定 worktree、拆解任务并调用 <code>keystone_run</code> 派发专家 → 切到<strong>工作</strong>页看卡片自动流转（待执行 → 执行中 → 待验收 → 已验收）。</p>
+          <div class="demo-talk"><strong>讲解看点：</strong>任务状态由真实执行与 <code>review_task</code> 驱动，点击卡片可查执行方式与隔离目录。</div>
+        </div>
+
+        <div class="demo-step">
+          <div class="demo-step-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="step-badge">3</span>
+              <strong>处理待办 & 直取交付成果</strong>
+            </div>
+            <span class="chip chip-emerald">~1.5 min</span>
+          </div>
+          <p style="font-size:13.3px;color:var(--text-secondary)">切回<strong>概览</strong>演示“需要你处理”的待确认汇报并做一次确认 → 切到<strong>交付</strong>页直接就地预览设计文档、下载测试报告原件。</p>
+          <div class="demo-talk"><strong>讲解看点：</strong>成果不用在聊天记录里捞，打开即看、带验证依据、原字节下载。</div>
+        </div>
+
+        <div class="demo-step">
+          <div class="demo-step-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="step-badge">4</span>
+              <strong>洞察页一图收尾</strong>
+            </div>
+            <span class="chip chip-gold">~1 min</span>
+          </div>
+          <p style="font-size:13.3px;color:var(--text-secondary)">打开<strong>洞察</strong>页：点击 <strong>G6 依赖图</strong> 展开节点查看依赖，再切到<strong>验收追踪表</strong>展示每条需求验收项背后的 <code>tool_run</code> / <code>review</code> 证据。</p>
+          <div class="demo-talk"><strong>讲解看点：</strong>这就是“可验证的成功”——每一项打勾背后都有实打实的证据挂钩。</div>
+        </div>
+      </div>
+
+      <div class="callout gold">
+        <strong>C++ 团队专属 Demo 选材建议：</strong>挑一个“接口重构 + 单元测试/回归验证”或“独立工具模块开发”需求，配合独立 <code>git worktree</code> 与编译/单测命令输出作为 <code>tool_run</code> 证据，同事最有代入感。
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>Demo 小技巧：可提前跑完 Story A 做成果/洞察展示，现场实时跑 Story B 演示派发</span>
+      <span>避免现场干等长编译耗时</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: TOOLING, INSTALL & BOUNDARIES -->
+  <section class="slide" data-title="上手条件、核心工具与能力边界" data-note="工程师最反感只吹优点不谈限制。用 2 分钟把环境要求、4 个核心工具和 4 条真实边界坦诚交代清楚，反而最容易赢得团队信任、避免试用踩坑。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>08 · 上手门槛与坦诚边界</div>
+        <h2 class="slide-title">怎么装？有哪些工具？以及它“不做什么”</h2>
+        <p class="slide-sub">提前讲透适用范围与能力边界，让同事放心试用、不踩预期坑</p>
+      </div>
+      <span class="time-pill">约 2 分钟</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <!-- Left: Install + Tools -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card card-accent-blue">
+            <h3>⚙️ 环境与安装方式（零侵入）</h3>
+            <ul>
+              <li><strong>当前版本</strong>：<code>v0.7.6</code>（预 1.0 内部试点版，包保持 private）。</li>
+              <li><strong>运行时要求</strong>：DSH <code>0.2.2-alpha.2 ~ 0.2.2</code>（含 desktop <code>0.2.2-rc.1</code>），<code>Node &gt;= 22.13</code>（内置 <code>node:sqlite</code>）。</li>
+              <li><strong>安装方式</strong>：通过 DSH <code>plugin_manager</code> 离线安装本地包/仓库目录即可，不改任何 DSH 宿主源码，数据默认存 <code>~/.dsh/keystone</code>。</li>
+            </ul>
+          </div>
+
+          <div class="card card-accent-emerald">
+            <h3>🧰 给 AI 用的 4 个确定性工具</h3>
+            <ul>
+              <li><code>keystone_query</code>：查工程总览、Story/任务上下文、契约 schema、证据、关系与只读洞察。</li>
+              <li><code>keystone_mutate</code>：建项拆解、登记成果与验证、逐项验收、汇报与确定性推进。</li>
+              <li><code>keystone_run</code>：受管派发专家、取消请求、真实状态核对与 revision 等待。</li>
+              <li><code>keystone_storage</code>：检查并按固定指纹显式导入旧版工作区快照。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Honest Boundaries -->
+        <div class="card card-accent-rose" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <h3>🛡️ 提前说清楚 4 条能力边界</h3>
+            <ul style="gap:12px;margin-top:10px">
+              <li>
+                <strong>不是操作系统沙箱</strong><br>
+                规则覆盖插件受管入口与目录互斥，但不拦截任意 shell 命令，也不额外增加 OS 级权限隔离。
+              </li>
+              <li>
+                <strong>Worktree 不自动隔离运行环境</strong><br>
+                Git worktree 隔离代码文件与分支，但不自动隔离本机监听端口、后台进程或外部数据库。
+              </li>
+              <li>
+                <strong>部分设计图格式不做前端实时渲染</strong><br>
+                <code>C4 / UML / BPMN</code> 当前按设计源文件或预渲染成品（SVG/PNG）登记与评审，不在面板内实时渲染；下载/预览仍受当前会话文件权限与大小上限约束。
+              </li>
+              <li>
+                <strong>当前仍是预 1.0 内部版本</strong><br>
+                核心事务、权限与 UI 已做大量验证，但仍处于持续打磨期；发现流程卡点或 UI 不顺手欢迎直接提出来一起改。
+              </li>
+            </ul>
+          </div>
+          <div class="callout" style="margin-top:14px">
+            <strong>卸载无忧：</strong>停用或卸载仅释放工具与面板监听，<strong>保留本地工程数据</strong>，无锁定风险。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>只使用 DSH 公开 API · G6 预构建离线随包 · 无额外安装脚本</span>
+      <span>坦诚讲清边界，建立工程信任</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: ROLLOUT & QA -->
+  <section class="slide" data-title="落地试点建议 & Q&A" data-note="最后邀请团队从低风险的小需求开始试跑，并抛 2~3 个接地气的讨论问题打开 Q&A：比如大家最想把哪种研发任务交给 AI 带队，或者哪些阶段最希望留人工卡点。">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>09 · 推广与下一步</div>
+        <h2 class="slide-title">从“一个小需求”开始试跑，边用边打磨</h2>
+        <p class="slide-sub">不强制一刀切切换流程，先在合适场景里拿真结果说话</p>
+      </div>
+      <span class="time-pill">Q&A</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card card-accent-blue">
+          <div style="margin-bottom:8px"><span class="chip chip-blue">STEP 1 · 本周上手</span></div>
+          <h3>安装 + 挑 1 个小需求试水</h3>
+          <p>通过 DSH 插件管理安装本地包，选一个边界清晰的小功能或重构项，用 <strong>Quickstart + 指定阶段验收</strong> 跑完一轮完整闭环。</p>
+        </div>
+        <div class="card card-accent-gold">
+          <div style="margin-bottom:8px"><span class="chip chip-gold">STEP 2 · 下个迭代</span></div>
+          <h3>结合 Worktree 实战多 Story</h3>
+          <p>尝试把一个中等需求拆成 2~3 个独立 Story，各自绑定 Git worktree，体验 AI 主会话调度多个专家并行推进与统一汇总验证。</p>
+        </div>
+        <div class="card card-accent-emerald">
+          <div style="margin-bottom:8px"><span class="chip chip-emerald">STEP 3 · 持续演进</span></div>
+          <h3>沉淀团队习惯 & 反馈迭代</h3>
+          <p>收集大家对<strong>阶段模板、C++ 编译/测试证据登记、UI 展示细节</strong>的实际体验意见，持续优化插件，让它更贴合团队日常研发节奏。</p>
+        </div>
+      </div>
+
+      <div class="card" style="background: linear-gradient(135deg, var(--brand-blue-soft), var(--brand-gold-soft)); border-color: var(--border-strong);">
+        <h3 style="font-size:18px;margin-bottom:10px">💬 交流与讨论（Q&A）</h3>
+        <div class="grid-3">
+          <div>
+            <strong style="font-size:13.5px;color:var(--brand-blue-deep)">1. 最先试什么场景？</strong>
+            <p style="font-size:13px;margin-top:4px">手头哪个需求最痛（长链路改造、多模块联动、还是补测试/文档）适合第一个拿来跑？</p>
+          </div>
+          <div>
+            <strong style="font-size:13.5px;color:var(--brand-blue-deep)">2. 人工卡点放哪最顺手？</strong>
+            <p style="font-size:13px;margin-top:4px">大家更习惯在「设计方案」和「最终交付」停下来看，还是希望某个环节更放手？</p>
+          </div>
+          <div>
+            <strong style="font-size:13.5px;color:var(--brand-blue-deep)">3. 成果还缺什么展示？</strong>
+            <p style="font-size:13px;margin-top:4px">对于代码审查、测试覆盖、编译日志或设计图，希望工作台进一步强化哪些直观呈现？</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>感谢聆听 · DSH Keystone（拱心石）v0.7.6</span>
+      <span>欢迎随时试用与反馈</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== SPEAKER NOTES DRAWER ==================== -->
+<aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+  <div class="notes-label">
+    <span>演讲备注 / 节奏提示（按 N 键隐藏）</span>
+    <span id="notesSlideTitle"></span>
+  </div>
+  <div class="notes-text" id="notesText"></div>
+</aside>
+
+<!-- ==================== BOTTOM BAR ==================== -->
+<footer class="bottombar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="btn" id="btnPrev">← 上一页</button>
+    <button class="btn" id="btnNext">下一页 →</button>
+  </div>
+
+  <div class="nav-dots" id="navDots" aria-label="幻灯片导航"></div>
+
+  <div class="hint-keys">快捷键：← / → 翻页 · G 目录 · N 备注 · F 全屏</div>
+</footer>
+
+<!-- ==================== OVERVIEW MODAL ==================== -->
+<div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="幻灯片目录总览">
+  <div class="overview-box">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h3 style="font-size:18px;font-weight:800">演示稿目录总览（共 10 页）</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:2px">点击任意页面即可快速跳转，按 Esc 关闭</p>
+      </div>
+      <button class="btn" id="btnCloseOverview">关闭</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const progressFill = document.getElementById('progressFill');
+  const pageCounter = document.getElementById('pageCounter');
+  const navDots = document.getElementById('navDots');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnNotes = document.getElementById('btnNotes');
+  const btnMode = document.getElementById('btnMode');
+  const btnTheme = document.getElementById('btnTheme');
+  const btnFull = document.getElementById('btnFull');
+  const btnOverview = document.getElementById('btnOverview');
+  const btnCloseOverview = document.getElementById('btnCloseOverview');
+  const overviewModal = document.getElementById('overviewModal');
+  const overviewGrid = document.getElementById('overviewGrid');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  const notesSlideTitle = document.getElementById('notesSlideTitle');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  // Build bottom dots & overview cards
+  slides.forEach((slide, idx) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot';
+    dot.title = `${idx + 1}. ${slide.dataset.title || ''}`;
+    dot.addEventListener('click', () => goTo(idx));
+    navDots.appendChild(dot);
+
+    const card = document.createElement('button');
+    card.className = 'ov-item';
+    card.innerHTML = `<div class="ov-num">SLIDE ${pad(idx + 1)}</div><div class="ov-title">${slide.dataset.title || ''}</div>`;
+    card.addEventListener('click', () => {
+      goTo(idx);
+      toggleOverview(false);
+    });
+    overviewGrid.appendChild(card);
+  });
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    Array.from(navDots.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    Array.from(overviewGrid.children).forEach((c, i) => c.classList.toggle('current', i === current));
+
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    pageCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === total - 1;
+    notesSlideTitle.textContent = `第 ${current + 1} 页 · ${slides[current].dataset.title || ''}`;
+    notesText.textContent = slides[current].dataset.note || '本页无额外备注。';
+
+    if (document.documentElement.dataset.mode === 'scroll') {
+      slides[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function toggleOverview(force) {
+    const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+    overviewModal.classList.toggle('open', open);
+    btnOverview.classList.toggle('active', open);
+  }
+
+  function toggleNotes() {
+    const open = !notesDrawer.classList.contains('open');
+    notesDrawer.classList.toggle('open', open);
+    btnNotes.classList.toggle('active', open);
+  }
+
+  function toggleMode() {
+    const html = document.documentElement;
+    const isScroll = html.dataset.mode === 'scroll';
+    html.dataset.mode = isScroll ? 'slides' : 'scroll';
+    btnMode.textContent = isScroll ? '长页模式' : '幻灯片模式';
+    btnMode.classList.toggle('active', !isScroll);
+    if (isScroll) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      slides[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.dataset.theme === 'dark';
+    html.dataset.theme = isDark ? 'light' : 'dark';
+    btnTheme.textContent = isDark ? '深色主题' : '浅色主题';
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  btnPrev.addEventListener('click', () => goTo(current - 1));
+  btnNext.addEventListener('click', () => goTo(current + 1));
+  btnOverview.addEventListener('click', () => toggleOverview());
+  btnCloseOverview.addEventListener('click', () => toggleOverview(false));
+  overviewModal.addEventListener('click', (e) => { if (e.target === overviewModal) toggleOverview(false); });
+  btnNotes.addEventListener('click', toggleNotes);
+  btnMode.addEventListener('click', toggleMode);
+  btnTheme.addEventListener('click', toggleTheme);
+  btnFull.addEventListener('click', toggleFullscreen);
+
+  // Agenda click jump on cover slide
+  document.querySelectorAll('.agenda-item[data-jump]').forEach((el) => {
+    el.addEventListener('click', () => goTo(Number(el.dataset.jump)));
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'Escape') { toggleOverview(false); return; }
+    if (overviewModal.classList.contains('open')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+      if (document.documentElement.dataset.mode === 'slides') {
+        e.preventDefault();
+        goTo(current + 1);
+      }
+    } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+      if (document.documentElement.dataset.mode === 'slides') {
+        e.preventDefault();
+        goTo(current - 1);
+      }
+    } else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key.toLowerCase() === 'g') { toggleOverview(); }
+    else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+    else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+  });
+
+  // Slide 3: Interactive SVG Architecture descriptions
+  const archInfo = {
+    user: ['人类入口（Quickstart & 验收策略）', '输入一段自然语言需求即可启动草稿会话，AI 产草案、人类拍板确认后立项；支持「每阶段 / 指定阶段 / 自主推进」三种节奏。'],
+    tl: ['主会话 AI（Teamleader）', '统筹整个工程的规划与推进：拆解 Story 边界与依赖、安排任务、组织独立 Review 并形成阶段汇报，不能绕过人工签批。'],
+    exp: ['受管领域专家（keystone_run）', '按目录与宿主能力自动选择原生 Workflow agent() 或精确目录 spawn，并可联动 Agent Teams；专家只交自身产物与任务检查，不越权推进。'],
+    gate: ['硬门槛校验（事务内核）', '执行前核对 worktree 与写目录互斥；推进前硬校验阶段合同产物与全部当前验证；基于 expectedRevision 与 requestId 防并发脏写。'],
+    db: ['本地持久事实库（SQLite schema5）', '统一存在 <DSH_HOME>/keystone/keystone.sqlite，连同原生输出与工程产物落盘保存；上下文压缩或重启后零失忆。'],
+    v1: ['概览视图（Overview）', '聚焦“需要你处理”的待办，以及按公共工作与各 Story 分组的真实阶段推进；绝不用任务验收比冒充全局完成率。'],
+    v2: ['工作视图（Work）', '事实驱动的 5 泳道任务看板（待执行/执行中/待验收/已验收/需处理）与阶段控制面板，状态不能靠拖拽篡改。'],
+    v3: ['交付视图（Delivery）', '明确区分“计划交付”与“已有成果”，支持安全就地预览与原字节下载；另有“设计”分段汇总设计源/成品图与只追加评审记录。'],
+    v4: ['记录 & 洞察（Records & Insight）', '记录页置顶待确认汇报并留存决策/集成/活动审计；洞察页提供预构建 G6 交互依赖图、验收追踪表与按天时间轴。']
+  };
+  const archDetail = document.getElementById('archDetail');
+  document.querySelectorAll('.arch-node').forEach((node) => {
+    node.addEventListener('click', () => {
+      document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
+      node.classList.add('selected');
+      const key = node.dataset.key;
+      const [title, desc] = archInfo[key] || ['', ''];
+      archDetail.innerHTML = `<div><strong>${title}：</strong>${desc}</div><span class="chip chip-blue">已选中</span>`;
+    });
+  });
+
+  // Slide 6: Interactive Workbench Tabs
+  const wbTabs = document.querySelectorAll('.wb-tab');
+  const wbPanes = document.querySelectorAll('.wb-pane');
+  wbTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.pane;
+      wbTabs.forEach((t) => t.classList.toggle('active', t === tab));
+      wbPanes.forEach((p) => p.classList.toggle('active', p.id === `pane-${target}`));
+    });
+  });
+
+  // Slide 8: Demo Step Highlight
+  const demoSteps = document.querySelectorAll('.demo-step');
+  demoSteps.forEach((step) => {
+    step.addEventListener('click', () => {
+      demoSteps.forEach((s) => s.classList.remove('active'));
+      step.classList.add('active');
+    });
+  });
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import { PUBLIC_ACTIONS, USER_ACTIONS, LIMITS, validateRunRequest, validateQuery
 export { validateRunRequest } from './contracts.js';
 import { KeystoneRuntime, requirementOf } from './runtime.js';
 import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, queueIntegration, verifyIntegration } from './git.js';
+import { clipBytes, serializeReadinessText, serializeUiActionEnvelope } from './tools.js';
 
 const HOST_ACTIONS = new Set(['bind_workspace', 'queue_integration', 'record_integration']);
 const CHILD_WRITES = new Set(['register_artifact', 'record_verification', 'submit_task', 'record_issue']);
@@ -25,6 +26,47 @@ function publicError(cause) {
   if (cause instanceof KeystoneError) return { ok: false, error: { code: cause.code, message: cause.message, details: cause.details } };
   if (cause?.name === 'AbortError') return { ok: false, error: { code: 'CANCELLED', message: '操作已取消。', details: {} } };
   return { ok: false, error: { code: 'INFRASTRUCTURE_ERROR', message: 'Keystone 未能完成操作。', details: { reason: String(cause?.message || cause).slice(0, 4096) } } };
+}
+
+function scopeAdmission(reasonKey, ...args) {
+  try { ensure(...args); }
+  catch (cause) { Object.defineProperty(cause, 'admissionReasonKey', { value: `readiness.${reasonKey}` }); throw cause; }
+}
+
+/** Same pure binding gate for the original write and the known prefix of a read candidate. */
+function assertChildScope(binding, requirement, request, partial = false) {
+  scopeAdmission('child_requirement', request.requirementId === binding.requirementId, 'FORBIDDEN', '不能改写其他需求。');
+  scopeAdmission('child_action', CHILD_WRITES.has(request.action), 'FORBIDDEN', '专家子会话没有整体计划或验收权限。');
+  const task = requirement.tasks.find(item => item.id === binding.taskId);
+  const latest = requirement.attempts.findLast(item => item.taskId === binding.taskId);
+  scopeAdmission('child_binding_stale', task && latest?.id === binding.attemptId && latest.childSessionId,
+    'FORBIDDEN', '该专家的任务责任已被新的执行尝试替代。');
+  const known = key => !partial || Object.hasOwn(request.data, key);
+  if (request.action === 'record_verification') {
+    if (known('targetType')) scopeAdmission('child_verification_type', request.data.targetType === 'task', 'FORBIDDEN', '专家只能登记自己任务的验证。');
+    if (known('targetId')) scopeAdmission('child_verification_target', request.data.targetId === task.id, 'FORBIDDEN', '专家只能登记自己任务的验证。');
+  } else {
+    if (known('taskId')) scopeAdmission('child_task', request.data.taskId === task.id, 'FORBIDDEN', '成果必须关联当前专家自己的任务。');
+    if (request.data.stageId !== undefined) scopeAdmission('child_stage', request.data.stageId === task.stageId, 'FORBIDDEN', '成果阶段与当前任务不符。');
+    if (request.data.storyId !== undefined) scopeAdmission('child_story', request.data.storyId === task.storyId, 'FORBIDDEN', '成果 Story 与当前任务不符。');
+    if (request.action === 'submit_task' && request.data.attemptId !== undefined) scopeAdmission('child_submit_attempt', request.data.attemptId === binding.attemptId,
+      'FORBIDDEN', '不能以另一次执行的身份提交。');
+  }
+}
+
+function boundReadinessDisplay(result) {
+  const reason = value => {
+    if (!value) return value;
+    const refs = value.refs;
+    return { ...value, message: clipBytes(value.message, 512),
+      params: Object.fromEntries(Object.entries(value.params).map(([key, item]) => [key,
+        typeof item === 'string' && !/Id$|Key$|^status$|^action$/.test(key) ? clipBytes(item, 512) : item])),
+      refs: refs.slice(0, 20).map(ref => ({ ...ref, title: clipBytes(ref.title, 256) })),
+      total: refs.length, truncated: refs.length > 20 };
+  };
+  return { ...result, items: result.items.map(item => ({ ...item, title: clipBytes(item.title, 256),
+    facts: { ...item.facts, ...(item.facts.acceptanceReason ? { acceptanceReason: reason(item.facts.acceptanceReason) } : {}) },
+    actions: item.actions.map(action => ({ ...action, businessReason: reason(action.businessReason), authorityReason: reason(action.authorityReason) })) })) };
 }
 
 /** The only application entry: trusted caller identity and project routing are never read from JSON. */
@@ -207,12 +249,12 @@ export class KeystoneService {
       projectRoot: project?.workspaceRoot ?? entry.root, capabilities: this.capabilities(actor, binding, current) };
   }
 
-  capabilities(actor, binding, requirement) {
+  capabilities(actor, binding, requirement, nativeAvailable = this.runtime.available()) {
     const archived = Boolean(requirement?.archive?.archivedAt);
     const terminal = ['delivered', 'cancelled'].includes(requirement?.status);
     const busy = requirement?.attempts.some(attempt => ACTIVE_ATTEMPTS.has(attempt.status));
     return {
-      projectOpen: true, nativeExecution: this.runtime.available(), supportedProvider: 'spawn', archived,
+      projectOpen: true, nativeExecution: nativeAvailable, supportedProvider: 'spawn', archived,
       delegation: this.runtime.delegationCapabilities(this.ctx.agents.get(actor.sessionId)),
       canMutate: !archived && !binding && (!requirement || requirement.leaderSessionId === actor.sessionId),
       // UI affordances for real user commands, independent of the querying actor's kind.
@@ -229,22 +271,46 @@ export class KeystoneService {
   }
 
   assertChildWrite(binding, requirement, request) {
-    ensure(request.requirementId === binding.requirementId, 'FORBIDDEN', '不能改写其他需求。');
-    ensure(CHILD_WRITES.has(request.action), 'FORBIDDEN', '专家子会话没有整体计划或验收权限。');
-    const task = requirement.tasks.find(item => item.id === binding.taskId);
-    const latest = requirement.attempts.findLast(item => item.taskId === binding.taskId);
-    ensure(task && latest?.id === binding.attemptId && latest.childSessionId,
-      'FORBIDDEN', '该专家的任务责任已被新的执行尝试替代。');
-    if (request.action === 'record_verification') {
-      ensure(request.data.targetType === 'task' && request.data.targetId === task.id,
-        'FORBIDDEN', '专家只能登记自己任务的验证。');
-    } else {
-      ensure(request.data.taskId === task.id, 'FORBIDDEN', '成果必须关联当前专家自己的任务。');
-      if (request.data.stageId !== undefined) ensure(request.data.stageId === task.stageId, 'FORBIDDEN', '成果阶段与当前任务不符。');
-      if (request.data.storyId !== undefined) ensure(request.data.storyId === task.storyId, 'FORBIDDEN', '成果 Story 与当前任务不符。');
-      if (request.action === 'submit_task' && request.data.attemptId !== undefined) ensure(request.data.attemptId === binding.attemptId,
-        'FORBIDDEN', '不能以另一次执行的身份提交。');
+    return assertChildScope(binding, requirement, request);
+  }
+
+  boundReadinessResponse(result, metadata) {
+    const model = boundReadinessDisplay(result);
+    const envelope = { ok: true, result: model, requirementId: model.requirementId,
+      revision: model.requirementRevision, ...metadata };
+    const budget = 128 * 1024;
+    // Only this owner changes the row set. Both serializers are exactly the transport consumers.
+    const fits = () => Buffer.byteLength(serializeReadinessText(envelope)) <= budget
+      && Buffer.byteLength(serializeUiActionEnvelope(envelope)) <= budget;
+    while (!fits() && model.items.length) {
+      model.items.pop();
+      model.hasMore = model.offset + model.items.length < model.total;
+      model.nextOffset = model.hasMore ? model.offset + model.items.length : null;
     }
+    ensure(fits() && (model.items.length > 0 || model.offset >= model.total), 'INPUT_TOO_LARGE',
+      'readiness outer metadata or one complete row exceeds the common 128 KiB transport budget.',
+      { requirementId: model.requirementId, offset: model.offset, total: model.total });
+    return envelope;
+  }
+
+  readiness(entry, request, actor, binding, agent) {
+    validateQuery(request);
+    const r = this.store.get(request.requirementId);
+    ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId: request.requirementId });
+    // No await or aggregate re-read from here through the final bounded response.
+    let runFacts;
+    const result = entry.engine.readiness(r, request, { actor, binding,
+      readRunFacts: attemptIds => (runFacts = this.runtime.readRunFacts(attemptIds)),
+      userCommandAvailable: !binding && this.isRootAgent(agent),
+      assertChildScope: (action, seed) => {
+        if (binding) assertChildScope(binding, r, { action, requirementId: r.id, data: seed }, true);
+      },
+      assertDispatchWorkspace: task => this.runtime.executionWorkspace(r, task),
+    });
+    const project = this.storage.project(this.store, r.id);
+    const metadata = Object.freeze(structuredClone({ storage: this.storage.info(), archivePolicy: this.archiveSettings(), project,
+      projectRoot: project.workspaceRoot, capabilities: this.capabilities(actor, binding, r, runFacts.nativeAvailable === true) }));
+    return this.boundReadinessResponse(result, metadata);
   }
 
   notify(entry, requirementId) {
@@ -351,7 +417,7 @@ export class KeystoneService {
       actor = { kind: source, sessionId: agent.id, ...(source === 'user' && commandId ? { commandId } : {}) };
       const { type = payload.view ? 'query' : 'mutate', ...request } = payload;
       ensure(['query', 'mutate', 'run', 'storage', 'quickstart'].includes(type), 'INVALID_INPUT', '未知请求类型。');
-      if (type === 'query' && !this.children.has(agent.id)) validateQuery(request);
+      if (type === 'query' && (!this.children.has(agent.id) || request.view === 'readiness')) validateQuery(request);
       if (type === 'run') validateRunRequest(request);
       if (type === 'mutate') {
         ensure(PUBLIC_ACTIONS.includes(request.action) || USER_ACTIONS.includes(request.action), 'UNKNOWN_ACTION', '此动作不是公开 Keystone 操作。');
@@ -401,6 +467,7 @@ export class KeystoneService {
           result = { ok: true, result: imported };
         }
       } else if (type === 'query') {
+        if (request.view === 'readiness') return this.readiness(entry, request, actor, binding, agent);
         if (request.view === 'overview') {
           const query = { ...request };
           if (binding) delete query.requirementId;

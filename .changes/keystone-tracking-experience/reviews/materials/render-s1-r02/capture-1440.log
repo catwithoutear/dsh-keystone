@@ -1,0 +1,19 @@
+shot=overview-light-1440.png visibleDialogs=0
+rows=2 A=事件阅读与定位 | 必需 | 推进中 | 已验收 1 / 2 |  | 当前阶段 | 开展工作 |  | 最近结果 | 事件行结果 · 已登记 |  | 待处理原因 | 1 个未解决问题 |  | 阶段 | 任务 | 全部成果 | 打开最近成果
+shot=overview-dark-1440.png visibleDialogs=0
+shot=overview-light-820.png visibleDialogs=0
+shot=overview-light-390-stories.png visibleDialogs=1
+== keyboard focus ring ==
+focusId=
+shot=focus-ring-keyboard.png visibleDialogs=0
+expandedByKeyboard=null taskRows=0
+shot=story-expanded-1440.png visibleDialogs=0
+== latest + return with focus ring ==
+shot=latest-opened-1440.png visibleDialogs=0
+shot=return-focus-1440.png visibleDialogs=0
+returnFocus={"id":"","tag":"BUTTON","notice":false,"tab":""}
+== empty project ==
+shot=empty-project-1440.png visibleDialogs=0
+empty=
+emptyZero=false
+== done ==

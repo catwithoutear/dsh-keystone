@@ -1,0 +1,38 @@
+{
+  "container": {
+    "image": "dsh-keystone-verify:0.2.2-rc.3-current",
+    "imageId": "sha256:c83ff7010c019ba455b803a2845a359abb5daf0b2f7c498ad86c309ead9cd14c"
+  },
+  "runtime": {
+    "files": 20675,
+    "manifestSha256": "8a56e22aacbd83f8838b7e6909ef72bdc7cd2a803ac934a9b124461d864ef435",
+    "hostAsarDshManifestSha256": "8a56e22aacbd83f8838b7e6909ef72bdc7cd2a803ac934a9b124461d864ef435",
+    "method": "extract app.asar dsh subtree via .cache/compat/extract-asar-dsh.mjs (unpackedRoot app.asar.unpacked/dsh); sha256sum of LC_ALL=C sorted per-file sha256 list inside /opt/desktop-dsh",
+    "dshVersion": "0.2.2-rc.3",
+    "sameCode": true
+  },
+  "candidate": {
+    "package": "dsh-keystone@0.7.6",
+    "tarball": "keystone.tgz",
+    "tarballSha256": "060c3625648af19ca7799c49ae955ca9a0a49d4d3accf5de33237a27fc499ca0",
+    "install": "dsh plugin --profile web add --offline --ignore-scripts"
+  },
+  "isolation": {
+    "network": "container started without external network; host-only access from the host to the container bridge IP",
+    "profile": "/tmp/keystone-home inside the container",
+    "hostProfileTouched": false,
+    "repoCommit": false
+  },
+  "hostBrowser": {
+    "tool": "agent-browser 0.27.0 on host",
+    "viewports": [
+      "1440x900",
+      "820x900",
+      "390x900"
+    ],
+    "media": [
+      "light",
+      "dark"
+    ]
+  }
+}

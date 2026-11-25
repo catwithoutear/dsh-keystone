@@ -1,0 +1,21 @@
+{
+  "candidate": {
+    "package": "dsh-keystone@0.7.6",
+    "tarballSha256": "060c3625648af19ca7799c49ae955ca9a0a49d4d3accf5de33237a27fc499ca0"
+  },
+  "note": "r02 重新拍摄：每次截图前断言无可见 [role=dialog]/[aria-modal]/.qcPELW_dialog；r01 的 8 张图带宿主“预览版说明/开始使用”遮罩，仅作历史。",
+  "shots": {
+    "overview-light-1440.png": "亮色首屏，无遮罩",
+    "overview-dark-1440.png": "暗色首屏，无遮罩，用于对比度判断",
+    "overview-light-820.png": "820 宽无遮罩",
+    "focus-ring-keyboard.png": "Tab 键盘焦点停在 Story 切换按钮上（focusId=ks-story-toggle-story-4ece5996-61ec-4d55-b3c3-32408927af88）",
+    "story-expanded-1440.png": "按 Enter 键盘展开后，2 个任务行",
+    "return-focus-1440.png": "从“打开最近成果”返回后焦点回到 ks-story-latest-*，无假提示",
+    "empty-project-1440.png": "零任务工程：关键事实条显示“—”，无 0/0"
+  },
+  "gaps": [
+    "390 窄屏未能干净取证：该宿主在 <=390 时切换移动布局、侧栏以全宽抽屉(dialog)覆盖，自动化无法在不关掉面板的情况下呈现 Story 行；r01 的 390 图又有遮罩，均不可用于窄屏判定。",
+    "英文界面未截图。",
+    "真实鼠标路径未截图（键盘路径已验）。"
+  ]
+}

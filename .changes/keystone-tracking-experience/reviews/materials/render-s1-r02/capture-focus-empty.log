@@ -1,0 +1,11 @@
+== 390 stories ==
+dialogs390=1 readerVisible=true
+dialogs390b=1
+== focus ring ==
+focusId=ks-story-toggle-story-4ece5996-61ec-4d55-b3c3-32408927af88 dialogs=0
+afterEnter=true taskRows=2 dialogs=0
+== empty project ==
+dialogsEmpty=0 overview=true
+emptyText=需要你处理 |  | 当前没有登记的待处理事项。 |  | 0 | 需要你处理 | 0 | 执行中 | 0 | 待验收 | — | 任务已验收 | Story 追踪 | 每个 Story 的当前阶段、最近结果、待处理原因与成果入口。 |  | 共享工程工作（只显示一次） |  | 明确需求 · 未开始 | 制定方案 · 未开始 | 交付成果 · 未开始 | 空 Story | 必需 | 待开展 | 尚无执行任务 |  | 当前阶段 | 尚无进行中阶段 |  | 最近结果 |
+emptyZero=false
+== done ==

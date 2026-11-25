@@ -1,0 +1,1920 @@
+[
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:761ef9ca0f61c54d209f30fa1005f1f8ec2588fe433eb7534938bc018a452427",
+    "path": "client.src.js",
+    "sha256": "sha256:a4ec7ad9584958b41880c121685fc1977688752fe7c3677fafdfd3d259e9acea",
+    "start_line": 1710,
+    "end_line": 1795,
+    "lines": [
+      {
+        "number": 1710,
+        "text": "      bytes[8] = (bytes[8] & 63) | 128;"
+      },
+      {
+        "number": 1711,
+        "text": "      const hex = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');"
+      },
+      {
+        "number": 1712,
+        "text": "      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;"
+      },
+      {
+        "number": 1713,
+        "text": "    }"
+      },
+      {
+        "number": 1714,
+        "text": "    function uiError(layer, code, message, details, uncertain = false) {"
+      },
+      {
+        "number": 1715,
+        "text": "      return Object.assign(new Error(message || code), { layer, code, details, uncertain });"
+      },
+      {
+        "number": 1716,
+        "text": "    }"
+      },
+      {
+        "number": 1717,
+        "text": "    async function rpc(ctx, sessionId, payload, signal, channel = null) {"
+      },
+      {
+        "number": 1718,
+        "text": "      let remote;"
+      },
+      {
+        "number": 1719,
+        "text": "      const userOnly = channel === 'user' || payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived'].includes(payload.action);"
+      },
+      {
+        "number": 1720,
+        "text": "      let usedCommand = userOnly;"
+      },
+      {
+        "number": 1721,
+        "text": "      if (!userOnly) {"
+      },
+      {
+        "number": 1722,
+        "text": "        try {"
+      },
+      {
+        "number": 1723,
+        "text": "          const response = await fetch('/api/keystone/action', { method: 'POST', headers: { 'content-type': 'application/json' },"
+      },
+      {
+        "number": 1724,
+        "text": "            body: JSON.stringify({ sessionId, payload }), signal });"
+      },
+      {
+        "number": 1725,
+        "text": "          if (response.ok) remote = await response.json();"
+      },
+      {
+        "number": 1726,
+        "text": "          else if (channel === 'agent' || ![404, 405].includes(response.status)) throw uiError('rpc', 'RPC_FAILED', `HTTP ${response.status}`, undefined, payload.type !== 'query');"
+      },
+      {
+        "number": 1727,
+        "text": "        } catch (error) {"
+      },
+      {
+        "number": 1728,
+        "text": "          if (signal.aborted) throw error;"
+      },
+      {
+        "number": 1729,
+        "text": "          if (error?.layer === 'rpc') throw error;"
+      },
+      {
+        "number": 1730,
+        "text": "          if (channel === 'agent') throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query');"
+      },
+      {
+        "number": 1731,
+        "text": "          remote = undefined;"
+      },
+      {
+        "number": 1732,
+        "text": "        }"
+      },
+      {
+        "number": 1733,
+        "text": "      }"
+      },
+      {
+        "number": 1734,
+        "text": "      if (!remote) {"
+      },
+      {
+        "number": 1735,
+        "text": "        // A fixed Agent intent must never acquire user authority through fallback."
+      },
+      {
+        "number": 1736,
+        "text": "        if (channel === 'agent') throw uiError('rpc', 'RPC_FAILED', 'err.remoteUnavailable', undefined, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1737,
+        "text": "        usedCommand = true;"
+      },
+      {
+        "number": 1738,
+        "text": "        try {"
+      },
+      {
+        "number": 1739,
+        "text": "          remote = await ctx.remote.commands.execute(sessionId, '/keystone ' + JSON.stringify(payload), [], signal);"
+      },
+      {
+        "number": 1740,
+        "text": "        } catch (error) {"
+      },
+      {
+        "number": 1741,
+        "text": "          if (signal.aborted) throw error;"
+      },
+      {
+        "number": 1742,
+        "text": "          throw uiError('rpc', 'RPC_FAILED', error?.message || String(error), undefined, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1743,
+        "text": "        }"
+      },
+      {
+        "number": 1744,
+        "text": "      }"
+      },
+      {
+        "number": 1745,
+        "text": "      if (!remote || remote.ok !== true) {"
+      },
+      {
+        "number": 1746,
+        "text": "        throw uiError('rpc', remote?.error?.code || 'RPC_FAILED', remote?.error?.message || pretty(remote?.error) || 'err.remoteUnavailable', remote?.error, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1747,
+        "text": "      }"
+      },
+      {
+        "number": 1748,
+        "text": "      const execution = remote.value;"
+      },
+      {
+        "number": 1749,
+        "text": "      if (!execution || !isObject(execution.result)) throw uiError('command', 'COMMAND_UNAVAILABLE', 'err.commandUnavailable', undefined, false);"
+      },
+      {
+        "number": 1750,
+        "text": "      if (execution.result.kind !== 'success') {"
+      },
+      {
+        "number": 1751,
+        "text": "        throw uiError('command', 'COMMAND_FAILED', execution.result.text || 'err.commandKind', { kind: execution.result.kind }, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1752,
+        "text": "      }"
+      },
+      {
+        "number": 1753,
+        "text": "      if (typeof execution.result.text !== 'string' || !execution.result.text.trim()) {"
+      },
+      {
+        "number": 1754,
+        "text": "        throw uiError('protocol', 'MISSING_ENVELOPE', 'err.noEnvelope', undefined, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1755,
+        "text": "      }"
+      },
+      {
+        "number": 1756,
+        "text": "      let envelope;"
+      },
+      {
+        "number": 1757,
+        "text": "      try { envelope = JSON.parse(execution.result.text); }"
+      },
+      {
+        "number": 1758,
+        "text": "      catch (error) { throw uiError('protocol', 'INVALID_ENVELOPE', error.message, undefined, payload.type !== 'query' && payload.action !== 'wait'); }"
+      },
+      {
+        "number": 1759,
+        "text": "      if (!isObject(envelope) || typeof envelope.ok !== 'boolean') {"
+      },
+      {
+        "number": 1760,
+        "text": "        throw uiError('protocol', 'INVALID_ENVELOPE', 'err.businessOutcome', undefined, payload.type !== 'query' && payload.action !== 'wait');"
+      },
+      {
+        "number": 1761,
+        "text": "      }"
+      },
+      {
+        "number": 1762,
+        "text": "      if (payload.type === 'query' && payload.view === 'readiness' && envelope.ok && envelope.result?.audience?.kind !== (usedCommand ? 'user' : 'agent')) {"
+      },
+      {
+        "number": 1763,
+        "text": "        throw uiError('protocol', 'READINESS_CHANNEL_MISMATCH', 'readiness.invalid');"
+      },
+      {
+        "number": 1764,
+        "text": "      }"
+      },
+      {
+        "number": 1765,
+        "text": "      return envelope;"
+      },
+      {
+        "number": 1766,
+        "text": "    }"
+      },
+      {
+        "number": 1767,
+        "text": "    function assertOK(envelope) {"
+      },
+      {
+        "number": 1768,
+        "text": "      if (!envelope.ok) throw uiError('business', envelope.error?.code || 'OPERATION_REFUSED', envelope.error?.message || 'err.operationRefused', envelope.error?.details, false);"
+      },
+      {
+        "number": 1769,
+        "text": "      if (!isObject(envelope.result)) throw uiError('protocol', 'INVALID_RESULT', 'err.resultObject');"
+      },
+      {
+        "number": 1770,
+        "text": "      return envelope.result;"
+      },
+      {
+        "number": 1771,
+        "text": "    }"
+      },
+      {
+        "number": 1772,
+        "text": "    const ICON_PATHS = {"
+      },
+      {
+        "number": 1773,
+        "text": "      back: 'M15 18l-6-6 6-6',"
+      },
+      {
+        "number": 1774,
+        "text": "      refresh: 'M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7',"
+      },
+      {
+        "number": 1775,
+        "text": "      settings: 'M4 7h4M12 7h8M4 17h10M18 17h2M10 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M16 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4',"
+      },
+      {
+        "number": 1776,
+        "text": "      plus: 'M12 5v14M5 12h14',"
+      },
+      {
+        "number": 1777,
+        "text": "      more: 'M5 12h.01M12 12h.01M19 12h.01',"
+      },
+      {
+        "number": 1778,
+        "text": "      download: 'M12 3v12M7 10l5 5 5-5M5 21h14',"
+      },
+      {
+        "number": 1779,
+        "text": "      preview: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',"
+      },
+      {
+        "number": 1780,
+        "text": "      external: 'M14 4h6v6M20 4l-9 9M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',"
+      },
+      {
+        "number": 1781,
+        "text": "      close: 'M6 6l12 12M18 6 6 18',"
+      },
+      {
+        "number": 1782,
+        "text": "      check: 'M4 12l5 5L20 6',"
+      },
+      {
+        "number": 1783,
+        "text": "      down: 'm6 9 6 6 6-6',"
+      },
+      {
+        "number": 1784,
+        "text": "      arrow: 'M5 12h14M13 6l6 6-6 6',"
+      },
+      {
+        "number": 1785,
+        "text": "    };"
+      },
+      {
+        "number": 1786,
+        "text": "    function Glyph({ name, size = 16 }) {"
+      },
+      {
+        "number": 1787,
+        "text": "      return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'ks-icon' },"
+      },
+      {
+        "number": 1788,
+        "text": "        h('path', { d: ICON_PATHS[name] || ICON_PATHS.arrow }));"
+      },
+      {
+        "number": 1789,
+        "text": "    }"
+      },
+      {
+        "number": 1790,
+        "text": "    function Button({ children, onClick, disabled = false, primary = false, danger = false, ghost = false, small = false, title, disabledReason, type = 'button', ...rest }) {"
+      },
+      {
+        "number": 1791,
+        "text": "      const hint = disabled && disabledReason ? disabledReason : title;"
+      },
+      {
+        "number": 1792,
+        "text": "      return h('button', { type, className: 'ks-button' + (primary ? ' primary' : '') + (danger ? ' danger' : '') + (ghost ? ' ghost' : '') + (small ? ' small' : ''), onClick, disabled, title: hint, 'aria-disabled': disabled || undefined, ...rest }, children);"
+      },
+      {
+        "number": 1793,
+        "text": "    }"
+      },
+      {
+        "number": 1794,
+        "text": "    function IconButton({ label, onClick, disabled = false, children, disabledReason, ...rest }) {"
+      },
+      {
+        "number": 1795,
+        "text": "      const hint = disabled && disabledReason ? disabledReason : label;"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:761ef9ca0f61c54d209f30fa1005f1f8ec2588fe433eb7534938bc018a452427",
+    "path": "client.src.js",
+    "sha256": "sha256:a4ec7ad9584958b41880c121685fc1977688752fe7c3677fafdfd3d259e9acea",
+    "start_line": 1020,
+    "end_line": 1240,
+    "lines": [
+      {
+        "number": 1020,
+        "text": "--ks-motion:140ms}"
+      },
+      {
+        "number": 1021,
+        "text": ".ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.6;isolation:isolate;-webkit-font-smoothing:antialiased}"
+      },
+      {
+        "number": 1022,
+        "text": ".ks-root *{box-sizing:border-box}"
+      },
+      {
+        "number": 1023,
+        "text": ".ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}"
+      },
+      {
+        "number": 1024,
+        "text": ".ks-root h1,.ks-root h2,.ks-root h3,.ks-root h4,.ks-root p{margin:0}"
+      },
+      {
+        "number": 1025,
+        "text": ".ks-icon{display:block;flex:none}"
+      },
+      {
+        "number": 1026,
+        "text": ".ks-muted,.ks-help{color:var(--ks-text-muted);font-size:12.5px;line-height:1.55;font-weight:400}"
+      },
+      {
+        "number": 1027,
+        "text": ".ks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1028,
+        "text": ".ks-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}"
+      },
+      {
+        "number": 1029,
+        "text": ".ks-spacer{flex:1;min-width:0}"
+      },
+      {
+        "number": 1030,
+        "text": ".ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);color:var(--ks-text);padding:0 12px;height:32px;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}"
+      },
+      {
+        "number": 1031,
+        "text": ".ks-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--ks-line-strong)}"
+      },
+      {
+        "number": 1032,
+        "text": ".ks-button.primary{background:var(--ks-accent-fill);color:var(--ks-text-on-accent);border-color:transparent;font-weight:600}"
+      },
+      {
+        "number": 1033,
+        "text": ".ks-button.primary:hover:not(:disabled){background:var(--dsw-alias-button-info-hover);opacity:.96}"
+      },
+      {
+        "number": 1034,
+        "text": ".ks-button.ghost{border-color:transparent;background:none}"
+      },
+      {
+        "number": 1035,
+        "text": ".ks-button.ghost:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}"
+      },
+      {
+        "number": 1036,
+        "text": ".ks-button.danger{color:var(--dsw-alias-state-error-primary)}"
+      },
+      {
+        "number": 1037,
+        "text": ".ks-button.small{height:28px;padding:0 10px;font-size:12px;border-radius:6px}"
+      },
+      {
+        "number": 1038,
+        "text": ".ks-button:disabled{opacity:.5;cursor:not-allowed;background:var(--ks-surface-3);color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1039,
+        "text": ".ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:var(--ks-radius-control);background:none;color:var(--ks-text-muted);cursor:pointer;flex:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out}"
+      },
+      {
+        "number": 1040,
+        "text": ".ks-iconbtn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}"
+      },
+      {
+        "number": 1041,
+        "text": ".ks-iconbtn:disabled{opacity:.4;cursor:not-allowed}"
+      },
+      {
+        "number": 1042,
+        "text": ".ks-root :focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}"
+      },
+      {
+        "number": 1043,
+        "text": ".ks-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border:1px solid var(--ks-line);border-radius:999px;background:var(--ks-surface-2);color:var(--ks-text-muted);font-size:12px;line-height:1;white-space:nowrap;flex:none}"
+      },
+      {
+        "number": 1044,
+        "text": ".ks-badge .ks-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}"
+      },
+      {
+        "number": 1045,
+        "text": ".ks-badge.success{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 9%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1046,
+        "text": ".ks-badge.success .ks-dot{background:var(--dsw-alias-state-success-primary)}"
+      },
+      {
+        "number": 1047,
+        "text": ".ks-badge.warning{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 38%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1048,
+        "text": ".ks-badge.warning .ks-dot{background:var(--dsw-alias-state-warn-primary)}"
+      },
+      {
+        "number": 1049,
+        "text": ".ks-badge.error{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 9%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1050,
+        "text": ".ks-badge.error .ks-dot{background:var(--dsw-alias-state-error-primary)}"
+      },
+      {
+        "number": 1051,
+        "text": ".ks-badge.info{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 32%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 9%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1052,
+        "text": ".ks-badge.info .ks-dot{background:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1053,
+        "text": ".ks-badge.idle{color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1054,
+        "text": ".ks-pill{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 7px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--ks-text-muted);font-size:12px;line-height:1;font-weight:500}"
+      },
+      {
+        "number": 1055,
+        "text": ".ks-pill.warn{color:var(--dsw-alias-state-warn-label);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent)}"
+      },
+      {
+        "number": 1056,
+        "text": ".ks-note{padding:9px 12px;border:1px solid var(--ks-line);border-left:3px solid var(--dsw-alias-border-l3);border-radius:7px;background:var(--ks-surface-2);margin:10px 0;overflow-wrap:anywhere;font-size:12.5px}"
+      },
+      {
+        "number": 1057,
+        "text": ".ks-note.warning{border-left-color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1058,
+        "text": ".ks-note.error{border-left-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1059,
+        "text": ".ks-note.success{border-left-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1))}"
+      },
+      {
+        "number": 1060,
+        "text": ".ks-note p{margin:2px 0}"
+      },
+      {
+        "number": 1061,
+        "text": ".ks-empty{padding:26px 14px;text-align:center;color:var(--ks-text-muted);font-size:13px}"
+      },
+      {
+        "number": 1062,
+        "text": ".ks-empty-line{margin:0 0 16px;color:var(--ks-text-muted);font-size:12px}"
+      },
+      {
+        "number": 1063,
+        "text": ".ks-error{color:var(--dsw-alias-state-error-primary)}"
+      },
+      {
+        "number": 1064,
+        "text": ".ks-warnline{color:var(--dsw-alias-label-primary);font-weight:600;font-size:12px;margin:6px 0}"
+      },
+      {
+        "number": 1065,
+        "text": ".ks-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}"
+      },
+      {
+        "number": 1066,
+        "text": ".ks-heading h2,.ks-heading h3{margin:0;font-size:15px;font-weight:650;line-height:1.4}"
+      },
+      {
+        "number": 1067,
+        "text": ".ks-heading h1{margin:0;font-size:20px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1068,
+        "text": ".ks-list{padding-left:18px;margin:4px 0 10px;font-size:12.5px}"
+      },
+      {
+        "number": 1069,
+        "text": ".ks-list li{margin:2px 0;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1070,
+        "text": ".ks-keyvalues{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:12px}"
+      },
+      {
+        "number": 1071,
+        "text": ".ks-keyvalues dt{color:var(--dsw-alias-label-secondary);font-weight:400}"
+      },
+      {
+        "number": 1072,
+        "text": ".ks-keyvalues dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1073,
+        "text": ".ks-about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;align-items:start;margin-top:4px}"
+      },
+      {
+        "number": 1074,
+        "text": ".ks-code{padding:10px;background:var(--ks-surface-2);border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);max-height:380px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1075,
+        "text": ".ks-json,.ks-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}"
+      },
+      {
+        "number": 1076,
+        "text": ".ks-root details{margin:6px 0}"
+      },
+      {
+        "number": 1077,
+        "text": ".ks-root summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:12px}"
+      },
+      {
+        "number": 1078,
+        "text": ".ks-root a{color:var(--dsw-alias-link);text-underline-offset:2px}"
+      },
+      {
+        "number": 1079,
+        "text": ".ks-tech{font-size:12px;margin:6px 0}"
+      },
+      {
+        "number": 1080,
+        "text": ".ks-tech>summary{cursor:pointer;color:var(--ks-text-muted);padding:2px 0;font-size:12px}"
+      },
+      {
+        "number": 1081,
+        "text": ".ks-field{display:flex;flex-direction:column;gap:5px;min-width:0}"
+      },
+      {
+        "number": 1082,
+        "text": ".ks-field.wide{grid-column:1/-1}"
+      },
+      {
+        "number": 1083,
+        "text": ".ks-label{font-weight:550;font-size:12px}"
+      },
+      {
+        "number": 1084,
+        "text": ".ks-required{color:var(--dsw-alias-state-warn-label)}"
+      },
+      {
+        "number": 1085,
+        "text": ".ks-field input:not([type=checkbox]):not([type=radio]),.ks-field select,.ks-field textarea,.ks-filter,.ks-searchrow input,.ks-searchrow select{width:100%;border:1px solid var(--ks-line);border-radius:7px;background:var(--dsw-alias-bg-base);padding:6px 9px;min-height:32px;font-size:12.5px}"
+      },
+      {
+        "number": 1086,
+        "text": ".ks-field input:read-only,.ks-field textarea:read-only{background:var(--dsw-alias-bg-layer-2)}"
+      },
+      {
+        "number": 1087,
+        "text": ".ks-field input:focus-visible,.ks-field select:focus-visible,.ks-field textarea:focus-visible,.ks-searchrow input:focus-visible,.ks-searchrow select:focus-visible{border-color:var(--dsw-alias-brand-primary)}"
+      },
+      {
+        "number": 1088,
+        "text": ".ks-field textarea{resize:vertical;line-height:1.55;min-height:74px}"
+      },
+      {
+        "number": 1089,
+        "text": ".ks-fieldset{border:1px solid var(--ks-line);border-radius:8px;padding:10px;min-width:0;margin:0}"
+      },
+      {
+        "number": 1090,
+        "text": ".ks-fieldset legend{font-size:12px;font-weight:550;padding:0 4px}"
+      },
+      {
+        "number": 1091,
+        "text": ".ks-choice{display:flex;align-items:flex-start;gap:7px;margin:4px 0;font-size:12px}"
+      },
+      {
+        "number": 1092,
+        "text": ".ks-choice input{accent-color:var(--dsw-alias-brand-primary);margin-top:3px;flex:0 0 auto}"
+      },
+      {
+        "number": 1093,
+        "text": ".ks-choices{max-height:230px;overflow:auto}"
+      },
+      {
+        "number": 1094,
+        "text": ".ks-choice-copy{display:flex;flex-direction:column}"
+      },
+      {
+        "number": 1095,
+        "text": ".ks-choice-copy small{font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1096,
+        "text": ".ks-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0}"
+      },
+      {
+        "number": 1097,
+        "text": ".ks-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}"
+      },
+      {
+        "number": 1098,
+        "text": ".ks-form-group{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l1)}"
+      },
+      {
+        "number": 1099,
+        "text": ".ks-form-group>h3{font-size:13px;line-height:1.5;margin:0 0 8px}"
+      },
+      {
+        "number": 1100,
+        "text": ".ks-form-group:last-child{border-bottom:0}"
+      },
+      {
+        "number": 1101,
+        "text": ".ks-field-hint{color:var(--ks-text-muted);font-size:12px;line-height:1.55}"
+      },
+      {
+        "number": 1102,
+        "text": ".ks-form-intro{background:var(--ks-surface-2);border-radius:8px;padding:8px 10px;line-height:1.55;font-size:12px;color:var(--dsw-alias-label-secondary);margin:0 0 12px}"
+      },
+      {
+        "number": 1103,
+        "text": ".ks-editor{padding:0;border:0;background:none;margin:0}"
+      },
+      {
+        "number": 1104,
+        "text": ".ks-editor-context{margin:0 0 8px;font-weight:600;font-size:13px}"
+      },
+      {
+        "number": 1105,
+        "text": ".ks-form-advanced{margin-top:10px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px}"
+      },
+      {
+        "number": 1106,
+        "text": ".ks-form-advanced>summary{cursor:pointer;color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1107,
+        "text": ".ks-form-advanced>.ks-toolbar{margin:8px 0}"
+      },
+      {
+        "number": 1108,
+        "text": ".ks-form-advanced .ks-field{margin:8px 0}"
+      },
+      {
+        "number": 1109,
+        "text": ".ks-editor textarea.ks-json{min-height:220px}"
+      },
+      {
+        "number": 1110,
+        "text": ".ks-field .ks-identity{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}"
+      },
+      {
+        "number": 1111,
+        "text": ".ks-inline-editor{padding:10px;border:1px solid var(--ks-line);border-radius:8px;margin:6px 0;background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1112,
+        "text": ".ks-button,.ks-iconbtn,.ks-badge,.ks-pill{transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}"
+      },
+      {
+        "number": 1113,
+        "text": "@media (prefers-reduced-motion:reduce){.ks-root *,.ks-root *::before,.ks-root *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}"
+      },
+      {
+        "number": 1114,
+        "text": "`;"
+      },
+      {
+        "number": 1115,
+        "text": "    const WORKBENCH_CSS = `"
+      },
+      {
+        "number": 1116,
+        "text": ".ks-insight-graph{height:420px;min-height:320px;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base);overflow:hidden;margin:8px 0}"
+      },
+      {
+        "number": 1117,
+        "text": ".ks-insight-table{border:1px solid var(--ks-line);border-radius:8px;overflow:hidden;margin:8px 0;font-size:12px}"
+      },
+      {
+        "number": 1118,
+        "text": ".ks-insight-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 9px;border-top:1px solid var(--dsw-alias-border-l1);align-items:start}"
+      },
+      {
+        "number": 1119,
+        "text": ".ks-insight-row:first-child{border-top:0}"
+      },
+      {
+        "number": 1120,
+        "text": ".ks-insight-row span{min-width:0;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1121,
+        "text": ".ks-insight-head{color:var(--dsw-alias-label-secondary);background:var(--ks-surface-2);font-weight:600}"
+      },
+      {
+        "number": 1122,
+        "text": ".ks-insight-coverage .ks-insight-row{grid-template-columns:minmax(0,2fr) minmax(70px,.7fr) minmax(0,1.2fr) minmax(110px,.8fr)}"
+      },
+      {
+        "number": 1123,
+        "text": ".ks-insight-timeline{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--dsw-alias-border-l2)}"
+      },
+      {
+        "number": 1124,
+        "text": ".ks-insight-timeline li{padding:6px 10px;margin:0 0 6px;background:var(--ks-surface-2);border-radius:0 6px 6px 0}"
+      },
+      {
+        "number": 1125,
+        "text": ".ks-timeline{display:flex;flex-direction:column;gap:8px;margin:8px 0}"
+      },
+      {
+        "number": 1126,
+        "text": ".ks-timeline-scroll{overflow-x:auto;padding:2px 2px 10px;border:1px solid var(--ks-line);border-radius:10px;background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1127,
+        "text": ".ks-timeline-track{display:flex;align-items:stretch;gap:10px;min-width:100%;position:relative;padding:0 12px 4px}"
+      },
+      {
+        "number": 1128,
+        "text": ".ks-timeline-track::before{content:\"\";position:absolute;left:12px;right:12px;top:34px;height:2px;background:var(--dsw-alias-border-l2)}"
+      },
+      {
+        "number": 1129,
+        "text": ".ks-timeline-day{position:relative;display:flex;flex:1 0 240px;flex-direction:column;gap:8px;min-width:240px;padding:0 4px 4px;color:var(--ks-text)}"
+      },
+      {
+        "number": 1130,
+        "text": ".ks-timeline-day-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 2px;font-size:12px;color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1131,
+        "text": ".ks-timeline-day-head time{font-weight:650;color:var(--ks-text)}"
+      },
+      {
+        "number": 1132,
+        "text": ".ks-timeline-day-head::after{content:\"\";position:absolute;left:50%;top:27px;width:9px;height:9px;border-radius:50%;background:var(--dsw-alias-brand-primary);transform:translateX(-50%);box-shadow:0 0 0 3px var(--ks-surface-2)}"
+      },
+      {
+        "number": 1133,
+        "text": ".ks-timeline-events{display:flex;flex-direction:column;gap:6px;padding-top:8px}"
+      },
+      {
+        "number": 1134,
+        "text": ".ks-timeline-event{border:1px solid var(--ks-line);border-left:3px solid var(--ks-idle);border-radius:8px;background:var(--dsw-alias-bg-base);padding:6px 8px;font-size:12px;line-height:1.45}"
+      },
+      {
+        "number": 1135,
+        "text": ".ks-timeline-event>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}"
+      },
+      {
+        "number": 1136,
+        "text": ".ks-timeline-event>summary::-webkit-details-marker{display:none}"
+      },
+      {
+        "number": 1137,
+        "text": ".ks-timeline-event .ks-timeline-event-type{font-weight:650;color:var(--ks-text);overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1138,
+        "text": ".ks-timeline-event[data-family=\"requirement\"]{border-left-color:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1139,
+        "text": ".ks-timeline-event[data-family=\"story\"]{border-left-color:var(--dsw-alias-brand-primary)}"
+      },
+      {
+        "number": 1140,
+        "text": ".ks-timeline-event[data-family=\"stage\"]{border-left-color:var(--dsw-alias-state-warn-primary)}"
+      },
+      {
+        "number": 1141,
+        "text": ".ks-timeline-event[data-family=\"task\"]{border-left-color:var(--dsw-alias-state-idle-primary)}"
+      },
+      {
+        "number": 1142,
+        "text": ".ks-timeline-event[data-family=\"verification\"],.ks-timeline-event[data-family=\"artifact\"]{border-left-color:var(--dsw-alias-state-success-primary)}"
+      },
+      {
+        "number": 1143,
+        "text": ".ks-timeline-event[data-family=\"issue\"]{border-left-color:var(--dsw-alias-state-error-primary)}"
+      },
+      {
+        "number": 1144,
+        "text": ".ks-timeline-event[data-family=\"archive\"]{border-left-color:var(--ks-text-quiet)}"
+      },
+      {
+        "number": 1145,
+        "text": ".ks-timeline-facts{display:grid;grid-template-columns:1fr;gap:2px 0;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--ks-line-faint);font-size:12px}"
+      },
+      {
+        "number": 1146,
+        "text": ".ks-timeline-facts dt{color:var(--ks-text-muted);font-size:11.5px}"
+      },
+      {
+        "number": 1147,
+        "text": ".ks-timeline-facts dd{margin:0 0 5px;overflow-wrap:anywhere;color:var(--ks-text)}"
+      },
+      {
+        "number": 1148,
+        "text": ".ks-insight-detail{margin:8px 0;padding:10px 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1149,
+        "text": ".ks-insight-detail h4{margin:0 0 6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1150,
+        "text": ".ks-insight-detail .ks-keyvalues{margin:4px 0}"
+      },
+      {
+        "number": 1151,
+        "text": ".ks-insight-shape{display:inline-block;width:10px;height:10px;border:1px solid var(--ks-line-strong);background:var(--dsw-alias-state-idle-primary);flex:none}"
+      },
+      {
+        "number": 1152,
+        "text": ".ks-insight-shape[data-type=\"stage\"]{transform:rotate(45deg);width:9px;height:9px}"
+      },
+      {
+        "number": 1153,
+        "text": ".ks-insight-shape[data-type=\"task\"]{border-radius:50%}"
+      },
+      {
+        "number": 1154,
+        "text": ".ks-insight-shape[data-type=\"criterion\"]{border-radius:50%;width:12px;height:8px;background:var(--dsw-alias-state-success-primary)}"
+      },
+      {
+        "number": 1155,
+        "text": ".ks-insight-shape[data-type=\"requirement\"]{border-radius:4px;background:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1156,
+        "text": ".ks-insight-shape[data-type=\"story\"]{border-radius:2px;background:var(--dsw-alias-brand-primary)}"
+      },
+      {
+        "number": 1157,
+        "text": ".ks-insight-tools select{padding:5px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);color:var(--ks-text);font-size:12.5px;max-width:180px}"
+      },
+      {
+        "number": 1158,
+        "text": ".ks-project-card.ks-archived{border-style:dashed}"
+      },
+      {
+        "number": 1159,
+        "text": ".ks-archive-banner{border-left-color:var(--ks-text-quiet)}"
+      },
+      {
+        "number": 1160,
+        "text": ""
+      },
+      {
+        "number": 1161,
+        "text": ".ks-shell{display:flex;flex-direction:column;flex:0 0 auto;width:100%;max-width:none;min-height:100%;margin:0;padding:0 20px 44px}"
+      },
+      {
+        "number": 1162,
+        "text": ".ks-welcome{max-width:520px;margin:14vh auto 0;text-align:center;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1163,
+        "text": ".ks-welcome>.ks-icon{margin:0 auto 14px;color:var(--dsw-alias-brand-primary)}"
+      },
+      {
+        "number": 1164,
+        "text": ".ks-welcome h2{font-size:17px;color:var(--dsw-alias-label-primary);margin:0 0 8px}"
+      },
+      {
+        "number": 1165,
+        "text": ".ks-welcome p{margin:0 0 14px;line-height:1.6}"
+      },
+      {
+        "number": 1166,
+        "text": ".ks-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;padding:10px 0;background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dsw-alias-border-l1)}"
+      },
+      {
+        "number": 1167,
+        "text": ".ks-top .ks-title{font-size:16px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}"
+      },
+      {
+        "number": 1168,
+        "text": ".ks-top .ks-title-hint{font-size:12px;color:var(--dsw-alias-label-tertiary);font-weight:400;margin-left:2px}"
+      },
+      {
+        "number": 1169,
+        "text": ".ks-top .ks-spacer{flex:1}"
+      },
+      {
+        "number": 1170,
+        "text": ".ks-project-header{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 0 4px}"
+      },
+      {
+        "number": 1171,
+        "text": ".ks-project-header h1{font-size:19px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;min-width:0}"
+      },
+      {
+        "number": 1172,
+        "text": ".ks-project-header .ks-toolbar{margin-left:auto;flex-wrap:wrap}"
+      },
+      {
+        "number": 1173,
+        "text": ".ks-project-goal{color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.55;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+      },
+      {
+        "number": 1174,
+        "text": ".ks-statline{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;padding:8px 0 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1175,
+        "text": ".ks-statline strong{color:var(--dsw-alias-label-primary);font-weight:600}"
+      },
+      {
+        "number": 1176,
+        "text": ".ks-statline .ks-grow{flex:1;min-width:8px}"
+      },
+      {
+        "number": 1177,
+        "text": ".ks-scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1178,
+        "text": ".ks-scope select{border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);height:26px;padding:0 6px;max-width:230px;font-size:12px}"
+      },
+      {
+        "number": 1179,
+        "text": ".ks-readonly-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;margin:8px 0 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1180,
+        "text": ".ks-readonly-banner .ks-spacer{flex:1}"
+      },
+      {
+        "number": 1181,
+        "text": ".ks-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}"
+      },
+      {
+        "number": 1182,
+        "text": ".ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}"
+      },
+      {
+        "number": 1183,
+        "text": ".ks-tab:hover{color:var(--dsw-alias-label-primary)}"
+      },
+      {
+        "number": 1184,
+        "text": ".ks-tab[aria-selected=true]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}"
+      },
+      {
+        "number": 1185,
+        "text": ".ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);margin:0 0 12px;max-width:100%;overflow-x:auto}"
+      },
+      {
+        "number": 1186,
+        "text": ".ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}"
+      },
+      {
+        "number": 1187,
+        "text": ".ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}"
+      },
+      {
+        "number": 1188,
+        "text": ".ks-panel{min-width:0;width:100%}"
+      },
+      {
+        "number": 1189,
+        "text": ".ks-overview{min-width:0;width:100%}"
+      },
+      {
+        "number": 1190,
+        "text": ".ks-tabpanel{display:flex;flex-direction:column;flex:0 0 auto;width:100%;min-width:0}"
+      },
+      {
+        "number": 1191,
+        "text": ".ks-tabpanel>*{min-width:0}"
+      },
+      {
+        "number": 1192,
+        "text": ".ks-subtabs-empty{min-height:32px;visibility:hidden;background:none;border-color:transparent;box-shadow:none}"
+      },
+      {
+        "number": 1193,
+        "text": ".ks-tabs,.ks-subtabs{scrollbar-width:none}"
+      },
+      {
+        "number": 1194,
+        "text": ".ks-tabs::-webkit-scrollbar,.ks-subtabs::-webkit-scrollbar{display:none}"
+      },
+      {
+        "number": 1195,
+        "text": ".ks-task-main-actions{margin-top:2px}"
+      },
+      {
+        "number": 1196,
+        "text": ".ks-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}"
+      },
+      {
+        "number": 1197,
+        "text": ".ks-panel-head h2{font-size:13px;font-weight:650;margin:0}"
+      },
+      {
+        "number": 1198,
+        "text": ".ks-panel-head p{margin:3px 0 0}"
+      },
+      {
+        "number": 1199,
+        "text": ".ks-block{margin:0 0 18px}"
+      },
+      {
+        "number": 1200,
+        "text": ".ks-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 7px}"
+      },
+      {
+        "number": 1201,
+        "text": ".ks-block-head h2{font-size:13px;font-weight:650;margin:0}"
+      },
+      {
+        "number": 1202,
+        "text": ".ks-block-head .ks-meta{font-size:12px}"
+      },
+      {
+        "number": 1203,
+        "text": ".ks-statline+.ks-focus,.ks-focus+section{margin-top:0}"
+      },
+      {
+        "number": 1204,
+        "text": ".ks-focus{border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 30%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1));border-radius:var(--ks-radius-card);padding:10px 13px 4px;margin:0 0 16px}"
+      },
+      {
+        "number": 1205,
+        "text": ".ks-focus-head{display:flex;align-items:center;gap:8px;margin:0 0 4px}"
+      },
+      {
+        "number": 1206,
+        "text": ".ks-focus-head h2{font-size:13px;font-weight:650;margin:0}"
+      },
+      {
+        "number": 1207,
+        "text": ".ks-focus-head .ks-spacer{flex:1}"
+      },
+      {
+        "number": 1208,
+        "text": ".ks-focus-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 18%,var(--dsw-alias-border-l1));font-size:12.5px}"
+      },
+      {
+        "number": 1209,
+        "text": ".ks-focus-row:first-of-type{border-top:0}"
+      },
+      {
+        "number": 1210,
+        "text": ".ks-focus-row .ks-grow{flex:1;min-width:0}"
+      },
+      {
+        "number": 1211,
+        "text": ".ks-focus-row strong{font-weight:600}"
+      },
+      {
+        "number": 1212,
+        "text": ".ks-focus-row .ks-help{font-size:12px}"
+      },
+      {
+        "number": 1213,
+        "text": ".ks-pipe{display:flex;flex-direction:column;gap:1px;margin:0 0 18px}"
+      },
+      {
+        "number": 1214,
+        "text": ".ks-pipe-group{display:grid;grid-template-columns:minmax(88px,128px) minmax(0,1fr);gap:10px;align-items:start;padding:6px 0}"
+      },
+      {
+        "number": 1215,
+        "text": ".ks-pipe-label{font-size:12px;color:var(--dsw-alias-label-secondary);padding-top:5px;overflow-wrap:anywhere;line-height:1.4}"
+      },
+      {
+        "number": 1216,
+        "text": ".ks-pipe-steps{display:flex;align-items:center;flex-wrap:wrap;gap:4px}"
+      },
+      {
+        "number": 1217,
+        "text": ".ks-pipe-arrow{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1;padding:0 1px;user-select:none}"
+      },
+      {
+        "number": 1218,
+        "text": ".ks-step{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--ks-line);border-radius:999px;background:var(--ks-surface-2);color:var(--dsw-alias-label-secondary);padding:2px 9px;height:24px;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap}"
+      },
+      {
+        "number": 1219,
+        "text": ".ks-step:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}"
+      },
+      {
+        "number": 1220,
+        "text": ".ks-step[data-state=active]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 8%,var(--dsw-alias-bg-layer-1));font-weight:600}"
+      },
+      {
+        "number": 1221,
+        "text": ".ks-step[data-state=waiting_confirmation]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1));font-weight:600}"
+      },
+      {
+        "number": 1222,
+        "text": ".ks-step[data-state=waiting_confirmation] .ks-step-dot{background:var(--dsw-alias-state-warn-primary)}"
+      },
+      {
+        "number": 1223,
+        "text": ".ks-step[data-state=completed]{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 30%,transparent)}"
+      },
+      {
+        "number": 1224,
+        "text": ".ks-step[data-state=completed] .ks-step-dot{background:var(--dsw-alias-state-success-primary)}"
+      },
+      {
+        "number": 1225,
+        "text": ".ks-step[data-state=active] .ks-step-dot{background:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1226,
+        "text": ".ks-step[data-state=skipped]{color:var(--dsw-alias-label-tertiary);text-decoration:line-through}"
+      },
+      {
+        "number": 1227,
+        "text": ".ks-step-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}"
+      },
+      {
+        "number": 1228,
+        "text": ".ks-step-status{font-size:12px;opacity:.85}"
+      },
+      {
+        "number": 1229,
+        "text": ".ks-result-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}"
+      },
+      {
+        "number": 1230,
+        "text": ".ks-result-row:first-child{border-top:0;padding-top:0}"
+      },
+      {
+        "number": 1231,
+        "text": ".ks-result-main{flex:1;min-width:0}"
+      },
+      {
+        "number": 1232,
+        "text": ".ks-result-title{font-weight:600;margin:0;line-height:1.45;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1233,
+        "text": ".ks-result-note{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}"
+      },
+      {
+        "number": 1234,
+        "text": ".ks-work-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1);font-size:12.5px}"
+      },
+      {
+        "number": 1235,
+        "text": ".ks-work-row:first-child{border-top:0;padding-top:0}"
+      },
+      {
+        "number": 1236,
+        "text": ".ks-work-row .ks-grow{flex:1;min-width:0}"
+      },
+      {
+        "number": 1237,
+        "text": ".ks-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 14px}"
+      },
+      {
+        "number": 1238,
+        "text": ".ks-project-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1239,
+        "text": ".ks-project-card:hover{border-color:var(--dsw-alias-border-l2)}"
+      },
+      {
+        "number": 1240,
+        "text": ".ks-project-status{display:flex;align-items:center;gap:8px;font-size:12px}"
+      }
+    ]
+  },
+  {
+    "format": "review-source-read",
+    "snapshot_digest": "sha256:761ef9ca0f61c54d209f30fa1005f1f8ec2588fe433eb7534938bc018a452427",
+    "path": "client.src.js",
+    "sha256": "sha256:a4ec7ad9584958b41880c121685fc1977688752fe7c3677fafdfd3d259e9acea",
+    "start_line": 1241,
+    "end_line": 1405,
+    "lines": [
+      {
+        "number": 1241,
+        "text": ".ks-project-status .ks-grow{flex:1;min-width:0}"
+      },
+      {
+        "number": 1242,
+        "text": ".ks-project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}"
+      },
+      {
+        "number": 1243,
+        "text": ".ks-project-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;min-width:0}"
+      },
+      {
+        "number": 1244,
+        "text": ".ks-card-title{border:0;background:none;padding:0;text-align:left;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;line-height:inherit;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1245,
+        "text": ".ks-card-title:hover{color:var(--dsw-alias-link)}"
+      },
+      {
+        "number": 1246,
+        "text": ".ks-card-goal{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+      },
+      {
+        "number": 1247,
+        "text": ".ks-chips{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1248,
+        "text": ".ks-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:2px}"
+      },
+      {
+        "number": 1249,
+        "text": ".ks-searchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}"
+      },
+      {
+        "number": 1250,
+        "text": ".ks-searchrow input[type=search]{flex:1;min-width:160px}"
+      },
+      {
+        "number": 1251,
+        "text": ".ks-searchrow select{width:auto;min-width:120px}"
+      },
+      {
+        "number": 1252,
+        "text": ".ks-skeleton{min-height:118px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;color:var(--dsw-alias-label-tertiary);font-size:12px}"
+      },
+      {
+        "number": 1253,
+        "text": ".ks-viewtoggle{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1254,
+        "text": ".ks-viewtoggle .ks-subtab{height:24px}"
+      },
+      {
+        "number": 1255,
+        "text": ".ks-lanes{display:grid;grid-template-columns:repeat(var(--ks-lane-count,3),minmax(0,1fr));gap:9px;align-items:start}"
+      },
+      {
+        "number": 1256,
+        "text": ".ks-lane{min-width:0;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);overflow:hidden}"
+      },
+      {
+        "number": 1257,
+        "text": ".ks-lane-head{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--dsw-alias-border-l1)}"
+      },
+      {
+        "number": 1258,
+        "text": ".ks-lane-head .ks-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-state-idle-primary);flex:none}"
+      },
+      {
+        "number": 1259,
+        "text": ".ks-lane[data-lane=attention] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-error-primary)}"
+      },
+      {
+        "number": 1260,
+        "text": ".ks-lane[data-lane=submitted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-warn-primary)}"
+      },
+      {
+        "number": 1261,
+        "text": ".ks-lane[data-lane=running] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1262,
+        "text": ".ks-lane[data-lane=accepted] .ks-lane-head .ks-dot{background:var(--dsw-alias-state-success-primary)}"
+      },
+      {
+        "number": 1263,
+        "text": ".ks-lane-head .ks-pill{margin-left:auto}"
+      },
+      {
+        "number": 1264,
+        "text": ".ks-lane-list{display:flex;flex-direction:column;gap:7px;padding:7px;max-height:64vh;overflow-y:auto}"
+      },
+      {
+        "number": 1265,
+        "text": ".ks-lane-empty{padding:22px 8px;text-align:center;color:var(--ks-text-muted);font-size:12px}"
+      },
+      {
+        "number": 1266,
+        "text": ".ks-task-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base)}"
+      },
+      {
+        "number": 1267,
+        "text": ".ks-task-card h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}"
+      },
+      {
+        "number": 1268,
+        "text": ".ks-card-summary{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+      },
+      {
+        "number": 1269,
+        "text": ".ks-task-card .ks-toolbar{gap:5px}"
+      },
+      {
+        "number": 1270,
+        "text": ".ks-task-notices .ks-note{padding:6px 8px;margin:0;font-size:12px}"
+      },
+      {
+        "number": 1271,
+        "text": ".ks-task-notices .ks-help{margin:2px 0}"
+      },
+      {
+        "number": 1272,
+        "text": ".ks-stage-guidance{font-size:12px;color:var(--dsw-alias-label-secondary)}"
+      },
+      {
+        "number": 1273,
+        "text": ".ks-stage-guidance .ks-button{margin-top:4px}"
+      },
+      {
+        "number": 1274,
+        "text": ".ks-list-view{display:flex;flex-direction:column;gap:8px}"
+      },
+      {
+        "number": 1275,
+        "text": ".ks-list-view .ks-lane-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));max-height:none;overflow:visible}"
+      },
+      {
+        "number": 1276,
+        "text": ".ks-density-compact .ks-task-card{padding:8px;gap:4px}"
+      },
+      {
+        "number": 1277,
+        "text": ".ks-density-compact .ks-task-card .ks-card-summary{-webkit-line-clamp:1}"
+      },
+      {
+        "number": 1278,
+        "text": ".ks-density-compact .ks-task-card[data-compact-summary=true]>.ks-card-summary{display:none}"
+      },
+      {
+        "number": 1279,
+        "text": ".ks-empty-lane-toggle{margin:8px 0 10px}"
+      },
+      {
+        "number": 1280,
+        "text": ".ks-task-detail{max-width:100%}"
+      },
+      {
+        "number": 1281,
+        "text": ".ks-task-detail .ks-heading h2{font-size:15px}"
+      },
+      {
+        "number": 1282,
+        "text": ".ks-task-result{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:12.5px}"
+      },
+      {
+        "number": 1283,
+        "text": ".ks-review-facts{margin:10px 0;padding:9px 10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1284,
+        "text": ".ks-review-facts h3{font-size:12.5px;margin:0 0 4px}"
+      },
+      {
+        "number": 1285,
+        "text": ".ks-stage-links{display:flex;flex-direction:column;gap:4px;margin:4px 0}"
+      },
+      {
+        "number": 1286,
+        "text": ".ks-stage-link,.ks-recovery-target{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px}"
+      },
+      {
+        "number": 1287,
+        "text": ".ks-stage-link .ks-help{font-size:12px}"
+      },
+      {
+        "number": 1288,
+        "text": ".ks-stage-link .ks-button{height:24px;padding:0 7px;font-size:12px}"
+      },
+      {
+        "number": 1289,
+        "text": ".ks-prerequisites{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:4px 0}"
+      },
+      {
+        "number": 1290,
+        "text": ".ks-story-card{display:flex;flex-direction:column;gap:7px;padding:12px 14px;margin:0 0 9px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}"
+      },
+      {
+        "number": 1291,
+        "text": ".ks-story-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}"
+      },
+      {
+        "number": 1292,
+        "text": ".ks-story-head h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1293,
+        "text": ".ks-artifact-card{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:12px 14px;margin:0 0 9px;min-width:0}"
+      },
+      {
+        "number": 1294,
+        "text": ".ks-artifact-history{opacity:.82}"
+      },
+      {
+        "number": 1295,
+        "text": ".ks-artifact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}"
+      },
+      {
+        "number": 1296,
+        "text": ".ks-artifact-head h3{margin:0 0 3px;font-size:13px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}"
+      },
+      {
+        "number": 1297,
+        "text": ".ks-artifact-body{margin:8px 0 0;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:8px 10px}"
+      },
+      {
+        "number": 1298,
+        "text": ".ks-artifact-body h4{margin:0 0 4px;font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:500}"
+      },
+      {
+        "number": 1299,
+        "text": ".ks-file-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;line-height:1.55;max-height:240px;overflow:auto}"
+      },
+      {
+        "number": 1300,
+        "text": ".ks-artifact-file{margin:8px 0 0;border-top:1px dashed var(--dsw-alias-border-l1);padding-top:8px}"
+      },
+      {
+        "number": 1301,
+        "text": ".ks-file-actions{margin:0 0 4px}"
+      },
+      {
+        "number": 1302,
+        "text": ".ks-file-preview{margin:8px 0 0;border:1px solid var(--ks-line);border-radius:8px;background:var(--dsw-alias-bg-base);padding:9px 10px}"
+      },
+      {
+        "number": 1303,
+        "text": ".ks-file-preview>strong{font-size:12px}"
+      },
+      {
+        "number": 1304,
+        "text": ".ks-result-context{margin:8px 0;color:var(--dsw-alias-label-secondary);font-size:12px}"
+      },
+      {
+        "number": 1305,
+        "text": ".ks-result-context p{margin:3px 0}"
+      },
+      {
+        "number": 1306,
+        "text": ".ks-result-context strong{color:var(--dsw-alias-label-primary)}"
+      },
+      {
+        "number": 1307,
+        "text": ".ks-result-history{margin:12px 0}"
+      },
+      {
+        "number": 1308,
+        "text": ".ks-result-history>summary{font-weight:600}"
+      },
+      {
+        "number": 1309,
+        "text": ".ks-verification-card{border:1px solid var(--ks-line);border-radius:9px;background:var(--ks-surface-2);padding:10px 12px;margin:0 0 8px}"
+      },
+      {
+        "number": 1310,
+        "text": ".ks-verification-card h3{margin:0;font-size:12.5px;font-weight:600}"
+      },
+      {
+        "number": 1311,
+        "text": ".ks-verification-evidence,.ks-report-summary{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;margin:5px 0;max-height:160px;overflow:auto}"
+      },
+      {
+        "number": 1312,
+        "text": ".ks-report-card{padding:9px 0;border-top:1px solid var(--dsw-alias-border-l1)}"
+      },
+      {
+        "number": 1313,
+        "text": ".ks-report-card:first-of-type{border-top:0;padding-top:0}"
+      },
+      {
+        "number": 1314,
+        "text": ".ks-report-card h3{margin:0;font-size:12.5px;font-weight:600}"
+      },
+      {
+        "number": 1315,
+        "text": ".ks-record-list{display:flex;flex-direction:column;gap:0}"
+      },
+      {
+        "number": 1316,
+        "text": ".ks-settings-page{max-width:none;margin:0;width:100%}"
+      },
+      {
+        "number": 1317,
+        "text": ".ks-settings-card{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;margin:0 0 12px}"
+      },
+      {
+        "number": 1318,
+        "text": ".ks-settings-card h3{margin:0 0 8px;font-size:13px}"
+      },
+      {
+        "number": 1319,
+        "text": ".ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;margin:4px 0}"
+      },
+      {
+        "number": 1320,
+        "text": ".ks-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}"
+      },
+      {
+        "number": 1321,
+        "text": ".ks-settings-card .ks-toolbar{margin-top:10px}"
+      },
+      {
+        "number": 1322,
+        "text": ".ks-note+.ks-note{margin-top:8px}"
+      },
+      {
+        "number": 1323,
+        "text": ".ks-technical{font-size:12px;margin-top:8px}"
+      },
+      {
+        "number": 1324,
+        "text": ".ks-technical>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary);padding:4px 0}"
+      },
+      {
+        "number": 1325,
+        "text": ".ks-copyline{font-size:12px;color:var(--dsw-alias-label-secondary);margin:2px 0}"
+      },
+      {
+        "number": 1326,
+        "text": ".ks-root .ks-results .ks-section{margin:14px 0}"
+      },
+      {
+        "number": 1327,
+        "text": ".ks-root .ks-scope-bar{margin:0}"
+      },
+      {
+        "number": 1328,
+        "text": ".ks-detailed-list{display:flex;flex-direction:column;gap:0}"
+      },
+      {
+        "number": 1329,
+        "text": ".ks-policy{font-weight:550}"
+      },
+      {
+        "number": 1330,
+        "text": ".ks-stage-detail-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}"
+      },
+      {
+        "number": 1331,
+        "text": ".ks-file-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}"
+      },
+      {
+        "number": 1332,
+        "text": "@container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid{grid-template-columns:1fr}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}"
+      },
+      {
+        "number": 1333,
+        "text": "@container (max-width:560px){.ks-shell{padding:0 10px 30px}.ks-lanes{grid-template-columns:1fr}.ks-top{flex-wrap:wrap}.ks-top .ks-toolbar{margin-left:0;width:100%}.ks-project-header h1{font-size:17px}.ks-tabs{gap:0}.ks-tab{padding:7px 8px}.ks-focus-row{align-items:flex-start;flex-direction:column;gap:4px}.ks-list-view .ks-lane-list{grid-template-columns:1fr}.ks-project-grid{grid-template-columns:1fr}}"
+      },
+      {
+        "number": 1334,
+        "text": "@media (max-height:640px){.ks-welcome{margin-top:8vh}}"
+      },
+      {
+        "number": 1335,
+        "text": ".ks-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:0 0 16px}"
+      },
+      {
+        "number": 1336,
+        "text": ".ks-fact{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}"
+      },
+      {
+        "number": 1337,
+        "text": ".ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}"
+      },
+      {
+        "number": 1338,
+        "text": ".ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}"
+      },
+      {
+        "number": 1339,
+        "text": ".ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}"
+      },
+      {
+        "number": 1340,
+        "text": ".ks-fact-label{font-size:12px;color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1341,
+        "text": ".ks-fact[data-tone=\"attention\"]{border-color:color-mix(in srgb,var(--ks-warn) 34%,var(--ks-line))}"
+      },
+      {
+        "number": 1342,
+        "text": ".ks-fact[data-tone=\"attention\"] .ks-fact-value{color:var(--ks-text)}"
+      },
+      {
+        "number": 1343,
+        "text": ".ks-result-main{flex:1;min-width:0}"
+      },
+      {
+        "number": 1344,
+        "text": ".ks-result-title{overflow-wrap:anywhere;margin:0}"
+      },
+      {
+        "number": 1345,
+        "text": ".ks-task-card h3{font-size:14px;line-height:1.4}"
+      },
+      {
+        "number": 1346,
+        "text": ".ks-task-card .ks-card-summary{font-size:12.5px}"
+      },
+      {
+        "number": 1347,
+        "text": ".ks-task-card .ks-task-notices{margin-top:2px}"
+      },
+      {
+        "number": 1348,
+        "text": ".ks-stage-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ks-text-muted);margin:0 0 2px}"
+      },
+      {
+        "number": 1349,
+        "text": ".ks-stage-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}"
+      },
+      {
+        "number": 1350,
+        "text": ".ks-stage-state[data-state=\"done\"] .ks-stage-dot{background:var(--ks-success)}"
+      },
+      {
+        "number": 1351,
+        "text": ".ks-stage-state[data-state=\"current\"] .ks-stage-dot{background:var(--ks-info)}"
+      },
+      {
+        "number": 1352,
+        "text": ".ks-stage-state[data-state=\"confirm\"] .ks-stage-dot{background:var(--ks-warn)}"
+      },
+      {
+        "number": 1353,
+        "text": ".ks-stage-state[data-state=\"blocked\"] .ks-stage-dot{background:var(--ks-danger)}"
+      },
+      {
+        "number": 1354,
+        "text": ".ks-stage-state[data-state=\"pending\"] .ks-stage-dot{background:var(--ks-idle)}"
+      },
+      {
+        "number": 1355,
+        "text": ".ks-insight-tools{display:flex;align-items:center;gap:8px;margin:0 0 8px}"
+      },
+      {
+        "number": 1356,
+        "text": ".ks-insight-tools input{flex:1;min-width:140px;padding:5px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);color:var(--ks-text);font-size:12.5px}"
+      },
+      {
+        "number": 1357,
+        "text": ".ks-insight-legend{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:12px;color:var(--ks-text-muted)}"
+      },
+      {
+        "number": 1358,
+        "text": ".ks-insight-legend-item{display:inline-flex;align-items:center;gap:5px}"
+      },
+      {
+        "number": 1359,
+        "text": ".ks-insight-dot{width:8px;height:8px;border-radius:999px;background:var(--ks-idle);flex:none}"
+      },
+      {
+        "number": 1360,
+        "text": ".ks-insight-dot[data-type=\"requirement\"]{background:var(--dsw-alias-state-business-primary)}"
+      },
+      {
+        "number": 1361,
+        "text": ".ks-insight-dot[data-type=\"story\"]{background:var(--ks-info)}"
+      },
+      {
+        "number": 1362,
+        "text": ".ks-insight-dot[data-type=\"stage\"]{background:var(--ks-warn)}"
+      },
+      {
+        "number": 1363,
+        "text": ".ks-insight-dot[data-type=\"task\"]{background:var(--ks-idle)}"
+      },
+      {
+        "number": 1364,
+        "text": ".ks-insight-dot[data-type=\"criterion\"]{background:var(--ks-success)}"
+      },
+      {
+        "number": 1365,
+        "text": "`;"
+      },
+      {
+        "number": 1366,
+        "text": ""
+      },
+      {
+        "number": 1367,
+        "text": "    function Icon({ size = 22 } = {}) {"
+      },
+      {
+        "number": 1368,
+        "text": "      return h('svg', { viewBox: '0 0 64 64', width: size, height: size, className: 'ks-icon', style: { display: 'block', flexShrink: 0 }, 'aria-hidden': true, focusable: false },"
+      },
+      {
+        "number": 1369,
+        "text": "        h('path', { fill: 'currentColor', d: 'M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z' }),"
+      },
+      {
+        "number": 1370,
+        "text": "        h('path', { fill: 'currentColor', d: 'm23 7 18 0-4 23H27L23 7Z' }));"
+      },
+      {
+        "number": 1371,
+        "text": "    }"
+      },
+      {
+        "number": 1372,
+        "text": "    const arr = value => Array.isArray(value) ? value : [];"
+      },
+      {
+        "number": 1373,
+        "text": "    const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);"
+      },
+      {
+        "number": 1374,
+        "text": "    const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);"
+      },
+      {
+        "number": 1375,
+        "text": "    const pretty = value => typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? '';"
+      },
+      {
+        "number": 1376,
+        "text": "    const text = value => value === undefined || value === null ? '' : pretty(value);"
+      },
+      {
+        "number": 1377,
+        "text": "    const terminal = status => ['completed', 'failed', 'interrupted'].includes(status);"
+      },
+      {
+        "number": 1378,
+        "text": "    const activeAttempt = attempt => ['dispatching', 'running', 'cancelling', 'unknown'].includes(attempt.status);"
+      },
+      {
+        "number": 1379,
+        "text": "    /* KEYSTONE_BOARD_HELPERS_START */"
+      },
+      {
+        "number": 1380,
+        "text": "    const TASK_LANES = ['planned', 'running', 'submitted', 'accepted', 'attention'];"
+      },
+      {
+        "number": 1381,
+        "text": "    function taskLane(req, task) {"
+      },
+      {
+        "number": 1382,
+        "text": "      if (task.status === 'cancelled') return 'cancelled';"
+      },
+      {
+        "number": 1383,
+        "text": "      const attempts = arr(req?.attempts).filter(attempt => attempt.taskId === task.id);"
+      },
+      {
+        "number": 1384,
+        "text": "      if (attempts.some(attempt => ['unknown', 'cancelling'].includes(attempt.status))) return 'attention';"
+      },
+      {
+        "number": 1385,
+        "text": "      if (attempts.some(attempt => ['dispatching', 'running'].includes(attempt.status))) return 'running';"
+      },
+      {
+        "number": 1386,
+        "text": "      if (task.needsReassessment) return 'attention';"
+      },
+      {
+        "number": 1387,
+        "text": "      if (task.status === 'submitted') return 'submitted';"
+      },
+      {
+        "number": 1388,
+        "text": "      if (task.status === 'accepted') return 'accepted';"
+      },
+      {
+        "number": 1389,
+        "text": "      const latestId = arr(task.attemptIds).at(-1);"
+      },
+      {
+        "number": 1390,
+        "text": "      const latest = latestId ? attempts.find(attempt => attempt.id === latestId) : attempts.at(-1);"
+      },
+      {
+        "number": 1391,
+        "text": "      if (task.status === 'planned' && (task.review?.decision === 'changes_requested'"
+      },
+      {
+        "number": 1392,
+        "text": "        || latest?.inputVersion?.taskVersion === task.version && ['failed', 'interrupted'].includes(latest?.status))) return 'attention';"
+      },
+      {
+        "number": 1393,
+        "text": "      return task.status === 'planned' ? 'planned' : 'attention';"
+      },
+      {
+        "number": 1394,
+        "text": "    }"
+      },
+      {
+        "number": 1395,
+        "text": "    function projectCounts(req) {"
+      },
+      {
+        "number": 1396,
+        "text": "      if (isObject(req?.counts)) return req.counts;"
+      },
+      {
+        "number": 1397,
+        "text": "      if (!Array.isArray(req?.tasks)) return null;"
+      },
+      {
+        "number": 1398,
+        "text": "      const tasks = req.tasks.filter(task => task.status !== 'cancelled');"
+      },
+      {
+        "number": 1399,
+        "text": "      return {"
+      },
+      {
+        "number": 1400,
+        "text": "        stories: arr(req.stories).filter(story => story.status !== 'cancelled').length,"
+      },
+      {
+        "number": 1401,
+        "text": "        tasks: tasks.length,"
+      },
+      {
+        "number": 1402,
+        "text": "        acceptedTasks: tasks.filter(task => task.status === 'accepted' && !task.needsReassessment).length,"
+      },
+      {
+        "number": 1403,
+        "text": "        submittedTasks: tasks.filter(task => task.status === 'submitted' && !task.needsReassessment"
+      },
+      {
+        "number": 1404,
+        "text": "          && !arr(req.attempts).some(attempt => attempt.taskId === task.id && activeAttempt(attempt))).length,"
+      },
+      {
+        "number": 1405,
+        "text": "        activeAttempts: arr(req.attempts).filter(attempt => ['dispatching', 'running'].includes(attempt.status)).length,"
+      }
+    ]
+  }
+]

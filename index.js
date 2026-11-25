@@ -1,5 +1,5 @@
 import { KeystoneService } from './src/service.js';
-import { KEYSTONE_PROMPT, registerTools } from './src/tools.js';
+import { KEYSTONE_PROMPT, registerTools, serializeUiActionEnvelope } from './src/tools.js';
 import { createKeystoneConfig } from './src/config.js';
 import { USER_ACTIONS } from './src/contracts.js';
 
@@ -30,6 +30,9 @@ async function handleUiAction(ctx, service, request) {
   if (!agent) return jsonResponse({ ok: false, error: { code: 'FORBIDDEN', message: 'Unknown session.' } }, 403);
   try {
     const result = await service.handle(agent, payload, 'agent');
+    if (result.ok && result.result?.view === 'readiness') return new Response(serializeUiActionEnvelope(result), {
+      status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
     return jsonResponse({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(result) } } });
   } catch (error) {
     return jsonResponse({ ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: false,

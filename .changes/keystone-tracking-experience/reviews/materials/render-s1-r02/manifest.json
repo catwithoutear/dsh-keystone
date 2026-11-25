@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "name": "capture-1440.log",
+      "bytes": 891,
+      "sha256": "3452d31c967888c8bf99517e084962f0accde46b8c0c6d890a79038f5e6f0f73"
+    },
+    {
+      "name": "capture-focus-empty.log",
+      "bytes": 769,
+      "sha256": "3e5983c78aeb1dfc32d659fedd76f3f9a75f16ff8a4cdf10bbc952caf5db7f64"
+    },
+    {
+      "name": "empty-project-1440.png",
+      "bytes": 115330,
+      "sha256": "c5f3c71a8c69c1a2dd058b8b5748fd7125a3f2ca059eadb3336e82963a230ec3"
+    },
+    {
+      "name": "evidence-notes.json",
+      "bytes": 1336,
+      "sha256": "71adcc6a85f32ce74539a405c8dee4808e44d7254dba64bdec990cf8c00f6b21"
+    },
+    {
+      "name": "focus-ring-keyboard.png",
+      "bytes": 137481,
+      "sha256": "6f4a43af76f5f78700d6db9a1dce4a42171470e6968c545481874b5bf153aaa2"
+    },
+    {
+      "name": "overview-dark-1440.png",
+      "bytes": 140460,
+      "sha256": "6584e8d2909f59c31cb57a9733c9c844d74a86f0781f5739ab32aa53419790f5"
+    },
+    {
+      "name": "overview-light-1440.png",
+      "bytes": 138051,
+      "sha256": "41ed9bda9b0417044de0f98e78c6ac3efd1a43511b4a47b750801db4c8104b95"
+    },
+    {
+      "name": "overview-light-820.png",
+      "bytes": 113770,
+      "sha256": "1713a048a4eb008fe068ef048ebda6d8f1f803045275926edfde26f625ceafc5"
+    },
+    {
+      "name": "return-focus-1440.png",
+      "bytes": 140005,
+      "sha256": "3116ee556d89437ccd9a017a77f7b9c82980b31f11fd0d2cbc1ac14339c74484"
+    },
+    {
+      "name": "story-expanded-1440.png",
+      "bytes": 138771,
+      "sha256": "690340ca9301ac7360dafc3406e31891734fadc89940a782e3c0017cd9571e4a"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 import { PUBLIC_ACTIONS } from './contracts.js';
+import { clipBytes } from './insight.js';
+export { clipBytes } from './insight.js';
 
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
-    requirementId: { type: 'string' }, storyId: { type: 'string' }, taskId: { type: 'string' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），readiness 在可信调用上下文中返回当前有效计数及有限动作的首阻塞（可用 storyId/stageId/taskId 定位，查询不推进状态），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    requirementId: { type: 'string' }, storyId: { type: 'string' }, stageId: { type: 'string', description: 'view=readiness 的精确阶段；与 taskId 互斥。' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
     fromType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
@@ -62,7 +64,7 @@ export const RUN_PARAMETERS = {
 function toolRequest(type, args) {
   const request = { ...args, type };
   if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
-  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'scope', 'archive', 'status']
+  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'stageId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'scope', 'archive', 'status']
     : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId'] : type === 'run' && args.action === 'wait' ? ['requestId'] : [];
   for (const key of optionalIds) if (request[key] === '') delete request[key];
   if (type === 'mutate' && args.action === 'create_requirement' && request.expectedRevision === 1) delete request.expectedRevision;
@@ -76,25 +78,45 @@ function toolRequest(type, args) {
   return request;
 }
 
-function clipBytes(text, maxBytes) {
-  if (text == null) return null;
-  const value = String(text);
-  if (Buffer.byteLength(value) <= maxBytes) return value;
-  let low = 0, high = value.length;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (Buffer.byteLength(value.slice(0, middle)) <= maxBytes) low = middle;
-    else high = middle - 1;
-  }
-  if (low > 0 && value.charCodeAt(low - 1) >= 0xD800 && value.charCodeAt(low - 1) <= 0xDBFF) low--;
-  return value.slice(0, low);
+export function serializeReadinessText(envelope) {
+  return JSON.stringify({ ...envelope, bounded: true,
+    note: 'readiness 只反映本次观察；动作仍需原入口的权限、输入、宿主检查与 revision 校验。' }, null, 2);
+}
+
+/** Final HTTP body, including the original text field's second JSON escaping layer. */
+export function serializeUiActionEnvelope(envelope) {
+  return JSON.stringify({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } });
 }
 
 function modelText(value) {
+  if (value.ok && value.result?.view === 'readiness') return serializeReadinessText(value);
   if (value.ok && value.result?.schemaVersion === 1 && value.result?.requirementId) {
     const model = value.result;
     let limits = { nodes: 120, edges: 240, coverage: 120, coveredBy: 20, scale: 1 };
     const clip = (text, max = 256) => clipBytes(text, Math.max(8, Math.floor(max * limits.scale)));
+    const timelineRow = (event, minimal = false) => {
+      const text = (value, max) => minimal ? (value == null ? null : '') : clip(value, max);
+      const row = { seq: event.seq, eventId: event.eventId, type: event.type, action: event.action ?? null,
+        revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt, actor: event.actor,
+        entityType: event.entityType, entityId: event.entityId, reason: text(event.reason, 256),
+        reasonBytes: event.reason == null ? 0 : Buffer.byteLength(String(event.reason)),
+        reasonTruncated: text(event.reason, 256) !== (event.reason ?? null) };
+      if (event.description) {
+        row.description = { ...event.description, titleAtEvent: text(event.description.titleAtEvent, 256),
+          summaryAtEvent: text(event.description.summaryAtEvent, 512) };
+        row.descriptionTruncation = Object.fromEntries(['titleAtEvent', 'summaryAtEvent'].map(key => [key, {
+          totalBytes: event.descriptionTruncation?.[key]?.totalBytes ?? Buffer.byteLength(event.description[key] ?? ''),
+          truncated: Boolean(event.descriptionTruncation?.[key]?.truncated) || row.description[key] !== event.description[key],
+        }]));
+      }
+      if (event.refs) {
+        const items = event.refs.items.slice(0, minimal ? 0 : Math.max(1, Math.floor(20 * limits.scale)))
+          .map(ref => ({ ...ref, title: clip(ref.title),
+            titleTruncated: ref.titleTruncated || clip(ref.title) !== ref.title }));
+        row.refs = { ...event.refs, items, truncated: event.refs.truncated || items.length < event.refs.total };
+      }
+      return row;
+    };
     const build = current => {
       const result = { ...model };
       if (model.status !== undefined) {
@@ -131,10 +153,7 @@ function modelText(value) {
         result.coverageTruncated = coverage.length < model.coverage.length;
       }
       if (model.timeline !== undefined) {
-        result.timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId, type: event.type,
-          action: event.action ?? null,
-          revision: event.revision, occurredAt: event.occurredAt, recordedAt: event.recordedAt, actor: event.actor,
-          entityType: event.entityType, entityId: event.entityId, reason: clip(event.reason) }));
+        result.timeline = model.timeline.map(event => timelineRow(event));
       }
       return { result, text: JSON.stringify({ ...value, result, bounded: true,
         note: 'insight 只返回请求的节并截断大对象；大量对象用 requirement、relations、trace、events 查询。' }, null, 2) };
@@ -155,11 +174,16 @@ function modelText(value) {
         ? { delivery: { ...model.status.delivery, target: clipBytes(model.status.delivery.target, 256) } } : {}) };
       if (model.graph !== undefined) minimal.graph = { ...model.graph, nodes: [], edges: [], nodesTruncated: true, edgesTruncated: true };
       if (model.coverage !== undefined) { minimal.coverage = []; minimal.coverageTruncated = true; }
-      if (model.timeline !== undefined) minimal.timeline = model.timeline.map(event => ({ seq: event.seq, eventId: event.eventId,
-        type: event.type, occurredAt: event.occurredAt }));
+      if (model.timeline !== undefined) minimal.timeline = model.timeline.map(event => timelineRow(event, true));
       rendered = { result: minimal, text: JSON.stringify({ ...value, result: minimal, bounded: true,
-        note: 'insight 超出投影上限，已降级为摘要与精简时间线；用 requirement、relations、trace、events 查询详情。' }, null, 2) };
+        note: 'insight 超出投影上限，已降级为摘要与精简时间线；文本与引用裁剪见 totalBytes/total/truncated，用原事件页查询详情。' }) };
     }
+    // Identities and page membership are never shortened to fit. An irreducible
+    // envelope must fail explicitly instead of pretending to be a bounded page.
+    if (Buffer.byteLength(rendered.text) > 128 * 1024) return JSON.stringify({ ok: false,
+      error: { code: 'INPUT_TOO_LARGE', message: 'insight 的事件标识或外层数据仍超出投影上限；请缩小 limit 或 parts。',
+        details: { requirementId: model.requirementId, detailQuery: { view: 'insight', requirementId: model.requirementId,
+          parts: ['timeline'], offset: model.summary?.events?.offset ?? model.timeline?.[0]?.refs?.detailQuery?.offset ?? 0, limit: 1 } } } });
     return rendered.text;
   }
   if (value.ok && Array.isArray(value.result?.relations)) {

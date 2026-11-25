@@ -1,0 +1,80 @@
+{
+ "format": "review-source-check",
+ "version": 1,
+ "reader": "agent-55",
+ "status": "ok",
+ "snapshot_digest": "sha256:0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+ "source_identity_verified": true,
+ "semantics_verified": true,
+ "delta": {
+  "manifest": "r02 digest 89a325ab9d6815821905333014f2e5ede37e2b5e638075fb14d21bcfe15c6b76 -> r03 digest 0369589cb6a5f8513e9db7fa32749a0f699b52a14b59c523083f184163abf739",
+  "changed": [
+   "client.js +206B/+2 lines",
+   "client.src.js +206B/+2 lines",
+   "test/client-data.test.js +962B/+13 lines"
+  ],
+  "unchanged": 48,
+  "source_hunks": "ProjectOverview accepted metric value/title and statline both gain acceptedCounts.total > 0 guards; 114B + 92B = 206B exactly",
+  "test_block": "13 lines / 962B test \"a project with no execution tasks never renders an invented 0 / 0 acceptance fraction\""
+ },
+ "commands": [
+  {
+   "cmd": "node --test test/client-data.test.js",
+   "result": "tests 104 pass 104 fail 0 skip 0"
+  },
+  {
+   "cmd": "node --test test/client-workbench.test.js",
+   "result": "tests 102 pass 102 fail 0 skip 0"
+  },
+  {
+   "cmd": "node --test test/client-data.test.js test/client-workbench.test.js",
+   "result": "tests 206 pass 206 fail 0 skip 0"
+  },
+  {
+   "cmd": "node --test test/*.js",
+   "result": "tests 581 pass 581 fail 0 skip 0 (125634ms)"
+  },
+  {
+   "cmd": "clean copy (rsync excluding node_modules/.git/.cache/dist) node --test test/client-data.test.js",
+   "result": "tests 104 pass 104 fail 0 skip 0"
+  },
+  {
+   "cmd": "clean copy node --test test/client-workbench.test.js",
+   "result": "tests 36 top-level; pass 5 fail 0 skip 31 (mountTest optional react/react-dom/linkedom excluded, documented skip)"
+  },
+  {
+   "cmd": "clean copy node --test test/*.js",
+   "result": "tests 515 pass 484 fail 0 skip 31"
+  },
+  {
+   "cmd": "node scripts/build-client.mjs --check",
+   "result": "exit 0"
+  },
+  {
+   "cmd": "node scripts/check.mjs",
+   "result": "exit 0; 18 entry/modules, balanced locales"
+  },
+  {
+   "cmd": "git diff --check",
+   "result": "exit 0"
+  },
+  {
+   "cmd": "mutation: restore r02 metric/statline expressions in clean copy then node --test --test-name-pattern \"invented 0 / 0\" test/client-data.test.js",
+   "result": "tests 1 fail 1 at doesNotMatch line 800 -> new regression captures old 0 / 0 behavior"
+  },
+  {
+   "cmd": "byte accounting from reconstructed r02/current hunks",
+   "result": "source 206B, test block 962B, exact match with snapshot byte deltas"
+  },
+  {
+   "cmd": "sha256 of /tmp/render-verify/keystone.tgz package/client.js and locale",
+   "result": "client.js 5085c71e6e40eeff07a803e4f4edc29c0d77f6c19930ef72e9e9de7eff71553d = r03 current; en f0b081f1..., zh 12c06213... = current"
+  }
+ ],
+ "gaps": [
+  "Clean copy excludes node_modules by protocol: 31 DOM mountTest cases skip on optional react/react-dom/linkedom (documented skip, not pass); local full run with dependencies is 581/581, 0 skip.",
+  "English zero-task page not separately screenshotted; English wording is covered by the same bilingual MESSAGE key, locale export equality, and component text test (which asserts the zh half).",
+  "Dark/390/820 layouts were not re-rendered for F4; F4 changes only text-guarded ternaries with no layout effect, and the same rendered bundle already has dark/narrow evidence.",
+  "Real GUI interaction / native model / Node24 / CI not re-verified; render evidence is the existing container capture whose packaged client.js and locales are byte-identical to r03."
+ ]
+}

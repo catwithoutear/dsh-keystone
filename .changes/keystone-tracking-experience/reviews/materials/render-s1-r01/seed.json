@@ -1,0 +1,13 @@
+{
+  "requirementId": "requirement-8a9c8626-bbe4-4871-9baf-74f803b6d3ba",
+  "storyA": "story-4ece5996-61ec-4d55-b3c3-32408927af88",
+  "storyB": "story-4a6b1641-3efe-439c-9b30-e7b12bc8b7a7",
+  "implA": "stage-056a70d4-3eab-4376-ac3d-9543a2d20506",
+  "t1": "task-55fc00cc-b032-45e1-a946-e53c54fda400",
+  "t2": "task-53a1d3f6-1e88-4425-b734-98900413f9eb",
+  "storyATitle": "事件阅读与定位",
+  "storyBTitle": "统一下一步与阻塞",
+  "tasksA": 2,
+  "tasksB": 1,
+  "acceptedA": 1
+}

@@ -1546,3 +1546,162 @@ test('code-delivery stories require a bound workspace on start and reopen', t =>
   release.run('start_stage', { stageId: stage.id });
   assert.equal(release.r().stages.find(item => item.id === stage.id).status, 'active');
 });
+
+// Compare persisted business rows as well as the error: a rejected prefix must not
+// acquire a receipt, event, history entry, revision or partial state transition.
+function businessRows(f) {
+  return Object.fromEntries(['requirements', 'requests', 'history', 'events'].map(table =>
+    [table, f.store.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
+}
+function refusesWithoutWrite(f, action, data, expected, actor = leader) {
+  const before = businessRows(f);
+  assert.throws(() => f.run(action, data, actor), error => {
+    assert.ok(error instanceof KeystoneError);
+    assert.equal(error.code, expected.code);
+    assert.equal(error.message, expected.message);
+    assert.deepEqual(error.details, expected.details ?? {});
+    return true;
+  });
+  assert.deepEqual(businessRows(f), before);
+}
+// Fault injection into the actual SQLite row, never a substitute engine/store.
+// Tests immediately read the row back before exercising the original write path.
+function injectStoredState(f, change) {
+  const current = f.r();
+  change(current);
+  f.store.db.prepare('UPDATE requirements SET data = ? WHERE id = ?').run(JSON.stringify(current), current.id);
+  return f.r();
+}
+
+test('P1: stage prefixes preserve active, prerequisite, state and workspace refusal order', t => {
+  const f = setup(t, { delivery: { kind: 'review_branch', target: 'feat/x' } });
+  const story = f.story('A'); const s = f.stage('implementation', story.id);
+  refusesWithoutWrite(f, 'start_stage', { stageId: s.id }, { code: 'DEPENDENCY_UNMET',
+    message: 'Activity prerequisite is incomplete or stale.',
+    details: { stageId: s.id, prerequisiteStageId: f.stage('design').id, status: 'pending' } });
+  refusesWithoutWrite(f, 'reopen_stage', { stageId: s.id, reason: 'Cannot reopen pending' }, {
+    code: 'STAGE_BLOCKED', message: 'Only a completed, waiting, N/A or invalidated activity can be reopened.' });
+  f.run('set_paused', { paused: true, reason: 'Paused before target lookup' });
+  refusesWithoutWrite(f, 'start_stage', { stageId: 'missing-stage' }, { code: 'STAGE_BLOCKED',
+    message: 'Requirement is not active.', details: { status: 'paused', reason: 'Paused before target lookup' } });
+  f.run('set_paused', { paused: false, reason: 'Continue' }); f.shared();
+  refusesWithoutWrite(f, 'start_stage', { stageId: s.id }, { code: 'WORKSPACE_MISMATCH',
+    message: 'Bind the verified workspace before starting or reopening this Story activity.',
+    details: { storyId: story.id, stageId: s.id, action: 'bind_workspace', delivery: 'review_branch' } });
+});
+
+test('P1: task prefixes keep unknown ownership before review/reassessment and allow running submission', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id); const attempt = f.reserve(task.id);
+  f.run('_attempt_status', { attemptId: attempt.id, status: 'unknown' }, runtime);
+  const busy = { code: 'WORKSPACE_BUSY',
+    message: 'An execution still owns task responsibility; reconcile it before retrying or changing inputs.',
+    details: { taskId: task.id, attemptIds: [attempt.id] } };
+  refusesWithoutWrite(f, 'acknowledge_task', { taskId: task.id, reason: 'Not stale, but still owned' }, busy);
+  refusesWithoutWrite(f, 'review_task', { taskId: task.id, decision: 'changes_requested', summary: 'Review', checks: [] }, busy);
+  f.run('_attempt_status', { attemptId: attempt.id, status: 'running' }, runtime);
+  const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, attemptId: attempt.id, summary: 'Executor submits before termination', artifactIds: [artifact.id] });
+  assert.equal(f.r().tasks.find(item => item.id === task.id).status, 'submitted');
+  assert.equal(f.r().attempts.find(item => item.id === attempt.id).status, 'running');
+});
+
+test('P1: review common prefix stops before checks and accepted-only issues', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id); const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'Submitted', artifactIds: [artifact.id] });
+  const issue = f.run('record_issue', { taskId: task.id, title: 'Blocking result issue', detail: 'Needs rework', severity: 'blocking', owner: 'leader' }).result.entity;
+  refusesWithoutWrite(f, 'review_task', { taskId: task.id, decision: 'accepted', summary: 'Not enough checks', checks: [] }, {
+    code: 'CHECK_FAILED', message: 'Review does not pass every acceptance/quality criterion.',
+    details: { taskId: task.id, criterion: 'Task works', criterionId: f.r().criteria.find(item => item.ownerId === task.id).id } });
+  refusesWithoutWrite(f, 'review_task', { taskId: task.id, decision: 'accepted', summary: 'Still blocked',
+    checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Checked result' }] }, {
+    code: 'STAGE_BLOCKED', message: 'Unresolved blocking issues remain.', details: { issueIds: [issue.id] } });
+  f.run('review_task', { taskId: task.id, decision: 'changes_requested', summary: 'Rework the blocking issue', checks: [] });
+  assert.equal(f.r().tasks.find(item => item.id === task.id).status, 'planned');
+  assert.equal(f.r().tasks.find(item => item.id === task.id).version, 2);
+  assert.equal(f.r().issues.find(item => item.id === issue.id).status, 'open');
+});
+
+test('P1: advance reuses pending/deferred checkpoints from both admitted stage states', t => {
+  const f = setup(t, { mode: 'every_stage' }); f.finish('scope', null, [], false);
+  const s = f.stage('scope'); const checkpoint = f.r().checkpoints[0];
+  for (const decision of ['pending', 'deferred']) {
+    if (decision === 'deferred') f.run('checkpoint_decide', { checkpointId: checkpoint.id,
+      reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion, decision, reason: 'Need more time' }, user);
+    for (const status of ['waiting_confirmation', 'active']) {
+      // Recovered active stage with the same frozen checkpoint is also admitted.
+      const stored = injectStoredState(f, r => { r.stages.find(item => item.id === s.id).status = status; });
+      assert.equal(stored.stages.find(item => item.id === s.id).status, status);
+      const out = f.run('advance_stage', { stageId: s.id });
+      assert.equal(out.result.entity.id, checkpoint.id);
+      assert.equal(f.r().checkpoints.length, 1);
+      assert.equal(f.r().checkpoints[0].decision, decision);
+      assert.equal(f.stage('scope').status, 'waiting_confirmation');
+    }
+  }
+});
+
+for (const decision of ['approved', 'deferred', 'changes_requested']) {
+  test(`P1: checkpoint ${decision} preserves its branch after the shared pending prefix`, t => {
+    const f = setup(t, { mode: 'every_stage' }); f.finish('scope', null, [], false);
+    const checkpoint = f.r().checkpoints[0]; const s = f.stage('scope');
+    // A recovered row can have an unchanged report with a newly failing contract.
+    const stored = injectStoredState(f, r => { r.stages.find(item => item.id === s.id).checks = ['Recovered missing check']; });
+    assert.deepEqual(stored.stages.find(item => item.id === s.id).checks, ['Recovered missing check']);
+    const data = { checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion,
+      decision, reason: 'Real decision on the recorded report' };
+    if (decision === 'approved') {
+      refusesWithoutWrite(f, 'checkpoint_decide', data, { code: 'CHECK_FAILED',
+        message: 'A required check has not passed for the current content version.',
+        details: { targetType: 'stage', targetId: s.id, targetVersion: s.contentVersion, check: 'Recovered missing check', result: 'missing' } }, user);
+    } else {
+      f.run('checkpoint_decide', data, user);
+      assert.equal(f.r().checkpoints[0].decision, decision);
+      assert.equal(f.stage('scope').status, decision === 'deferred' ? 'waiting_confirmation' : 'active');
+    }
+  });
+}
+
+test('P1 V04: direct required-reference faults keep NOT_FOUND and no-report keeps STALE_REPORT', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const task = f.task(s.id); const artifact = f.artifact(s.id, task.id);
+  f.run('submit_task', { taskId: task.id, summary: 'Submitted', artifactIds: [artifact.id] });
+  const fault = (type, identity) => ({ code: 'NOT_FOUND', message: `${type} does not exist in this requirement.`, details: { type, id: identity } });
+  let stored = injectStoredState(f, r => { r.tasks.find(item => item.id === task.id).stageId = 'missing-stage'; });
+  assert.equal(stored.tasks.find(item => item.id === task.id).stageId, 'missing-stage');
+  refusesWithoutWrite(f, 'review_task', { taskId: task.id, decision: 'changes_requested', summary: 'Review', checks: [] }, fault('stage', 'missing-stage'));
+  stored = injectStoredState(f, r => {
+    r.tasks.find(item => item.id === task.id).stageId = s.id;
+    r.artifacts.find(item => item.id === artifact.id).attemptId = 'missing-attempt';
+  });
+  assert.equal(stored.artifacts.find(item => item.id === artifact.id).attemptId, 'missing-attempt');
+  refusesWithoutWrite(f, 'review_task', { taskId: task.id, decision: 'accepted', summary: 'Review',
+    checks: [{ criterion: 'Task works', result: 'passed', evidence: 'Checked' }] }, fault('attempt', 'missing-attempt'));
+  stored = injectStoredState(f, r => { r.stages.find(item => item.id === s.id).reportId = 'missing-report'; });
+  assert.equal(stored.stages.find(item => item.id === s.id).reportId, 'missing-report');
+  refusesWithoutWrite(f, 'advance_stage', { stageId: s.id }, fault('report', 'missing-report'));
+  injectStoredState(f, r => { r.stages.find(item => item.id === s.id).reportId = null; });
+  refusesWithoutWrite(f, 'advance_stage', { stageId: s.id }, { code: 'STALE_REPORT',
+    message: 'Create a report for the current content and evidence versions before advancing.',
+    details: { stageId: s.id, contentVersion: f.stage('implementation', story.id).contentVersion,
+      evidenceVersion: f.stage('implementation', story.id).evidenceVersion, reportId: null,
+      reportContentVersion: null, reportEvidenceVersion: null, reason: 'No report exists for this activity.' } });
+});
+
+test('P1 V04: boolean input compatibility still masks a deeper missing dependency stage', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const s = f.stage('implementation', story.id); f.run('start_stage', { stageId: s.id });
+  const upstream = f.task(s.id); f.accept(upstream.id);
+  const downstream = f.task(s.id, { dependencies: [upstream.id] }); const artifact = f.artifact(s.id, downstream.id);
+  f.run('submit_task', { taskId: downstream.id, summary: 'Submitted current dependency', artifactIds: [artifact.id] });
+  const stored = injectStoredState(f, r => { r.tasks.find(item => item.id === upstream.id).stageId = 'missing-upstream-stage'; });
+  assert.equal(stored.tasks.find(item => item.id === upstream.id).stageId, 'missing-upstream-stage');
+  // P2 must precheck this closure before boolean evaluation. P1 preserves the old
+  // write behavior rather than introducing a new global precheck/refusal order.
+  refusesWithoutWrite(f, 'review_task', { taskId: downstream.id, decision: 'changes_requested', summary: 'Review', checks: [] }, {
+    code: 'STAGE_BLOCKED', message: 'Only a current submitted result can be reviewed.' });
+});

@@ -1,0 +1,18 @@
+url=http://172.17.0.2:3080/?token=pNPVFu8gYBpJg2jMHUJDwFH5J5HTIb-GYmgrfx7ii6g
+rows=2
+A=事件阅读与定位 | 必需 | 推进中 | 已验收 1 / 2 |  | 当前阶段 | 开展工作 |  | 最近结果 | 事件行结果 · 已登记 |  | 待处理原因 | 1 个未解决问题 |  | 阶段 | 任务 | 全部成果 | 打开最近成果
+B=统一下一步与阻塞 | 必需 | 推进中 | 已验收 0 / 1 |  | 当前阶段 | 开展工作 |  | 最近结果 | 尚无登记成果 |  | 待处理原因 | 无待处理原因 |  | 阶段 | 任务 | 全部成果
+seededZeroFraction=undefined
+overflow1440={"sw":1440,"cw":1440}
+overflow820={"sw":820,"cw":820}
+overflow390={"sw":390,"cw":390}
+expanded=true tasks=2 stages=2
+afterEnterExpanded=true
+afterOpen={"tab":"delivery","scope":"story-4ece5996-61ec-4d55-b3c3-32408927af88"}
+return={"tab":"overview","scope":"*","activeId":"","notice":false}
+errors=
+== empty project ==
+emptyText=需要你处理 |  | 当前没有登记的待处理事项。 |  | 0 | 需要你处理 | 0 | 执行中 | 0 | 待验收 | — | 任务已验收 | Story 追踪 | 每个 Story 的当前阶段、最近结果、待处理原因与成果入口。 |  | 共享工程工作（只显示一次） |  | 明确需求 · 未开始 | 制定方案 · 未开始 | 交付成果 · 未开始 | 空 Story | 必需 | 待开展 | 尚无执行任务 |  | 当前阶段 | 尚无进行中阶段 |  | 最近结果 | 尚无登记成果 |  | 待处理原因 | 无待处理原因 |  | 阶段 | 任务 | 全部成果 | 推进阶段 | 阶段详情 |  | 阶段推进、任务验收与工程交付分别记录。 |  | 工程公共工作 | 明确需求 | 未开始 | › | 制定方案 | 未开始 | › | 交付成果 | 未开始 | 空 Story | 开展工作 | 未开始 | › | 检查成果 | 未开始 | 正在做 | 全部任务 |  | 此范围没有正在推进的阶段。 |  | 最近成果 | 全部成果 |  | 尚未登记成果。
+emptyZeroFraction=undefined
+emptyMarkers={"noTasks":true,"noResults":true}
+== done ==
