@@ -679,4 +679,3 @@ test('actual Tool execute/render fails irreducible identities explicitly and its
   assert.deepEqual(snapshot(), before);
   t.diagnostic(`prepared future/legacy-shaped identity pressure: raw=${Buffer.byteLength(JSON.stringify(raw))}B; Tool error=${Buffer.byteLength(text)}B; limit1=${Buffer.byteLength(recoveredText)}B; not an HTTP budget claim`);
 });
-
