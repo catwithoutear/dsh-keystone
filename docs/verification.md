@@ -12,7 +12,25 @@
 - 干净检出模拟（排除 `node_modules/.git/.cache/dist`，不设 `NODE_PATH`）：`node --test test/*.js` 484 通过、0 失败、31 跳过；跳过全部是 `mountTest` 因可选依赖缺失而显式跳过的 DOM 用例，不是通过。CI 不安装 devDependencies，因此 CI 中这 31 项不执行，属已声明局限。
 - 独立审阅：S1 完整深审给 READY_WITH_NOTES（0 个 P1/P2）、S1 r02 简化审阅给 0 个 P1/P2 并把两处修复判为最小、S1 r03 交付前增量复验给 PASS。S3 wait 分类补修、S2 P4B 代码各自有独立深审与复验；四个相关问题（对象型 entityType 崩溃、重新基准化丢草稿、只读 wait 误标未知、CI 静态导入阻断）均已修复并关闭。
 - 真实渲染（隔离容器，不碰本机 profile）：镜像运行时与当前安装 `app.asar` 的 `dsh/` 子树逐字节相同（20675 文件，逐文件 SHA 清单再取 SHA 为 `8a56e22a…`）；离线安装 `dsh-keystone@0.7.6` 后驱动真实页面。证据见 `.changes/keystone-tracking-experience/reviews/materials/render-s1-r02/`：亮/暗首屏、820 宽、键盘焦点环、键盘展开、返回焦点、零任务工程。实测两个 Story 行分别显示 `1 / 2` 与 `0 / 1`，工程级问题不重复计入每个 Story，无横向溢出，零任务工程显示“—”而非 `0 / 0`，键盘 Enter 可展开/收起，返回后焦点精确回到 `ks-story-latest-*` 且无假提示。
-- 未覆盖：390 窄屏无法干净取证（该宿主在 ≤390 切换移动布局，侧栏以全宽抽屉覆盖面板）；真实鼠标路径、Electron/GTK 窗口、真实模型、Node 24 业务测试与 CI 实跑、旧库导入、极限性能未验证。`render-s1-r01` 的截图带宿主“预览版说明/开始使用”遮罩，只作历史，不可用于色彩或窄屏结论。
+- 390 窄屏已补取证：先前失败的原因是「新开 390 视口」时宿主切换移动布局并卸载面板，另有把屏幕外抽屉（`x=-280`）误判为遮挡。改为先 1440 打开面板再逐级缩小（900→800→760→720→680→600→480→390）后面板全程保留，实测 `scrollWidth == clientWidth == 390`、`.ks-root` 宽 390、Story 行四要素与四按钮可读、标题单行、按钮正常换行，暗色与展开态正常、控制台无错。证据为 `render-s1-r02/` 的 `narrow-390-*.png` 与 `narrow-390.log`（目录现 15 个文件）。
+- 未覆盖：真实鼠标路径、Electron/GTK 窗口、真实模型、Node 24 业务测试与 CI 实跑、旧库导入、极限性能未验证。`render-s1-r01` 的截图带宿主“预览版说明/开始使用”遮罩，只作历史，不可用于色彩或窄屏结论。
+
+## 2026-11-26 refresh_stage 与阶段完成死锁（未发布）
+
+PR #42 合并为 `375bc5e4bc43d3ceed7079077fa4a502b04bebec`，随 0.7.6 归档安装到 desktop profile。
+
+问题：阶段完成后补记证据会让阶段的 `contentVersion`/`evidenceVersion` 前进，`freshReport` 不再成立，`complete_story` 永久失败；`reopen_stage` 补救会递增 `iteration`，使该阶段既有产物全部失效。
+
+新增 `refresh_stage`，三道前置：只对已完成且非 N/A 的阶段；只对已经过期的汇报（避免无意义改写 `reportId` 破坏跨 Story 里程碑依赖）；阶段内全部未取消任务仍须按当前输入验收，且阶段合同检查与全部当前验证仍须通过（已完成阶段不会再走 `assertStageExit`，不复用该闸门就会成为洗掉失败证据的通道）。
+
+- 源码与测试：`src/engine.js` 抽出 `reportableArtifact` 谓词供 `report_stage` 与 `currentStageArtifacts` 共用（顺带修掉「任务登记的第二类必需成果被丢弃」）；`src/events.js` 增加 `report.refreshed`；两个 reason key 与 `action.refresh_stage` 中英本地化；报告技术详情展示 `refreshedFrom`。新增 6 个测试。本机 Node 22.22.3 下 `node --test test/*.js` **588 通过、0 失败、0 跳过**；`build-client --check`、`check.mjs`（18 入口）与 `git diff --check` 通过；CI Node 22/24 双绿。
+- 独立审阅：首轮深审给 REJECT（1 个 P1 + 5 个 P2）。P1 是初版 `refresh_stage` 会把「当前仍失败的阶段验证」洗掉后放行 `complete_story`；返工后增量复验给 READY_WITH_NOTES，两处测试守护缺口（Story 标记不被连带清除、必需成果第二类被保留）已补。
+- 运行时验证（安装后）：`refresh_stage` 出现在 readiness 动作列表；对汇报仍新鲜的阶段返回 `STALE_REPORT`，对缺少当前版本检查的阶段返回 `CHECK_FAILED`，均未误放行。
+- 已知边界：`bind_workspace` 换绑基线与 `update_requirement` 基线变更属于「结论作废」，`refresh_stage` 一律返回 `DEPENDENCY_UNMET`，仍须 `reopen_stage` 重做。
+
+### 未闭合：三个 Story 停在 active
+
+为通过 `complete_story` 的工作区核对，三个 Story 曾 `bind_workspace` 到合并后的 `main`。`_bind_workspace` 在基线变化时执行 `story.version++` 并 `invalidateStories`，该 Story 全部未取消任务 `needsReassessment=true`，且 `submittedInputVersion.storyVersion` 停在旧值，于是 5/5、7/7、17/17 的已验收任务全部变为「不 current」。`acknowledge_task` 与 `submit_task` 都被已完成阶段的 `editableStage` 拒绝，`refresh_stage` 也按设计拒绝；唯一官方路径是 `reopen_stage` 后重做 29 个任务的产物登记。经用户决定，接受现状：代码已合并并安装，Keystone 记录停在「实施与验证阶段已完成、Story 未标记完成」。缺口登记为 `issue-867761aa`；先前的阶段证据失效死锁登记为 `issue-ec047c16`（已由 PR #42 修复）。
 
 ## 未发布：原生 Workflow / Team 委派接入
 
