@@ -12,6 +12,7 @@ there is no npm publication.
 - Story tracking overview: each Story row shows current stage, latest result with history labels, separated pending reasons and result entries; accepted n/m comes only from the Host readiness projection, with explicit empty states and no invented percentages. Expanding a Story reads its complete paginated scope, and returning restores tab, scope, expansion, scroll and focus.
 - Readable domain events with exact object navigation: event descriptions keep the historical wording produced by the Host, raw identifiers and actor/revision stay traceable, and UI navigation reuses the existing resolver for fifteen reference types with missing-reference fallbacks.
 - Shared readiness guidance in the UI and Agent queries: recommendations and blockers come from the same read-only projection, including missing artifacts, stale evidence, dependency, reassessment, unknown execution and real-user confirmation conditions.
+- `refresh_stage` refreezes a completed activity against its current content and evidence versions without reopening it, bumping its iteration or invalidating results, so evidence recorded after completion no longer makes a Story permanently incomplete. It requires every non-cancelled task to stay accepted on current inputs and never advances the activity.
 
 ### Fixed
 
