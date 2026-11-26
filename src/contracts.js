@@ -101,6 +101,7 @@ define('acknowledge_task', 'Reassess stale task inputs against the current basel
 define('start_stage', 'Start an activity only after its real prerequisites are satisfied. Code-delivery Story activities require a verified bound workspace; the remedy is bind_workspace.', { stageId: id }, ['stageId']);
 define('skip_stage', 'Request N/A for an optional activity; selected human checkpoints still apply.', { stageId: id, reason: text }, ['stageId', 'reason']);
 define('reopen_stage', 'Reopen an activity while retaining old reports, decisions and evidence.', { stageId: id, reason: text }, ['stageId', 'reason']);
+define('refresh_stage', 'Refreeze a completed activity report against its current content and evidence versions without reopening it, bumping its iteration or invalidating existing results. Only a stale report qualifies, every current verification and stage check must still pass, and every non-cancelled task must stay accepted; it never advances the activity.', { stageId: id, reason: text }, ['stageId']);
 define('register_artifact', 'Register an immutable artifact version in an open activity; design sources/renders use the design fields.', {
   stageId: id, taskId: id, kind: id, title: text, uri: text, content: optionalText, supersedes: id,
   designFormat: enumeration('mermaid', 'plantuml', 'c4', 'uml', 'bpmn', 'svg', 'png', 'image', 'other'),
@@ -109,7 +110,7 @@ define('register_artifact', 'Register an immutable artifact version in an open a
 define('review_design', 'Record a review of a current design artifact.', {
   artifactId: id, decision: enumeration('approved', 'changes_requested'), notes: text,
 }, ['artifactId', 'decision', 'notes']);
-define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason. Story-level checks also touch the Story final stage evidenceVersion, so record them before the final stage report.', {
+define('record_verification', 'Record a check against a stable content version with its evidence basis; N/A needs a reason. Story-level checks also touch the Story final stage evidenceVersion, so record them before the final stage report; if that was missed, refresh_stage refreezes the completed report without reopening it.', {
   targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
   targetVersion: integer, check: text, criterionId: id, result, basis, evidence: optionalText, reason: text,
 }, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'basis', 'evidence']);

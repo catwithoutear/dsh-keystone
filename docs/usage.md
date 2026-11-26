@@ -24,7 +24,7 @@
 
 展开一个 Story 会按该 Story 范围读取完整分页（不是首屏行数），面板里列出它自己的阶段与任务；公共阶段只在“共享工程工作（只显示一次）”出现。点“打开最近成果”等入口进入别的视图后，工具条的“返回原阅读位置”会恢复原来的页签、范围、展开状态、滚动与焦点；原控件已不存在时焦点回到该 Story 并说明原因。迟到返回不会把人拉回旧页面。
 
-**顺序与失效边界（0.7.1 明确）**：代码交付类 Story 必须先绑定工作区，未绑定时 `start_stage` 返回 `WORKSPACE_MISMATCH`；`keystone_mutate` 可传 `projection: "compact"` 只取变更实体与 revision；Story 级验证要在最终阶段汇报前记完；`report_stage` 的 `verificationIds` 必须覆盖该阶段全部 current 验证（同一验收项的 `agent_report` 与 `review` 两条都要列）；`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
+**顺序与失效边界（0.7.1 明确）**：代码交付类 Story 必须先绑定工作区，未绑定时 `start_stage` 返回 `WORKSPACE_MISMATCH`；`keystone_mutate` 可传 `projection: "compact"` 只取变更实体与 revision；Story 级验证要在最终阶段汇报前记完，若已经记在完成之后，用 `refresh_stage` 按当前内容/证据版本重新固化**已完成且汇报已过期**的阶段（不重开、不递增 iteration、不使既有成果失效；要求全部未取消任务仍按当前输入验收，否则 `DEPENDENCY_UNMET`；要求合同检查与全部当前验证仍为 `passed`，否则 `CHECK_FAILED`，因此它不能把失败的检查洗掉；汇报本来就新鲜时返回 `STALE_REPORT`）；已交付的工程不再重新固化汇报，任何改动都要先重开基线。`report_stage` 的 `verificationIds` 必须覆盖该阶段全部 current 验证（同一验收项的 `agent_report` 与 `review` 两条都要列）；`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
 
 ## 快速启动工程
 

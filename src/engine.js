@@ -184,6 +184,14 @@ function assertRequiredArtifacts(r, s, artifactIds) {
     return artifact.kind === kind && currentArtifact(r, artifact);
   }), 'MISSING_ARTIFACT', 'Required artifact kind is missing from the report.', { stageId: s.id, kind });
 }
+function reportableArtifact(r, s, artifact) {
+  return artifact.stageId === s.id && currentArtifact(r, artifact)
+    && (!artifact.taskId || submittedArtifact(r, entity(r, 'task', artifact.taskId), artifact));
+}
+function currentStageArtifacts(r, s) {
+  return r.artifacts.filter(artifact => reportableArtifact(r, s, artifact)).map(artifact => artifact.id);
+}
+
 function assertCriteria(r, type, target, acceptance = target.acceptance ?? [], quality = target.qualityChecks ?? []) {
   const verifications = verificationsFor(r, type, target);
   const criteria = ['requirement', 'story', 'task'].includes(type) ? activeCriteria(r, type, target.id) : [];
@@ -500,6 +508,29 @@ function assertStageAdvance(r, stageId) {
   requireActive(r);
   const s = entity(r, 'stage', stageId);
   admission('readiness.stage_not_advanceable', ['active', 'waiting_confirmation'].includes(s.status) && !s.needsReassessment, 'STAGE_BLOCKED', 'Only an active, reassessed activity can advance.', { stageId: s.id, status: s.status });
+  return s;
+}
+
+function assertStageRefresh(r, stageId) {
+  requireActive(r);
+  const s = entity(r, 'stage', stageId);
+  admission('readiness.stage_not_refreshable', s.status === 'completed' && !s.skipRequested, 'STAGE_BLOCKED',
+    'Only a completed, applicable activity can be refrozen.', { stageId: s.id, status: s.status });
+  admission('readiness.stage_report_fresh', !freshReport(r, s), 'STALE_REPORT',
+    'The completed activity report already matches its content and evidence versions.',
+    { stageId: s.id, reportId: s.reportId });
+  for (const task of r.tasks.filter(t => t.stageId === s.id && t.status !== 'cancelled')) {
+    noActiveAttempt(r, task);
+    admission('readiness.refresh_task_not_accepted', task.status === 'accepted' && !task.needsReassessment, 'DEPENDENCY_UNMET',
+      'Refreeze requires every non-cancelled task of the activity to stay accepted on current inputs.', { taskId: task.id, status: task.status });
+  }
+  // Refreezing must not launder a current failure: the stage checks and every current
+  // verification have to pass exactly as assertStageExit would require.
+  assertCriteria(r, 'stage', s, s.checks, []);
+  for (const verification of verificationsForStage(r, s)) {
+    admission('readiness.stage_verification_not_passed', passing(verification), 'CHECK_FAILED',
+      'A current failed/unrun verification blocks activity exit.', { verificationId: verification.id, result: verification.result });
+  }
   return s;
 }
 
@@ -933,6 +964,7 @@ export class KeystoneEngine {
           && cp.contentVersion === target.contentVersion && cp.evidenceVersion === target.evidenceVersion && ['pending', 'deferred'].includes(cp.decision))?.id ?? null : null;
         mutate('start_stage', { stageId: target.id }, () => assertStageStart(r, target.id));
         mutate('reopen_stage', { stageId: target.id }, () => assertStageReopen(r, target.id));
+        mutate('refresh_stage', { stageId: target.id }, () => assertStageRefresh(r, target.id));
         mutate('report_stage', { stageId: target.id }, () => assertStageReport(r, target.id));
         mutate('advance_stage', { stageId: target.id }, () => this.assertStageExit(r, assertStageAdvance(r, target.id)));
         for (const cp of r.checkpoints.filter(cp => cp.stageId === target.id && ['pending', 'deferred'].includes(cp.decision)).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
@@ -1593,15 +1625,33 @@ export class KeystoneEngine {
     const s = assertStageReport(r, data.stageId);
     ensure(data.artifactIds.length > 0, 'MISSING_ARTIFACT', 'A stage report needs a discoverable result artifact.');
     for (const key of data.artifactIds) {
-      const artifact = entity(r, 'artifact', key);
-      ensure(artifact.stageId === s.id && currentArtifact(r, artifact)
-        && (!artifact.taskId || submittedArtifact(r, entity(r, 'task', artifact.taskId), artifact)),
-      'MISSING_ARTIFACT', 'Report artifact is not a current submitted result of this activity.', { artifactId: key });
+      ensure(reportableArtifact(r, s, entity(r, 'artifact', key)),
+        'MISSING_ARTIFACT', 'Report artifact is not a current submitted result of this activity.', { artifactId: key });
     }
     assertRequiredArtifacts(r, s, data.artifactIds);
     const applicable = verificationsForStage(r, s);
     for (const key of data.verificationIds) ensure(applicable.some(v => v.id === key), 'STALE_EVIDENCE', 'Report verification is stale or belongs to another activity.', { verificationId: key });
     const report = this.saveReport(r, s, data);
+    return outcome(r, report, 'report');
+  }
+
+  refresh_stage(r, data) {
+    const s = assertStageRefresh(r, data.stageId);
+    const previous = stageReport(r, s);
+    const artifactIds = currentStageArtifacts(r, s);
+    ensure(artifactIds.length > 0, 'MISSING_ARTIFACT', 'A refrozen report needs at least one current result artifact.', { stageId: s.id });
+    assertRequiredArtifacts(r, s, artifactIds);
+    const report = this.saveReport(r, s, {
+      summary: previous?.summary ?? 'Refrozen activity report.',
+      results: previous?.results ?? 'Refrozen against the current content and evidence versions without changing results.',
+      artifactIds,
+      verificationIds: verificationsForStage(r, s).map(v => v.id),
+      risks: previous?.risks ?? [], nextSteps: previous?.nextSteps ?? '',
+      ...(data.reason ? { reason: data.reason } : {}),
+    });
+    if (previous) report.refreshedFrom = { reportId: previous.id, version: previous.version,
+      contentVersion: previous.contentVersion, evidenceVersion: previous.evidenceVersion, iteration: previous.iteration };
+    s.needsReassessment = false;
     return outcome(r, report, 'report');
   }
 

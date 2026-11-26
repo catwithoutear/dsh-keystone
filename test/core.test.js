@@ -1705,3 +1705,144 @@ test('P1 V04: boolean input compatibility still masks a deeper missing dependenc
   refusesWithoutWrite(f, 'review_task', { taskId: downstream.id, decision: 'changes_requested', summary: 'Review', checks: [] }, {
     code: 'STAGE_BLOCKED', message: 'Only a current submitted result can be reviewed.' });
 });
+
+test('refresh_stage refreezes a completed activity after late passing evidence', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: implementation.id });
+  const task = f.task(implementation.id);
+  const taskVerifications = f.accept(task.id);
+  f.finish('implementation', story.id, taskVerifications);
+  const completed = f.stage('implementation', story.id);
+  const previousReport = f.r().reports.find(item => item.id === completed.reportId);
+  const before = { contentVersion: completed.contentVersion, evidenceVersion: completed.evidenceVersion, iteration: completed.iteration,
+    reportId: completed.reportId, reportVersion: previousReport.version };
+
+  // A fresh report cannot be refrozen: nothing is stale yet.
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('STALE_REPORT'));
+
+  const late = f.verify('stage', implementation.id, 'Late stage check', 'passed');
+  const stale = f.stage('implementation', story.id);
+  assert.equal(stale.contentVersion, before.contentVersion);
+  assert.notEqual(stale.evidenceVersion, before.evidenceVersion);
+
+  const refreshed = f.run('refresh_stage', { stageId: implementation.id, reason: 'Backfilled the late check' }).result.entity;
+  const stage = f.stage('implementation', story.id);
+  assert.equal(stage.status, 'completed');
+  assert.equal(stage.iteration, before.iteration);
+  assert.equal(stage.contentVersion, before.contentVersion);
+  assert.equal(stage.reportId, refreshed.id);
+  assert.equal(refreshed.contentVersion, stage.contentVersion);
+  assert.equal(refreshed.evidenceVersion, stage.evidenceVersion);
+  assert.equal(refreshed.reason, 'Backfilled the late check');
+  assert.deepEqual(refreshed.refreshedFrom, { reportId: before.reportId, version: before.reportVersion,
+    contentVersion: before.contentVersion, evidenceVersion: before.evidenceVersion, iteration: before.iteration });
+  assert.ok(refreshed.verificationIds.includes(late.id));
+  // The previous report is retained for audit and refreezing never advances the activity.
+  assert.equal(f.r().reports.filter(item => item.stageId === implementation.id).length, 2);
+  assert.throws(() => f.run('advance_stage', { stageId: implementation.id }), code('STAGE_BLOCKED'));
+  // A second refreeze needs new evidence again.
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('STALE_REPORT'));
+});
+
+test('refresh_stage refuses to launder a current failing stage verification', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: implementation.id });
+  const taskVerifications = f.accept(f.task(implementation.id).id);
+  f.finish('implementation', story.id, taskVerifications);
+
+  f.verify('stage', implementation.id, 'Post-completion regression', 'not_run', 'Harness could not run the case');
+  assert.equal(f.stage('implementation', story.id).needsReassessment, true);
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('CHECK_FAILED'));
+  assert.equal(f.stage('implementation', story.id).needsReassessment, true);
+  // Recording the same check as passed on the current evidence unblocks the refreeze.
+  f.verify('stage', implementation.id, 'Post-completion regression', 'passed');
+  f.run('refresh_stage', { stageId: implementation.id });
+  assert.equal(f.stage('implementation', story.id).needsReassessment, false);
+});
+
+test('refresh_stage completes a Story once late evidence and the final stage are settled', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: implementation.id });
+  const taskVerifications = f.accept(f.task(implementation.id).id);
+  f.finish('implementation', story.id, taskVerifications);
+  f.finish('validation', story.id);
+  for (const criterion of story.acceptance) f.verify('story', story.id, criterion, 'passed');
+
+  // Late Story-level evidence moves the final stage evidence version after completion.
+  f.verify('story', story.id, 'Late story criterion', 'passed');
+  assert.throws(() => f.run('complete_story', { storyId: story.id, summary: 'Story outcome delivered' }), code('STAGE_BLOCKED'));
+  f.run('refresh_stage', { stageId: f.stage('validation', story.id).id });
+  f.run('complete_story', { storyId: story.id, summary: 'Story outcome delivered' });
+  assert.equal(f.r().stories.find(item => item.id === story.id).status, 'completed');
+});
+
+test('refresh_stage keeps every current submitted artifact, including the contract-required second kind', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: implementation.id });
+  const implementationVerifications = f.accept(f.task(implementation.id).id);
+  f.finish('implementation', story.id, implementationVerifications);
+
+  // The validation contract requires `test-report`, delivered only as a task's second artifact.
+  const validation = f.stage('validation', story.id);
+  f.run('start_stage', { stageId: validation.id });
+  const task = f.task(validation.id);
+  const primary = f.artifact(validation.id, task.id, 'document');
+  const required = f.artifact(validation.id, task.id, 'test-report');
+  f.run('submit_task', { taskId: task.id, summary: 'Submitted both results', artifactIds: [primary.id, required.id] });
+  const submitted = f.r().tasks.find(item => item.id === task.id);
+  f.run('review_task', { taskId: task.id, decision: 'accepted', summary: 'Checked both current results',
+    checks: [...submitted.acceptance, ...submitted.qualityChecks].map(criterion => ({ criterion, result: 'passed', evidence: 'Checked known expected output' })) });
+
+  // A report that only cites the task's first artifact cannot satisfy the contract.
+  const taskVerifications = f.r().verifications.filter(v => v.targetId === task.id).map(v => v.id);
+  assert.throws(() => f.run('report_stage', { stageId: validation.id, summary: 'Only the first result', results: 'r',
+    artifactIds: [primary.id], verificationIds: taskVerifications, risks: [], nextSteps: 'n' }), code('MISSING_ARTIFACT'));
+  const stageCheckIds = f.stage('validation', story.id).checks.map(check => f.verify('stage', validation.id, check, 'passed').id);
+  f.report(validation.id, [...taskVerifications, ...stageCheckIds]);
+  f.run('advance_stage', { stageId: validation.id });
+  assert.equal(f.stage('validation', story.id).status, 'completed');
+  f.verify('stage', validation.id, 'Late validation check', 'passed');
+
+  const refreshed = f.run('refresh_stage', { stageId: validation.id }).result.entity;
+  for (const id of [primary.id, required.id]) assert.ok(refreshed.artifactIds.includes(id), `artifact ${id} kept`);
+  const kinds = refreshed.artifactIds.map(id => f.r().artifacts.find(item => item.id === id).kind);
+  assert.ok(kinds.includes('test-report'), 'the contract-required kind survives refreezing');
+});
+
+test('refresh_stage leaves the Story reassessment flag to complete_story', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  f.run('start_stage', { stageId: implementation.id });
+  const taskVerifications = f.accept(f.task(implementation.id).id);
+  f.finish('implementation', story.id, taskVerifications);
+  f.verify('stage', implementation.id, 'Late stage check', 'passed');
+
+  // An injected Story-level flag must not be cleared by a stage-only refreeze.
+  injectStoredState(f, current => { current.stories.find(item => item.id === story.id).needsReassessment = true; });
+  assert.equal(f.r().stories.find(item => item.id === story.id).needsReassessment, true);
+  f.run('refresh_stage', { stageId: implementation.id });
+  assert.equal(f.r().stories.find(item => item.id === story.id).needsReassessment, true);
+});
+
+test('refresh_stage refuses pending, active, skipped and stale-input activities', t => {
+  const f = setup(t); const story = f.story('A'); f.shared();
+  const implementation = f.stage('implementation', story.id);
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('STAGE_BLOCKED'));
+  f.run('start_stage', { stageId: implementation.id });
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('STAGE_BLOCKED'));
+  const settled = f.accept(f.task(implementation.id).id);
+  f.finish('implementation', story.id, settled);
+  // An N/A activity has no applicable results to refreeze.
+  assert.throws(() => f.run('refresh_stage', { stageId: f.stage('design').id }), code('STAGE_BLOCKED'));
+  // A task that lost its acceptance (for example after a rebind) blocks refreezing.
+  f.verify('stage', implementation.id, 'Late stage check', 'passed');
+  const staleTasks = injectStoredState(f, current => {
+    for (const item of current.tasks.filter(task => task.stageId === implementation.id)) item.needsReassessment = true;
+  });
+  assert.ok(staleTasks.tasks.filter(task => task.stageId === implementation.id).every(task => task.needsReassessment));
+  assert.throws(() => f.run('refresh_stage', { stageId: implementation.id }), code('DEPENDENCY_UNMET'));
+});
