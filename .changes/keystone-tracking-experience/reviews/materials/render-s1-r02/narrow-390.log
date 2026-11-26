@@ -1,0 +1,7 @@
+overview390 clip={"w":365,"h":1648}
+row390 text=事件阅读与定位 | 必需 | 推进中 | 已验收 1 / 2 |  | 当前阶段 | 开展工作 |  | 最近结果 | 结果 · 已登记 |  | 待处理原因 | 1 个未解决问题 |  | 阶段 | 任务 | 全部成果 | 打开最近成果
+row390 buttons=["事件阅读与定位","阶段","任务","全部成果","打开最近成果"]
+row390 wrap={"titleH":20,"titleW":98,"readerW":365}
+expanded390=true tasks=2
+finalOverflow={"sw":390,"cw":390,"rootW":390}
+errors=

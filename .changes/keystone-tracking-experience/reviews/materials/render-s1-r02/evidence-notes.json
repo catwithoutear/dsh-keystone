@@ -11,11 +11,15 @@
     "focus-ring-keyboard.png": "Tab 键盘焦点停在 Story 切换按钮上（focusId=ks-story-toggle-story-4ece5996-61ec-4d55-b3c3-32408927af88）",
     "story-expanded-1440.png": "按 Enter 键盘展开后，2 个任务行",
     "return-focus-1440.png": "从“打开最近成果”返回后焦点回到 ks-story-latest-*，无假提示",
-    "empty-project-1440.png": "零任务工程：关键事实条显示“—”，无 0/0"
+    "empty-project-1440.png": "零任务工程：关键事实条显示“—”，无 0/0",
+    "narrow-390-overview.png": "390 宽概览顶部（无横向溢出）",
+    "narrow-390-story-row.png": "390 宽 Story 行：四要素+四按钮完整可读，标题单行，按钮正常换行",
+    "narrow-390-dark.png": "390 宽暗色",
+    "narrow-390-expanded.png": "390 宽展开后"
   },
   "gaps": [
-    "390 窄屏未能干净取证：该宿主在 <=390 时切换移动布局、侧栏以全宽抽屉(dialog)覆盖，自动化无法在不关掉面板的情况下呈现 Story 行；r01 的 390 图又有遮罩，均不可用于窄屏判定。",
     "英文界面未截图。",
     "真实鼠标路径未截图（键盘路径已验）。"
-  ]
+  ],
+  "narrowProof": "从 1440 打开面板后逐级缩小视口至 390，面板保留（新开窄视口会被宿主移动布局接管，因此必须由宽到窄缩放）。390 下 scrollWidth==clientWidth==390，.ks-root 宽 390，Story 行文字与按钮均可见。"
 }

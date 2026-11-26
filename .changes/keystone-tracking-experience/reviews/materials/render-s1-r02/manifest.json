@@ -7,8 +7,8 @@
     },
     {
       "name": "capture-focus-empty.log",
-      "bytes": 769,
-      "sha256": "3e5983c78aeb1dfc32d659fedd76f3f9a75f16ff8a4cdf10bbc952caf5db7f64"
+      "bytes": 768,
+      "sha256": "3f2bad09988e0e12d0a07bb46310d9831ab0a640301384ace598b07e219acc0b"
     },
     {
       "name": "empty-project-1440.png",
@@ -24,6 +24,31 @@
       "name": "focus-ring-keyboard.png",
       "bytes": 137481,
       "sha256": "6f4a43af76f5f78700d6db9a1dce4a42171470e6968c545481874b5bf153aaa2"
+    },
+    {
+      "name": "narrow-390-dark.png",
+      "bytes": 74237,
+      "sha256": "3a95650a7d1906606596819f247431cdbba81262e7b9e75db01aeee1692d4cc2"
+    },
+    {
+      "name": "narrow-390-expanded.png",
+      "bytes": 70521,
+      "sha256": "419364e8fb46e1b7dc179f48e2b526729648f7b0dc39e7f8df5060fc441e9c05"
+    },
+    {
+      "name": "narrow-390-overview.png",
+      "bytes": 57654,
+      "sha256": "1346951d3352c908c6c07b45b67209c76263595fed7f935a0ac758f86bd728f6"
+    },
+    {
+      "name": "narrow-390-story-row.png",
+      "bytes": 72392,
+      "sha256": "d1a1649b98b321f630258cb6c2064f63abb81a29f3977cda52c0a01329c39947"
+    },
+    {
+      "name": "narrow-390.log",
+      "bytes": 509,
+      "sha256": "732ce428c418bf4c7b2d1d0a1dab4f95c4f2f10eb74a7793f338e6231326803b"
     },
     {
       "name": "overview-dark-1440.png",
