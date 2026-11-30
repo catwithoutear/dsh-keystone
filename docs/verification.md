@@ -4,6 +4,14 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
 
+## 2026-11-30 零维护税、宿主实跑门禁与自动推进到确认点（`feat/keystone-autopilot-gate`，未发布）
+
+基线 `63e2d25`，工作分支 `feat/keystone-autopilot-gate`（`.worktree/feat/keystone-autopilot-gate`）。范围：`src/verifier.js`、`src/conductor.js`、`src/git.js`（`provisionWorkspace` / `captureWorkspaceDiff` / `isStrictOrEqualAncestor`）、`src/engine.js`（`report_stage` 缺省自动收集、`conclude_stage`、`provision_workspace`、`_record_host_verification`、`_settle_attempt` 原子快进工作区 HEAD）、`src/runtime.js`（零记账提示词、diff 捕获、`runReadOnlyPrompt`）、`src/service.js`、`src/tools.js`、`client.src.js` / `client.js` / `locale/{en,zh}.json`（概览 `AutopilotBar`、`hostProof` 展示、`CheckpointEvidencePacket`）。
+
+- **源码与测试**（本机工作树）：`npm run build:client`（`client.js` 1933555 bytes，`@antv/g6 5.1.1`）、`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（20 入口/模块、双语平衡、SVG 与 manifest）、`npm pack --dry-run --cache /tmp/npm-cache --ignore-scripts`（30 个发行成员）、`git diff --check` 全通过；`node --test test/*.js` 共 **531 项：500 通过、0 失败、31 跳过**（31 项跳过为 `test/client-workbench.test.js` 在无可选 DOM 包时的 `mountTest` 基线跳过），新增 `test/verifier.test.js`（6 项）与 `test/conductor.test.js`（3 项）全通过。测试使用真实 SQLite、文件系统、子进程执行及临时 Git worktree，原生子会话与 Diff Reviewer 边界在夹具中受控替身驱动。
+- **独立复审**：`research` 子代理对本轮全量 diff 复审指出 1 个 P0（`AutopilotBar` 漏定义及 tab 卸载 signal 误绑）、2 个 P1（`executeCommand` abort 清除 `SIGKILL` 定时器、`runReadOnlyPrompt` 中止未立即 dispose `activation`）、3 个 P2（`git status --porcelain` 首行前导空格裁剪、`provisionWorkspace` 祖先 realpath 与仓库目录范围校验、`maxRetries === 0` off-by-one）及 6 个 P3。P0/P1/P2 与 P3 #7/#8/#9/#10/#12 均已修复并由上述全量构建与测试复验通过；记录见 `.changes/keystone-autopilot-gate/reviews/independent-review.md`。
+- **未覆盖**：真实 Electron desktop 窗口渲染与浏览器实际点击交互、`AutopilotBar` / `CheckpointEvidencePacket` 真实宿主页面截图、真实模型端到端 `autopilot` 运行、Node 24 运行与本地 DSH profile 实装。
+
 ## 2026-11-24 追踪体验三 Story 实现与容器渲染（未发布）
 
 分支 `feat/tracking-experience`，基线 `109b17392b028bbbc534e7551064e94cca7dd37b`。范围是 S3 统一准入与阻塞解释、S2 可读事件与十五类定位、S1 Story 追踪总览；代码、独立审阅与真实容器渲染的证据都在 Keystone 与 `.changes/keystone-tracking-experience/`。

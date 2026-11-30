@@ -77,9 +77,9 @@ DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片
 
 | 工具 | 职责 |
 |---|---|
-| `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件、语义关系、只读 insight 投影和可续页历史。 |
-| `keystone_mutate` | 规划、登记成果和验证、验收任务、保存汇报与确定性推进。 |
-| `keystone_run` | 受管专家派发（适用时原生 Workflow、关联已启用 Team，其他目录用 `spawn`）、停止请求、实际核对和 revision 等待。 |
+| `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件、语义关系、只读 insight 投影、自动推进状态（`conductor`）、绑定工作区代码变动（`diff`）和可续页历史。 |
+| `keystone_mutate` | 规划、创建/绑定工作区（`provision_workspace`/`bind_workspace`）、登记成果与验证、验收任务、保存汇报（缺省自动收集当前成果与验证）与原子收尾推进（`conclude_stage`）。 |
+| `keystone_run` | 受管专家派发（自动保存输出/Git diff 并在严格快进时更新工作区 HEAD，专家无需手动 `register_artifact`/`submit_task`）、宿主实跑门禁（`verify`，记录不可伪造的 `host_run` 凭据）、一键自动推进到人工节点（`autopilot`/`autopilot_stop`）、停止请求、实际核对和 revision 等待。 |
 | `keystone_storage` | 检查当前主会话工作目录的旧库，或按固定指纹显式导入 HOME，保留原件。 |
 
 写入先读当前 `revision`，使用 `expectedRevision` 和唯一 `requestId`。结果不明或重试沿用同一意图标识；同键异参拒绝，过期版本不会静默覆盖。动作参数通过 `contract` 视图读取。人工确认和负责人移交只接受真实用户命令，不在 Agent 业务动作白名单内。
@@ -103,7 +103,7 @@ node scripts/check.mjs
 node --test test/*.js
 ```
 
-发行包包含 28 个成员，不包含测试、构建脚本、源码 `client.src.js`、缓存或 `.changes`；`client.js` 是带固定版本 G6 的预构建产物。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
+发行包包含 30 个成员，不包含测试、构建脚本、源码 `client.src.js`、缓存或 `.changes`；`client.js` 是带固定版本 G6 的预构建产物。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
 
 ## 仓库与流程
 

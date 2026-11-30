@@ -24,7 +24,13 @@
 
 展开一个 Story 会按该 Story 范围读取完整分页（不是首屏行数），面板里列出它自己的阶段与任务；公共阶段只在“共享工程工作（只显示一次）”出现。点“打开最近成果”等入口进入别的视图后，工具条的“返回原阅读位置”会恢复原来的页签、范围、展开状态、滚动与焦点；原控件已不存在时焦点回到该 Story 并说明原因。迟到返回不会把人拉回旧页面。
 
-**顺序与失效边界（0.7.1 明确）**：代码交付类 Story 必须先绑定工作区，未绑定时 `start_stage` 返回 `WORKSPACE_MISMATCH`；`keystone_mutate` 可传 `projection: "compact"` 只取变更实体与 revision；Story 级验证要在最终阶段汇报前记完，若已经记在完成之后，用 `refresh_stage` 按当前内容/证据版本重新固化**已完成且汇报已过期**的阶段（不重开、不递增 iteration、不使既有成果失效；要求全部未取消任务仍按当前输入验收，否则 `DEPENDENCY_UNMET`；要求合同检查与全部当前验证仍为 `passed`，否则 `CHECK_FAILED`，因此它不能把失败的检查洗掉；汇报本来就新鲜时返回 `STALE_REPORT`）；已交付的工程不再重新固化汇报，任何改动都要先重开基线。`report_stage` 的 `verificationIds` 必须覆盖该阶段全部 current 验证（同一验收项的 `agent_report` 与 `review` 两条都要列）；`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
+**顺序与失效边界（0.7.1+）**：代码交付类 Story 必须先绑定工作区（可用 `provision_workspace` 自动创建或复用 `.worktree/keystone/<story>` 分支与目录），未绑定时 `start_stage` 返回 `WORKSPACE_MISMATCH`；`keystone_mutate` 可传 `projection: "compact"` 只取变更实体与 revision；`report_stage` 省略 `artifactIds` / `verificationIds` 时会自动收集当前有效成果与验证，`conclude_stage` 可在单次原子事务内完成“可选登记阶段成果 + 自动汇总汇报 + 推进阶段”；Story 级验证要在最终阶段汇报前记完，若已经记在完成之后，用 `refresh_stage` 按当前内容/证据版本重新固化**已完成且汇报已过期**的阶段（不重开、不递增 iteration、不使既有成果失效；要求全部未取消任务仍按当前输入验收，否则 `DEPENDENCY_UNMET`；要求合同检查与全部当前验证仍为 `passed`，否则 `CHECK_FAILED`，因此它不能把失败的检查洗掉；汇报本来就新鲜时返回 `STALE_REPORT`）；已交付的工程不再重新固化汇报，任何改动都要先重开基线。`complete_story` 需 `summary` 且完成前已绑定工作区；`review_task` 的检查文本与验收项逐字一致或改传 `criterionId`；`update_task` 允许只带 `reason`（不递增版本，仍记录事件），带字段时按字段更新。
+
+## 宿主实跑门禁与自动推进到确认点
+
+- **宿主实跑门禁（`host_run`）**：需求、Story 与任务均可选填 `verifyCommands`；调用 `keystone_run action=verify` 时，由 Keystone 宿主在已绑定工作区真实执行命令，将退出码、耗时、是否超时、真实 `gitHead` / `gitDirty` 与完整输出 SHA-256 固化为仅 `runtime` 可写的 `host_run` 验证记录。Agent 尝试伪造 `basis: "host_run"` 会被拒绝（`FORBIDDEN`）。
+- **零记账专家执行与自动 Diff 快照**：原生派发结束且 `stopReason === 'completed'` 时，宿主自动保存输出、捕获相对基线的真实 `gitSnapshot` 并在严格快进祖先成立时原子更新工作区 `HEAD`（不使 Story 失效），专家子会话无需在常规流程中手动调用 `register_artifact` / `submit_task`。
+- **自动推进引擎（`autopilot` / `autopilot_stop`）**：在工作台概览点击「自动推进到确认点」或调用 `keystone_run action=autopilot`，宿主按 DAG 与目录写锁互斥自动创建 worktree、开启就绪阶段、派发任务、执行宿主实跑门禁、拉起独立只读 Diff Reviewer、在重试上限内自动打回重做并汇总阶段，直到进入人工确认点停下；停下时在 **记录 > 待确认汇报** 呈现包含真实 `git diff`（`view=diff`）与 `host_run` 门禁摘要的「确认点审阅包」，`checkpoint_decide` 仍严格保留为 `USER_ONLY` 真实用户命令。
 
 ## 快速启动工程
 
