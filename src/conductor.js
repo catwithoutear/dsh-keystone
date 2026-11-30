@@ -1,0 +1,813 @@
+import { randomUUID } from 'node:crypto';
+import { KeystoneError, ensure } from './errors.js';
+import { captureWorkspaceDiff } from './git.js';
+import { activeCriteria } from './criteria.js';
+import { runHostVerification } from './verifier.js';
+
+const ACTIVE_ATTEMPTS = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
+const TRACE_LIMIT = 30;
+
+function now() {
+  return new Date().toISOString();
+}
+
+function parseReviewerJson(text) {
+  const raw = String(text ?? '').trim();
+  if (!raw) return null;
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidates = [];
+  if (fenced) candidates.push(fenced[1].trim());
+  candidates.push(raw);
+  const firstBrace = raw.indexOf('{');
+  const lastBrace = raw.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) candidates.push(raw.slice(firstBrace, lastBrace + 1));
+
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch { /* Try next candidate. */ }
+  }
+  return null;
+}
+
+function buildReviewPrompt(requirement, story, task, attempt, hostVerifications, diffInfo) {
+  const criteria = activeCriteria(requirement, 'task', task.id).map(c => ({
+    criterionId: c.id,
+    kind: c.kind,
+    text: c.text,
+  }));
+  const hostFacts = hostVerifications.map(v => ({
+    id: v.id,
+    check: v.check,
+    result: v.result,
+    evidence: v.evidence,
+    hostProof: v.hostProof ?? null,
+  }));
+  return [
+    '你是一个独立、隔离、只读的代码与交付验收评审员（Diff Reviewer）。你没有参与开发过程，只根据客观证据逐项核对任务是否真正达到验收标准。',
+    '严禁放水：任何未达到要求、测试未通过或偏离 scope/nonGoals 的情况，必须返回 changes_requested 并写明具体证据。',
+    '',
+    '工程与 Story 边界：',
+    JSON.stringify({
+      requirementTitle: requirement.title,
+      requirementGoal: requirement.goal,
+      story: story ? { id: story.id, title: story.title, goal: story.goal, scope: story.scope, nonGoals: story.nonGoals } : null,
+      task: { id: task.id, title: task.title, goal: task.goal, scope: task.scope, nonGoals: task.nonGoals, inputs: task.inputs, outputs: task.outputs },
+    }, null, 2),
+    '',
+    '必须逐条检查的验收与质量条件（请保留精确 criterionId）：',
+    JSON.stringify(criteria, null, 2),
+    '',
+    '专家提交摘要与输出：',
+    JSON.stringify({
+      submittedSummary: task.summary,
+      attemptOutput: attempt?.output ?? null,
+      gitSnapshot: attempt?.gitSnapshot ?? null,
+    }, null, 2),
+    '',
+    '宿主实跑验真（host_run）证据：',
+    JSON.stringify(hostFacts, null, 2),
+    '',
+    diffInfo ? `工作区真实 Git Diff（${diffInfo.branch || 'detached'} @ ${diffInfo.currentHead?.slice(0, 12) || 'unknown'}）：\n${diffInfo.stat || ''}\n\n${diffInfo.diff || '(no diff)'}` : '（无 Git Diff 信息）',
+    '',
+    '请仅输出一个合法的 JSON 对象（可用 ```json 包裹），格式如下：',
+    JSON.stringify({
+      decision: 'accepted',
+      summary: '简明客观评审结论',
+      checks: criteria.map(c => ({
+        criterionId: c.criterionId,
+        result: 'passed',
+        evidence: '引用的真实测试/diff/输出依据',
+        reason: '判定理由',
+      })),
+    }, null, 2),
+  ].join('\n');
+}
+
+function validateReviewPayload(parsed, criteria) {
+  if (!parsed || !['accepted', 'changes_requested'].includes(parsed.decision)) return null;
+  if (typeof parsed.summary !== 'string' || !parsed.summary.trim()) return null;
+  if (!Array.isArray(parsed.checks)) return null;
+  const byId = new Map();
+  for (const item of parsed.checks) {
+    if (!item || typeof item !== 'object') return null;
+    if (typeof item.criterionId !== 'string' || !item.criterionId) return null;
+    if (!['passed', 'failed', 'not_run'].includes(item.result)) return null;
+    if (typeof item.evidence !== 'string' || !item.evidence.trim()) return null;
+    byId.set(item.criterionId, {
+      criterionId: item.criterionId,
+      result: item.result,
+      evidence: item.evidence.trim(),
+      reason: typeof item.reason === 'string' && item.reason.trim() ? item.reason.trim() : item.evidence.trim(),
+    });
+  }
+  const checks = [];
+  for (const criterion of criteria) {
+    const matched = byId.get(criterion.id);
+    if (!matched) return null;
+    checks.push(matched);
+  }
+  const allPassed = checks.every(c => c.result === 'passed');
+  const decision = parsed.decision === 'accepted' && !allPassed ? 'changes_requested' : parsed.decision;
+  return {
+    decision,
+    summary: parsed.summary.trim(),
+    checks,
+  };
+}
+
+export class KeystoneConductor {
+  constructor(service) {
+    this.service = service;
+    this.runs = new Map();
+    this.closing = false;
+  }
+
+  status(requirementId) {
+    const record = this.runs.get(requirementId);
+    if (!record) {
+      return {
+        requirementId,
+        runId: null,
+        status: 'idle',
+        mode: null,
+        storyId: null,
+        startedAt: null,
+        updatedAt: null,
+        finishedAt: null,
+        stepsCompleted: 0,
+        maxSteps: 0,
+        stopReason: null,
+        message: '尚未启动自动推进。',
+        trace: [],
+        checkpointPacket: null,
+      };
+    }
+    return structuredClone({
+      requirementId: record.requirementId,
+      runId: record.runId,
+      status: record.status,
+      mode: record.mode,
+      storyId: record.storyId,
+      startedAt: record.startedAt,
+      updatedAt: record.updatedAt,
+      finishedAt: record.finishedAt,
+      stepsCompleted: record.stepsCompleted,
+      maxSteps: record.maxSteps,
+      stopReason: record.stopReason,
+      message: record.message,
+      trace: record.trace.slice(-TRACE_LIMIT),
+      checkpointPacket: record.checkpointPacket,
+    });
+  }
+
+  stop(requirementId) {
+    const record = this.runs.get(requirementId);
+    if (record && record.status === 'running') {
+      record.cancelRequested = true;
+      record.updatedAt = now();
+      record.trace.push({ at: record.updatedAt, kind: 'stop_requested', detail: '收到停止自动推进请求。' });
+      record.controller.abort(new KeystoneError('CANCELLED', '自动推进已停止。'));
+    }
+    return this.status(requirementId);
+  }
+
+  async close() {
+    if (this.closing) return;
+    this.closing = true;
+    const pending = [];
+    for (const record of this.runs.values()) {
+      if (record.status === 'running') {
+        record.cancelRequested = true;
+        record.controller.abort(new KeystoneError('RUNTIME_CLOSED', 'Keystone 正在卸载。'));
+      }
+      if (record.promise) pending.push(record.promise);
+    }
+    await Promise.allSettled(pending);
+  }
+
+  recordTrace(entry, record, kind, detail, extra = {}) {
+    record.updatedAt = now();
+    record.trace.push({ at: record.updatedAt, kind, detail, ...extra });
+    if (record.trace.length > 100) record.trace.splice(0, record.trace.length - 100);
+    this.service.notify(entry, record.requirementId);
+  }
+
+  async buildCheckpointPacket(entry, requirement, stage, signal) {
+    const checkpoint = requirement.checkpoints.findLast(cp =>
+      cp.stageId === stage.id && ['pending', 'deferred'].includes(cp.decision));
+    const report = stage.reportId ? requirement.reports.find(r => r.id === stage.reportId) : null;
+    const targetStories = stage.storyId
+      ? requirement.stories.filter(s => s.id === stage.storyId)
+      : requirement.stories.filter(s => s.status !== 'cancelled');
+
+    const diffs = [];
+    for (const story of targetStories) {
+      if (!story.workspaceId) continue;
+      const ws = requirement.workspaces.find(w => w.id === story.workspaceId);
+      if (!ws) continue;
+      try {
+        const diff = await captureWorkspaceDiff(ws.path, null, { signal, maxBytes: 16 * 1024 });
+        diffs.push({
+          storyId: story.id,
+          storyTitle: story.title,
+          workspaceId: ws.id,
+          ...diff,
+        });
+      } catch (error) {
+        diffs.push({
+          storyId: story.id,
+          storyTitle: story.title,
+          workspaceId: ws.id,
+          error: error?.message || String(error),
+        });
+      }
+    }
+
+    const stageTaskById = new Map(requirement.tasks.filter(t => t.stageId === stage.id).map(t => [t.id, t]));
+    const stageStory = stage.storyId ? requirement.stories.find(s => s.id === stage.storyId) : null;
+    const hostVerifications = requirement.verifications
+      .filter(v => v.basis === 'host_run' && (
+        (v.targetType === 'stage' && v.targetId === stage.id && v.targetVersion === stage.contentVersion)
+        || (v.targetType === 'task' && stageTaskById.get(v.targetId)?.version === v.targetVersion)
+        || (v.targetType === 'story' && stageStory && v.targetId === stageStory.id && v.targetVersion === stageStory.version)
+        || (v.targetType === 'requirement' && !stage.storyId && v.targetId === requirement.id && v.targetVersion === requirement.version)
+      ))
+      .map(v => ({
+        id: v.id,
+        targetType: v.targetType,
+        targetId: v.targetId,
+        check: v.check,
+        result: v.result,
+        evidence: v.evidence,
+        hostProof: v.hostProof ?? null,
+      }));
+
+    const taskReviews = requirement.tasks
+      .filter(t => t.stageId === stage.id && t.review)
+      .map(t => ({
+        taskId: t.id,
+        title: t.title,
+        decision: t.review.decision,
+        summary: t.review.summary,
+      }));
+
+    return {
+      stageId: stage.id,
+      stageKey: stage.stageKey,
+      stageTitle: stage.title,
+      storyId: stage.storyId ?? null,
+      checkpointId: checkpoint?.id ?? null,
+      reportId: checkpoint?.reportId ?? report?.id ?? null,
+      reportVersion: checkpoint?.reportVersion ?? report?.version ?? null,
+      reportSummary: report?.summary ?? null,
+      diffs,
+      hostVerifications,
+      taskReviews,
+      capturedAt: now(),
+    };
+  }
+
+  async waitForWakeup(entry, requirementId, seenRevision, timeoutMs, signal) {
+    if (signal?.aborted || this.closing) return;
+    const current = this.service.store.get(requirementId);
+    if (!current || current.revision !== seenRevision) return;
+    await new Promise(resolvePromise => {
+      let timer = null;
+      let done = false;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        entry.watchers.delete(onChanged);
+        signal?.removeEventListener('abort', finish);
+      };
+      const finish = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolvePromise();
+      };
+      const onChanged = id => { if (id === requirementId || id === null) finish(); };
+      entry.watchers.add(onChanged);
+      signal?.addEventListener('abort', finish, { once: true });
+      timer = setTimeout(finish, timeoutMs);
+      timer.unref?.();
+      if (signal?.aborted || this.closing || this.service.store.get(requirementId)?.revision !== seenRevision) {
+        finish();
+      }
+    });
+  }
+
+  async start(entry, requirementId, agent, actor, options = {}, callerSignal) {
+    ensure(!this.closing, 'RUNTIME_CLOSED', 'Keystone 正在卸载。');
+    const existing = this.runs.get(requirementId);
+    ensure(!existing || existing.status !== 'running', 'WORKSPACE_BUSY', '该工程已有正在运行的自动推进任务。', {
+      runId: existing?.runId,
+    });
+    const initialReq = this.service.store.get(requirementId);
+    ensure(initialReq, 'NOT_FOUND', '工程不存在。', { requirementId });
+    ensure(initialReq.leaderSessionId === actor.sessionId, 'NOT_LEADER', '只有当前有效主会话可以启动自动推进。');
+    ensure(!initialReq.archive?.archivedAt, 'ARCHIVED', '已归档工程为只读。');
+    if (options.storyId) {
+      ensure(initialReq.stories.some(s => s.id === options.storyId), 'NOT_FOUND', '没有找到目标 Story。', { storyId: options.storyId });
+    }
+
+    const controller = new AbortController();
+    const onCallerAbort = () => controller.abort(callerSignal?.reason);
+    if (callerSignal?.aborted) onCallerAbort();
+    else callerSignal?.addEventListener('abort', onCallerAbort, { once: true });
+
+    const runId = `cond-${randomUUID()}`;
+    const record = {
+      requirementId,
+      runId,
+      status: 'running',
+      mode: options.mode ?? 'until_checkpoint',
+      storyId: options.storyId ?? null,
+      startedAt: now(),
+      updatedAt: now(),
+      finishedAt: null,
+      stepsCompleted: 0,
+      maxSteps: options.maxSteps ?? 20,
+      maxRetries: options.maxRetries ?? 2,
+      autoProvisionWorktree: options.autoProvisionWorktree ?? true,
+      autoReview: options.autoReview ?? true,
+      verifyCommand: options.verifyCommand ?? null,
+      verifyTimeoutMs: options.verifyTimeoutMs ?? 120_000,
+      stopReason: null,
+      message: '正在自动推进工程…',
+      trace: [{ at: now(), kind: 'started', detail: `启动自动推进（mode=${options.mode ?? 'until_checkpoint'}）` }],
+      checkpointPacket: null,
+      controller,
+      cancelRequested: false,
+      verifiedAttempts: new Set(),
+      promise: null,
+    };
+    this.runs.set(requirementId, record);
+    this.service.notify(entry, requirementId);
+
+    const finish = (stopReason, message, checkpointPacket = null) => {
+      record.status = stopReason === 'cancelled' ? 'cancelled' : 'stopped';
+      record.stopReason = stopReason;
+      record.message = message;
+      record.finishedAt = now();
+      record.updatedAt = record.finishedAt;
+      if (checkpointPacket) record.checkpointPacket = checkpointPacket;
+      record.trace.push({ at: record.finishedAt, kind: 'stopped', detail: `${stopReason}: ${message}` });
+      this.service.notify(entry, requirementId);
+    };
+
+    const runPromise = (async () => {
+      try {
+        while (true) {
+          if (controller.signal.aborted || this.closing || record.cancelRequested) {
+            finish('cancelled', '自动推进已停止。');
+            break;
+          }
+          if (record.stepsCompleted >= record.maxSteps) {
+            finish('max_steps', `已达到单轮最大推进步数上限（${record.maxSteps}）。`);
+            break;
+          }
+
+          const req = this.service.store.get(requirementId);
+          if (!req || req.archive?.archivedAt || req.status !== 'active') {
+            finish(req?.status === 'delivered' ? 'delivered' : 'inactive',
+              req?.status === 'delivered' ? '工程已登记交付。' : '工程当前不是 active 状态。');
+            break;
+          }
+          if (req.leaderSessionId !== actor.sessionId) {
+            finish('not_leader', '当前会话已不再是该工程的有效负责人。');
+            break;
+          }
+
+          const storyInScope = id => !record.storyId || id === record.storyId;
+          const stageInScope = s => !record.storyId || !s.storyId || s.storyId === record.storyId;
+
+          const uncertainAttempt = req.attempts.find(a => {
+            if (!['unknown', 'cancelling'].includes(a.status)) return false;
+            const task = req.tasks.find(t => t.id === a.taskId);
+            return task && storyInScope(task.storyId);
+          });
+          if (uncertainAttempt) {
+            finish('needs_reconcile', `存在未确认结束或停止中的执行尝试（${uncertainAttempt.id}），请先核对。`);
+            break;
+          }
+
+          const waitingStage = req.stages.find(s => stageInScope(s) && s.status === 'waiting_confirmation');
+          if (waitingStage) {
+            const packet = await this.buildCheckpointPacket(entry, req, waitingStage, controller.signal);
+            finish('waiting_checkpoint', `阶段「${waitingStage.title}」已准备好，等待用户人工确认。`, packet);
+            break;
+          }
+
+          let didProgress = false;
+
+          // 1. Start ready pending stages (provisioning Story worktrees if needed).
+          const readyPending = req.stages.filter(s => {
+            if (!stageInScope(s) || s.status !== 'pending' || s.needsReassessment) return false;
+            const depsMet = (s.dependsOn ?? []).every(depKey => {
+              const matching = req.stages.filter(other => {
+                if (other.stageKey !== depKey) return false;
+                if (s.storyId) return !other.storyId || other.storyId === s.storyId;
+                if (!other.storyId) return true;
+                const ownerStory = req.stories.find(st => st.id === other.storyId);
+                return ownerStory && ownerStory.required !== false && ownerStory.status !== 'cancelled';
+              });
+              return matching.length > 0 && matching.every(dep => ['completed', 'skipped'].includes(dep.status) && !dep.needsReassessment);
+            });
+            if (!depsMet) return false;
+            if (s.requiresStoriesCompleted) {
+              const allDone = req.stories.filter(st => st.required !== false && st.status !== 'cancelled').every(st => st.status === 'completed');
+              if (!allDone) return false;
+            }
+            const hasTasks = req.tasks.some(t => t.stageId === s.id && t.status !== 'cancelled');
+            const story = s.storyId ? req.stories.find(st => st.id === s.storyId) : null;
+            const hasStoryVerify = s.stageKey === 'validation' && Boolean(story?.verifyCommands?.length);
+            return hasTasks || hasStoryVerify;
+          });
+
+          for (const stage of readyPending) {
+            if (controller.signal.aborted) break;
+            let currentReq = this.service.store.get(requirementId);
+            if (stage.storyId && ['review_branch', 'pull_request', 'integrated_branch'].includes(currentReq.delivery.kind)) {
+              const story = currentReq.stories.find(st => st.id === stage.storyId);
+              if (story && !story.workspaceId) {
+                if (!record.autoProvisionWorktree) {
+                  finish('needs_workspace', `Story「${story.title}」尚未绑定代码工作区。`);
+                  return this.status(requirementId);
+                }
+                await this.service.mutate(entry, {
+                  action: 'provision_workspace',
+                  requirementId,
+                  expectedRevision: currentReq.revision,
+                  requestId: `cond-prov:${runId}:${story.id}:${currentReq.revision}`,
+                  data: { storyId: story.id },
+                }, actor, controller.signal);
+                this.recordTrace(entry, record, 'workspace_provisioned', `自动创建并绑定 Story「${story.title}」worktree`);
+                currentReq = this.service.store.get(requirementId);
+              }
+            }
+            await this.service.mutate(entry, {
+              action: 'start_stage',
+              requirementId,
+              expectedRevision: currentReq.revision,
+              requestId: `cond-start:${runId}:${stage.id}:${currentReq.revision}`,
+              data: { stageId: stage.id },
+            }, actor, controller.signal);
+            record.stepsCompleted++;
+            didProgress = true;
+            this.recordTrace(entry, record, 'stage_started', `开始阶段「${stage.title}」`, { stageId: stage.id });
+            if (record.mode === 'step') {
+              finish('step_complete', `已完成单步推进：开始阶段「${stage.title}」。`);
+              return this.status(requirementId);
+            }
+          }
+          if (didProgress) continue;
+
+          // 2. Dispatch ready planned tasks in active stages.
+          const currentReq = this.service.store.get(requirementId);
+          const activeStageIds = new Set(currentReq.stages
+            .filter(s => stageInScope(s) && s.status === 'active' && !s.needsReassessment)
+            .map(s => s.id));
+
+          const readyTasks = currentReq.tasks.filter(t => {
+            if (!activeStageIds.has(t.stageId) || !storyInScope(t.storyId)) return false;
+            if (t.status !== 'planned' || t.needsReassessment) return false;
+            if (currentReq.attempts.some(a => a.taskId === t.id && ACTIVE_ATTEMPTS.has(a.status))) return false;
+            const deps = t.dependencies ?? [];
+            return deps.every(depId => {
+              const dep = currentReq.tasks.find(item => item.id === depId);
+              return dep && dep.status === 'accepted' && !dep.needsReassessment;
+            });
+          });
+
+          if (readyTasks.length > 0) {
+            if (!this.service.runtime.available()) {
+              finish('provider_unavailable', '当前宿主未挂载原生专家执行后端（spawn）。');
+              break;
+            }
+            let dispatchedCount = 0;
+            for (const task of readyTasks) {
+              if (controller.signal.aborted) break;
+              const fresh = this.service.store.get(requirementId);
+              const writerBusy = !task.readOnly && fresh.attempts.some(a => {
+                if (!ACTIVE_ATTEMPTS.has(a.status)) return false;
+                const owner = fresh.tasks.find(t => t.id === a.taskId);
+                if (!owner || owner.readOnly) return false;
+                if (task.storyId && owner.storyId === task.storyId) return true;
+                const taskStory = task.storyId ? fresh.stories.find(st => st.id === task.storyId) : null;
+                const ownerStory = owner.storyId ? fresh.stories.find(st => st.id === owner.storyId) : null;
+                return !taskStory?.workspaceId && !ownerStory?.workspaceId;
+              });
+              if (writerBusy) continue;
+              try {
+                await this.service.runtime.dispatch(entry, {
+                  action: 'dispatch',
+                  requirementId,
+                  expectedRevision: fresh.revision,
+                  requestId: `cond-disp:${runId}:${task.id}:${fresh.revision}`,
+                  data: { taskId: task.id },
+                }, actor, agent, controller.signal);
+                dispatchedCount++;
+                this.recordTrace(entry, record, 'task_dispatched', `派发任务「${task.title}」`, { taskId: task.id });
+              } catch (cause) {
+                if (cause?.code === 'WORKSPACE_BUSY') {
+                  continue;
+                }
+                throw cause;
+              }
+            }
+            if (dispatchedCount > 0) {
+              record.stepsCompleted++;
+              didProgress = true;
+              const afterDisp = this.service.store.get(requirementId);
+              const stillLive = afterDisp.attempts.some(a => {
+                if (!['dispatching', 'running'].includes(a.status)) return false;
+                const task = afterDisp.tasks.find(t => t.id === a.taskId);
+                return task && storyInScope(task.storyId);
+              });
+              if (stillLive) {
+                await this.waitForWakeup(entry, requirementId, afterDisp.revision, 5000, controller.signal);
+              }
+              if (record.mode === 'step') {
+                finish('step_complete', `已完成单步推进：派发 ${dispatchedCount} 个任务。`);
+                return this.status(requirementId);
+              }
+              continue;
+            }
+          }
+
+          // 3. Wait if any dispatched task in scope is still running.
+          const liveAttempt = currentReq.attempts.find(a => {
+            if (!['dispatching', 'running'].includes(a.status)) return false;
+            const task = currentReq.tasks.find(t => t.id === a.taskId);
+            return task && storyInScope(task.storyId);
+          });
+          if (liveAttempt) {
+            await this.waitForWakeup(entry, requirementId, currentReq.revision, 5000, controller.signal);
+            continue;
+          }
+
+          // 4. Host-verify and independently diff-review submitted tasks.
+          const submittedTasks = currentReq.tasks.filter(t =>
+            activeStageIds.has(t.stageId)
+            && storyInScope(t.storyId)
+            && t.status === 'submitted'
+            && !currentReq.attempts.some(a => a.taskId === t.id && ACTIVE_ATTEMPTS.has(a.status)));
+
+          for (const task of submittedTasks) {
+            if (controller.signal.aborted) break;
+            let latestReq = this.service.store.get(requirementId);
+            const latestAttempt = latestReq.attempts.findLast(a => a.taskId === task.id);
+            const attemptTag = latestAttempt?.id ?? `manual:${task.id}:v${task.version}`;
+
+            const hasTaskVerify = (task.verifyCommands?.length ?? 0) > 0 || Boolean(record.verifyCommand);
+            if (hasTaskVerify && !record.verifiedAttempts.has(attemptTag)) {
+              const verifyRes = await runHostVerification(entry, requirementId, {
+                targetType: 'task',
+                targetId: task.id,
+                ...((!task.verifyCommands?.length && record.verifyCommand) ? {
+                  command: record.verifyCommand,
+                  timeoutMs: record.verifyTimeoutMs,
+                } : {}),
+              }, actor.sessionId, { signal: controller.signal });
+              record.verifiedAttempts.add(attemptTag);
+              this.recordTrace(entry, record, verifyRes.allPassed ? 'host_verify_passed' : 'host_verify_failed',
+                `宿主实跑验证任务「${task.title}」：${verifyRes.allPassed ? '全部通过' : '存在失败'}`, { taskId: task.id });
+
+              if (!verifyRes.allPassed) {
+                const failedSummary = verifyRes.results
+                  .filter(item => !item.passed)
+                  .map(item => `${item.check} (exit=${item.exitCode})`)
+                  .join('; ');
+                const attemptsUsed = Math.max(1, task.attemptIds.length);
+                if (attemptsUsed <= record.maxRetries) {
+                  latestReq = this.service.store.get(requirementId);
+                  const criteria = activeCriteria(latestReq, 'task', task.id);
+                  const checks = criteria.map(c => ({
+                    criterionId: c.id,
+                    result: 'failed',
+                    evidence: `宿主实跑门禁失败: ${failedSummary}`,
+                    reason: '自动打回修复失败的宿主验证命令',
+                  }));
+                  await this.service.mutate(entry, {
+                    action: 'review_task',
+                    requirementId,
+                    expectedRevision: latestReq.revision,
+                    requestId: `cond-reject-verify:${runId}:${task.id}:${latestReq.revision}`,
+                    data: {
+                      taskId: task.id,
+                      decision: 'changes_requested',
+                      summary: `宿主实跑验证未通过：${failedSummary}`,
+                      checks,
+                    },
+                  }, actor, controller.signal);
+                  record.stepsCompleted++;
+                  didProgress = true;
+                  this.recordTrace(entry, record, 'task_rejected_for_retry', `任务「${task.title}」实跑失败，自动打回重做`, { taskId: task.id });
+                  break;
+                }
+                finish('verification_failed', `任务「${task.title}」宿主实跑门禁失败且已达重试上限（${failedSummary}）。`);
+                return this.status(requirementId);
+              }
+            }
+
+            if (!record.autoReview || !this.service.runtime.available()) {
+              finish('needs_review', `任务「${task.title}」已提交并通过宿主验证，等待人工或主会话验收。`);
+              return this.status(requirementId);
+            }
+
+            latestReq = this.service.store.get(requirementId);
+            const story = task.storyId ? latestReq.stories.find(st => st.id === task.storyId) : null;
+            const ws = story?.workspaceId ? latestReq.workspaces.find(w => w.id === story.workspaceId) : null;
+            const reviewCwd = ws?.path ?? entry.root;
+            let diffInfo = null;
+            if (ws) {
+              try {
+                diffInfo = await captureWorkspaceDiff(ws.path, latestAttempt?.gitSnapshot?.baseHead ?? null, {
+                  signal: controller.signal,
+                  maxBytes: 16 * 1024,
+                });
+              } catch { diffInfo = null; }
+            }
+            const hostVerifications = latestReq.verifications.filter(v =>
+              v.targetType === 'task' && v.targetId === task.id && v.targetVersion === task.version && v.basis === 'host_run');
+            const criteria = activeCriteria(latestReq, 'task', task.id);
+            const reviewPrompt = buildReviewPrompt(latestReq, story, task, latestAttempt, hostVerifications, diffInfo);
+
+            const reviewRun = await this.service.runtime.runReadOnlyPrompt(entry, requirementId, agent, {
+              cwd: reviewCwd,
+              label: `Keystone Review ${task.id}`,
+              prompt: reviewPrompt,
+              signal: controller.signal,
+            });
+            const parsed = reviewRun.stopReason === 'completed' ? validateReviewPayload(parseReviewerJson(reviewRun.text), criteria) : null;
+            if (!parsed) {
+              finish('needs_review', `独立 Diff Reviewer 未返回合法结构化评审结果，任务「${task.title}」保持待验收。`);
+              return this.status(requirementId);
+            }
+
+            latestReq = this.service.store.get(requirementId);
+            try {
+              await this.service.mutate(entry, {
+                action: 'review_task',
+                requirementId,
+                expectedRevision: latestReq.revision,
+                requestId: `cond-review:${runId}:${task.id}:${latestReq.revision}`,
+                data: {
+                  taskId: task.id,
+                  decision: parsed.decision,
+                  summary: parsed.summary,
+                  checks: parsed.checks,
+                },
+              }, actor, controller.signal);
+            } catch (cause) {
+              if (cause?.code === 'STAGE_BLOCKED') {
+                finish('blocked', `任务「${task.title}」无法自动验收：${cause.message}`);
+                return this.status(requirementId);
+              }
+              throw cause;
+            }
+            record.stepsCompleted++;
+            didProgress = true;
+            this.recordTrace(entry, record, parsed.decision === 'accepted' ? 'task_accepted' : 'task_changes_requested',
+              `独立 Diff Review 判定任务「${task.title}」为 ${parsed.decision}`, { taskId: task.id });
+
+            if (parsed.decision === 'changes_requested' && Math.max(1, task.attemptIds.length) > record.maxRetries) {
+              finish('review_changes_requested', `任务「${task.title}」独立评审要求修改且已达重试上限：${parsed.summary}`);
+              return this.status(requirementId);
+            }
+            if (record.mode === 'step') {
+              finish('step_complete', `已完成单步推进：评审任务「${task.title}」（${parsed.decision}）。`);
+              return this.status(requirementId);
+            }
+          }
+          if (didProgress) continue;
+
+          // 5. Auto-conclude eligible active stages and complete eligible Stories.
+          const conclReq = this.service.store.get(requirementId);
+          const activeStages = conclReq.stages.filter(s => stageInScope(s) && s.status === 'active' && !s.needsReassessment);
+          for (const stage of activeStages) {
+            if (controller.signal.aborted) break;
+            const stageTasks = conclReq.tasks.filter(t => t.stageId === stage.id && t.status !== 'cancelled');
+            if (!stageTasks.every(t => t.status === 'accepted' && !t.needsReassessment)) continue;
+            const openBlocking = conclReq.issues.some(i => i.status === 'open' && i.severity === 'blocking'
+              && (i.stageId === stage.id || (i.taskId && stageTasks.some(t => t.id === i.taskId))));
+            if (openBlocking) continue;
+
+            // If Story validation stage has story.verifyCommands and no test-report artifact yet, run story verification and conclude with test-report.
+            let freshReq = this.service.store.get(requirementId);
+            let extraArtifact;
+            if (stage.verifyCommands?.length) {
+              const stageHostRun = await runHostVerification(entry, requirementId, {
+                targetType: 'stage',
+                targetId: stage.id,
+              }, actor.sessionId, { signal: controller.signal });
+              if (!stageHostRun.allPassed) {
+                finish('verification_failed', `阶段「${stage.title}」宿主实跑验真失败。`);
+                return this.status(requirementId);
+              }
+              freshReq = this.service.store.get(requirementId);
+            }
+            if (stage.storyId && stage.stageKey === 'validation') {
+              const story = freshReq.stories.find(st => st.id === stage.storyId);
+              if (story?.verifyCommands?.length) {
+                const storyHostRun = await runHostVerification(entry, requirementId, {
+                  targetType: 'story',
+                  targetId: story.id,
+                }, actor.sessionId, { signal: controller.signal });
+                if (!storyHostRun.allPassed) {
+                  finish('verification_failed', `Story「${story.title}」宿主实跑验真失败。`);
+                  return this.status(requirementId);
+                }
+                freshReq = this.service.store.get(requirementId);
+                const hasReportArtifact = freshReq.artifacts.some(a =>
+                  a.stageId === stage.id && a.iteration === stage.iteration && a.applicable !== false && a.kind === 'test-report');
+                if (!hasReportArtifact && (stage.requiredArtifacts ?? []).includes('test-report')) {
+                  extraArtifact = {
+                    kind: 'test-report',
+                    title: `${story.title} 宿主实跑验证报告`,
+                    uri: storyHostRun.results[0]?.outputUri ?? `keystone:verify/${story.id}`,
+                    content: JSON.stringify(storyHostRun.results, null, 2),
+                  };
+                }
+              }
+            }
+
+            try {
+              const concluded = await this.service.mutate(entry, {
+                action: 'conclude_stage',
+                requirementId,
+                expectedRevision: freshReq.revision,
+                requestId: `cond-conclude:${runId}:${stage.id}:${freshReq.revision}`,
+                data: {
+                  stageId: stage.id,
+                  summary: `阶段「${stage.title}」所有任务已通过验收并汇总。`,
+                  results: stageTasks.length ? `已验收任务：${stageTasks.map(t => t.title).join('、')}` : '已完成宿主验证。',
+                  ...(extraArtifact ? { artifact: extraArtifact } : {}),
+                },
+              }, actor, controller.signal);
+              record.stepsCompleted++;
+              didProgress = true;
+              this.recordTrace(entry, record, 'stage_concluded', `汇总并推进阶段「${stage.title}」`, { stageId: stage.id });
+              if (record.mode === 'step' && concluded?.result?.entityType !== 'checkpoint') {
+                finish('step_complete', `已完成单步推进：结束阶段「${stage.title}」。`);
+                return this.status(requirementId);
+              }
+              break;
+            } catch (cause) {
+              if (['MISSING_ARTIFACT', 'CHECK_FAILED', 'STAGE_BLOCKED', 'DEPENDENCY_UNMET'].includes(cause?.code)) {
+                this.recordTrace(entry, record, 'stage_waiting_prerequisite', `阶段「${stage.title}」暂未自动收尾：${cause.message}`, { stageId: stage.id });
+                continue;
+              }
+              throw cause;
+            }
+          }
+          if (didProgress) continue;
+
+          // Complete eligible Stories if all Story stages are terminal.
+          const storyReq = this.service.store.get(requirementId);
+          for (const story of storyReq.stories.filter(st => storyInScope(st.id) && st.status === 'active' && !st.needsReassessment)) {
+            const stages = storyReq.stages.filter(s => s.storyId === story.id);
+            if (!stages.length || !stages.every(s => ['completed', 'skipped'].includes(s.status) && !s.needsReassessment)) continue;
+            try {
+              const fresh = this.service.store.get(requirementId);
+              await this.service.mutate(entry, {
+                action: 'complete_story',
+                requirementId,
+                expectedRevision: fresh.revision,
+                requestId: `cond-story:${runId}:${story.id}:${fresh.revision}`,
+                data: { storyId: story.id, summary: `Story「${story.title}」已完成所有阶段并通过验证。` },
+              }, actor, controller.signal);
+              record.stepsCompleted++;
+              didProgress = true;
+              this.recordTrace(entry, record, 'story_completed', `完成 Story「${story.title}」`, { storyId: story.id });
+              break;
+            } catch (cause) {
+              if (['CHECK_FAILED', 'STAGE_BLOCKED', 'WORKSPACE_MISMATCH', 'DEPENDENCY_UNMET', 'NOT_INTEGRATED'].includes(cause?.code)) {
+                continue;
+              }
+              throw cause;
+            }
+          }
+          if (didProgress) continue;
+
+          finish('idle', '当前范围没有可继续自动推进的就绪任务或阶段。');
+          break;
+        }
+      } catch (cause) {
+        if (cause?.code === 'CANCELLED' || cause?.name === 'AbortError' || controller.signal.aborted || this.closing) {
+          finish('cancelled', '自动推进已取消。');
+        } else {
+          finish('failed', cause?.message || String(cause));
+        }
+      } finally {
+        callerSignal?.removeEventListener('abort', onCallerAbort);
+      }
+      return this.status(requirementId);
+    })();
+
+    record.promise = runPromise;
+    return runPromise;
+  }
+}

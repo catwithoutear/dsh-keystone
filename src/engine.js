@@ -15,7 +15,7 @@ const terminalStage = s => ['completed', 'skipped'].includes(s.status);
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts', artifact: 'artifacts',
   verification: 'verifications', report: 'reports', checkpoint: 'checkpoints', issue: 'issues', decision: 'decisions',
   workspace: 'workspaces', integration: 'integrations' };
-const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
+const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'verifyCommands'];
 const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'skills'];
 // The tag is diagnostic only: old code/message/details and serialized errors stay identical.
 function admission(reasonKey, ...args) {
@@ -27,7 +27,7 @@ function admission(reasonKey, ...args) {
 }
 const READINESS_INDEX = Symbol('readiness request index');
 const childActions = ['submit_task', 'register_artifact', 'record_verification', 'record_issue'];
-const hostActions = ['bind_workspace', 'queue_integration', 'record_integration'];
+const hostActions = ['bind_workspace', 'provision_workspace', 'queue_integration', 'record_integration'];
 
 function entity(r, type, identity) {
   const value = r[READINESS_INDEX] ? r[READINESS_INDEX].entities.get(type)?.get(identity)
@@ -423,7 +423,8 @@ function appendVerification(r, data, actor) {
   ensure(data.targetVersion === stableVersion(data.targetType, target), 'STALE_EVIDENCE', 'Verification targets a different content version.', { targetType: data.targetType, targetId: data.targetId, currentVersion: stableVersion(data.targetType, target) });
   ensure(data.result !== 'not_applicable' || data.reason?.trim(), 'INVALID_INPUT', 'N/A needs a reason.');
   ensure(data.basis !== 'user_acceptance' || (actor.kind === 'user' && actor.commandId), 'USER_ONLY', 'User acceptance must come from a real user command.');
-  if (['tool_run', 'ci_run', 'external_record'].includes(data.basis)) ensure(data.evidence?.trim(), 'INVALID_INPUT', 'This evidence basis needs a concrete reference in evidence.');
+  ensure(data.basis !== 'host_run' || actor.kind === 'runtime', 'FORBIDDEN', 'Host verification proof can only be recorded by Keystone Host execution.');
+  if (['tool_run', 'ci_run', 'external_record', 'host_run'].includes(data.basis)) ensure(data.evidence?.trim(), 'INVALID_INPUT', 'This evidence basis needs a concrete reference in evidence.');
   let check = data.check;
   let criterionId = data.criterionId ?? null;
   let criterionRevision = null;
@@ -453,7 +454,7 @@ function assertMutableRequirement(r, action, data) {
       && !['workflowRunId', 'teamTaskId', 'childSessionId'].some(key => Object.hasOwn(data, key));
     if (archived(r)) admission('readiness.requirement_archived', maintenance.includes(action) || delegationDiagnostic, 'ARCHIVED', 'Archived projects are read-only; unarchive before changing them.', { requirementId: r.id });
     admission('readiness.requirement_cancelled', r.status !== 'cancelled' || maintenance.includes(action), 'STAGE_BLOCKED', 'Cancelled requirements cannot be changed.');
-    if (r.status === 'delivered') admission('readiness.requirement_delivered', delegationDiagnostic || ['update_requirement', 'reopen_stage', 'record_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
+    if (r.status === 'delivered') admission('readiness.requirement_delivered', delegationDiagnostic || ['update_requirement', 'reopen_stage', 'record_verification', '_record_host_verification', 'record_issue', '_stale_integration', '_settle_attempt', '_attempt_status', 'transfer_leader', 'set_archived', '_purge_archive'].includes(action), 'STAGE_BLOCKED', 'Reopen or change the delivered baseline before planning more work.');
   }
 }
 
@@ -1157,7 +1158,7 @@ export class KeystoneEngine {
       if (hostActions.includes(request.action)) {
         ensure(hostFacts, 'HOST_OPERATION_REQUIRED', 'This action requires trusted host/Git facts.', { action: request.action });
         let action, data;
-        if (request.action === 'bind_workspace') {
+        if (['bind_workspace', 'provision_workspace'].includes(request.action)) {
           action = '_bind_workspace';
           data = { storyId: request.data.storyId, workspace: hostFacts.workspace };
         } else if (request.action === 'queue_integration') {
@@ -1534,6 +1535,11 @@ export class KeystoneEngine {
     return outcome(r, verification, 'verification');
   }
 
+  _record_host_verification(r, data, actor) {
+    ensure(actor.kind === 'runtime', 'FORBIDDEN', 'Host verification proof can only be recorded by Keystone Host execution.');
+    return this.record_verification(r, { ...data, basis: 'host_run' }, actor);
+  }
+
   submit_task(r, data, actor) {
     const task = assertTaskSubmission(r, data.taskId);
     let attempt;
@@ -1623,16 +1629,40 @@ export class KeystoneEngine {
 
   report_stage(r, data) {
     const s = assertStageReport(r, data.stageId);
-    ensure(data.artifactIds.length > 0, 'MISSING_ARTIFACT', 'A stage report needs a discoverable result artifact.');
-    for (const key of data.artifactIds) {
+    const artifactIds = data.artifactIds !== undefined ? data.artifactIds : currentStageArtifacts(r, s);
+    ensure(artifactIds.length > 0, 'MISSING_ARTIFACT', 'A stage report needs a discoverable result artifact.');
+    for (const key of artifactIds) {
       ensure(reportableArtifact(r, s, entity(r, 'artifact', key)),
         'MISSING_ARTIFACT', 'Report artifact is not a current submitted result of this activity.', { artifactId: key });
     }
-    assertRequiredArtifacts(r, s, data.artifactIds);
+    assertRequiredArtifacts(r, s, artifactIds);
     const applicable = verificationsForStage(r, s);
-    for (const key of data.verificationIds) ensure(applicable.some(v => v.id === key), 'STALE_EVIDENCE', 'Report verification is stale or belongs to another activity.', { verificationId: key });
-    const report = this.saveReport(r, s, data);
+    const verificationIds = data.verificationIds !== undefined ? data.verificationIds : applicable.map(v => v.id);
+    for (const key of verificationIds) ensure(applicable.some(v => v.id === key), 'STALE_EVIDENCE', 'Report verification is stale or belongs to another activity.', { verificationId: key });
+    const report = this.saveReport(r, s, {
+      ...data,
+      artifactIds,
+      verificationIds,
+      risks: data.risks ?? [],
+      nextSteps: data.nextSteps ?? '',
+    });
     return outcome(r, report, 'report');
+  }
+
+  conclude_stage(r, data, actor) {
+    const s = assertStageReport(r, data.stageId);
+    if (data.artifact) {
+      this.register_artifact(r, { ...data.artifact, stageId: s.id }, actor);
+    }
+    const reportResult = this.report_stage(r, {
+      stageId: s.id,
+      summary: data.summary,
+      results: data.results ?? data.summary,
+      risks: data.risks ?? [],
+      nextSteps: data.nextSteps ?? '',
+    });
+    const advanced = this.advance_stage(r, { stageId: s.id });
+    return { ...advanced, report: reportResult.entity };
   }
 
   refresh_stage(r, data) {
@@ -1873,6 +1903,7 @@ export class KeystoneEngine {
       attempt.output = data.output;
       if (data.outputUri) attempt.outputUri = data.outputUri;
       if (data.outputMeta) attempt.outputMeta = structuredClone(data.outputMeta);
+      if (data.gitSnapshot) attempt.gitSnapshot = structuredClone(data.gitSnapshot);
       if (data.diagnostic) attempt.diagnostic = data.diagnostic;
       attempt.endedAt = status === 'unknown' ? null : now();
       if (status !== 'unknown' && attempt.teamTaskId) {
@@ -1887,7 +1918,8 @@ export class KeystoneEngine {
       content: data.output, ...(data.outputUri ? { outputUri: data.outputUri } : {}), version: 1,
       taskVersion: attempt.inputVersion.taskVersion, attemptOrdinal: attempt.ordinal, iteration: s.iteration,
       author: structuredClone(actor), createdAt: now(), applicable,
-      ...(data.outputMeta ? { outputMeta: structuredClone(data.outputMeta) } : {}) };
+      ...(data.outputMeta ? { outputMeta: structuredClone(data.outputMeta) } : {}),
+      ...(data.gitSnapshot ? { gitSnapshot: structuredClone(data.gitSnapshot) } : {}) };
     r.artifacts.push(artifact);
     attempt.artifactIds ??= [];
     attempt.artifactIds.push(artifact.id);
@@ -1898,6 +1930,15 @@ export class KeystoneEngine {
         task.submittedInputVersion = structuredClone(attempt.inputVersion);
         task.submittedArtifactIds = task.artifactIds.filter(key => currentArtifact(r, entity(r, 'artifact', key)));
         task.review = null;
+        const story = task.storyId ? entity(r, 'story', task.storyId) : null;
+        if (data.gitSnapshot?.fastForward && story?.workspaceId) {
+          const workspace = entity(r, 'workspace', story.workspaceId);
+          if (workspace.head === data.gitSnapshot.baseHead && workspace.branch === data.gitSnapshot.branch
+            && data.gitSnapshot.currentHead !== workspace.head) {
+            workspace.head = data.gitSnapshot.currentHead;
+            workspace.verifiedAt = data.gitSnapshot.capturedAt;
+          }
+        }
       } else { task.status = 'planned'; task.submittedArtifactIds = []; task.submittedInputVersion = null; }
       touchContent(s);
       s.evidenceVersion++;

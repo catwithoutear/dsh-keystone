@@ -814,6 +814,10 @@ test('a project with no execution tasks never renders an invented 0 / 0 acceptan
   const text = treeText(tree);
   assert.doesNotMatch(text, /0\s*\/\s*0/, 'an empty project must not show a zero fraction');
   assert.match(text, /尚无执行任务/);
+
+  const liveTree = api.ProjectOverview({ req, scope: '*', readiness, acceptedCounts: { accepted: 0, total: 0 },
+    onNavigate() {}, onTasks() {}, canDecide: false, ctx: {}, sessionId: 'leader', canAutopilot: true, t: translate });
+  assert.ok(nodes(liveTree).some(node => typeof node.type === 'function' && node.type.name === 'AutopilotBar'));
 });
 
 test('unanchored relative artifact paths are rejected before any current-viewer file call', async () => {

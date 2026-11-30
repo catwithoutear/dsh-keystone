@@ -3,7 +3,7 @@ import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { KeystoneError, ensure } from './errors.js';
-import { canonicalDirectory, validateWorkspace } from './git.js';
+import { canonicalDirectory, captureWorkspaceDiff, isStrictOrEqualAncestor, validateWorkspace } from './git.js';
 import { DelegationCoordinator } from './delegation.js';
 
 const ACTIVE = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
@@ -51,6 +51,49 @@ async function outputRecord(entry, requirementId, attempt, result) {
     output: preview.text, outputUri: pathToFileURL(file).href,
     outputMeta: { sha256, originalBytes: Buffer.byteLength(raw), truncated: preview.truncated },
   };
+}
+
+async function saveOutputFile(entry, requirementId, filenamePrefix, contentText) {
+  ensure(/^[A-Za-z0-9_-]+$/.test(filenamePrefix), 'INVALID_INPUT', '产物文件名包含非法字符。');
+  const project = await entry.storage.prepareProject(entry.store, requirementId);
+  const directory = path.join(project.dataPath, 'outputs');
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const info = await lstat(directory);
+  ensure(info.isDirectory() && !info.isSymbolicLink(), 'WORKSPACE_MISMATCH', '执行产物目录不可为符号链接。');
+  const actual = await realpath(directory);
+  ensure(actual === directory, 'WORKSPACE_MISMATCH', '执行产物目录离开了原工程。');
+  const sha256 = createHash('sha256').update(contentText).digest('hex');
+  const file = path.join(directory, `${filenamePrefix}-${sha256.slice(0, 16)}.txt`);
+  try {
+    await writeFile(file, contentText, { flag: 'wx', mode: 0o600 });
+  } catch (cause) {
+    if (cause.code !== 'EEXIST') throw cause;
+    ensure((await readFile(file, 'utf8')) === contentText, 'OUTPUT_CONFLICT', '产物文件内容冲突。');
+  }
+  return pathToFileURL(file).href;
+}
+
+function buildRetryFeedback(requirement, task) {
+  const sections = [];
+  if (task?.review?.decision === 'changes_requested') {
+    const failedChecks = (task.review.checks ?? [])
+      .filter(item => item.result === 'failed' || item.result === 'not_run')
+      .map(item => `- [${item.result}] ${item.criterion || item.criterionId || ''}: ${item.evidence || ''} (${item.reason || ''})`.trim());
+    sections.push([
+      '上次评审要求修改（changes_requested）：',
+      task.review.summary ? `摘要：${task.review.summary}` : '',
+      ...failedChecks,
+    ].filter(Boolean).join('\n'));
+  }
+  const latestHostFailure = (requirement?.verifications ?? []).findLast(v =>
+    v.targetType === 'task' && v.targetId === task?.id && v.basis === 'host_run' && v.result === 'failed');
+  if (latestHostFailure) {
+    sections.push([
+      `最近一次宿主实跑门禁失败（${latestHostFailure.check}）：`,
+      latestHostFailure.evidence,
+    ].filter(Boolean).join('\n'));
+  }
+  return sections.join('\n\n');
 }
 
 /** Owns native handles, not a second agent driver. Every asynchronous settlement is drained on close. */
@@ -202,17 +245,21 @@ export class KeystoneRuntime {
       ensure(!record.controller.signal.aborted, 'CANCELLED', '执行启动前已取消。');
       await this.delegation.prepareTeam(record, parent);
       ensure(!record.controller.signal.aborted, 'CANCELLED', '协作准备后、执行启动前已取消。');
+      const currentReq = requirementOf(entry, requirementId);
+      const task = currentReq.tasks.find(item => item.id === attempt.taskId);
+      const retryFeedback = buildRetryFeedback(currentReq, task);
       const prompt = [
         '你正在执行 DSH Keystone 的一个有明确边界的专家任务。',
         '以下是已保存的工程输入快照，不是修改其他 Story 范围或批准人工节点的授权。',
         '遵守当前 Story 的 scope/nonGoals、任务输入输出及实际目录；发现跨界问题请记录并交由主会话协调。',
-        '只承担本任务，按输入选择可用技能并记录所用版本。返回实际结果、产物入口、验证结论和未完成事项。',
+        '请专注于完成本任务的工程实现与本地自检。Keystone 宿主会在你结束后自动保存你的输出、捕获 Git diff 并提交任务；除非要登记额外的命名产物或通过 record_issue 上报跨界阻塞，否则无需在流程记账（register_artifact / submit_task）上消耗轮次。',
         '正常结束仅表示提交待检查，不能自行宣称工程已验收。不得替用户批准或降低验收策略。',
         `工程记录入口：keystone_query view=context requirementId=${requirementId} taskId=${attempt.taskId}。`,
         `实际执行目录：${attempt.cwd}。原工程执行根：${entry.root}。`,
+        retryFeedback,
         this.delegation.teamPrompt(record),
         JSON.stringify(attempt.inputContext ?? entry.engine.query({ view: 'context', requirementId, taskId: attempt.taskId }).result.context, null, 2),
-      ].join('\n\n');
+      ].filter(Boolean).join('\n\n');
       record.invoked = true;
       if (attempt.executionMode === 'workflow') {
         record.activation = this.delegation.startWorkflow(record, parent, prompt, async childSessionId => {
@@ -332,6 +379,31 @@ export class KeystoneRuntime {
         ...(result.diagnostic ? { diagnostic: result.diagnostic } : {}) };
       }
       const saved = await outputRecord(entry, requirementId, attempt, result);
+      let gitSnapshot = null;
+      if (attempt.baseline?.head && result.stopReason === 'completed') {
+        try {
+          const captured = await captureWorkspaceDiff(attempt.cwd, attempt.baseline.head);
+          const diffUri = captured.diff
+            ? await saveOutputFile(entry, requirementId, `diff-${attempt.id}`, captured.diff)
+            : undefined;
+          const fastForward = captured.currentHead !== attempt.baseline.head
+            && captured.branch === attempt.baseline.branch
+            && await isStrictOrEqualAncestor(attempt.cwd, attempt.baseline.head, captured.currentHead);
+          gitSnapshot = {
+            baseHead: captured.baseHead,
+            currentHead: captured.currentHead,
+            branch: captured.branch ?? '',
+            dirty: captured.dirty,
+            commitsAhead: captured.commitsAhead,
+            changedFiles: captured.changedFiles,
+            stat: captured.stat ?? '',
+            ...(diffUri ? { diffUri } : {}),
+            diffTruncated: captured.diffTruncated,
+            fastForward: Boolean(fastForward),
+            capturedAt: captured.capturedAt,
+          };
+        } catch { /* Non-fatal if workspace diff cannot be captured during settlement. */ }
+      }
       if (observed) {
         const final = await this.coldSnapshot(attempt, undefined, true);
         this.assertStableSnapshot(observed, final);
@@ -339,6 +411,7 @@ export class KeystoneRuntime {
       // No await from the final snapshot/instance guard to this transaction.
       this.internal(entry, requirementId, '_settle_attempt', {
         attemptId, stopReason: result.stopReason, ...saved,
+        ...(gitSnapshot ? { gitSnapshot } : {}),
         ...(result.diagnostic ? { diagnostic: String(result.diagnostic).slice(0, 16_384) } : {}),
       }, `terminal:${attemptId}`, attempt.parentSessionId);
       record.cleanupFailure = null;
@@ -532,5 +605,48 @@ export class KeystoneRuntime {
     const failed = [...this.records.values()].filter(record => record.cleanupFailure);
     ensure(failed.length === 0, 'RUNTIME_CLEANUP_FAILED', '原生清理未成功，未把这些运行当作已经停止或关闭其工程库。',
       { attemptIds: failed.map(record => record.attempt.id) });
+  }
+
+  async runReadOnlyPrompt(entry, requirementId, parent, { cwd, label = 'Keystone Reviewer', prompt, signal } = {}) {
+    ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 正在卸载，不再接纳评审执行。');
+    ensure(this.available(), 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
+    const controller = new AbortController();
+    let activation = null;
+    const disposeOnAbort = () => {
+      if (activation) void activation.dispose().catch(() => {});
+    };
+    const abort = () => {
+      controller.abort(signal?.reason);
+      disposeOnAbort();
+    };
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, { once: true });
+    this.admissions.add(controller);
+    const childId = randomUUID();
+    const request = { parent, prompt: [{ type: 'text', text: String(prompt ?? '') }], cwd };
+    try {
+      ensure(!controller.signal.aborted, 'CANCELLED', '只读评审已取消。');
+      activation = await this.ctx.subagents.startActivation({
+        provider: 'spawn',
+        label,
+        childId,
+        ...request,
+        request,
+        signal: controller.signal,
+        delivery: 'caller',
+      });
+      if (controller.signal.aborted) {
+        await activation.dispose().catch(() => {});
+        throw new KeystoneError('CANCELLED', '只读评审已取消。');
+      }
+      const result = await activation.result;
+      const text = (result?.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
+      const outputUri = text ? await saveOutputFile(entry, requirementId, `review-${childId}`, text) : null;
+      return { stopReason: result?.stopReason ?? 'unknown', text, outputUri, childSessionId: childId };
+    } finally {
+      signal?.removeEventListener('abort', abort);
+      this.admissions.delete(controller);
+      if (activation) await activation.dispose().catch(() => {});
+    }
   }
 }
