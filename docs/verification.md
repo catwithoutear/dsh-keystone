@@ -8,9 +8,27 @@
 
 基线 `63e2d25`，工作分支 `feat/keystone-autopilot-gate`（`.worktree/feat/keystone-autopilot-gate`）。范围：`src/verifier.js`、`src/conductor.js`、`src/git.js`（`provisionWorkspace` / `captureWorkspaceDiff` / `isStrictOrEqualAncestor`）、`src/engine.js`（`report_stage` 缺省自动收集、`conclude_stage`、`provision_workspace`、`_record_host_verification`、`_settle_attempt` 原子快进工作区 HEAD）、`src/runtime.js`（零记账提示词、diff 捕获、`runReadOnlyPrompt`）、`src/service.js`、`src/tools.js`、`client.src.js` / `client.js` / `locale/{en,zh}.json`（概览 `AutopilotBar`、`hostProof` 展示、`CheckpointEvidencePacket`）。
 
-- **源码与测试**（本机工作树）：`npm run build:client`（`client.js` 1933555 bytes，`@antv/g6 5.1.1`）、`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（20 入口/模块、双语平衡、SVG 与 manifest）、`npm pack --dry-run --cache /tmp/npm-cache --ignore-scripts`（30 个发行成员）、`git diff --check` 全通过；`node --test test/*.js` 共 **531 项：500 通过、0 失败、31 跳过**（31 项跳过为 `test/client-workbench.test.js` 在无可选 DOM 包时的 `mountTest` 基线跳过），新增 `test/verifier.test.js`（6 项）与 `test/conductor.test.js`（3 项）全通过。测试使用真实 SQLite、文件系统、子进程执行及临时 Git worktree，原生子会话与 Diff Reviewer 边界在夹具中受控替身驱动。
+- **源码与测试**：
+  - 本机 Node 22.22.3 工作树：`npm run build:client`（`client.js` 1933555 bytes，`@antv/g6 5.1.1`）、`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（20 入口/模块、双语平衡、SVG 与 manifest）、`npm pack --dry-run --cache /tmp/npm-cache --ignore-scripts`（30 个发行成员）、`git diff --check` 全通过；`node --test test/*.js` 共 **531 项：500 通过、0 失败、31 跳过**（31 项跳过为 `test/client-workbench.test.js` 在无可选 DOM 包时的 `mountTest` 基线跳过），新增 `test/verifier.test.js`（6 项）与 `test/conductor.test.js`（3 项）全通过。测试使用真实 SQLite、文件系统、子进程执行及临时 Git worktree，原生子会话与 Diff Reviewer 边界在夹具中受控替身驱动。
+  - Node 24 隔离离线容器（`node:24-bookworm`，`v24.22.3`，`git 2.39.5`，`--network=none --read-only`）：只读拷贝工作树并运行 `node scripts/check.mjs` 与 `node --test test/*.js`，**531 项：500 通过、0 失败、31 跳过**（跳过项同样为缺失可选 DOM 依赖的 `mountTest`），确认 `node:sqlite` 与全部合同/状态机/verifier/conductor 测试在 Node 24 下通过。
+- **隔离 profile 实装与桌面运行时容器渲染**（`dsh-keystone-verify:0.2.2-rc.3-current`，`dsh 0.2.2-rc.3` / `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.3` / Node `v24.22.3` / `--network=none --read-only`）：
+  - 候选归档 SHA-256 `1c5ad472f6cee5bf48c8e2e4bb95fde48e46b093a49b8fba88f6e432d4da7526`（30 成员）在独立 `DSH_HOME` 中通过 `dsh plugin --profile web add --offline --ignore-scripts /bundle/keystone.tgz` 实装成功（`Done in 934ms using pnpm v10.34.9`），未触碰宿主机 `~/.dsh`。
+  - 通过真实 `runHostVerification` + `review_task` + `conclude_stage` 写入带 `host_run` 凭据与待确认检查点的样例工程后启动 `dsh web`，使用 Chromium/`agent-browser` 检查：
+    - Overview（1440 亮/暗主题及 390×844 窄屏）正常渲染 `AutopilotBar`（`.ks-autopilot-bar`），`scrollWidth == clientWidth`（0 溢出、0 重叠）；当前查看会话非工程负责人时「Run to checkpoint」按钮保持禁用。
+    - Delivery → Results（`EvidenceView`）渲染 `Basis: Host verified — Runtime` 与 `.ks-proof-line`（命令、退出码 `0`、`Clean`、耗时、SHA-256 摘要）。
+    - Records → Updates（`ReportsView`）在待确认检查点卡片内渲染 `Checkpoint review packet`（`Host-verified checks: 1/1 passed` 与 Git diff 状态）及人工确认按钮。
+    - 控制台页面错误（`pageErrors`）为空，宿主日志无 `TypeError`/`is not a function`/`INFRASTRUCTURE_ERROR`/`drainChildren`/`roots is not` 报错。
+- **真实模型端到端 `autopilot` 隔离实跑**（临时容器 `node:24-bookworm` + `0.2.2-rc.3` 运行时，独立 `DSH_HOME`，临时 Git 仓库 `/tmp/e2e-repo`，模型 `deepseek-flash`，仅此容器允许网络访问模型 API）：
+  - `dsh plugin --profile headless add --offline --ignore-scripts /bundle/keystone.tgz` 安装成功；`dsh --profile headless` 退出码 `0`。
+  - 根会话完成 `create_requirement`（`selected_stages` 检查点设在 `implementation`）→ `add_story` → `conclude_stage(scope)` → `skip_stage(design)` → `provision_workspace`（创建真实 worktree `.worktree/keystone/f08e2b3d-…`，分支 `keystone/f08e2b3d-446a-9c23-f12ee87c4a9a`）→ `add_task`（声明 `verifyCommands: [{ label: "math unit tests", command: "node --test math.test.js" }]`）→ 调用 `keystone_run` `autopilot`（`mode: "until_checkpoint"`）。
+  - 实跑结果（经容器内独立脚本查验 `keystone.sqlite`、磁盘输出与 worktree）：
+    - 零维护税子会话（`attempt-0793cb63-107f-41de-9fad-6bbbd25ef67c`）在 worktree 内完成 `math.js` 与 `math.test.js` 修改并提交，主检出保持未修改；`gitSnapshot` 捕获 `changedFiles: ["math.js", "math.test.js"]`、`stat` 与 diff 文件。
+    - 宿主实跑门禁（`host_run`）真实执行 `node --test math.test.js`：`exitCode: 0`、`timedOut: false`、`durationMs: 184`、锚定 `gitHead: be879eb6ef3cd4898dabb60e4fe2b74fda045ea2`，磁盘 proof JSON（840 bytes）SHA-256 独立校验一致（`17957e4288cc62f0f066ee2f6292b48ad3d662cb35b35bc742264b1c19feb5aa`）。
+    - 隔离只读 Diff Reviewer 返回结构化 `accepted`，三条验收/质量标准均记为 `basis: "review", result: "passed"`，任务状态为 `accepted`。
+    - 阶段自动 `conclude_stage` 并停在 `stopReason: "waiting_checkpoint"`，产生待人工确认的 `checkpoint-7d5d9ffb-4e3d-456f-aacd-689133ab849f`（`decision: "pending"`，未越权调用 `checkpoint_decide`）。
+    - 容器内独立运行 worktree 的 `node --test math.test.js` 2/2 通过，导入 `math.js` 验证 `add(2, 3) === 5`、`multiply(6, 7) === 42`。
 - **独立复审**：`research` 子代理对本轮全量 diff 复审指出 1 个 P0（`AutopilotBar` 漏定义及 tab 卸载 signal 误绑）、2 个 P1（`executeCommand` abort 清除 `SIGKILL` 定时器、`runReadOnlyPrompt` 中止未立即 dispose `activation`）、3 个 P2（`git status --porcelain` 首行前导空格裁剪、`provisionWorkspace` 祖先 realpath 与仓库目录范围校验、`maxRetries === 0` off-by-one）及 6 个 P3。P0/P1/P2 与 P3 #7/#8/#9/#10/#12 均已修复并由上述全量构建与测试复验通过；记录见 `.changes/keystone-autopilot-gate/reviews/independent-review.md`。
-- **未覆盖**：真实 Electron desktop 窗口渲染与浏览器实际点击交互、`AutopilotBar` / `CheckpointEvidencePacket` 真实宿主页面截图、真实模型端到端 `autopilot` 运行、Node 24 运行与本地 DSH profile 实装。
+- **未覆盖**：宿主机真实 Electron/GTK desktop 窗口进程、本机日常 `~/.dsh` profile 上的热升级/迁移，以及多 Story 并发或高复杂度任务的真实模型压测。
 
 ## 2026-11-24 追踪体验三 Story 实现与容器渲染（未发布）
 
