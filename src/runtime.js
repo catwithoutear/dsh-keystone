@@ -85,12 +85,14 @@ function buildRetryFeedback(requirement, task) {
       ...failedChecks,
     ].filter(Boolean).join('\n'));
   }
-  const latestHostFailure = (requirement?.verifications ?? []).findLast(v =>
-    v.targetType === 'task' && v.targetId === task?.id && v.basis === 'host_run' && v.result === 'failed');
-  if (latestHostFailure) {
+  const hostRuns = (requirement?.verifications ?? []).filter(v =>
+    v.targetType === 'task' && v.targetId === task?.id && v.basis === 'host_run'
+    && v.targetVersion >= Math.max(1, (task?.version ?? 1) - 1));
+  const latestHostRun = hostRuns.at(-1);
+  if (latestHostRun?.result === 'failed') {
     sections.push([
-      `最近一次宿主实跑门禁失败（${latestHostFailure.check}）：`,
-      latestHostFailure.evidence,
+      `最近一次宿主实跑门禁失败（${latestHostRun.check}）：`,
+      latestHostRun.evidence,
     ].filter(Boolean).join('\n'));
   }
   return sections.join('\n\n');
@@ -380,7 +382,8 @@ export class KeystoneRuntime {
       }
       const saved = await outputRecord(entry, requirementId, attempt, result);
       let gitSnapshot = null;
-      if (attempt.baseline?.head && result.stopReason === 'completed') {
+      const currentTask = requirementOf(entry, requirementId)?.tasks?.find(t => t.id === attempt.taskId);
+      if (attempt.baseline?.head && result.stopReason === 'completed' && !currentTask?.readOnly) {
         try {
           const captured = await captureWorkspaceDiff(attempt.cwd, attempt.baseline.head);
           const diffUri = captured.diff
@@ -612,41 +615,57 @@ export class KeystoneRuntime {
     ensure(this.available(), 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
     const controller = new AbortController();
     let activation = null;
-    const disposeOnAbort = () => {
-      if (activation) void activation.dispose().catch(() => {});
+    let disposePromise = null;
+    const disposeOnce = () => {
+      if (activation && !disposePromise) disposePromise = activation.dispose().catch(() => {});
+      return disposePromise ?? Promise.resolve();
     };
+    const onControllerAbort = () => { void disposeOnce(); };
     const abort = () => {
       controller.abort(signal?.reason);
-      disposeOnAbort();
     };
+    controller.signal.addEventListener('abort', onControllerAbort, { once: true });
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
     this.admissions.add(controller);
     const childId = randomUUID();
     const request = { parent, prompt: [{ type: 'text', text: String(prompt ?? '') }], cwd };
-    try {
-      ensure(!controller.signal.aborted, 'CANCELLED', '只读评审已取消。');
-      activation = await this.ctx.subagents.startActivation({
-        provider: 'spawn',
-        label,
-        childId,
-        ...request,
-        request,
-        signal: controller.signal,
-        delivery: 'caller',
-      });
-      if (controller.signal.aborted) {
-        await activation.dispose().catch(() => {});
-        throw new KeystoneError('CANCELLED', '只读评审已取消。');
+    const runTask = (async () => {
+      try {
+        ensure(!controller.signal.aborted, 'CANCELLED', '只读评审已取消。');
+        activation = await this.ctx.subagents.startActivation({
+          provider: 'spawn',
+          label,
+          childId,
+          ...request,
+          request,
+          signal: controller.signal,
+          delivery: 'caller',
+        });
+        if (controller.signal.aborted) {
+          await disposeOnce();
+          throw new KeystoneError('CANCELLED', '只读评审已取消。');
+        }
+        const result = await activation.result;
+        if (controller.signal.aborted) {
+          throw new KeystoneError('CANCELLED', '只读评审已取消。');
+        }
+        const text = (result?.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
+        const outputUri = text && !controller.signal.aborted
+          ? await saveOutputFile(entry, requirementId, `review-${childId}`, text) : null;
+        return { stopReason: result?.stopReason ?? 'unknown', text, outputUri, childSessionId: childId };
+      } finally {
+        signal?.removeEventListener('abort', abort);
+        controller.signal.removeEventListener('abort', onControllerAbort);
+        this.admissions.delete(controller);
+        await disposeOnce();
       }
-      const result = await activation.result;
-      const text = (result?.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
-      const outputUri = text ? await saveOutputFile(entry, requirementId, `review-${childId}`, text) : null;
-      return { stopReason: result?.stopReason ?? 'unknown', text, outputUri, childSessionId: childId };
+    })();
+    this.launches.add(runTask);
+    try {
+      return await runTask;
     } finally {
-      signal?.removeEventListener('abort', abort);
-      this.admissions.delete(controller);
-      if (activation) await activation.dispose().catch(() => {});
+      this.launches.delete(runTask);
     }
   }
 }

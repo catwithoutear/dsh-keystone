@@ -110,7 +110,7 @@ export function serializeUiActionEnvelope(envelope) {
   return JSON.stringify({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } });
 }
 
-function modelText(value) {
+export function modelText(value) {
   if (value.ok && value.result?.view === 'readiness') return serializeReadinessText(value);
   if (value.ok && value.result?.schemaVersion === 1 && value.result?.requirementId) {
     const model = value.result;
@@ -238,45 +238,74 @@ function modelText(value) {
       result: { ...page, events: compact },
       bounded: true, note: '事件时间线只返回摘要；before/after 实体与超长 reason 不展开，避免把执行快照带进上下文。' }, null, 2);
   }
+const MAX_MODEL_BYTES = 128 * 1024;
+
+function clipDiffList(diffs, { maxItems = 10, diffBytes = 4096, statBytes = 1024, maxFiles = 25 } = {}) {
+  return (diffs ?? []).slice(0, maxItems).map(item => ({
+    ...item,
+    ...(typeof item.diff === 'string' ? { diff: clipBytes(item.diff, diffBytes), diffTruncated: true } : {}),
+    ...(typeof item.stat === 'string' ? { stat: clipBytes(item.stat, statBytes) } : {}),
+    ...(Array.isArray(item.changedFiles) ? { changedFiles: item.changedFiles.slice(0, maxFiles) } : {}),
+  }));
+}
+
+function compactConductorValue(conductor, { traceCount = 15, maxItems = 8, diffBytes = 2048, statBytes = 1024, summaryBytes = 1024 } = {}) {
+  if (!conductor) return null;
+  const packet = conductor.checkpointPacket ? {
+    ...conductor.checkpointPacket,
+    reportSummary: conductor.checkpointPacket.reportSummary ? clipBytes(conductor.checkpointPacket.reportSummary, summaryBytes) : null,
+    diffs: clipDiffList(conductor.checkpointPacket.diffs, { maxItems, diffBytes, statBytes }),
+    hostVerifications: (conductor.checkpointPacket.hostVerifications ?? []).slice(0, 20).map(v => ({
+      ...v,
+      evidence: clipBytes(v.evidence, 512),
+      hostProof: v.hostProof ? { command: clipBytes(v.hostProof.command, 256), exitCode: v.hostProof.exitCode, outputSha256: v.hostProof.outputSha256 } : null,
+    })),
+    taskReviews: (conductor.checkpointPacket.taskReviews ?? []).slice(0, 20).map(r => ({
+      ...r,
+      summary: clipBytes(r.summary, 512),
+    })),
+  } : null;
+  return {
+    ...conductor,
+    message: clipBytes(conductor.message, 1024),
+    trace: (conductor.trace ?? []).slice(-traceCount).map(t => ({ ...t, detail: clipBytes(t.detail, 512) })),
+    checkpointPacket: packet,
+  };
+}
+
+function fitWithinModelLimit(buildEnvelope) {
+  const levels = [
+    { maxItems: 20, diffBytes: 8192, statBytes: 2048, maxFiles: 50, traceCount: 15, summaryBytes: 2048 },
+    { maxItems: 8, diffBytes: 2048, statBytes: 1024, maxFiles: 20, traceCount: 10, summaryBytes: 1024 },
+    { maxItems: 3, diffBytes: 512, statBytes: 256, maxFiles: 10, traceCount: 5, summaryBytes: 512 },
+    { maxItems: 1, diffBytes: 0, statBytes: 128, maxFiles: 5, traceCount: 3, summaryBytes: 256 },
+  ];
+  for (const level of levels) {
+    const text = JSON.stringify(buildEnvelope(level), null, 2);
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+  }
+  return JSON.stringify(buildEnvelope({ maxItems: 0, diffBytes: 0, statBytes: 0, maxFiles: 0, traceCount: 0, summaryBytes: 128 }), null, 2);
+}
+
   if (value.ok && value.result?.view === 'conductor') {
     const text = JSON.stringify(value, null, 2);
-    if (Buffer.byteLength(text) <= 128 * 1024) return text;
-    const conductor = value.result.conductor;
-    const clippedPacket = conductor?.checkpointPacket ? {
-      ...conductor.checkpointPacket,
-      diffs: (conductor.checkpointPacket.diffs ?? []).map(item => ({
-        ...item,
-        diff: clipBytes(item.diff, 4096),
-        stat: clipBytes(item.stat, 2048),
-        diffTruncated: true,
-        changedFiles: (item.changedFiles ?? []).slice(0, 50),
-      })),
-    } : null;
-    return JSON.stringify({
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+    return fitWithinModelLimit(opts => ({
       ...value,
       bounded: true,
       note: 'conductor 状态已按 128 KiB 上限裁剪；完整 diff 可按单个 storyId 使用 view=diff 查询。',
-      result: { ...value.result, conductor: { ...conductor, trace: (conductor?.trace ?? []).slice(-15), checkpointPacket: clippedPacket } },
-    }, null, 2);
+      result: { ...value.result, conductor: compactConductorValue(value.result.conductor, opts) },
+    }));
   }
   if (value.ok && value.result?.view === 'diff') {
     const text = JSON.stringify(value, null, 2);
-    if (Buffer.byteLength(text) <= 128 * 1024) return text;
-    const clipped = {
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+    return fitWithinModelLimit(opts => ({
       ...value,
       bounded: true,
       note: 'diff 输出已按 128 KiB 上限裁剪；完整 diff 可在工作区目录查看或按单个 storyId 查询。',
-      result: {
-        ...value.result,
-        diffs: (value.result.diffs ?? []).map(item => ({
-          ...item,
-          diff: clipBytes(item.diff, 8192),
-          diffTruncated: true,
-          changedFiles: (item.changedFiles ?? []).slice(0, 50),
-        })),
-      },
-    };
-    return JSON.stringify(clipped, null, 2);
+      result: { ...value.result, diffs: clipDiffList(value.result.diffs, opts), totalDiffs: (value.result.diffs ?? []).length },
+    }));
   }
   if (!value.ok || !value.result?.requirement) {
     const text = JSON.stringify(value, null, 2);
@@ -308,11 +337,28 @@ function modelText(value) {
     'executionMode', 'workflowRunId', 'teamTaskId', 'delegationReason', 'coordinationError']
     .filter(key => entity[key] === null || ['string', 'number', 'boolean'].includes(typeof entity[key]))
     .map(key => [key, typeof entity[key] === 'string' ? label(entity[key]) : entity[key]])) : null;
+  const compactConductor = value.result.conductor
+    ? compactConductorValue(value.result.conductor, { traceCount: 10, maxItems: 3, diffBytes: 1024, statBytes: 512, summaryBytes: 512 })
+    : null;
+  const compactVerify = typeof value.result.allPassed === 'boolean' ? {
+    allPassed: value.result.allPassed,
+    results: (value.result.results ?? []).slice(0, 20).map(r => ({
+      verificationId: r.verificationId,
+      check: label(r.check),
+      passed: r.passed,
+      exitCode: r.exitCode,
+      timedOut: r.timedOut,
+      durationMs: r.durationMs,
+      sha256: r.sha256,
+    })),
+  } : null;
   return JSON.stringify({
     ok: true, projectRoot: value.projectRoot, project: value.project, storage: value.storage,
     capabilities: value.capabilities, requirementId: requirement.id, revision: requirement.revision,
     bounded: true, note: '工程较大，以下只显示对象目录前 20 项和缩略标题；使用 context + taskId/storyId 获取完整责任边界，详情用对应 id 查询。',
     result: { title: label(requirement.title), status: requirement.status, intentAccepted: value.result.intentAccepted,
+      ...(compactConductor ? { conductor: compactConductor } : {}),
+      ...(compactVerify ?? {}),
       stories: requirement.stories.slice(0, 20).map(({ id, title, status }) => ({ id, title: label(title), status })),
       tasks: requirement.tasks.slice(0, 20).map(({ id, title, status, storyId }) => ({ id, title: label(title), status, storyId })),
       stages: (requirement.stages ?? []).slice(0, 20).map(({ id, stageKey, title, storyId, status, optional, dependsOn, contentVersion, evidenceVersion, requiredArtifacts, checks }) => ({

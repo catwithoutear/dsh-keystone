@@ -8,7 +8,7 @@
 
 ## 目标
 
-- **减税**：保留现有 32 动作底层原子语义与完全向后兼容性，同时新增高杠杆自动路径（`report_stage` 缺省自动收集、`conclude_stage`、`provision_workspace`、`_advance_workspace_head`、attempt 自动捕获 Git diff）。
+- **减税**：保留现有 32 动作底层原子语义与完全向后兼容性，同时新增高杠杆自动路径（`report_stage` 缺省自动收集、`conclude_stage`、`provision_workspace`、attempt 自动捕获 Git diff 并在 `_settle_attempt` 严格快进 `workspace.head`）。
 - **验真**：`host_run` 验证只能由宿主 `runtime` 写入，锚定真实执行命令、退出码、耗时、工作区 `gitHead`、`gitDirty` 与全量输出文件 SHA-256。
 - **推进**：`KeystoneConductor` 按 DAG 与目录互斥并发派发、自动验真、自动拉起隔离只读 Diff Reviewer、在预算内打回修复，并在 `USER_ONLY` 人工确认点停下提供真实审阅包。
 

@@ -779,6 +779,7 @@ window.__ModuleLoader__.load({
       "actionLabel.recordIntegration": ["Record integration","记录集成"],
       "actionLabel.staleIntegration": ["Check stale integration","核对集成失效"],
       "actionLabel.purgeArchive": ["Clean archived outputs","清理归档输出"],
+      "actionLabel.recordHostVerification": ["Record host verification","登记宿主实跑验证"],
       "stopReason.completed": ["Completed","正常结束"],
       "stopReason.failed": ["Failed","执行失败"],
       "stopReason.error": ["Error","执行错误"],
@@ -1036,6 +1037,10 @@ window.__ModuleLoader__.load({
       "readiness.reportNotCurrent": ["A matching current report has not been established.","尚无与当前内容和证据一致的汇报。"],
       "readiness.requiresConfirmation": ["The stage policy requires real-user confirmation.","此阶段策略要求真实用户确认。"],
       "field.verifyCommands": ["Host verification commands","宿主验证命令"],
+      "field.label": ["Label","显示名称"],
+      "field.command": ["Command","命令"],
+      "field.args": ["Arguments","命令参数"],
+      "field.timeoutMs": ["Timeout (ms)","超时时间（毫秒）"],
       "field.baseRef": ["Base commit or branch","基线提交或分支"],
       "field.artifact": ["Stage artifact","阶段成果"],
       "autopilot.title": ["Autopilot conductor","自动推进引擎"],
@@ -1051,6 +1056,7 @@ window.__ModuleLoader__.load({
       "autopilot.stopReason.verification_failed": ["Host verification failed","宿主实跑门禁失败"],
       "autopilot.stopReason.needs_review": ["Needs manual review","等待人工或主会话验收"],
       "autopilot.stopReason.review_changes_requested": ["Review requested changes","评审要求修改"],
+      "autopilot.stopReason.blocked": ["Blocked by issue or check","被阻塞项拦截"],
       "autopilot.stopReason.needs_reconcile": ["Needs execution reconciliation","需先核对未确认执行"],
       "autopilot.stopReason.needs_workspace": ["Needs workspace binding","需先绑定工作区"],
       "autopilot.stopReason.provider_unavailable": ["Execution provider unavailable","执行后端不可用"],
@@ -1065,7 +1071,6 @@ window.__ModuleLoader__.load({
       "verify.command": ["Command","执行命令"],
       "verify.exitCode": ["Exit code","退出码"],
       "verify.gitHead": ["Git HEAD","Git HEAD"],
-      "verify.gitDirty": ["Working tree","工作区状态"],
       "verify.clean": ["Clean","干净"],
       "verify.dirty": ["Uncommitted changes","存在未提交改动"],
       "verify.duration": ["Duration","耗时"],
@@ -3584,6 +3589,7 @@ window.__ModuleLoader__.load({
     function internalActionLabel(action, t, fallback) {
       const known = { _bind_workspace: 'actionLabel.bindWorkspace', _reserve_attempt: 'actionLabel.reserveAttempt',
         _attempt_status: 'actionLabel.attemptStatus', _settle_attempt: 'actionLabel.settleAttempt',
+        _record_host_verification: 'actionLabel.recordHostVerification',
         _queue_integration: 'actionLabel.queueIntegration', _record_integration: 'actionLabel.recordIntegration',
         _stale_integration: 'actionLabel.staleIntegration', _purge_archive: 'actionLabel.purgeArchive' };
       return known[action] ? t(known[action]) : fallback ?? action.replace(/^_/, '').replace(/_/g, ' ');
@@ -3655,7 +3661,8 @@ window.__ModuleLoader__.load({
               typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
               verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
               verification.hostProof && h('div', { className: 'ks-proof-line' },
-                h('span', null, t('verify.command') + ': ' + verification.hostProof.command),
+                h('span', null, t('verify.command') + ': ' + verification.hostProof.command
+                  + (arr(verification.hostProof.args).length ? ' ' + arr(verification.hostProof.args).join(' ') : '')),
                 h('span', null, t('verify.exitCode') + ': ' + verification.hostProof.exitCode),
                 verification.hostProof.timedOut && h('span', null, t('verify.timedOut')),
                 verification.hostProof.gitHead && h('span', null, t('verify.gitHead') + ': ' + String(verification.hostProof.gitHead).slice(0, 12)),
@@ -3777,7 +3784,7 @@ window.__ModuleLoader__.load({
             item.branch && h('span', null, item.branch + (item.currentHead ? ' @ ' + String(item.currentHead).slice(0, 12) : '')),
             typeof item.commitsAhead === 'number' && h('span', null, t('diff.commitsAhead', { count: item.commitsAhead })),
             Array.isArray(item.changedFiles) && h('span', null, t('diff.changedFiles', { count: item.changedFiles.length })),
-            h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
+            typeof item.dirty === 'boolean' && h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
           item.stat && h('pre', { className: 'ks-code' }, item.stat),
           item.diff && h('details', { className: 'ks-tech' },
             h('summary', null, t('diff.showDiff')),
@@ -4092,20 +4099,38 @@ window.__ModuleLoader__.load({
       const [stopping, setStopping] = React.useState(false);
       const [error, setError] = React.useState(null);
       const mounted = React.useRef(true);
+      const wasRunning = React.useRef(false);
       React.useEffect(() => {
         mounted.current = true;
         return () => { mounted.current = false; };
       }, []);
+      const fetchConductor = React.useCallback((signal) => {
+        if (!ctx || !sessionId || !req?.id) return Promise.resolve();
+        return rpc(ctx, sessionId, { type: 'query', view: 'conductor', requirementId: req.id }, signal)
+          .then(envelope => {
+            if (signal?.aborted || !mounted.current) return;
+            const next = assertOK(envelope).conductor || null;
+            setConductor(next);
+            const nowRunning = next?.status === 'running';
+            if (wasRunning.current && !nowRunning) onRefresh?.();
+            wasRunning.current = nowRunning;
+          })
+          .catch(() => {});
+      }, [ctx, sessionId, req?.id, onRefresh]);
       React.useEffect(() => {
         if (!ctx || !sessionId || !req?.id) return undefined;
         const ac = new AbortController();
-        rpc(ctx, sessionId, { type: 'query', view: 'conductor', requirementId: req.id }, ac.signal)
-          .then(envelope => { if (!ac.signal.aborted && mounted.current) setConductor(assertOK(envelope).conductor || null); })
-          .catch(() => {});
+        void fetchConductor(ac.signal);
         return () => ac.abort();
-      }, [ctx, sessionId, req?.id, req?.revision]);
-      if (!ctx || !sessionId || !req) return null;
+      }, [ctx, sessionId, req?.id, req?.revision, fetchConductor]);
       const running = busy || conductor?.status === 'running';
+      React.useEffect(() => {
+        if (!running || !ctx || !sessionId || !req?.id) return undefined;
+        const ac = new AbortController();
+        const timer = setInterval(() => { void fetchConductor(ac.signal); }, 2000);
+        return () => { clearInterval(timer); ac.abort(); };
+      }, [running, ctx, sessionId, req?.id, fetchConductor]);
+      if (!ctx || !sessionId || !req) return null;
       const startAutopilot = async () => {
         if (running || !canAutopilot) return;
         setBusy(true); setError(null);
@@ -4116,8 +4141,13 @@ window.__ModuleLoader__.load({
             data: { ...(scope && scope !== '*' ? { storyId: scope } : {}), mode: 'until_checkpoint' },
           }, new AbortController().signal);
           const res = assertOK(envelope);
-          if (mounted.current && res.conductor) setConductor(res.conductor);
-          onRefresh?.();
+          if (mounted.current) {
+            if (res.conductor) {
+              setConductor(res.conductor);
+              wasRunning.current = res.conductor.status === 'running';
+            }
+            onRefresh?.();
+          }
         } catch (failure) {
           if (mounted.current) setError(failure);
         } finally {
@@ -4125,12 +4155,13 @@ window.__ModuleLoader__.load({
         }
       };
       const stopAutopilot = async () => {
-        if (stopping) return;
+        if (stopping || !canAutopilot) return;
         setStopping(true); setError(null);
         try {
           const envelope = await rpc(ctx, sessionId, { type: 'run', action: 'autopilot_stop', requirementId: req.id, data: {} }, new AbortController().signal);
           const res = assertOK(envelope);
           if (mounted.current && res.conductor) setConductor(res.conductor);
+          await fetchConductor(new AbortController().signal);
         } catch (failure) {
           if (mounted.current) setError(failure);
         } finally {
@@ -4149,7 +4180,7 @@ window.__ModuleLoader__.load({
             stopLabel && h('span', { className: 'ks-badge' }, stopLabel),
             conductor?.stepsCompleted > 0 && h('span', { className: 'ks-meta' }, t('autopilot.steps', { count: conductor.stepsCompleted })),
             !running ? h(Button, { primary: true, small: true, disabled: !canAutopilot, onClick: startAutopilot }, t('autopilot.run'))
-              : h(Button, { danger: true, small: true, disabled: stopping, onClick: stopAutopilot }, t(stopping ? 'autopilot.stopping' : 'autopilot.stop')))),
+              : h(Button, { danger: true, small: true, disabled: stopping || !canAutopilot, onClick: stopAutopilot }, t(stopping ? 'autopilot.stopping' : 'autopilot.stop')))),
         error && h(ErrorBox, { error, t, onClear: () => setError(null) }),
         arr(conductor?.trace).length > 0 && h('details', { className: 'ks-tech' },
           h('summary', null, t('autopilot.trace') + ' (' + conductor.trace.length + ')'),

@@ -8,4 +8,4 @@
   - `npm pack --dry-run --cache /tmp/npm-cache --ignore-scripts`（30 个成员）通过；
   - `git diff --check` 通过；
   - `node --test test/*.js`：531 项中 500 通过、0 失败、31 跳过（可选 DOM `mountTest` 基线跳过）。
-- 结论记入 `docs/verification.md` 与 `CHANGELOG.md`，并明确列出未覆盖项（真实 desktop 渲染、真实模型、profile 安装）。
+- 初始版本结论已记入 `docs/verification.md` 与 `CHANGELOG.md`；当时尚未运行隔离环境下的 Node 24、桌面同源 Web UI、profile 实装与真实模型端到端执行（随后已于 2026-11-30 下午补齐并在 `docs/verification.md` 与 `timeline/003-multi-lens-review.md` 更新）。

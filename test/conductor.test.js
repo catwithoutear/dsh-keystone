@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fixture, scopeData } from './host-fixtures.js';
 
@@ -117,6 +117,16 @@ test('autopilot provisions worktree, dispatches, runs host verify + isolated dif
   assert.ok(res.result.conductor.checkpointPacket.checkpointId);
   assert.equal(res.result.conductor.checkpointPacket.hostVerifications.length, 2);
   assert.equal(res.result.conductor.checkpointPacket.diffs.length, 1);
+  assert.equal(res.result.conductor.checkpointPacket.diffs[0].commitsAhead, 2);
+  assert.ok(res.result.conductor.checkpointPacket.diffs[0].changedFiles.includes('impl-1.js'));
+  assert.ok(res.result.conductor.checkpointPacket.diffs[0].changedFiles.includes('impl-2.js'));
+  assert.match(res.result.conductor.checkpointPacket.diffs[0].diff, /impl-2\.js/);
+
+  const diffQuery = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, storyId: story.id }, 'agent');
+  assert.equal(diffQuery.ok, true);
+  assert.equal(diffQuery.result.diffs[0].commitsAhead, 2);
+  assert.ok(diffQuery.result.diffs[0].changedFiles.includes('impl-1.js'));
+  assert.match(diffQuery.result.diffs[0].diff, /impl-1\.js/);
 
   // USER_ONLY boundary: checkpoint remains waiting_confirmation until real user command decides.
   const latestReq = await f.read();
@@ -287,4 +297,227 @@ test('autopilot stops cleanly on retry exhaustion, unparseable review, unknown a
     assert.equal(outcome.result.conductor.stopReason, 'cancelled');
     activeControl.finish({ stopReason: 'aborted', output: [] });
   }
+});
+
+test('autopilot respects Story dependencies without premature worktree provisioning or DEPENDENCY_UNMET crash', async t => {
+  const executedStories = [];
+  const f = await fixture(t, {
+    onStart: async control => {
+      const prompt = control.spec.request.prompt.map(p => p.text).join('\n');
+      if (control.spec.label.startsWith('Keystone Review')) {
+        const ids = extractCriterionIds(prompt);
+        control.finish({
+          stopReason: 'completed',
+          output: [{
+            type: 'text',
+            text: [
+              'Review code note:',
+              '```js',
+              'const checked = true;',
+              '```',
+              'Final verdict:',
+              '```json',
+              JSON.stringify({
+                decision: 'accepted',
+                summary: 'Verified via multiple fenced blocks.',
+                checks: ids.map(criterionId => ({ criterionId, result: 'passed', evidence: 'ok', reason: 'ok' })),
+              }),
+              '```',
+            ].join('\n'),
+          }],
+        });
+        return;
+      }
+      const match = prompt.match(/当前任务所属边界[\s\S]*?"title":\s*"([^"]+)"/);
+      executedStories.push(match?.[1] || control.spec.label);
+      await commitFile(control.spec.request.cwd, `story-${executedStories.length}.js`, `export const n = ${executedStories.length};\n`);
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done' }] });
+    },
+  });
+
+  await initRepo(f.root);
+  await f.create({
+    policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'review_branch', target: 'main' },
+    template: {
+      id: 'story-dep-flow',
+      version: 1,
+      title: 'Story Dependency Flow',
+      stages: [
+        { stageKey: 'scope', scope: 'requirement', title: 'Scope', optional: false, requiresStoriesCompleted: false, dependsOn: [], requiredArtifacts: ['scope-brief'], checks: [] },
+        { stageKey: 'implementation', scope: 'story', title: 'Implementation', optional: false, requiresStoriesCompleted: false, dependsOn: ['scope'], requiredArtifacts: [], checks: [] },
+        { stageKey: 'delivery', scope: 'requirement', title: 'Delivery', optional: false, requiresStoriesCompleted: true, dependsOn: ['implementation'], requiredArtifacts: ['delivery-record'], checks: ['Delivered'] },
+      ],
+    },
+  });
+  const storyA = (await f.mutate('add_story', scopeData('基础 Story A'))).result.entity;
+  const storyB = (await f.mutate('add_story', scopeData('依赖 Story B'))).result.entity;
+  await f.mutate('add_dependency', { kind: 'story', fromId: storyB.id, toId: storyA.id });
+  for (const st of [storyA, storyB]) {
+    const curReq = await f.read();
+    const curStory = curReq.stories.find(s => s.id === st.id);
+    const crits = curReq.criteria.filter(c => c.ownerType === 'story' && c.ownerId === st.id && c.status === 'active');
+    for (const crit of crits) {
+      await f.mutate('record_verification', {
+        targetType: 'story', targetId: st.id, targetVersion: curStory.version,
+        criterionId: crit.id, check: crit.text, result: 'passed', basis: 'tool_run', evidence: 'story check ok',
+      });
+    }
+  }
+
+  let req = await f.read();
+  const scope = req.stages.find(s => s.stageKey === 'scope');
+  await f.mutate('start_stage', { stageId: scope.id });
+  await f.mutate('conclude_stage', {
+    stageId: scope.id, summary: 'scope ok',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:scope', content: 'ok' },
+  });
+
+  req = await f.read();
+  const implA = req.stages.find(s => s.storyId === storyA.id && s.stageKey === 'implementation');
+  const implB = req.stages.find(s => s.storyId === storyB.id && s.stageKey === 'implementation');
+  await f.mutate('add_task', {
+    ...scopeData('A 任务'), stageId: implA.id, inputs: 'main', outputs: 'story-1.js', assignee: 'worker-a', readOnly: false,
+  });
+  await f.mutate('add_task', {
+    ...scopeData('B 任务'), stageId: implB.id, inputs: 'A', outputs: 'story-2.js', assignee: 'worker-b', readOnly: false,
+  });
+
+  const res = await f.raw({
+    type: 'run', action: 'autopilot', requirementId: f.requirementId,
+    data: { mode: 'until_checkpoint', maxSteps: 25 },
+  }, 'agent');
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.result.conductor.stopReason, 'idle');
+  const finalReq = await f.read();
+  assert.equal(finalReq.stories.find(s => s.id === storyA.id).status, 'completed');
+  assert.equal(finalReq.stories.find(s => s.id === storyB.id).status, 'completed');
+  // Verify Story A provisioned/started/completed strictly before Story B provisioned/started
+  const traceKinds = res.result.conductor.trace.map(t => `${t.kind}:${t.detail}`);
+  const idxCompleteA = traceKinds.findIndex(s => s.startsWith('story_completed:') && s.includes('基础 Story A'));
+  const idxProvB = traceKinds.findIndex(s => s.startsWith('workspace_provisioned:') && s.includes('依赖 Story B'));
+  assert.ok(idxCompleteA >= 0 && idxProvB > idxCompleteA, JSON.stringify(traceKinds));
+});
+
+test('validation + story.verifyCommands executes host check once and stops at needs_review on template check', async t => {
+  let hostRunCount = 0;
+  const f = await fixture(t, {
+    onStart: async control => {
+      const prompt = control.spec.request.prompt.map(p => p.text).join('\n');
+      if (control.spec.label.startsWith('Keystone Review')) {
+        const ids = extractCriterionIds(prompt);
+        control.finish({
+          stopReason: 'completed',
+          output: [{
+            type: 'text',
+            text: JSON.stringify({
+              decision: 'accepted', summary: 'ok',
+              checks: ids.map(criterionId => ({ criterionId, result: 'passed', evidence: 'ok', reason: 'ok' })),
+            }),
+          }],
+        });
+        return;
+      }
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done' }] });
+    },
+  });
+  await f.create({
+    policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'documents', target: 'docs' },
+  });
+  const countFile = path.join(f.root, 'host-count.txt');
+  const story = (await f.mutate('add_story', scopeData('验证 Story', {
+    verifyCommands: [{
+      label: 'count-once',
+      command: process.execPath,
+      args: ['-e', `const fs=require('node:fs'); const p=${JSON.stringify(countFile)}; const n=fs.existsSync(p)?Number(fs.readFileSync(p,'utf8'))+1:1; fs.writeFileSync(p,String(n));`],
+    }],
+  }))).result.entity;
+  let req = await f.read();
+  const scope = req.stages.find(s => s.stageKey === 'scope');
+  await f.mutate('start_stage', { stageId: scope.id });
+  await f.mutate('conclude_stage', {
+    stageId: scope.id, summary: 'scope ok',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:scope', content: 'ok' },
+  });
+  req = await f.read();
+  await f.mutate('skip_stage', { stageId: req.stages.find(s => s.stageKey === 'design').id, reason: 'skip' });
+  req = await f.read();
+  const impl = req.stages.find(s => s.storyId === story.id && s.stageKey === 'implementation');
+  await f.mutate('start_stage', { stageId: impl.id });
+  await f.mutate('add_task', {
+    ...scopeData('impl task'), stageId: impl.id, inputs: 'none', outputs: 'ok', assignee: 'worker',
+  });
+
+  const res = await f.raw({
+    type: 'run', action: 'autopilot', requirementId: f.requirementId,
+    data: { storyId: story.id, maxSteps: 10 },
+  }, 'agent');
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.result.conductor.stopReason, 'needs_review');
+  const runs = Number(await readFile(countFile, 'utf8'));
+  assert.equal(runs, 1);
+  hostRunCount = (await f.read()).verifications.filter(v => v.basis === 'host_run' && v.targetType === 'story').length;
+  assert.equal(hostRunCount, 1);
+});
+
+test('autopilot_stop validates runId, service.wait ignores non-revision notify, and runReadOnlyPrompt disposes once', async t => {
+  let activeControl = null;
+  const f = await fixture(t, {
+    onStart: async control => {
+      activeControl = control;
+    },
+  });
+  const { stories } = await f.readyTask();
+  const req = await f.read();
+
+  // 1. service.wait ignores non-revision notify() calls
+  const entry = await f.service.open(f.root);
+  let settledEarly = false;
+  const waitPromise = f.service.wait(entry, f.requirementId, req.revision, 300).then(res => {
+    settledEarly = true;
+    return res;
+  });
+  f.service.notify(entry, f.requirementId);
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(settledEarly, false);
+  const waitOutcome = await waitPromise;
+  assert.equal(waitOutcome.result.changed, false);
+
+  // 2. autopilot_stop rejects mismatched runId cleanly
+  const runningPromise = f.raw({
+    type: 'run', action: 'autopilot', requirementId: f.requirementId,
+    data: { storyId: stories[0].id },
+  }, 'agent');
+  while (!activeControl) await new Promise(r => setTimeout(r, 10));
+  const wrongStop = await f.raw({
+    type: 'run', action: 'autopilot_stop', requirementId: f.requirementId,
+    data: { runId: 'cond-wrong-id' },
+  }, 'agent');
+  assert.equal(wrongStop.ok, false);
+  assert.equal(wrongStop.error.code, 'NOT_FOUND');
+
+  // Stop without mismatched runId cleans up active run
+  const statusNow = await f.raw({ type: 'query', view: 'conductor', requirementId: f.requirementId }, 'agent');
+  const realStop = await f.raw({
+    type: 'run', action: 'autopilot_stop', requirementId: f.requirementId,
+    data: { runId: statusNow.result.conductor.runId },
+  }, 'agent');
+  assert.equal(realStop.ok, true);
+  const outcome = await runningPromise;
+  assert.equal(outcome.result.conductor.stopReason, 'cancelled');
+
+  // 3. runReadOnlyPrompt abort calls dispose() once and returns CANCELLED cleanly
+  activeControl = null;
+  const ac = new AbortController();
+  const roPromise = f.service.runtime.runReadOnlyPrompt(entry, f.requirementId, f.leader, {
+    cwd: f.root, prompt: 'review', signal: ac.signal,
+  });
+  let roEarlyError = null;
+  roPromise.catch(err => { roEarlyError = err; });
+  while (!activeControl && !roEarlyError) await new Promise(r => setTimeout(r, 10));
+  if (roEarlyError) throw roEarlyError;
+  ac.abort();
+  await assert.rejects(roPromise, err => err.code === 'CANCELLED');
+  assert.equal(activeControl.disposed, 1);
 });

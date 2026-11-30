@@ -862,7 +862,7 @@ export class KeystoneEngine {
     const r = this.store.get(requirementId);
     ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId });
     let result;
-    ensure(view !== 'readiness', 'FORBIDDEN', 'readiness requires the trusted Service observation context.');
+    ensure(!['readiness', 'conductor', 'diff'].includes(view), 'FORBIDDEN', `${view} requires the trusted Service observation context.`);
     if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
@@ -1812,7 +1812,7 @@ export class KeystoneEngine {
     const hasResults = r.artifacts.some(a => a.storyId === story.id) || r.attempts.some(a => entity(r, 'task', a.taskId).storyId === story.id)
       || stagesForScope(r, story.id).some(terminalStage);
     const changed = previous ? ['path', 'commonDir', 'repository', 'branch', 'head'].some(key => previous[key] !== data.workspace[key]) : hasResults;
-    const workspace = { ...structuredClone(data.workspace), id: id('workspace'), storyId: story.id, createdAt: now() };
+    const workspace = { ...structuredClone(data.workspace), baseHead: data.workspace.head, id: id('workspace'), storyId: story.id, createdAt: now() };
     r.workspaces.push(workspace);
     story.workspaceId = workspace.id;
     if (changed) {
@@ -1931,10 +1931,11 @@ export class KeystoneEngine {
         task.submittedArtifactIds = task.artifactIds.filter(key => currentArtifact(r, entity(r, 'artifact', key)));
         task.review = null;
         const story = task.storyId ? entity(r, 'story', task.storyId) : null;
-        if (data.gitSnapshot?.fastForward && story?.workspaceId) {
+        if (!task.readOnly && data.gitSnapshot?.fastForward && story?.workspaceId) {
           const workspace = entity(r, 'workspace', story.workspaceId);
           if (workspace.head === data.gitSnapshot.baseHead && workspace.branch === data.gitSnapshot.branch
             && data.gitSnapshot.currentHead !== workspace.head) {
+            workspace.baseHead ??= workspace.head;
             workspace.head = data.gitSnapshot.currentHead;
             workspace.verifiedAt = data.gitSnapshot.capturedAt;
           }

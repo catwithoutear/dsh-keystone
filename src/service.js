@@ -11,7 +11,7 @@ export { validateRunRequest } from './contracts.js';
 import { KeystoneRuntime, requirementOf } from './runtime.js';
 import { KeystoneConductor } from './conductor.js';
 import { runHostVerification } from './verifier.js';
-import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, captureWorkspaceDiff, provisionWorkspace, queueIntegration, verifyIntegration } from './git.js';
+import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, captureWorkspaceDiff, provisionWorkspace, queueIntegration, storyDiffBaseHead, verifyIntegration } from './git.js';
 import { clipBytes, serializeReadinessText, serializeUiActionEnvelope } from './tools.js';
 
 const HOST_ACTIONS = new Set(['bind_workspace', 'provision_workspace', 'queue_integration', 'record_integration']);
@@ -333,7 +333,10 @@ export class KeystoneService {
       let done = false;
       const cleanup = () => { clearTimeout(timer); entry.watchers.delete(changed); signal?.removeEventListener('abort', aborted); };
       const finish = (error) => { if (done) return; done = true; cleanup(); if (error) reject(error); else resolve(); };
-      const changed = id => { if (id === requirementId || id === null) finish(id === null ? new KeystoneError('RUNTIME_CLOSED', 'Keystone 已卸载。') : undefined); };
+      const changed = id => {
+        if (id === null) finish(new KeystoneError('RUNTIME_CLOSED', 'Keystone 已卸载。'));
+        else if (id === requirementId && requirementOf(entry, requirementId).revision !== afterRevision) finish();
+      };
       const aborted = () => finish(new KeystoneError('CANCELLED', '观察已取消。'));
       entry.watchers.add(changed);
       signal?.addEventListener('abort', aborted, { once: true });
@@ -382,6 +385,14 @@ export class KeystoneService {
     if (request.action === 'bind_workspace') {
       facts = { workspace: await bindWorkspace(entry.root, request.data.path, request.data.expectedBranch, { signal }) };
     } else if (request.action === 'provision_workspace') {
+      ensure(request.expectedRevision === undefined || request.expectedRevision === requirement.revision,
+        'STALE_REVISION', '工程版本已变化，请刷新后重试。', { expectedRevision: request.expectedRevision, actualRevision: requirement.revision });
+      const story = requirement.stories.find(item => item.id === request.data.storyId);
+      ensure(story, 'NOT_FOUND', 'Story does not exist.', { storyId: request.data.storyId });
+      ensure(story.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled Story cannot bind a workspace.', { storyId: story.id });
+      const storyTaskIds = new Set(requirement.tasks.filter(t => t.storyId === story.id).map(t => t.id));
+      const busyAttempt = requirement.attempts.find(a => storyTaskIds.has(a.taskId) && ACTIVE_ATTEMPTS.has(a.status));
+      ensure(!busyAttempt, 'WORKSPACE_BUSY', 'Story has an active execution attempt.', { storyId: story.id, attemptId: busyAttempt?.id });
       facts = { workspace: await provisionWorkspace(entry.root, {
         storyId: request.data.storyId,
         branch: request.data.branch,
@@ -513,9 +524,10 @@ export class KeystoneService {
             const workspace = requirement.workspaces.find(item => item.id === story.workspaceId);
             if (!workspace) continue;
             try {
-              const captured = await captureWorkspaceDiff(workspace.path, null, { signal });
+              const captured = await captureWorkspaceDiff(workspace.path, storyDiffBaseHead(requirement, story, workspace), { signal });
               diffs.push({ storyId: story.id, storyTitle: story.title, workspaceId: workspace.id, ...captured });
             } catch (error) {
+              if (error?.code === 'CANCELLED' || signal?.aborted) throw error;
               diffs.push({ storyId: story.id, storyTitle: story.title, workspaceId: workspace.id, error: error?.message || String(error) });
             }
           }
@@ -549,7 +561,7 @@ export class KeystoneService {
             result = { ok: true, requirementId: updated.id, revision: updated.revision,
               result: { conductor, requirement: updated } };
           } else if (request.action === 'autopilot_stop') {
-            const conductor = this.conductor.stop(requirement.id);
+            const conductor = this.conductor.stop(requirement.id, request.data?.runId);
             result = { ok: true, requirementId: requirement.id, revision: requirement.revision,
               result: { conductor } };
           }

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -7,12 +7,110 @@ import { KeystoneError } from './errors.js';
 const exec = promisify(execFile);
 const COMMIT = /^[a-f0-9]{7,64}$/i;
 
-function clipUtf8(text, maxBytes) {
-  const bytes = Buffer.from(String(text ?? ''), 'utf8');
-  if (bytes.length <= maxBytes) return { text: String(text ?? ''), truncated: false };
+function clipBufferUtf8(bytes, maxBytes, alreadyTruncated = false) {
+  if (bytes.length <= maxBytes) return { text: bytes.toString('utf8'), truncated: alreadyTruncated };
   let end = Math.max(0, maxBytes);
   while (end > 0 && (bytes[end] & 0xc0) === 0x80) end--;
   return { text: bytes.subarray(0, end).toString('utf8'), truncated: true };
+}
+
+export function clipUtf8(text, maxBytes) {
+  const value = String(text ?? '');
+  return clipBufferUtf8(Buffer.from(value, 'utf8'), maxBytes, false);
+}
+
+function gitBounded(directory, args, { signal, maxBytes = 32 * 1024 } = {}) {
+  if (signal?.aborted) return Promise.reject(new KeystoneError('CANCELLED', 'Git 核对已取消。'));
+  return new Promise((resolvePromise, rejectPromise) => {
+    const child = spawn('git', ['--no-optional-locks', '-C', directory, ...args], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+    const outChunks = [];
+    const errChunks = [];
+    let totalOut = 0;
+    let totalErr = 0;
+    let overflowed = false;
+    let aborted = false;
+    let settled = false;
+    let killTimer = null;
+
+    const finish = (err, val) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
+      signal?.removeEventListener('abort', onAbort);
+      if (err) rejectPromise(err);
+      else resolvePromise(val);
+    };
+
+    const stopChild = () => {
+      try { child.kill('SIGTERM'); } catch {}
+      if (!killTimer) {
+        killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 1000);
+        killTimer.unref?.();
+      }
+    };
+
+    const onAbort = () => {
+      aborted = true;
+      stopChild();
+      finish(new KeystoneError('CANCELLED', 'Git 核对已取消。'));
+    };
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = setTimeout(() => {
+      stopChild();
+      finish(new KeystoneError('GIT_CHECK_FAILED', '无法核对 Git 事实。', { path: directory, operation: args[0], reason: 'timeout' }));
+    }, 10_000);
+    timer.unref?.();
+
+    child.stdout.on('data', chunk => {
+      if (overflowed || aborted) return;
+      const keep = Math.max(0, maxBytes - totalOut);
+      if (chunk.length > keep) {
+        if (keep > 0) {
+          outChunks.push(chunk.subarray(0, keep));
+          totalOut += keep;
+        }
+        overflowed = true;
+        stopChild();
+      } else {
+        outChunks.push(chunk);
+        totalOut += chunk.length;
+      }
+    });
+
+    child.stderr.on('data', chunk => {
+      if (totalErr < 4096) {
+        const piece = chunk.subarray(0, 4096 - totalErr);
+        errChunks.push(piece);
+        totalErr += piece.length;
+      }
+    });
+
+    child.on('error', cause => {
+      finish(new KeystoneError('GIT_CHECK_FAILED', '无法核对 Git 事实。', {
+        path: directory, operation: args[0], reason: String(cause.message).slice(0, 4096),
+      }));
+    });
+
+    child.on('close', code => {
+      if (aborted || signal?.aborted) {
+        finish(new KeystoneError('CANCELLED', 'Git 核对已取消。'));
+        return;
+      }
+      if (overflowed || code === 0) {
+        finish(null, clipBufferUtf8(Buffer.concat(outChunks), maxBytes, overflowed));
+        return;
+      }
+      finish(new KeystoneError('GIT_CHECK_FAILED', '无法核对 Git 事实。', {
+        path: directory, operation: args[0],
+        reason: Buffer.concat(errChunks).toString('utf8').trim().slice(0, 4096),
+      }));
+    });
+  });
 }
 
 function storySlug(storyId) {
@@ -248,6 +346,19 @@ export async function isStrictOrEqualAncestor(directory, olderCommit, newerCommi
   return res !== null;
 }
 
+export async function isWorkspaceDirty(directory, { signal } = {}) {
+  const statusRaw = await git(directory, ['status', '--porcelain'], { signal, preserveLeading: true });
+  return Boolean(statusRaw && statusRaw.split(/\r?\n/).some(Boolean));
+}
+
+export function storyDiffBaseHead(requirement, story, workspace) {
+  if (typeof workspace?.baseHead === 'string' && COMMIT.test(workspace.baseHead)) return workspace.baseHead;
+  const storyTaskIds = new Set((requirement?.tasks ?? []).filter(t => t.storyId === story?.id).map(t => t.id));
+  const firstSnapshot = (requirement?.attempts ?? []).find(a =>
+    storyTaskIds.has(a.taskId) && typeof a.gitSnapshot?.baseHead === 'string' && COMMIT.test(a.gitSnapshot.baseHead));
+  return firstSnapshot?.gitSnapshot?.baseHead ?? null;
+}
+
 export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024 } = {}) {
   const current = await inspectWorkspace(directory, { signal });
   const statusRaw = await git(current.path, ['status', '--porcelain'], { signal, preserveLeading: true });
@@ -266,33 +377,39 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
     })
     .filter(Boolean);
 
+  const rethrowCancelled = cause => {
+    if (cause?.code === 'CANCELLED' || signal?.aborted) throw cause;
+  };
+
   let commitsAhead = 0;
   let diffNames = [];
-  let statText = '';
-  let diffText = '';
+  let statClipped = { text: '', truncated: false };
+  let diffClipped = { text: '', truncated: false };
   const hasBase = typeof baseHead === 'string' && COMMIT.test(baseHead);
   if (hasBase) {
     try {
       const countRaw = await git(current.path, ['rev-list', '--count', `${baseHead}..HEAD`], { signal });
       commitsAhead = Math.max(0, Number.parseInt(countRaw, 10) || 0);
-    } catch { commitsAhead = 0; }
+    } catch (cause) { rethrowCancelled(cause); commitsAhead = 0; }
     try {
       const namesRaw = await git(current.path, ['diff', '--name-only', baseHead], { signal });
       diffNames = namesRaw ? namesRaw.split(/\r?\n/).filter(Boolean) : [];
-    } catch { diffNames = []; }
-    try { statText = await git(current.path, ['diff', '--stat', baseHead], { signal }); } catch { statText = ''; }
-    try { diffText = await git(current.path, ['diff', baseHead], { signal }); } catch { diffText = ''; }
+    } catch (cause) { rethrowCancelled(cause); diffNames = []; }
+    try { statClipped = await gitBounded(current.path, ['diff', '--stat', baseHead], { signal, maxBytes: 8 * 1024 }); }
+    catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
+    try { diffClipped = await gitBounded(current.path, ['diff', baseHead], { signal, maxBytes }); }
+    catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
   } else {
     try {
       const namesRaw = await git(current.path, ['diff', '--name-only', 'HEAD'], { signal });
       diffNames = namesRaw ? namesRaw.split(/\r?\n/).filter(Boolean) : [];
-    } catch { diffNames = []; }
-    try { statText = await git(current.path, ['diff', '--stat', 'HEAD'], { signal }); } catch { statText = ''; }
-    try { diffText = await git(current.path, ['diff', 'HEAD'], { signal }); } catch { diffText = ''; }
+    } catch (cause) { rethrowCancelled(cause); diffNames = []; }
+    try { statClipped = await gitBounded(current.path, ['diff', '--stat', 'HEAD'], { signal, maxBytes: 8 * 1024 }); }
+    catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
+    try { diffClipped = await gitBounded(current.path, ['diff', 'HEAD'], { signal, maxBytes }); }
+    catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
   }
   const changedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])].slice(0, 200);
-  const clippedDiff = clipUtf8(diffText, maxBytes);
-  const clippedStat = clipUtf8(statText, 8 * 1024);
   return {
     baseHead: hasBase ? baseHead : current.head,
     currentHead: current.head,
@@ -300,9 +417,9 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
     dirty,
     commitsAhead,
     changedFiles,
-    stat: clippedStat.text,
-    diff: clippedDiff.text,
-    diffTruncated: clippedDiff.truncated,
+    stat: statClipped.text.trim(),
+    diff: diffClipped.text,
+    diffTruncated: diffClipped.truncated,
     capturedAt: new Date().toISOString(),
   };
 }

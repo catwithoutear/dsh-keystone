@@ -3,8 +3,10 @@ import { spawn } from 'node:child_process';
 import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { LIMITS } from './contracts.js';
+import { activeCriteria } from './criteria.js';
 import { KeystoneError, ensure } from './errors.js';
-import { canonicalDirectory, captureWorkspaceDiff, inspectWorkspace } from './git.js';
+import { canonicalDirectory, clipUtf8, inspectWorkspace, isWorkspaceDirty } from './git.js';
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_OUTPUT_BYTES = 512 * 1024;
@@ -16,6 +18,23 @@ function clipTailUtf8(text, maxBytes) {
   let start = bytes.length - maxBytes;
   while (start < bytes.length && (bytes[start] & 0xc0) === 0x80) start++;
   return bytes.subarray(start).toString('utf8');
+}
+
+function decodeBoundedBuffer(buffer, truncated) {
+  if (!truncated || buffer.length === 0) return buffer.toString('utf8');
+  let end = buffer.length;
+  // Walk back past trailing incomplete UTF-8 multi-byte sequence if truncated mid-char.
+  let back = 0;
+  while (end > 0 && back < 4 && (buffer[end - 1] & 0xc0) === 0x80) { end--; back++; }
+  if (end > 0 && (buffer[end - 1] & 0x80) !== 0) {
+    const lead = buffer[end - 1];
+    const expectedLen = (lead & 0xe0) === 0xc0 ? 2 : (lead & 0xf0) === 0xe0 ? 3 : (lead & 0xf8) === 0xf0 ? 4 : 1;
+    if (back + 1 < expectedLen) end--;
+    else end = buffer.length;
+  } else {
+    end = buffer.length;
+  }
+  return buffer.subarray(0, end).toString('utf8');
 }
 
 function stableVersion(targetType, target) {
@@ -151,7 +170,7 @@ export function executeCommand({ command, args, cwd, timeoutMs = DEFAULT_TIMEOUT
         exitCode,
         timedOut,
         durationMs: Math.max(0, Date.now() - startedAt),
-        output: Buffer.concat(chunks).toString('utf8'),
+        output: decodeBoundedBuffer(Buffer.concat(chunks), truncated),
         truncated,
       });
     });
@@ -182,9 +201,10 @@ async function saveVerificationOutput(entry, requirementId, verificationKey, pay
 async function captureGitFacts(cwd, signal) {
   try {
     const inspected = await inspectWorkspace(cwd, { signal });
-    const diff = await captureWorkspaceDiff(cwd, null, { signal, maxBytes: 4096 });
-    return { gitHead: inspected.head, gitBranch: inspected.branch, gitDirty: Boolean(diff.dirty) };
-  } catch {
+    const gitDirty = await isWorkspaceDirty(inspected.path, { signal });
+    return { gitHead: inspected.head, gitBranch: inspected.branch, gitDirty };
+  } catch (cause) {
+    if (cause?.code === 'CANCELLED' || signal?.aborted) throw cause;
     return { gitHead: null, gitBranch: null, gitDirty: false };
   }
 }
@@ -192,8 +212,11 @@ async function captureGitFacts(cwd, signal) {
 export async function runHostVerification(entry, requirementId, request, actorSessionId, { signal } = {}) {
   const requirement = entry.engine.query({ view: 'requirement', requirementId }).result.requirement;
   ensure(requirement.leaderSessionId === actorSessionId, 'NOT_LEADER', '只有当前有效主会话可以发起宿主验真。');
+  ensure(!requirement.archive?.archivedAt, 'ARCHIVED', '已归档工程为只读，不能发起宿主验真。', { requirementId });
+  ensure(requirement.status === 'active', 'STAGE_BLOCKED', '只有 active 状态的工程可以执行宿主验真。', { requirementId, status: requirement.status });
   const { targetType, targetId } = request;
   const { cwd, target } = await resolveVerificationCwd(entry, requirement, targetType, targetId);
+  ensure(target.status !== 'cancelled', 'STAGE_BLOCKED', '已取消对象不能执行宿主验真。', { targetType, targetId });
   const targetVersion = stableVersion(targetType, target);
 
   const specs = request.command
@@ -213,6 +236,22 @@ export async function runHostVerification(entry, requirementId, request, actorSe
     }));
 
   ensure(specs.length > 0, 'INVALID_INPUT', '未提供验证命令，且目标对象未声明 verifyCommands。', { targetType, targetId });
+
+  const criterionTarget = ['requirement', 'story', 'task'].includes(targetType);
+  const ownerCriteria = criterionTarget ? activeCriteria(requirement, targetType, targetId) : [];
+  for (const spec of specs) {
+    if (spec.criterionId) {
+      ensure(criterionTarget, 'INVALID_INPUT', '只有需求、Story 或 Task 的验收项支持 criterionId。', { targetType });
+      ensure(ownerCriteria.some(item => item.id === spec.criterionId), 'NOT_FOUND', '指定的 criterionId 不属于当前目标或已失效。', {
+        targetType, targetId, criterionId: spec.criterionId,
+      });
+    } else if (criterionTarget) {
+      const matched = ownerCriteria.filter(item => item.text === spec.check);
+      ensure(matched.length <= 1, 'INVALID_INPUT', 'Criterion text is ambiguous; pass criterionId.', {
+        targetType, targetId, check: spec.check,
+      });
+    }
+  }
 
   const verifications = [];
   const results = [];
@@ -246,8 +285,10 @@ export async function runHostVerification(entry, requirementId, request, actorSe
     const passed = run.exitCode === 0 && !run.timedOut;
     const tail = clipTailUtf8(run.output.trim(), EVIDENCE_TAIL_BYTES);
     const headTag = gitFacts.gitHead ? `${gitFacts.gitHead.slice(0, 12)}${gitFacts.gitDirty ? ' (dirty)' : ''}` : 'no-git';
-    const cmdText = Array.isArray(spec.args) && spec.args.length ? `${spec.command} ${spec.args.join(' ')}` : spec.command;
-    const evidence = [
+    const rawCmdText = Array.isArray(spec.args) && spec.args.length ? `${spec.command} ${spec.args.join(' ')}` : spec.command;
+    const cmdClipped = clipUtf8(rawCmdText, 1024);
+    const cmdText = cmdClipped.truncated ? `${cmdClipped.text}…` : cmdClipped.text;
+    const rawEvidence = [
       `cmd=${cmdText}`,
       `exit=${run.exitCode}${run.timedOut ? ' (timeout)' : ''}`,
       `duration=${run.durationMs}ms`,
@@ -255,6 +296,8 @@ export async function runHostVerification(entry, requirementId, request, actorSe
       `sha256=${sha256.slice(0, 16)}`,
       tail ? `output:\n${tail}` : '',
     ].filter(Boolean).join(' | ');
+    const evidenceClipped = clipUtf8(rawEvidence, LIMITS.textBytes);
+    const checkClipped = clipUtf8(spec.check, LIMITS.textBytes);
 
     const fresh = entry.engine.query({ view: 'requirement', requirementId }).result.requirement;
     const committed = entry.engine.execute({
@@ -266,13 +309,13 @@ export async function runHostVerification(entry, requirementId, request, actorSe
         targetType,
         targetId,
         targetVersion,
-        check: spec.check,
+        check: checkClipped.text,
         ...(spec.criterionId ? { criterionId: spec.criterionId } : {}),
         result: passed ? 'passed' : 'failed',
-        evidence,
+        evidence: evidenceClipped.text,
         hostProof: {
-          command: spec.command,
-          args: spec.args ?? [],
+          command: clipUtf8(spec.command, LIMITS.textBytes).text,
+          args: (spec.args ?? []).map(arg => clipUtf8(arg, LIMITS.textBytes).text),
           cwd,
           exitCode: run.exitCode,
           timedOut: run.timedOut,
@@ -287,7 +330,7 @@ export async function runHostVerification(entry, requirementId, request, actorSe
       },
     }, { kind: 'runtime', sessionId: actorSessionId });
     verifications.push(committed.result.entity);
-    results.push({ verificationId: committed.result.entity.id, check: spec.check, passed, exitCode: run.exitCode, timedOut: run.timedOut, durationMs: run.durationMs, outputUri, sha256 });
+    results.push({ verificationId: committed.result.entity.id, check: checkClipped.text, passed, exitCode: run.exitCode, timedOut: run.timedOut, durationMs: run.durationMs, outputUri, sha256 });
   }
   return { verifications, allPassed: results.every(item => item.passed), results };
 }
