@@ -1595,11 +1595,11 @@ test('ReportsView renders Approve checkpoint and Request changes quick triggers 
 });
 
 const cockpitVm = runInNewContext(
-  `${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${source.slice(source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_END */'))}\n({unquoteGitPath, parseUnifiedDiff, computeWordDiff, pairSideBySideRows, highlightCodeLine})`,
+  `${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${source.slice(source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_END */'))}\n({unquoteGitPath, parseUnifiedHeaderPath, parseUnifiedDiff, computeWordDiff, pairSideBySideRows, highlightCodeLine})`,
   { Uint8Array, TextEncoder, TextDecoder },
 );
 const fileVm = runInNewContext(
-  `${basic}\n${source.slice(source.indexOf('    /* KEYSTONE_FILE_HELPERS_START */'), source.indexOf('    /* KEYSTONE_FILE_HELPERS_END */'))}\n({detectVisualAsset, sanitizeSvgMarkup})`,
+  `${basic}\n${source.slice(source.indexOf('    /* KEYSTONE_FILE_HELPERS_START */'), source.indexOf('    /* KEYSTONE_FILE_HELPERS_END */'))}\n({detectVisualAsset, sanitizeSvgMarkup, computeDiagramFitZoom})`,
   { URL, Uint8Array, TextEncoder, TextDecoder, Blob },
 );
 const insightHelpersSource = source.slice(source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_END */'));
@@ -1802,6 +1802,54 @@ test('unquoteGitPath and parseUnifiedDiff decode quoted UTF-8 paths and names co
   assert.equal(parsed[0].path, 'src/中文.js');
   assert.equal(parsed[1].path, 'dir b/file.js');
   assert.equal(parsed[1].binary, true);
+
+  assert.equal(cockpitVm.parseUnifiedHeaderPath('a/has space.js\t2026-12-01'), 'a/has space.js');
+  assert.equal(cockpitVm.parseUnifiedHeaderPath('b/trailing \t'), 'b/trailing ');
+  assert.equal(cockpitVm.parseUnifiedHeaderPath('"b/has\\ttab.js"\t2026-12-01'), 'b/has\ttab.js');
+
+  const spaceTabDiff = [
+    'diff --git a/has space.js b/has space.js',
+    'index 7898192..6178079 100644',
+    '--- a/has space.js\t',
+    '+++ b/has space.js\t',
+    '@@ -1 +1 @@',
+    '-a',
+    '+b',
+    'diff --git a/trailing  b/trailing ',
+    '--- a/trailing \t',
+    '+++ b/trailing \t',
+    '@@ -1 +1 @@',
+    '-x',
+    '+y',
+  ].join('\n');
+  const parsedSpace = cockpitVm.parseUnifiedDiff(spaceTabDiff);
+  assert.equal(parsedSpace.length, 2);
+  assert.equal(parsedSpace[0].path, 'has space.js');
+  assert.equal(parsedSpace[0].oldPath, 'has space.js');
+  assert.equal(parsedSpace[0].newPath, 'has space.js');
+  assert.equal(parsedSpace[1].path, 'trailing ');
+
+  const headerlessDiff = [
+    '--- a/has space.js\t2026-12-01',
+    '+++ b/has space.js\t2026-12-01',
+    '@@ -1 +1 @@',
+    '-old',
+    '+new',
+  ].join('\n');
+  const parsedHeaderless = cockpitVm.parseUnifiedDiff(headerlessDiff);
+  assert.equal(parsedHeaderless.length, 1);
+  assert.equal(parsedHeaderless[0].path, 'has space.js');
+  assert.equal(parsedHeaderless[0].oldPath, 'has space.js');
+  assert.equal(parsedHeaderless[0].newPath, 'has space.js');
+});
+
+test('computeDiagramFitZoom scales large diagrams to fit the viewport and keeps small ones at 100%', () => {
+  assert.equal(fileVm.computeDiagramFitZoom(1600, 900, 760, 360), 0.37);
+  assert.equal(fileVm.computeDiagramFitZoom(4000, 3000, 760, 360), 0.11);
+  assert.equal(fileVm.computeDiagramFitZoom(10000, 10000, 760, 360), 0.1);
+  assert.equal(fileVm.computeDiagramFitZoom(200, 120, 760, 360), 1);
+  assert.equal(fileVm.computeDiagramFitZoom(0, 120, 760, 360), 1);
+  assert.equal(fileVm.computeDiagramFitZoom(1600, 900, 0, 360), 1);
 });
 
 test('sanitizeSvgMarkup blocks advanced bypass vectors under both fallback regex and real DOMParser', { skip: !linkedomDomParser && 'Requires optional linkedom DOMParser' }, () => {

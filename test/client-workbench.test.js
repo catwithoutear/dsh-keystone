@@ -1357,3 +1357,73 @@ mountTest('CommandPalette respects Escape stacking over SlideOverDrawer, exclude
     assert.equal(mounted.document.querySelector('.ks-drawer'), null, 'next Escape closes SlideOverDrawer');
   }
 });
+
+mountTest('DiagramCanvas computes Fit scale from image and viewport sizes and updates on fullscreen', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  let viewportSize = { width: 760, height: 360 };
+  Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get() { return String(this.className || '').includes('ks-canvas-viewport') ? viewportSize.width : 0; },
+  });
+  Object.defineProperty(window.HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get() { return String(this.className || '').includes('ks-canvas-viewport') ? viewportSize.height : 0; },
+  });
+  Object.defineProperty(window.HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 1600 });
+  Object.defineProperty(window.HTMLImageElement.prototype, 'naturalHeight', { configurable: true, get: () => 900 });
+  window.HTMLElement.prototype.focus = function () {};
+  window.requestAnimationFrame = callback => { callback(); return 1; };
+  window.cancelAnimationFrame = () => {};
+
+  const fileHelpers = part('    /* KEYSTONE_FILE_HELPERS_START */', '    /* KEYSTONE_FILE_HELPERS_END */');
+  const diagramSource = part('    function DiagramCanvas(', '    function ArtifactFile(');
+  const { DiagramCanvas } = runInNewContext(
+    `${basic}\n${fileHelpers}\n${diagramSource}\n({DiagramCanvas})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      URL,
+      Blob,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(DiagramCanvas, { src: 'blob:diagram-1', title: 'Architecture', t: key => key }));
+  });
+  const label = () => window.document.querySelector('.ks-canvas-bar .ks-help')?.textContent;
+  const stage = () => window.document.querySelector('.ks-canvas-stage')?.getAttribute('style') || '';
+  const btn = text => [...window.document.querySelectorAll('button')].find(el => el.textContent === text || el.getAttribute('aria-label') === text);
+
+  assert.equal(label(), '37%');
+  assert.match(stage(), /scale\(0\.37\)/);
+
+  await React.act(async () => { btn('canvas.actualSize').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '100%');
+  assert.match(stage(), /scale\(1\)/);
+
+  await React.act(async () => { btn('canvas.fit').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '37%');
+  assert.match(stage(), /scale\(0\.37\)/);
+
+  viewportSize = { width: 1100, height: 700 };
+  await React.act(async () => { btn('canvas.fullscreen').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '67%');
+  assert.match(stage(), /scale\(0\.67\)/);
+});

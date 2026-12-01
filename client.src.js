@@ -2206,6 +2206,16 @@ window.__ModuleLoader__.load({
       return null;
     }
 
+    function parseUnifiedHeaderPath(raw) {
+      const value = String(raw || '');
+      if (value.startsWith('"')) {
+        const quoted = /^("(?:\\.|[^"])+")/.exec(value);
+        return unquoteGitPath(quoted ? quoted[1] : value);
+      }
+      const tab = value.indexOf('\t');
+      return unquoteGitPath(tab === -1 ? value : value.slice(0, tab));
+    }
+
     function parseUnifiedDiff(diffText) {
       const raw = String(diffText || '');
       if (!raw) return [];
@@ -2234,17 +2244,17 @@ window.__ModuleLoader__.load({
           continue;
         }
         if (!current && line.startsWith('--- ')) {
-          const p = unquoteGitPath(line.slice(4)).replace(/^a\//, '');
+          const p = parseUnifiedHeaderPath(line.slice(4)).replace(/^a\//, '');
           ensureFile(p === '/dev/null' ? '' : p);
         }
         const file = ensureFile();
         if (!hunk && /^(index |--- |\+\+\+ |new file mode|deleted file mode|rename from |rename to |old mode|new mode|similarity index|dissimilarity index)/.test(line)) {
           file.headerLines.push(line);
           if (line.startsWith('--- ')) {
-            const up = unquoteGitPath(line.slice(4));
+            const up = parseUnifiedHeaderPath(line.slice(4));
             if (up !== '/dev/null') file.oldPath = up.replace(/^a\//, '');
           } else if (line.startsWith('+++ ')) {
-            const np = unquoteGitPath(line.slice(4));
+            const np = parseUnifiedHeaderPath(line.slice(4));
             if (np !== '/dev/null') { file.newPath = np.replace(/^b\//, ''); file.path = file.newPath; }
           } else if (line.startsWith('rename to ')) {
             file.newPath = unquoteGitPath(line.slice(10));
@@ -2659,6 +2669,16 @@ window.__ModuleLoader__.load({
         throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');
       }
       return bytes;
+    }
+
+    function computeDiagramFitZoom(naturalWidth, naturalHeight, viewportWidth, viewportHeight, pad = 24) {
+      const iw = Number(naturalWidth) || 0;
+      const ih = Number(naturalHeight) || 0;
+      const vw = Math.max(0, (Number(viewportWidth) || 0) - pad);
+      const vh = Math.max(0, (Number(viewportHeight) || 0) - pad);
+      if (!(iw > 0 && ih > 0 && vw > 0 && vh > 0)) return 1;
+      const ratio = Math.min(vw / iw, vh / ih, 1);
+      return Math.max(0.1, Math.min(4, Number(ratio.toFixed(2))));
     }
     /* KEYSTONE_FILE_HELPERS_END */
 
@@ -4331,14 +4351,33 @@ window.__ModuleLoader__.load({
       const [dragging, setDragging] = React.useState(false);
       const dragRef = React.useRef(null);
       const vpRef = React.useRef(null);
+      const imgRef = React.useRef(null);
       const dialogRef = React.useRef(null);
+      const fitToViewport = React.useCallback(() => {
+        const img = imgRef.current;
+        const vp = vpRef.current;
+        const iw = img?.naturalWidth || img?.width || 0;
+        const ih = img?.naturalHeight || img?.height || 0;
+        const vw = vp?.clientWidth || 0;
+        const vh = vp?.clientHeight || 0;
+        setZoom(computeDiagramFitZoom(iw, ih, vw, vh));
+        setPan({ x: 0, y: 0 });
+      }, []);
+      React.useEffect(() => {
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          const rafId = window.requestAnimationFrame(() => fitToViewport());
+          return () => { if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId); };
+        }
+        fitToViewport();
+        return undefined;
+      }, [fullscreen, src, fitToViewport]);
       React.useEffect(() => {
         const el = vpRef.current;
         if (!el?.addEventListener) return undefined;
         const onWheel = event => {
           event.preventDefault();
           const factor = event.deltaY < 0 ? 1.12 : 0.89;
-          setZoom(z => Math.max(0.25, Math.min(4, Number((z * factor).toFixed(2)))));
+          setZoom(z => Math.max(0.1, Math.min(4, Number((z * factor).toFixed(2)))));
         };
         el.addEventListener('wheel', onWheel, { passive: false });
         return () => el.removeEventListener('wheel', onWheel);
@@ -4366,14 +4405,13 @@ window.__ModuleLoader__.load({
         setPan({ x: event.clientX - dragRef.current.x, y: event.clientY - dragRef.current.y });
       };
       const onPointerUp = () => { dragRef.current = null; setDragging(false); };
-      const reset = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
       const body = h('div', { className: 'ks-canvas-wrap' },
         h('div', { className: 'ks-canvas-bar' },
           h('span', { className: 'ks-help' }, Math.round(zoom * 100) + '%'),
           h('div', { className: 'ks-toolbar' },
-            h(IconButton, { label: t('canvas.zoomOut'), onClick: () => setZoom(z => Math.max(0.25, Number((z - 0.2).toFixed(2)))) }, h(Glyph, { name: 'zoomOut', size: 15 })),
+            h(IconButton, { label: t('canvas.zoomOut'), onClick: () => setZoom(z => Math.max(0.1, Number((z - 0.2).toFixed(2)))) }, h(Glyph, { name: 'zoomOut', size: 15 })),
             h(IconButton, { label: t('canvas.zoomIn'), onClick: () => setZoom(z => Math.min(4, Number((z + 0.2).toFixed(2)))) }, h(Glyph, { name: 'zoomIn', size: 15 })),
-            h(Button, { small: true, ghost: true, onClick: reset }, t('canvas.fit')),
+            h(Button, { small: true, ghost: true, onClick: fitToViewport }, t('canvas.fit')),
             h(Button, { small: true, ghost: true, onClick: () => { setZoom(1); setPan({ x: 0, y: 0 }); } }, t('canvas.actualSize')),
             h(Button, { small: true, ghost: !checker, 'aria-pressed': checker, onClick: () => setChecker(v => !v) }, t('canvas.checkerboard')),
             allowFullscreen && h(IconButton, { label: t(fullscreen ? 'canvas.exitFullscreen' : 'canvas.fullscreen'), onClick: () => setFullscreen(v => !v) }, h(Glyph, { name: fullscreen ? 'compress' : 'expand', size: 15 })))),
@@ -4383,7 +4421,7 @@ window.__ModuleLoader__.load({
           onPointerDown, onPointerMove, onPointerUp, onPointerLeave: onPointerUp,
         },
           h('div', { className: 'ks-canvas-stage', style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` } },
-            h('img', { src, alt: title || t('file.visualAsset'), draggable: false }))));
+            h('img', { ref: imgRef, src, alt: title || t('file.visualAsset'), draggable: false, onLoad: fitToViewport }))));
       if (!fullscreen) return body;
       return h('div', { className: 'ks-modal ks-modal-top', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) setFullscreen(false); } },
         h('div', { ref: dialogRef, tabIndex: -1, className: 'ks-dialog ks-lightbox-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title || t('file.visualAsset') },
