@@ -1,119 +1,79 @@
 # DSH Keystone · 拱心石
 
-面向 DeepSeek Harness 的工程协作与交付工作台：从需求到交付，每一步都有记录。工程目录看全局，工程内看四件事——现在怎样、要做什么、交出了什么、留下了什么记录。
+面向 DeepSeek Harness 的工程协作与交付工作台：把规划、受管执行、宿主实跑门禁、代码评审与人工确认登记为持久事实，让每个需求都能回答四件事——**现在怎样、要做什么、交出了什么、留下了什么记录**。
 
-An engineering collaboration and delivery plugin for DeepSeek Harness: persistent project records, a real stage pipeline, human checkpoints, and readable, downloadable results.
+An engineering collaboration and delivery plugin for DeepSeek Harness: persistent SQLite records, host-verified executable gates, autopilot-to-checkpoint orchestration, and a calm human review workbench.
+
+## 核心能力
+
+- **自动推进到人工确认点（Autopilot Conductor）**：支持按 DAG 与目录写锁自动创建/复用 Git worktree（`provision_workspace`）、开启就绪阶段、派发受管专家任务、触发宿主实跑门禁、拉起独立只读 Diff Reviewer 并汇总收尾，直到人工检查点停下（`autopilot` / `autopilot_stop`）。概览驾驶舱以 **准备 → 执行 → 宿主验证 → 评审 → 检查点** 5 枚状态胶囊反映当前范围真实进展，不伪造完成百分比。
+- **宿主实跑门禁（`host_run`）**：需求、Story 与任务均可选填 `verifyCommands`。调用 `keystone_run action=verify` 时由 Keystone 宿主在已绑定工作区直接运行命令，锁定退出码、耗时、超时标记、真实 `gitHead` / `gitDirty` 与完整输出 SHA-256 为不可伪造凭据；Agent 自报无法伪造 `basis: "host_run"`。
+- **零维护税执行与一屏检查点审阅台**：原生专家正常结束时宿主自动保存结果、捕获 `gitSnapshot` 并在严格快进祖先成立时更新绑定工作区 `HEAD`（不失效既有验收）。成果页置顶展示宿主实跑凭据与当前门禁汇总；待确认检查点同卡并排呈现任务汇总、`host_run` 明细、变更文件芯片、基于主题变量着色的 Unified Diff 与直达「批准检查点 / 退回修改」入口。
+- **可审计事实与严格人机权限**：SQLite schema 5 统一存储（`<DSH_HOME>/keystone/keystone.sqlite`），每次业务写入同事务追加领域事件、审计历史、`expectedRevision` CAS 校验与 `(session_id, request_id)` 幂等回执。人工确认（`checkpoint_decide`）、负责人移交（`transfer_leader`）与 `user_acceptance` 仅限真实用户命令；未知执行永不静默归零或触发整树 `drainDescendants`。
 
 ## 使用入口
 
-从 DSH 侧栏 **拱心石**、工作台或输入工具条进入。工程目录默认只显示**当前会话工作区**的工程，并排除已归档工程；可切换全部工作区、指定工作区、归档状态和工程状态。目录只显示已知的状态、计数与目标，不用任务验收比冒充整个工程完成率；点击工程进入后默认看**概览**。
+从 DSH 侧栏 **拱心石**、工作台或输入工具条进入。工程目录默认按**当前会话工作区**过滤并排除已归档工程，可切换全部工作区、指定目录、归档状态与工程状态；点开工程默认进入**概览**。
 
-工程头部只有一行：返回工程列表、工程名称与登记状态、刷新、设置、操作。下面是目标、计数（任务验收、计划交付、成果、待确认）和范围选择；再往下是五个页签：
-
-| 页签 | 内容 |
+| 页签 | 核心内容 |
 |---|---|
-| **概览** | 需要你处理的事、按公共工作/交付项分组的阶段推进、正在做的工作、最近成果与折叠的工程信息。 |
-| **工作** | 任务看板/列表，以及阶段面板（开始、跳过、汇报、推进、重新打开与前置核对）。 |
-| **交付** | 计划交付（Story 的范围与边界）、已有成果与**设计**（源文件、预渲染成品、格式与评审状态）。 |
-| **记录** | 待确认汇报优先；阶段汇报、问题、决定、工作区与集成、活动记录按需展开。 |
-| **洞察** | 依赖图（G6，可点选、层级展开、查看详情与居中）、验收追踪表、按天时间轴；只读，不改变工程状态。 |
+| **概览** | 5 步自动推进驾驶舱、**需要你处理**（直达待确认检查点/待验收任务）、Story 追踪阅读单元、分组阶段推进与折叠工程详情。 |
+| **工作** | 待执行 / 执行中 / 待验收 / 已验收 / 需处理泳道与列表，以及阶段推进/跳过/重开/前置核对面板。 |
+| **交付** | 计划交付（Story 范围与非目标）、已有成果（优先置顶 `host_run` 实跑凭据与门禁汇总，就地安全预览与次按钮下载原文件）及 **设计**（源文件与预渲染成品登记与评审）。 |
+| **记录** | 待确认汇报与一屏 Checkpoint 审阅包置顶；阶段汇报、问题、决定、Git 工作区与集成、活动记录按需展开。 |
+| **洞察** | 只读视图：G6 依赖图（点选/展开/居中/边表回退）、验收项追踪表（`coveredBy` 与实证口径）与按天横向事件时间轴。 |
 
-顶部五个页签是导航层级，不是新的业务状态；原功能（阶段、汇报、集成、活动等）都保留在二级分段里。
-界面按容器宽度适配（1440/820/480/390 无页面级横向溢出），支持键盘操作与 `prefers-reduced-motion`；渲染与场景证据见 `docs/verification.md` 的 0.7.5 节；历史节保留旧版本记录。
+### 关键工作流与约束
 
-**需要你处理**只列已登记事实：待确认的阶段汇报、待验收任务、需注意的任务与已登记问题。没有记录时只显示一句事实，不表示工程没有风险。阶段推进按真实的公共工作与交付项分组显示，多个 Story 可以各自处于不同阶段；不生成全局百分比或健康度。
-
-**计划交付**说明要完成什么，**已有成果**说明实际登记了什么。成果先给名称、已登记内容、关联工作与检查依据；内部编号、作者对象、路径、原始 JSON 与校验值只在折叠的技术信息中。有本地文件时，按当前会话的文件权限预览或下载原文件；部分预览有明确标识，完整下载保留原始字节，缺失、权限不足、超限或读取期间变化都会显示原因。
-
-新建工程可以先写一段原始需求：Keystone 会在当前工作区启动一个 quickstart 草稿会话，由 Agent 生成工程草案；确认后才创建，创建前没有 leader。草稿不会自动创建 Task，也不会替用户验收。需要精确控制时仍可使用“手动填写”进入完整表单。
-
-### 术语：任务验收与需求验收
-
-- **任务验收**：`review_task` 对单个 Task 的验收条件逐项检查并记录 `review` 证据。
-- **需求验收**：requirement 的 acceptance / qualityChecks 在交付阶段统一核验，最终体现为 `deliver_requirement`；它不等同于任何一次任务验收。
-
-### 流程顺序与失效边界（0.7.1 明确）
-
-- **先绑工作区，再推进 Story**：代码交付类（`review_branch` / `pull_request` / `integrated_branch`）的 Story，`start_stage` 在未绑定时直接返回 `WORKSPACE_MISMATCH` 并提示先 `bind_workspace`；绑定会递增该 Story 所有阶段的 `contentVersion`，已完成的汇报、成果与 Story 级验证因此不再 current，需要在绑定后重做。
-- **Story 级验证先记，最后报最终阶段**：`record_verification` 指向 Story 时会递增该 Story 最终阶段的 `evidenceVersion`；先记完 Story 级验证，再对最终阶段 `report_stage`，然后 `advance_stage`。
-- **`report_stage` 传入 `verificationIds` 时必须包含该阶段全部 current 验证**（同一验收项如果既有 `agent_report` 又被 `review_task` 覆盖，显式传参时两条都要列，漏项会在 `advance_stage` 报 `STALE_REPORT`）；省略 `artifactIds` / `verificationIds` 时会自动收集当前全部有效成果与验证。推荐使用 `conclude_stage` 一步完成登记产物、汇总与推进。
-- **`complete_story` 需要 `summary`**，且完成前必须已绑定工作区（文档型 Story 同样）；绑定晚于阶段完成会触发上面的重做。
-- **`review_task` 的 `check` 必须与任务验收项逐字一致（含反引号）**，也可以直接传 `criterionId`；文本不匹配返回 `INVALID_INPUT`。
-- **`update_task` 允许只带 `reason`**：不递增任务版本，但仍记录 `task.updated` 事件；带字段时按字段更新。
-- **`keystone_mutate` 可选 `projection: "compact"`**：只返回 `requirementId`、`revision` 与变更实体（requirement 实体压缩为 id/revision/status/title），省略完整工程；默认 `full` 保持兼容。
-- 宿主 token `--dsw-alias-bg-elevated` 未被本轮审计确认定义；插件语义层不使用它，后续若使用必须提供 `var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-layer-3))` 兜底。
-
-普通表单以居中弹窗呈现，用业务问题区分目标、范围、不做什么、完成条件与检查办法；确认和交付策略仍由创建者明确选择。JSON、工作流与结构编辑在高级入口。编辑中的输入、捕获版本、版本冲突与重试身份继续保留，导航不会悄悄重建业务请求。
-
-任务按实际事实归入待执行、执行中、待验收、已验收或需处理。未知执行仍保留责任，不靠拖拽改变状态。**执行结束、任务验收、阶段完成、登记工程交付分别记录；取消请求也不等于已经停止。**
-
-专家委派会接入可用的原生 Workflow 和用户已开启的 Agent Teams：执行目录适用时由固定 Workflow `agent()` 启动专家，其他工作区沿用精确目录的 `spawn`；Team 开启时创建协作任务并分配真实成员。尝试详情保留执行方式、Workflow run、Team task 与真实 child 的关联及协调诊断。Team 完成只代表协作进度，工程任务仍需验收。插件不会自动开启 Team、修改父会话目录或因协作状态重复派发。详见[执行与恢复](<docs/usage.md#原生执行停止与恢复>)。
-
-DSH 设置中的 **拱心石** 分区可设置默认任务看板/列表和卡片密度。没有修改权限时仍可浏览工程，前往负责推进的会话，或在工程操作中显式移交到当前工作区主会话；移交由用户提交，Agent 不会自动接管。已完结工程的归档与取消归档可由用户从其他主会话操作，无需先移交负责人。
-
-建项时选择验收策略：
+- **Quickstart 与表单创建**：新建工程可先写一段原始需求，由当前工作区启动草稿会话分析草案后再确认创建，或直接手动填写完整边界与交付目标。
+- **确认策略（创建时固定）**：
 
 | 模式 | 推进规则 |
 |---|---|
-| 每阶段验收 | 每个适用阶段形成汇报后，等待用户针对当前版本决定。 |
-| 指定阶段验收 | 每阶段都有记录，仅选中节点等待用户决定。 |
-| 自主推进 | 不额外插入人工节点，任务、依赖、证据和质量门槛保持有效。 |
+| `every_stage`（每阶段验收） | 每个适用阶段形成汇报后等待真实用户针对当前版本决定。 |
+| `selected_stages`（指定阶段验收） | 每阶段保留完整汇报与合同检查，仅选中 stageKey 停下等待用户确认。 |
+| `autonomous`（自主推进） | 不插入额外人工确认节点；任务、依赖、阶段合同与宿主门禁仍保持有效。 |
 
-默认流程共享需求范围与设计，Story 分别实施、验证，最后登记工程交付。范围、设计、验证与交付四个阶段有成果合同：范围说明、设计、验证报告与交付记录是必需成果；实施阶段以已验收任务及其当前成果为准。每个 requirement 作用域的阶段至少声明一项成果或检查，自定义模板也不能把共享阶段变成无合同阶段。设计、验证和交付还带合同检查，检查必须通过，整段不适用只能以理由跳过。需求基线变更时，已有进展的 Story 默认全部失效；只有逐条记录理由的豁免才保留旧基线。可以理由说明设计不适用，也可在创建时提供有效的数据型流程模板。
-
-## 归档与清理
-
-已交付或已取消的工程可以归档；归档后默认从工程目录隐藏，并保持只读，取消归档后恢复可见。设置中的“归档与清理”可以开启到期清理并设置保留天数（0 表示不清理）。清理是软清理：删除工程输出目录 `projects/<工程ID>/outputs`（执行/产物文件）并记录 `archive.purgedAt`，工程聚合、领域事件、历史、回执与验收证据仍可查询，不执行硬删除。
-
-## 数据位置与旧版导入
-
-默认根目录为 `<DSH_HOME>/keystone`；未设置 `DSH_HOME` 时使用 `~/.dsh/keystone`。SQLite schema5 的统一数据库是 `keystone.sqlite`，保存全部工程事实、领域事件、历史、回执和可信目录关联。
-
-每个工程使用原有 `requirementId` 作为稳定 ID，文件目录为 `projects/<工程ID>`，原生执行全文在其中的 `outputs`。工程信息中分别显示工程 ID、执行工作目录、工程数据目录和统一数据库。工作目录用于代码/Git/原生执行，不决定数据存储位置；设置中的 HOME 路径为只读。本版实现 HOME 策略，workspace 存储策略留待后续。
-
-0.1.1 的 `<工作目录>/.keystone/keystone.sqlite` 保留原样。通过“检查旧数据”查看快照，再显式导入：保持工程 ID、业务版本、历史事件和原请求回执，复制已核验的原生输出。源有受管执行、指纹已变化或目标 ID/请求冲突时拒绝整批导入。导入是一次快照副本，完成切换后应停止用旧版写该源；后续旧写入不会自动合并。详细恢复与限制见[使用说明](<docs/usage.md>)。
+- **默认流程与阶段合同**：范围（`scope-brief`）、设计（`design` + 检查）、验证（`test-report` + 检查）与交付（`delivery-record` + 检查）声明必选合同，实施阶段由已验收任务及其当前产物承担；可选阶段整段不适用仅能 `skip_stage` 并写明理由。需求基线变更会默认失效已开始进展的 Story（除非 `unaffected` 逐条说明且无依赖波及）。
+- **常用顺序与只读恢复**（详见[使用说明](<docs/usage.md>)）：代码交付类 Story 需先通过 `provision_workspace` 或 `bind_workspace` 绑定 worktree；`report_stage` 省略清单时自动收集当前有效产物与验证，`conclude_stage` 单事务完成汇报与推进，`refresh_stage` 可在不重开阶段的情况下针对后补证据刷新已过期汇报。其他主会话可只读浏览、归档/取消归档完结工程及提交待确认检查点，修改权仍由负责主会话持有或由用户显式移交。
+- **数据存储与旧库导入**：数据默认写入 `<DSH_HOME>/keystone/keystone.sqlite`（未设 `DSH_HOME` 时为 `~/.dsh/keystone`）及每工程 `projects/<requirementId>/outputs`。工作目录下的旧版 `.keystone/keystone.sqlite`（schema 1）只读保留，仅通过「检查旧数据」做显式、非破坏快照导入。
+- **Workflow / Teams 委派与文件下载**：执行目录满足公开能力条件时接入原生 Workflow / 用户已开启的 Agent Teams，其余情况保留精确目录 `spawn`（详见[使用说明 · 原生执行、停止与恢复](<docs/usage.md#原生执行停止与恢复>)）。本地文件预览与下载按当前查看会话正式权限核验路径、大小、版本号与完整性。
 
 ## Agent 工具
 
 | 工具 | 职责 |
 |---|---|
-| `keystone_query` | HOME 工程摘要、完整工程/Story/任务上下文、动作 schema、产物、报告、领域事件、语义关系、只读 insight 投影、自动推进状态（`conductor`）、绑定工作区代码变动（`diff`）和可续页历史。 |
-| `keystone_mutate` | 规划、创建/绑定工作区（`provision_workspace`/`bind_workspace`）、登记成果与验证、验收任务、保存汇报（缺省自动收集当前成果与验证）与原子收尾推进（`conclude_stage`）。 |
-| `keystone_run` | 受管专家派发（自动保存输出/Git diff 并在严格快进时更新工作区 HEAD，专家无需手动 `register_artifact`/`submit_task`）、宿主实跑门禁（`verify`，记录不可伪造的 `host_run` 凭据）、一键自动推进到人工节点（`autopilot`/`autopilot_stop`）、停止请求、实际核对和 revision 等待。 |
-| `keystone_storage` | 检查当前主会话工作目录的旧库，或按固定指纹显式导入 HOME，保留原件。 |
+| `keystone_query` | 查询工程摘要（支持工作区/归档/状态过滤）、完整上下文、动作 schema、产物、报告、领域事件（`events`）、语义关系（`relations`）、覆盖追踪（`trace`）、只读投影（`insight`）、自动推进状态（`conductor`）、工作区 diff（`diff`）与审计历史（`history`）。 |
+| `keystone_mutate` | 规划、创建/绑定 worktree（`provision_workspace`/`bind_workspace`）、登记成果与验证、验收任务（`review_task` 支持 `criterionId`）、汇报（`report_stage` 缺省自动收集）、原子收尾（`conclude_stage`）、重固化汇报（`refresh_stage`）与交付归档；支持 `projection: "compact"` 压缩返回。 |
+| `keystone_run` | 受管专家派发（`dispatch` 自动保存输出/diff 快照并按需快进工作区 `HEAD`）、宿主实跑门禁（`verify` 生成 `host_run` 凭据）、一键自动推进（`autopilot`/`autopilot_stop`）、停止意图（`cancel`）、真实核对（`reconcile`）与 revision 等待（`wait`）。 |
+| `keystone_storage` | 检查当前主会话工作目录的 0.1.1 旧库快照，或按固定指纹显式导入 HOME。 |
 
-写入先读当前 `revision`，使用 `expectedRevision` 和唯一 `requestId`。结果不明或重试沿用同一意图标识；同键异参拒绝，过期版本不会静默覆盖。动作参数通过 `contract` 视图读取。人工确认和负责人移交只接受真实用户命令，不在 Agent 业务动作白名单内。
+所有变更写入先读当前 `revision` 并携带 `expectedRevision` 与唯一 `requestId`；未决重试沿用同一 `requestId`（同键异参返回 `IDEMPOTENCY_CONFLICT`，过期版本返回 `STALE_REVISION`）。人工确认（`checkpoint_decide`）与负责人移交（`transfer_leader`）不在 Agent 业务动作白名单内。
 
 ## 安装与兼容
 
-版本 **0.7.6** 支持 DSH **0.2.2-alpha.2 至 0.2.2（含）**的运行时（`>=0.2.2-alpha.2 <0.2.3-0`，含 **0.2.2-rc.1** 以及 desktop 0.2.2-rc.1-4e7f363），要求 **Node >=22.13** 和 `node:sqlite`。desktop 0.2.2-rc.1 的内置 `AgentRegistry` 没有 `roots()`、`subagents` 没有 `drainChildren()`；本版按可用能力取用：缺失 `roots()` 时以持久 `origin` 与存活身份判定；缺失 `drainChildren()` 时只请求精确子会话停止并保留未知，不调用会关闭仍在继续的主会话子代理准入的整树释放，也不会把未知执行静默记为完成。`@deepseek-ai/schemastery` peer 放宽到 `>=3.18.6-alpha.1 <4`，以匹配 0.2.2-rc.1 的 3.19.0，同时保留 alpha.2 可用性。 当前仍是 **0.7.6 预 1.0 版本**，不代表已达到正式版质量；正式版需要继续验证。宿主服务、React、Slots 和文件读取继续只使用公开 API；Insight 依赖图使用预构建的 AntV G6（运行时无第三方安装），客户端源码通过 esbuild 构建，归档不含构建依赖或安装脚本。
+- **当前版本**：**0.7.6**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
+- **运行时支持范围**：DSH **`>=0.2.2-alpha.2 <0.2.3-0`**（已在 desktop `0.2.2-rc.1-4e7f363` 与 `0.2.2-rc.3` 隔离镜像离线安装渲染验证）、**Node `>=22.13.0`**（依赖 `node:sqlite`，已在 Node 22 与离线 `node:24-bookworm` 验证）、可选 peer `@deepseek-ai/schemastery >=3.18.6-alpha.1 <4`。
+- **零运行时依赖**：运行时不包含第三方依赖，前端依赖的 `@antv/g6` 通过开发阶段 `esbuild` 预构建进 `client.js`；发行包内容由 [package.json](<package.json>) `files` 白名单严格控制（只包含 3 份公开文档 `docs/{requirements,usage,verification}.md`）。
+- **desktop API 差异处理**：当 desktop 运行时缺失 `AgentRegistry.roots()` 时以持久 `header.origin !== 'subagent'` 与当前存活实例校验根会话入口；缺失 `subagents.drainChildren()` 时仅中断精确子会话并保留 `unknown`，绝不调用整树 `drainDescendants()`。
+- **崩溃证据边界**：`2026-11-05` 桌面崩溃日志仅记录宿主停止与 GLib 断言、无插件调用栈，因果未证实，禁止以时间相邻归因或重跑高危 CDP 探测，详见[0.4.2 兼容诊断](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。
 
-**desktop 崩溃因果未证实**：0.4.1 安装后 Keystone 已正常打开并返回工程（14:29），崩溃发生在约 12 分钟后的一次宿主 CDP 探测期间；崩溃日志只有宿主停止与 GLib 断言，没有插件栈。现有证据既不足以把崩溃归因于插件，也不足以排除热应用或 UI 交互；详见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。本版不重复该高危探测，也不把安装成功当作崩溃归因。
+## 开发与验证
 
-通过 DSH `plugin_manager` 安装本地归档或仓库的绝对目录。变更影响当前 profile 的全部会话，由插件管理执行；不要手工改 profile。当前包保持 private，没有远程发布。实际检查结果、隔离环境截图和未覆盖范围见[验证记录](<docs/verification.md>)。
-
-Story 可绑定已有 Git worktree，派发前核对真实目录、共同仓库、分支和提交。受管写任务在重叠目录互斥，只读任务可并行。交付支持文档、可审查分支、PR 引用、已集成分支或发布记录；发布记录必须有最终交付阶段当前汇报中的 `release-record`，以及 requirement 上 `check` 恰为 `Release <target>` 且结果为 `passed` 的 `external_record` 验证，内核只登记外部事实，不建模部署或回滚。登记集成时检查真实 Git 祖先关系与目标版本。
-
-## 开发与证据
-
-仅在源码 checkout 中执行：
+仅在源码 checkout 中运行：
 
 ```bash
-node scripts/check.mjs
-node --test test/*.js
+npm run build:client                        # 仅在修改 client.src.js 后重建 client.js（需安装 devDependencies）
+node scripts/build-client.mjs --check       # 校验生成物未过期（需要已安装 devDependencies 中的 esbuild）
+node scripts/check.mjs                      # 静态合同、模块语法、双语 1:1、零颜色字面量与 manifest 检查
+node --test test/*.js                       # 全量自动化测试（原生 SQLite / 临时 Git worktree / 受控模型替身）
+npm pack --dry-run --ignore-scripts         # 核对发行归档成员（以实际输出为准）
 ```
 
-发行包包含 30 个成员，不包含测试、构建脚本、源码 `client.src.js`、缓存或 `.changes`；`client.js` 是带固定版本 G6 的预构建产物。自动化使用真实 SQLite、文件系统和临时 Git/worktree；原生模型边界在本地测试中受控替换，不能作为真实模型端到端证据。Docker 驱动启动正式 DSH，截图与交互另行验证。
+> 静态检查与单元测试中的原生子会话/评审边界由受控替身驱动，不替代桌面渲染或真实模型端到端验收；容器实渲染、真实模型实跑与未覆盖边界持续记录在[验证记录](<docs/verification.md>)。
 
-## 仓库与流程
+## 文档导航
 
-仓库托管在 GitHub `catwithoutear/dsh-keystone`（private）。`main` 是发布线，改动走 `<type>/<topic>` 分支 + PR + squash；当前免费 private 仓库无法启用 GitHub 分支保护，PR 规则由维护者执行，详见[合并策略](<.rules/merge-policy.md>)。
-
-以下为仓库文档，不随发行包分发：
-
-- 版本记录：[CHANGELOG.md](<CHANGELOG.md>)
-- 架构与兼容：[架构](<docs/architecture.md>)、[兼容性](<docs/compatibility.md>)
-- 开发、测试与本地桌面门禁：[开发规则](<.rules/development.md>)
-- 发版、tag 与发行物纪律：[发版策略](<.rules/release-policy.md>)
-
-本轮 desktop 兼容与崩溃定位见[0.4.2 兼容记录](<.changes/keystone-0.4.2-desktop-compat/README.md>)；此前界面重构见[拱心石界面重置](<.changes/keystone-ui-reset/README.md>)，三角色评审后的修复见[0.4.1 修复记录](<.changes/keystone-0.4.1-fixes/README.md>)。更早的[普通用户工作台改版](<.changes/keystone-user-workbench/README.md>)、[体验优化](<.changes/keystone-experience/README.md>)、[HOME 与独立设置](<.changes/keystone-workbench/README.md>)、[原生现场交付](<.changes/keystone-v1/README.md>)保留各自证据；本轮不沿用历史通过结论替代实际渲染核对。[原始需求](<docs/requirements.md>)保留为历史基线。实现入口：[事务内核](<src/engine.js>)、[宿主服务](<src/service.js>)、[存储与导入](<src/storage.js>)、[工作台](<client.js>)。
+- 随包分发文档：[使用与恢复](<docs/usage.md>) · [验证记录](<docs/verification.md>) · [历史需求基线](<docs/requirements.md>)
+- 仓库治理与架构：[版本记录](<CHANGELOG.md>) · [架构说明](<docs/architecture.md>) · [兼容性与本地门禁](<docs/compatibility.md>) · [开发规则](<.rules/development.md>) · [合并策略](<.rules/merge-policy.md>) · [发版策略](<.rules/release-policy.md>)
+- 关键实现入口：[Host 入口](<index.js>) · [业务内核](<src/engine.js>) · [宿主服务](<src/service.js>) · [自动推进](<src/conductor.js>) · [宿主验证器](<src/verifier.js>) · [工作台源码](<client.src.js>)
