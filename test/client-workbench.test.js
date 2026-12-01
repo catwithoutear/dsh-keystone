@@ -1427,3 +1427,106 @@ mountTest('DiagramCanvas computes Fit scale from image and viewport sizes and up
   assert.equal(label(), '67%');
   assert.match(stage(), /scale\(0\.67\)/);
 });
+
+mountTest('CheckpointEvidencePacket surfaces per-workspace single-file diff errors and retries on reopen', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  const calls = [];
+  const rpc = async (_ctx, _sessionId, payload) => {
+    calls.push(payload);
+    if (!payload.path) {
+      return {
+        ok: true,
+        result: {
+          diffs: [{
+            workspaceId: 'ws-1',
+            storyId: 's-1',
+            storyTitle: 'Story 1',
+            branch: 'feat/demo',
+            currentHead: 'abcdef123456',
+            commitsAhead: 1,
+            changedFiles: ['src/big.js'],
+            dirty: false,
+            stat: '1 file changed',
+            diff: '',
+            diffTruncated: true,
+          }],
+        },
+      };
+    }
+    const singleCount = calls.filter(p => p.path === 'src/big.js').length;
+    if (singleCount === 1) {
+      return { ok: true, result: { diffs: [{ workspaceId: 'ws-1', storyId: 's-1', error: 'workspace directory missing' }] } };
+    }
+    return {
+      ok: true,
+      result: {
+        diffs: [{
+          workspaceId: 'ws-1',
+          storyId: 's-1',
+          path: 'src/big.js',
+          diff: 'diff --git a/src/big.js b/src/big.js\n@@ -1 +1 @@\n-old\n+new\n',
+        }],
+      },
+    };
+  };
+
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const packetSource = part('    function DiffCodeSpans(', '    function storyScopeOfReport(');
+  const { CheckpointEvidencePacket } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${packetSource}\n({CheckpointEvidencePacket})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      AbortController,
+      uiError: (layer, code, message, details) => Object.assign(new Error(message || code), { layer, code, details }),
+      Status: ({ value }) => React.createElement('span', null, value),
+      ErrorBox: ({ error }) => error ? React.createElement('div', { className: 'ks-error', role: 'alert' }, error.message) : null,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+      SlideOverDrawer: ({ open, children }) => open ? React.createElement('div', null, children) : null,
+      rpc,
+      assertOK: envelope => envelope.result,
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(CheckpointEvidencePacket, {
+      ctx: {},
+      sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+  });
+
+  const toggle = () => window.document.querySelector('.ks-diff-file-toggle');
+  const cardText = () => window.document.querySelector('.ks-diff-file-card')?.textContent || '';
+
+  // Open file: receives per-workspace error inside ok:true envelope -> must surface error instead of empty diff notice.
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(calls.filter(p => p.path === 'src/big.js').length, 1);
+  assert.match(cardText(), /workspace directory missing/);
+  assert.doesNotMatch(cardText(), /diff\.noDiffContent/);
+
+  // Collapse and reopen: must retry the failed single-file request and render the recovered diff.
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(calls.filter(p => p.path === 'src/big.js').length, 2);
+  assert.doesNotMatch(cardText(), /workspace directory missing/);
+  assert.match(cardText(), /new/);
+});

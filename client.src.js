@@ -4891,10 +4891,17 @@ window.__ModuleLoader__.load({
           if (ac.signal.aborted) return;
           const res = assertOK(envelope);
           const hit = arr(res.diffs)[0];
-          const parsed = hit?.diff ? parseUnifiedDiff(hit.diff)[0] : null;
-          setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'ready', fileDiff: parsed, untracked: Boolean(hit?.untracked), truncated: Boolean(hit?.diffTruncated) } }));
+          if (!hit || hit.error) {
+            const msg = hit?.error ? String(hit.error) : t('diff.none');
+            setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'error', error: uiError('business', 'WORKSPACE_DIFF_FAILED', msg) } }));
+            return;
+          }
+          const parsed = hit.diff ? parseUnifiedDiff(hit.diff)[0] : null;
+          setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'ready', fileDiff: parsed, untracked: Boolean(hit.untracked), truncated: Boolean(hit.diffTruncated) } }));
         }).catch(error => {
           if (!ac.signal.aborted) setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'error', error } }));
+        }).finally(() => {
+          if (fileControllers.current.get(cacheKey) === ac) fileControllers.current.delete(cacheKey);
         });
       };
       const stageTasks = arr(req?.tasks).filter(task => task.stageId === stage?.id && task.status !== 'cancelled');
@@ -4952,7 +4959,7 @@ window.__ModuleLoader__.load({
             const cacheKey = wsKey + ':' + filePath;
             setActiveChip(cacheKey);
             setExpandedFiles(prev => { const next = seedExpanded(prev); next.add(cacheKey); return next; });
-            if ((item.diffTruncated || !parsedByPath.has(filePath)) && !fileDiffs[cacheKey]) {
+            if (item.diffTruncated || !parsedByPath.has(filePath)) {
               fetchSingleFile(item, filePath);
             }
             const targetEl = document.getElementById(scopeIdPrefix + '-' + encodeURIComponent(cacheKey));
@@ -4966,7 +4973,7 @@ window.__ModuleLoader__.load({
               if (willOpen) next.add(cacheKey); else next.delete(cacheKey);
               return next;
             });
-            if (willOpen && (item.diffTruncated || !parsedByPath.has(filePath)) && !fileDiffs[cacheKey]) {
+            if (willOpen && (item.diffTruncated || !parsedByPath.has(filePath))) {
               fetchSingleFile(item, filePath);
             }
           };
@@ -5011,7 +5018,7 @@ window.__ModuleLoader__.load({
                     for (const f of files) {
                       const k = wsKey + ':' + f;
                       next.add(k);
-                      if ((item.diffTruncated || !parsedByPath.has(f)) && !fileDiffs[k]) fetchSingleFile(item, f);
+                      if (item.diffTruncated || !parsedByPath.has(f)) fetchSingleFile(item, f);
                     }
                     setExpandedFiles(next);
                   }
