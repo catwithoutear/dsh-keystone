@@ -6,23 +6,29 @@
 
 ## 2026-12-01 工作台体验全面升级与零依赖原生 SVG 图谱（`feat/workbench-ui-upgrade`，未合并）
 
-基线 `eb6e41b`，工作分支 `feat/workbench-ui-upgrade`（`.worktree/feat/workbench-ui-upgrade`）。范围：`package.json`（移除 `@antv/g6` 与 `esbuild`）、`THIRD_PARTY_NOTICES.md`、`scripts/build-client.mjs`（纯 Node 构建）、`scripts/check.mjs`（移除 `g6` 标记，校验 `native-svg`）、`src/{contracts,git,service,tools}.js`（`fileStats` 与白名单单文件 `view=diff`）、`client.src.js` / 生成物 `client.js`（`588,793` bytes，较前序 `1,956,652` bytes 下降约 70%）、`locale/{en,zh}.json`（新增 61 键严格 1:1 平衡）、`test/{client-data,client-workbench,contracts,git,service}.test.js`、`test/browser/insight-graph-click.mjs`、`README.md`、`docs/{architecture,usage,verification}.md`、`CHANGELOG.md` 与 `.changes/keystone-workbench-ui-upgrade/`。
+基线 `eb6e41b`，工作分支 `feat/workbench-ui-upgrade`（`.worktree/feat/workbench-ui-upgrade`）。范围：`package.json`（移除 `@antv/g6` 与 `esbuild`）、`THIRD_PARTY_NOTICES.md`、`scripts/build-client.mjs`（纯 Node 构建）、`scripts/check.mjs`（移除 `g6` 标记，校验 `native-svg`）、`src/{contracts,git,service,tools}.js`（`fileStats` 与白名单单文件 `view=diff`）、`client.src.js` / 生成物 `client.js`（`589,297` bytes，较前序 `1,956,652` bytes 下降约 70%；含 4 列折行宽 DAG 布局与 `.ks-tabpanel` 焦点外框消除）、`locale/{en,zh}.json`（新增 61 键严格 1:1 平衡）、`test/{client-data,client-workbench,contracts,git,service}.test.js`、`test/browser/insight-graph-click.mjs`、`README.md`、`docs/{architecture,usage,verification}.md`、`CHANGELOG.md` 与 `.changes/keystone-workbench-ui-upgrade/`。
 
 - **源码与自动化测试（本机 Node `v22.22.3`，最终修复后状态）**：
-  - `npm run build:client && node scripts/build-client.mjs --check` 通过（输出 `588793 bytes, renderer: native-svg`）。
+  - `npm run build:client && node scripts/build-client.mjs --check` 通过（输出 `589297 bytes, renderer: native-svg`）。
   - `node scripts/check.mjs` 通过（20 个入口/模块、双语 1:1、零颜色字面量、禁止全局注入/`iframe`、原始 SVG 安全与 `package.json` manifest/白名单）。
   - `node --test test/*.js` 共 **623 项：623 通过、0 失败、0 取消、0 跳过**（含实时 SQLite、临时 Git worktree、受控替身、`linkedom` + React DOM 挂载以及 `linkedom` `DOMParser` SVG 清洗测试；真实桌面 Electron 窗口与真实模型端到端不在单元测试覆盖内）。
-  - `node --check test/browser/insight-graph-click.mjs` 通过（语法检查通过；实际鼠标点击依赖运行中 DSH 页面，未在本次执行）。
-  - `npm pack --dry-run --ignore-scripts` 通过：**30 个成员**（仅含 `docs/{requirements,usage,verification}.md`），归档体积 `364.8 kB`，解包 `1.4 MB`，零运行时与构建期第三方依赖。
+  - `node --check test/browser/insight-graph-click.mjs` 通过（语法检查通过；实际鼠标点击在下方 `agent-browser` 无头 Chromium 容器中完成覆盖）。
+- **离线 Node 24 容器测试（`node:24-bookworm`，`--network=none --read-only`）**：
+  - 针对最新 `.worktree/feat/workbench-ui-upgrade` 执行 `build-client.mjs --check`、`check.mjs` 与 `node --test test/*.js`，共 **557 项：524 通过、0 失败、0 取消、33 跳过**（容器未装可选 `linkedom`/`react` devDependencies，对应 DOM 挂载用例按约定跳过）。
+- **隔离运行与 Chrome/Chromium UI 渲染（`dsh-keystone-verify:0.2.2-rc.3-current`，`dsh 0.2.2-rc.3` / `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.3`，Node `v24.22.3`，`--network=none --read-only`）**：
+  - 安装归档 SHA-256 `4e16f6b8a28f80a3a222438d5688d97c157a3ece554f1790f4400ed7a9303131`（`364,979` bytes，30 个白名单成员），种子注入 2-Story + SVG 设计图 + 语义关系 + 待确认检查点后由 `agent-browser` 无头 Chromium 完整巡检并人工核查截图：
+  - 返回 `ok: true`、`noG6Global: true`、`pageErrors: ""`；1440 Light/Dark 与 390 窄屏均满足 `docOverflow: 0`、`rootOverflow: 0`、`overflow: []`、`overlaps: []`；`Overview` 页签底部滑块（`109px`）与 `.ks-tabpanel` 无焦点黑框；`SlideOverDrawer`（`520px`）与 `Cmd/Ctrl+K` `CommandPalette`（`29` 项、`exposesUserOnly: false`）支持 `Escape` 关闭；`Evidence` 宿主检查居前；`Design` `DiagramCanvas` 与对比视图全走受控 `blob:` SVG；原生 SVG 依赖图真鼠点击展开/收起（`20 -> 21 -> 20` 节点、`2` 个 Combo、`21` 条边、Minimap、4 列折行与 `Escape` 退出全屏）；`Traceability` 健康条与 `Timeline` 执行泳道（`laneCount: 1, barCount: 1`）渲染正常。
+- **隔离真实大模型端到端验证（`dsh-keystone-e2e:0.2.2-rc.3-local`，DeepSeek API，`--env-file` 注入）**：
+  - 基于前序归档 SHA-256 `be8d742ba2ace85a5fb6a49d4f7783e82faba75298110f3baec9ea3e522eef5b`（`364,831` bytes）运行，随后的客户端 CSS 焦点外框与 DAG 折行打磨未改动 Host/engine/git/runtime 逻辑。
+  - `HEADLESS_EXIT=0`；自动推进创建 `requirement-0d328cb2-997e-4fca-84d3-9f1756e6a547`（`revision: 14`）与 Git worktree，完成子代理执行（`attempt-703b4493-bc2a-462a-8b7d-c13bec63170c`）、`host_run` 验证（`node --test math.test.js` `exitCode: 0`、`timedOut: false`、`outputSha256: 69c59314005397968a5f3b01c753d8b48799d3519219153f2b97879393738552` 与 proof 文件一致）、独立 Diff 审阅通过全部 3 项条件、任务 `accepted`、阶段停在 `waiting_confirmation` 并将 `checkpoint-99a89761-bb5c-48e1-abad-a397d8d6fe92` 保持 `pending`（`USER_ONLY` 边界完整）；独立复核 SQLite/仓库测试 2/2 通过、`fileStats` 为 `math.js`（+4/-0）与 `math.test.js`（+5/-1）、单文件 `view=diff` 正确返回且 `../escape.js` 越界拒绝（`NOT_FOUND`）。
 - **独立只读复审与处置（`.changes/keystone-workbench-ui-upgrade/reviews/workbench-ui-upgrade-review.md`）**：
   - 由独立只读 `research` 子代理完成对抗性安全与合同复审（验证 `USER_ONLY`、`CommandPalette`、无伪造百分比/开放泳道、零硬编码色值等不变量无违规，并提出 **3 个 P1、2 个 P2、3 个 P3** 缺陷）：
     - **P1 闭合**：加固 `sanitizeSvgMarkup`（阻断 `<!DOCTYPE`/`<!ENTITY`、`attr.localName` 跨命名空间前缀如 `xl:href`、修复 `data:text/html` 正则、CSS 注释/转义解码、`fill`/`filter`/`clip-path`/`mask` 属性级 `url(...)`/`image-set(...)` 清洗与 `linkedom` `DOMParser` 双分支单测）；修复 `DesignRenderCompare` 卸载/切换竞态与 Blob URL 泄漏；修复 `src/git.js`（`-c core.quotePath=false` + `-z` NUL 解析与重命名处理）及 `unquoteGitPath` 对非 ASCII/特殊文件名支持。
     - **P2 闭合**：修复 `CheckpointEvidencePacket` `req?.revision` 切换未中断单文件请求与抽屉/内联 `domId` 冲突；修复 `ArtifactFile` 重复预览视觉 Blob URL 释放；修复 `SlideOverDrawer`/`TasksView`/`CommandPalette`/`DiagramCanvas`/`InsightDependencies` 键盘 `Escape` 叠层、Tab 焦点陷阱、`data.pending` 锁定态禁开 `Cmd/Ctrl+K`、`.is-fullscreen` 隔离、`showGraph` 自适应触发、非被动 `wheel` 监听及 `window.setTimeout` VM 兼容。
     - **P3 闭合**：补齐 `src/tools.js` `QUERY_PARAMETERS` 与 `toolRequest` 的 `path`/`workspaceId` 参数、`src/service.js` 未绑定工作区 Story 按 `path` 查 diff 返回 `NOT_FOUND`、区分 `implements` 节点层级与 `contract_with` 对等高亮集合、3 列边表排版及 `computeSwimlaneModel` 精确 `maxMs`，并补全全部对应单测与 DOM 挂载测试。
 - **未覆盖与明确边界**：
-  - 宿主机真实 Electron/GTK 窗口渲染、本地 `.cache/compat/verify-rc1.sh` / DSH Docker 容器实际页面截图与排版溢出的本轮实渲染尚未执行；
-  - `test/browser/insight-graph-click.mjs` 仅通过语法检查，尚未针对运行中的 DSH 页面执行真实鼠标点击；
-  - 真实大模型驱动下的端到端工作流尚未在本分支重跑。
+  - 宿主机真实桌面 Electron / GTK 原生窗口渲染与交互尚未执行；
+  - 宿主机真实 `~/.dsh` 用户 profile 的插件升级、挂载及 `main` 分支合入尚未执行（刻意隔离保护）。
 
 ## 2026-12-01 v0.8.0 发版门禁验证（`chore/release-v0.8.0`）
 

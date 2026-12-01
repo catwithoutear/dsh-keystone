@@ -1402,8 +1402,10 @@ window.__ModuleLoader__.load({
 .ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
 .ks-panel{min-width:0;width:100%}
+.ks-panel:focus,.ks-panel:focus-visible{outline:none}
 .ks-overview{min-width:0;width:100%}
 .ks-tabpanel{display:flex;flex-direction:column;flex:0 0 auto;width:100%;min-width:0}
+.ks-tabpanel:focus,.ks-tabpanel:focus-visible{outline:none}
 .ks-tabpanel>*{min-width:0}
 .ks-subtabs-empty{min-height:32px;visibility:hidden;background:none;border-color:transparent;box-shadow:none}
 .ks-tabs,.ks-subtabs{scrollbar-width:none}
@@ -5641,30 +5643,38 @@ window.__ModuleLoader__.load({
 
       const nodeSep = 28;
       const rankSep = 74;
-      const layerWidths = new Map();
+      const subRowSep = 24;
+      const perSubRow = 4;
+      const layerChunks = new Map();
       let maxLayerWidth = 0;
       for (const r of ranks) {
         const row = layerMap.get(r);
-        const width = row.reduce((sum, node) => sum + node.width, 0) + Math.max(0, row.length - 1) * nodeSep;
-        layerWidths.set(r, width);
-        maxLayerWidth = Math.max(maxLayerWidth, width);
+        const chunks = [];
+        for (let i = 0; i < row.length; i += perSubRow) chunks.push(row.slice(i, i + perSubRow));
+        const chunkMeta = chunks.map(chunk => {
+          const width = chunk.reduce((sum, node) => sum + node.width, 0) + Math.max(0, chunk.length - 1) * nodeSep;
+          const height = Math.max(...chunk.map(node => node.height));
+          maxLayerWidth = Math.max(maxLayerWidth, width);
+          return { chunk, width, height };
+        });
+        layerChunks.set(r, chunkMeta);
       }
 
       let curY = 48;
       const positioned = [];
       const posById = new Map();
       for (const r of ranks) {
-        const row = layerMap.get(r);
-        const rowHeight = Math.max(...row.map(node => node.height));
-        const rowWidth = layerWidths.get(r);
-        let curX = 48 + Math.max(0, (maxLayerWidth - rowWidth) / 2);
-        for (const node of row) {
-          const item = { ...node, x: Math.round(curX), y: Math.round(curY), cx: Math.round(curX + node.width / 2), cy: Math.round(curY + node.height / 2), rank: r };
-          positioned.push(item);
-          posById.set(item.id, item);
-          curX += node.width + nodeSep;
-        }
-        curY += rowHeight + rankSep;
+        const chunkMeta = layerChunks.get(r);
+        chunkMeta.forEach(({ chunk, width, height }, idx) => {
+          let curX = 48 + Math.max(0, (maxLayerWidth - width) / 2);
+          for (const node of chunk) {
+            const item = { ...node, x: Math.round(curX), y: Math.round(curY), cx: Math.round(curX + node.width / 2), cy: Math.round(curY + node.height / 2), rank: r };
+            positioned.push(item);
+            posById.set(item.id, item);
+            curX += node.width + nodeSep;
+          }
+          curY += height + (idx + 1 < chunkMeta.length ? subRowSep : rankSep);
+        });
       }
 
       // Compute Story combo frames enclosing each expanded Story with >= 1 visible descendant.
