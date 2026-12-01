@@ -4,7 +4,7 @@
 
 `dsh-keystone`（显示名「拱心石」）是 DeepSeek Harness 的工程协作与交付插件：把需求的规划、实施、验收、集成与交付登记为持久事实，界面上看「现在怎样、要做什么、交出了什么、留下了什么记录」。
 
-- 当前版本 **0.7.6**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
+- 当前版本 **0.8.0**，`private: true`，不发布到 npm；分发物是本地归档，由 DSH 插件管理安装。
 - 支持 DSH `>=0.2.2-alpha.2 <0.2.3-0`（含 0.2.2-rc.1 与 desktop 构建 `0.2.2-rc.1-4e7f363`），Node `>=22.13.0`（使用 `node:sqlite`）。
 - 不修改 DSH 源码：Host 只用公开服务与 Cordis 接缝，Client 只用分配的 Slot。
 
