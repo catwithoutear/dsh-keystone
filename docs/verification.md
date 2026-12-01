@@ -4,6 +4,24 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
 
+## 2026-12-01 工作台层次重塑、5 步推进条与审阅台升级（`feat/ui-cockpit-polish`，未发布）
+
+基线 `381ff6c`，工作分支 `feat/ui-cockpit-polish`（`.worktree/feat/ui-cockpit-polish`）。范围：`client.src.js` / 生成物 `client.js`（`1956652` bytes，仍固定 `@antv/g6 5.1.1`）、`locale/{en,zh}.json`（新增 22 键严格 1:1 平衡）、`test/client-data.test.js`、`test/client-workbench.test.js`、`docs/usage.md`、`CHANGELOG.md` 与 `.changes/keystone-ui-cockpit-polish/`。
+
+- **源码与测试**：
+  - 本机 Node 22.22.3 工作树（独立复审修复后最终态）：`npm run build:client`、`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（20 入口/模块、双语平衡、零颜色字面量、SVG 安全与 manifest）、`npm pack --dry-run --cache /tmp/npm-cache --ignore-scripts`（30 发行成员）与 `git diff --check origin/main...HEAD` 全通过；`node --test test/*.js` 共 **546 项：515 通过、0 失败、31 跳过**（31 项跳过均为缺少可选 `react`/`react-dom`/`linkedom` 依赖的 `mountTest` 基线跳过）。
+  - Node 24 隔离离线容器（`node:24-bookworm`，`v24.22.3`，`--network=none --read-only`）：只读挂载工作树运行 `node scripts/check.mjs && node --test test/*.js`，**546 项：515 通过、0 失败、31 跳过**。
+- **隔离 profile 实装与桌面运行时容器渲染**（`dsh-keystone-verify:0.2.2-rc.3-current`，`dsh 0.2.2-rc.3` / `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.3` / Node `v24.22.3` / `--network=none --read-only`）：
+  - 最终归档（SHA-256 `3a74a11f2103428d396a21e05ab8eadec03c40d02913c027bed62ad29f863815`，30 成员）通过 `dsh plugin --profile web add --offline --ignore-scripts /bundle/keystone.tgz` 安装成功。
+  - Chromium/`agent-browser` 实渲染与人工截图核查（`.cache/verify-ui-cockpit/ui-out/`）：
+    - Overview（1440 亮/暗、390×844 窄屏）：`.ks-readiness-status` 收敛为 38px 单行状态栏，`About readiness` 默认收起；`LeaderContinue` 横幅操作按钮保持单行右对齐；`AutopilotBar` 渲染 5 步真实流水线胶囊（`Provision / Execute / Host verify / Review / Checkpoint` + 无障碍 `.ks-sr-only` 状态文本）；`docOverflow === 0`、`rootOverflow === 0`、无组件重叠。
+    - Delivery → Results（`EvidenceView`）：有验证记录时前置展示验证区，`.ks-verification-card.is-host-proof`（`node-smoke` exit `0`）位于产物卡上方（`top: 383 < 941`），header 显示 `Host verified 1 / 1` 徽章；`Download original file` 使用次按钮权重（非 `.primary`）。
+    - Records → Updates（`ReportsView` + `CheckpointEvidencePacket`）：同卡展示 `Stage tasks: 1 / 1 accepted`、`Host-verified checks: 1/1 passed` 与 `node-smoke` 明细；主按钮 `Approve checkpoint` 与次按钮 `Request changes` 点击后打开精确锁定 `checkpointId`/`reportId`/`reportVersion` 并预选对应决策的 `USER_ONLY` `checkpoint_decide` 弹窗；Diff 文件芯片、主题变量着色的 Unified Diff 分类行、溢出/截断与状态边界另由 `test/client-workbench.test.js` 探针验证（容器内无 `git` CLI，容器内 `view=diff` 返回无绑定 Git diff）。
+    - `pageErrors` 为空，未修改宿主机 `~/.dsh`。
+- **独立复审**：
+  - 由 `Independent UI & Contracts Reviewer`（只读 `research` 子代理）完成独立审阅，共报告 2 P1、5 P2、2 P3；全部已在最终提交前修复（含 `scope` 隔离 `conductor` 轨迹与旧版本验证、取消 Story 排除、diff hunk 内 `+++`/`---` 误判、5 步流水线无障碍标签、`ReportsView` 多条目投影查找、当前版本 `hostGateBadge` 口径、`ks-readiness-status` 展开换行与完整边界单测），详情见 `.changes/keystone-ui-cockpit-polish/reviews/independent-review.md`。
+- **未覆盖**：宿主机真实 Electron/GTK desktop 窗口进程、本机日常 `~/.dsh` profile 热升级、容器内真实 `git diff` 渲染（受限于 `dsh-keystone-verify` 无 `git` 二进制，diff 分类由 `client-data.test.js` 与 `client-workbench.test.js` 覆盖）以及 `linkedom` 全套 DOM 挂载回归。
+
 ## 2026-11-30 零维护税、宿主实跑门禁与自动推进到确认点（`feat/keystone-autopilot-gate`，未发布）
 
 基线 `63e2d25`，工作分支 `feat/keystone-autopilot-gate`（`.worktree/feat/keystone-autopilot-gate`）。范围：`src/verifier.js`、`src/conductor.js`、`src/git.js`（`provisionWorkspace` / `captureWorkspaceDiff` / `isStrictOrEqualAncestor`）、`src/engine.js`（`report_stage` 缺省自动收集、`conclude_stage`、`provision_workspace`、`_record_host_verification`、`_settle_attempt` 原子快进工作区 HEAD）、`src/runtime.js`（零记账提示词、diff 捕获、`runReadOnlyPrompt`）、`src/service.js`、`src/tools.js`、`client.src.js` / `client.js` / `locale/{en,zh}.json`（概览 `AutopilotBar`、`hostProof` 展示、`CheckpointEvidencePacket`）。

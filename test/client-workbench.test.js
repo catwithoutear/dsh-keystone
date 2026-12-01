@@ -1116,3 +1116,148 @@ mountTest('actual execute preserves leader cancel and reconcile on cancelled unk
     assert.equal(mounted.state.writeBusy, false);
   }
 });
+
+test('ArtifactFile demotes download button from primary emphasis', () => {
+  const { ArtifactFile } = runInNewContext(
+    `${basic}\n${part('    /* KEYSTONE_FILE_HELPERS_START */', '    /* KEYSTONE_FILE_HELPERS_END */')}\n${part('    function ArtifactFile(', '    function uiLocale(')}\n({ArtifactFile})`,
+    {
+      React: componentProbe([{ key: 'k', status: 'idle' }]),
+      h: element, Button: 'Button', Note: 'Note', pretty: value => JSON.stringify(value),
+      URL, AbortController,
+    },
+  );
+  const tree = ArtifactFile({ ctx: {}, sessionId: 's', req: { id: 'r' }, artifact: { id: 'a1', uri: 'file:///workspace/report.md' }, attempt: null, t: key => key });
+  const buttons = nodes(tree).filter(node => node.type === 'Button');
+  const download = buttons.find(node => node.children.includes('file.download'));
+  assert.ok(download);
+  assert.notEqual(download.props.primary, true);
+});
+
+test('EvidenceView elevates host_run verifications above artifact cards with gate summary badge', () => {
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const { EvidenceView } = runInNewContext(
+    `${basic}\n${part('    function versionsFor(', '    function choicesFor(')}\n${part('    /* KEYSTONE_BOARD_HELPERS_START */', '    /* KEYSTONE_BOARD_HELPERS_END */')}\n${cockpitHelpers}\n${part('    function EvidenceView(', '    function ReportsView(')}\n({EvidenceView})`,
+    {
+      h: element, MESSAGES: {}, Button: 'Button', Status: 'Status', ActionButton: 'ActionButton',
+      ArtifactFile: 'ArtifactFile', Values: 'Values',
+      inlineArtifactText: item => item.content || '',
+      entityReference: () => null,
+      contentVersion: entity => entity?.version ?? 1,
+      referenceLabel: () => 'ref',
+      enumLabel: value => value,
+      actorLabel: value => String(value || ''),
+      displayStageTitle: (_req, stage) => stage?.title || '',
+      text: value => String(value ?? ''),
+    },
+  );
+  const req = {
+    id: 'req-1', version: 2, stages: [], tasks: [], stories: [], attempts: [],
+    artifacts: [{ id: 'art-1', title: 'Scope brief', kind: 'scope-brief', version: 1, content: 'Brief text' }],
+    verifications: [
+      { id: 'v-agent', check: 'Agent check', result: 'passed', basis: 'agent_report', targetType: 'requirement', targetId: 'req-1', targetVersion: 2, createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'v-host-stale', check: 'Old v1 run', result: 'failed', basis: 'host_run', targetType: 'requirement', targetId: 'req-1', targetVersion: 1, createdAt: '2026-12-01T08:00:00Z',
+        hostProof: { command: 'node', args: ['--test'], exitCode: 1, gitDirty: false, durationMs: 30 } },
+      { id: 'v-host', check: 'Run node test', result: 'passed', basis: 'host_run', targetType: 'requirement', targetId: 'req-1', targetVersion: 2, createdAt: '2026-12-01T09:00:00Z',
+        hostProof: { command: 'node', args: ['--test'], exitCode: 0, gitDirty: false, durationMs: 42 } },
+    ],
+  };
+  const tree = EvidenceView({ ctx: {}, sessionId: 's1', req, scope: '*', open() {}, disabled: false, onNavigate() {}, t: key => key });
+  const all = nodes(tree);
+  const firstVerif = all.find(node => node.props?.['data-ks-object']?.startsWith('verification:'));
+  const firstArt = all.find(node => node.props?.['data-ks-object']?.startsWith('artifact:'));
+  assert.ok(firstVerif && firstArt);
+  assert.equal(firstVerif.props['data-ks-object'], 'verification:v-host');
+  assert.ok(String(firstVerif.props.className).includes('is-host-proof'));
+  assert.equal(firstVerif.props['data-result'], 'passed');
+  assert.ok(all.indexOf(firstVerif) < all.indexOf(firstArt), 'verifications must render before artifacts when present');
+  const gateBadge = all.find(node => String(node.props?.className || '').includes('ks-badge') && node.children?.includes('result.hostGateBadge'));
+  assert.ok(gateBadge);
+  assert.ok(gateBadge.props.className.includes('success'), 'stale failed host_run must not poison current gate badge tone');
+});
+
+test('CheckpointEvidencePacket renders changed file chips, host checks, overflow/truncation, and diff lines', () => {
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const runPacket = (packetState, reqPatch = {}) => runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
+    {
+      React: componentProbe([packetState]),
+      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
+    },
+  ).CheckpointEvidencePacket({
+    ctx: {}, sessionId: 's1',
+    req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [], ...reqPatch },
+    stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+    t: key => key,
+  });
+
+  const manyFiles = Array.from({ length: 14 }, (_, idx) => `src/f-${idx}.js`);
+  const largeDiff = ['diff --git a/big.js b/big.js', '@@ -1,450 +1,450 @@', ...Array.from({ length: 420 }, (_, idx) => '+line ' + idx)].join('\n');
+  const largeTree = nodes(runPacket({
+    status: 'ready',
+    error: null,
+    diffs: [{
+      workspaceId: 'ws-1', storyId: 's-1', storyTitle: 'Story 1', branch: 'feat/demo', currentHead: 'abcdef123456',
+      commitsAhead: 1, changedFiles: manyFiles, dirty: true, stat: '14 files changed', diff: largeDiff,
+    }],
+  }, {
+    tasks: [{ id: 't1', stageId: 'st1', status: 'accepted', version: 1 }],
+    verifications: [{
+      id: 'v1', targetType: 'task', targetId: 't1', targetVersion: 1, basis: 'host_run', result: 'failed', check: 'Smoke',
+      evidence: 'timeout log', hostProof: { command: 'npm', args: ['test'], exitCode: null, timedOut: true, gitDirty: false, durationMs: 5000 },
+    }],
+  }));
+  assert.equal(largeTree.filter(node => node.props?.className === 'ks-diff-file-chip').length, 12);
+  assert.ok(largeTree.some(node => node.children?.includes('diff.moreFiles')));
+  assert.ok(largeTree.some(node => node.children?.includes('verify.timedOut')));
+  assert.ok(largeTree.some(node => node.children?.includes('diff.truncated')));
+  const detailsNode = largeTree.find(node => node.type === 'details' && 'open' in node.props);
+  assert.equal(detailsNode.props.open, false);
+
+  const loadingNodes = nodes(runPacket({ status: 'loading', diffs: [], error: null }));
+  assert.ok(loadingNodes.some(node => node.children?.includes('diff.loading')));
+  const emptyNodes = nodes(runPacket({ status: 'ready', diffs: [], error: null }));
+  assert.ok(emptyNodes.some(node => node.children?.includes('diff.none')));
+  const errNodes = nodes(runPacket({ status: 'error', diffs: [], error: new Error('boom') }));
+  assert.ok(errNodes.some(node => node.type === 'ErrorBox'));
+});
+
+test('CheckpointEvidencePacket renders small diff open and classifies lines accurately', () => {
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const { CheckpointEvidencePacket } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
+    {
+      React: componentProbe([{
+        status: 'ready',
+        error: null,
+        diffs: [{
+          workspaceId: 'ws-1',
+          storyId: 's-1',
+          storyTitle: 'Story 1',
+          branch: 'feat/demo',
+          currentHead: 'abcdef123456',
+          commitsAhead: 1,
+          changedFiles: ['src/index.js', 'test/index.test.js'],
+          dirty: false,
+          stat: '1 file changed',
+          diff: 'diff --git a/src/index.js b/src/index.js\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n',
+        }],
+      }]),
+      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
+    },
+  );
+  const tree = CheckpointEvidencePacket({
+    ctx: {}, sessionId: 's1',
+    req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
+    stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+    t: key => key,
+  });
+  const all = nodes(tree);
+  assert.deepEqual(
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-file-chip')).map(node => node.children.join('')),
+    ['src/index.js', 'test/index.test.js'],
+  );
+  assert.deepEqual(
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-line')).map(node => node.props.className),
+    ['ks-diff-line is-meta', 'ks-diff-line is-hunk', 'ks-diff-line is-del', 'ks-diff-line is-add', 'ks-diff-line is-ctx'],
+  );
+});
