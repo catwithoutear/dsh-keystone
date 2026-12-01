@@ -204,3 +204,20 @@ test('captureWorkspaceDiff and captureWorkspaceFileDiff handle non-ASCII UTF-8 a
   const singleUntracked = await captureWorkspaceFileDiff(worktree, baseHead, 'docs 说明.md');
   assert.equal(singleUntracked.untracked, true);
 });
+
+test('captureWorkspaceFileDiff treats glob metacharacters in filenames as literal pathspecs', async t => {
+  const f = await fixture(t);
+  const worktree = await repository(f);
+  await commit(worktree, 'a*.js', 'export const glob = 1;\n');
+  await commit(worktree, 'aaa.js', 'export const exact = 1;\n');
+  const baseHead = await git(worktree, 'rev-parse', 'HEAD');
+  await writeFile(path.join(worktree, 'a*.js'), 'export const glob = 2;\n');
+  await writeFile(path.join(worktree, 'aaa.js'), 'export const exact = 2;\n');
+
+  const single = await captureWorkspaceFileDiff(worktree, baseHead, 'a*.js');
+  assert.equal(single.path, 'a*.js');
+  assert.match(single.diff, /diff --git a\/a\*\.js b\/a\*\.js/);
+  assert.match(single.diff, /\+export const glob = 2;/);
+  assert.doesNotMatch(single.diff, /aaa\.js/);
+  assert.doesNotMatch(single.diff, /exact = 2/);
+});

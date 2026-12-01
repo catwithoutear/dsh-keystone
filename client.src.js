@@ -5862,7 +5862,7 @@ window.__ModuleLoader__.load({
         const startMs = Date.parse(cp.createdAt || '');
         if (!Number.isFinite(startMs)) continue;
         const endParsed = Date.parse(cp.decidedAt || '');
-        const openEnded = cp.decision === 'pending' || !Number.isFinite(endParsed);
+        const openEnded = ['pending', 'deferred'].includes(cp.decision || 'pending') || !Number.isFinite(endParsed);
         if (openEnded) hasOpenEnded = true;
         const endMs = openEnded ? Math.max(startMs, nowMs) : Math.max(startMs, endParsed);
         const story = stage.storyId ? storiesById.get(stage.storyId) : null;

@@ -1909,4 +1909,27 @@ test('layoutInsightGraph, traceDependencyChain contract_with, and computeSwimlan
     attempts: [{ id: 'a1', taskId: 't1', status: 'completed', startedAt: '2026-12-01T10:00:00Z', endedAt: '2026-12-01T10:00:00Z' }],
   });
   assert.equal(lane.maxMs, lane.minMs);
+
+  const deferredLane = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', status: 'active' }],
+    stages: [{ id: 'sg1', storyId: 's1', title: 'Review stage' }],
+    tasks: [],
+    attempts: [],
+    checkpoints: [{ id: 'cp1', stageId: 'sg1', decision: 'deferred', createdAt: '2026-12-01T10:00:00Z', decidedAt: '2026-12-01T10:05:00Z' }],
+  }, '*', Date.parse('2026-12-01T10:20:00Z'));
+  assert.equal(deferredLane.hasOpenEnded, true);
+  assert.equal(deferredLane.lanes[0].bars[0].status, 'deferred');
+  assert.equal(deferredLane.lanes[0].bars[0].openEnded, true);
+  assert.equal(deferredLane.lanes[0].bars[0].endMs, Date.parse('2026-12-01T10:20:00Z'));
+
+  const approvedLane = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', status: 'active' }],
+    stages: [{ id: 'sg1', storyId: 's1', title: 'Review stage' }],
+    tasks: [],
+    attempts: [],
+    checkpoints: [{ id: 'cp2', stageId: 'sg1', decision: 'approved', createdAt: '2026-12-01T10:00:00Z', decidedAt: '2026-12-01T10:05:00Z' }],
+  }, '*', Date.parse('2026-12-01T10:20:00Z'));
+  assert.equal(approvedLane.hasOpenEnded, false);
+  assert.equal(approvedLane.lanes[0].bars[0].openEnded, false);
+  assert.equal(approvedLane.lanes[0].bars[0].endMs, Date.parse('2026-12-01T10:05:00Z'));
 });
