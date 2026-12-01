@@ -1708,4 +1708,52 @@ mountTest('CommandPalette and SlideOverDrawer keep state and focus across parent
     window.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }));
   });
   assert.deepEqual(drawerClosed, ['v2']);
+
+  // Verify focused result buttons sync activeIndex and keep Enter native instead of running stale index 0.
+  const chosen = [];
+  await React.act(async () => {
+    root.render(React.createElement(CommandPalette, {
+      open: true,
+      onClose: () => {},
+      req: null,
+      projects: [{ id: 'p1', title: 'Alpha' }, { id: 'p2', title: 'Beta' }],
+      cap: {},
+      disabled: false,
+      onSelectTab: () => {},
+      onNavigate: () => {},
+      onOpenAction: () => {},
+      onChooseProject: id => chosen.push(id),
+      t: key => key,
+    }));
+  });
+  const btns = [...window.document.querySelectorAll('.ks-cmdk-item')];
+  assert.equal(btns.length, 2);
+  const secondBtnProps = btns[1][Object.keys(btns[1]).find(key => key.startsWith('__reactProps$'))];
+  await React.act(async () => {
+    btns[1].focus();
+    secondBtnProps.onFocus();
+  });
+  assert.equal(btns[1].getAttribute('aria-selected'), 'true');
+  assert.equal(btns[0].getAttribute('aria-selected'), 'false');
+
+  const btnEnter = Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Enter' });
+  await React.act(async () => { btns[1].dispatchEvent(btnEnter); });
+  assert.equal(btnEnter.defaultPrevented, false, 'Enter on a focused result button must not be hijacked');
+  assert.deepEqual(chosen, []);
+
+  // Enter on search input activates the highlighted result via keydown handler.
+  const searchInput = window.document.querySelector('.ks-cmdk-input');
+  const currentDialog = window.document.querySelector('.ks-cmdk-dialog');
+  const dialogProps = currentDialog[Object.keys(currentDialog).find(key => key.startsWith('__reactProps$'))];
+  let inputEnterPrevented = false;
+  await React.act(async () => {
+    dialogProps.onKeyDown({
+      key: 'Enter',
+      target: searchInput,
+      preventDefault() { inputEnterPrevented = true; },
+      stopPropagation() {},
+    });
+  });
+  assert.equal(inputEnterPrevented, true);
+  assert.deepEqual(chosen, ['p2']);
 });

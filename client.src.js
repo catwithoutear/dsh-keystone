@@ -6717,9 +6717,18 @@ window.__ModuleLoader__.load({
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
           return;
         }
-        if (event.key === 'ArrowDown') { event.preventDefault(); setActiveIndex(i => filtered.length ? (i + 1) % filtered.length : 0); return; }
-        if (event.key === 'ArrowUp') { event.preventDefault(); setActiveIndex(i => filtered.length ? (i - 1 + filtered.length) % filtered.length : 0); return; }
-        if (event.key === 'Enter' && filtered[safeIndex]) { event.preventDefault(); runItem(filtered[safeIndex]); }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (!filtered.length) return;
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          const nextIdx = (safeIndex + delta + filtered.length) % filtered.length;
+          setActiveIndex(nextIdx);
+          if (document.activeElement && document.activeElement !== inputRef.current && document.activeElement !== dialogRef.current && dialogRef.current?.contains?.(document.activeElement)) {
+            dialogRef.current.querySelectorAll('.ks-cmdk-item')[nextIdx]?.focus();
+          }
+          return;
+        }
+        if (event.key === 'Enter' && event.target?.tagName !== 'BUTTON' && filtered[safeIndex]) { event.preventDefault(); runItem(filtered[safeIndex]); }
       };
       const groups = ['tabs', 'objects', 'actions', 'projects'];
       return h('div', { className: 'ks-cmdk-backdrop', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) onClose(); } },
@@ -6738,6 +6747,7 @@ window.__ModuleLoader__.load({
                     return h('button', {
                       key: item.id, type: 'button', role: 'option', 'aria-selected': idx === safeIndex,
                       className: 'ks-cmdk-item' + (idx === safeIndex ? ' is-active' : ''),
+                      onFocus: () => setActiveIndex(idx),
                       onMouseEnter: () => setActiveIndex(idx),
                       onClick: () => runItem(item),
                     }, h('span', null, item.label), item.meta && h('span', { className: 'ks-meta' }, item.meta));
