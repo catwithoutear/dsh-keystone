@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFile, stat } from 'node:fs/promises';
+import { mkdir, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fixture, scopeData } from './host-fixtures.js';
@@ -220,4 +220,23 @@ test('captureWorkspaceFileDiff treats glob metacharacters in filenames as litera
   assert.match(single.diff, /\+export const glob = 2;/);
   assert.doesNotMatch(single.diff, /aaa\.js/);
   assert.doesNotMatch(single.diff, /exact = 2/);
+});
+
+test('captureWorkspaceFileDiff resolves repo-relative paths when workspace is a repository subdirectory', async t => {
+  const f = await fixture(t);
+  const worktree = await repository(f);
+  const appDir = path.join(worktree, 'app');
+  await mkdir(appDir, { recursive: true });
+  await commit(worktree, 'app/file.js', 'export const sub = 1;\n');
+  const baseHead = await git(worktree, 'rev-parse', 'HEAD');
+  await writeFile(path.join(appDir, 'file.js'), 'export const sub = 2;\n');
+
+  const full = await captureWorkspaceDiff(appDir, baseHead);
+  assert.equal(full.changedFiles.includes('app/file.js'), true);
+
+  const single = await captureWorkspaceFileDiff(appDir, baseHead, 'app/file.js');
+  assert.equal(single.path, 'app/file.js');
+  assert.equal(single.untracked, false);
+  assert.match(single.diff, /diff --git a\/app\/file\.js b\/app\/file\.js/);
+  assert.match(single.diff, /\+export const sub = 2;/);
 });

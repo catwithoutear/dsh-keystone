@@ -492,7 +492,7 @@ export async function captureWorkspaceFileDiff(directory, baseHead, filePath, { 
   if (!diffNames.includes(filePath) && !workingChanged.includes(filePath) && untracked.includes(filePath)) {
     return { path: filePath, untracked: true, diff: '', diffTruncated: false, capturedAt };
   }
-  const clipped = await gitBounded(current.path, ['--literal-pathspecs', '-c', 'core.quotePath=false', 'diff', baseRef, '--', filePath], { signal, maxBytes });
+  const clipped = await gitBounded(current.repository, ['--literal-pathspecs', '-c', 'core.quotePath=false', 'diff', baseRef, '--', filePath], { signal, maxBytes });
   return {
     path: filePath,
     untracked: false,
