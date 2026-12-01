@@ -4,6 +4,26 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.8.0；发行状态以对应 GitHub Release 为准。
 
+## 2026-12-01 工作台体验全面升级与零依赖原生 SVG 图谱（`feat/workbench-ui-upgrade`，未合并）
+
+基线 `eb6e41b`，工作分支 `feat/workbench-ui-upgrade`（`.worktree/feat/workbench-ui-upgrade`）。范围：`package.json`（移除 `@antv/g6` 与 `esbuild`）、`THIRD_PARTY_NOTICES.md`、`scripts/build-client.mjs`（纯 Node 构建）、`scripts/check.mjs`（移除 `g6` 标记，校验 `native-svg`）、`src/{contracts,git,service,tools}.js`（`fileStats` 与白名单单文件 `view=diff`）、`client.src.js` / 生成物 `client.js`（`588,793` bytes，较前序 `1,956,652` bytes 下降约 70%）、`locale/{en,zh}.json`（新增 61 键严格 1:1 平衡）、`test/{client-data,client-workbench,contracts,git,service}.test.js`、`test/browser/insight-graph-click.mjs`、`README.md`、`docs/{architecture,usage,verification}.md`、`CHANGELOG.md` 与 `.changes/keystone-workbench-ui-upgrade/`。
+
+- **源码与自动化测试（本机 Node `v22.22.3`，最终修复后状态）**：
+  - `npm run build:client && node scripts/build-client.mjs --check` 通过（输出 `588793 bytes, renderer: native-svg`）。
+  - `node scripts/check.mjs` 通过（20 个入口/模块、双语 1:1、零颜色字面量、禁止全局注入/`iframe`、原始 SVG 安全与 `package.json` manifest/白名单）。
+  - `node --test test/*.js` 共 **623 项：623 通过、0 失败、0 取消、0 跳过**（含实时 SQLite、临时 Git worktree、受控替身、`linkedom` + React DOM 挂载以及 `linkedom` `DOMParser` SVG 清洗测试；真实桌面 Electron 窗口与真实模型端到端不在单元测试覆盖内）。
+  - `node --check test/browser/insight-graph-click.mjs` 通过（语法检查通过；实际鼠标点击依赖运行中 DSH 页面，未在本次执行）。
+  - `npm pack --dry-run --ignore-scripts` 通过：**30 个成员**（仅含 `docs/{requirements,usage,verification}.md`），归档体积 `364.8 kB`，解包 `1.4 MB`，零运行时与构建期第三方依赖。
+- **独立只读复审与处置（`.changes/keystone-workbench-ui-upgrade/reviews/workbench-ui-upgrade-review.md`）**：
+  - 由独立只读 `research` 子代理完成对抗性安全与合同复审（验证 `USER_ONLY`、`CommandPalette`、无伪造百分比/开放泳道、零硬编码色值等不变量无违规，并提出 **3 个 P1、2 个 P2、3 个 P3** 缺陷）：
+    - **P1 闭合**：加固 `sanitizeSvgMarkup`（阻断 `<!DOCTYPE`/`<!ENTITY`、`attr.localName` 跨命名空间前缀如 `xl:href`、修复 `data:text/html` 正则、CSS 注释/转义解码、`fill`/`filter`/`clip-path`/`mask` 属性级 `url(...)`/`image-set(...)` 清洗与 `linkedom` `DOMParser` 双分支单测）；修复 `DesignRenderCompare` 卸载/切换竞态与 Blob URL 泄漏；修复 `src/git.js`（`-c core.quotePath=false` + `-z` NUL 解析与重命名处理）及 `unquoteGitPath` 对非 ASCII/特殊文件名支持。
+    - **P2 闭合**：修复 `CheckpointEvidencePacket` `req?.revision` 切换未中断单文件请求与抽屉/内联 `domId` 冲突；修复 `ArtifactFile` 重复预览视觉 Blob URL 释放；修复 `SlideOverDrawer`/`TasksView`/`CommandPalette`/`DiagramCanvas`/`InsightDependencies` 键盘 `Escape` 叠层、Tab 焦点陷阱、`data.pending` 锁定态禁开 `Cmd/Ctrl+K`、`.is-fullscreen` 隔离、`showGraph` 自适应触发、非被动 `wheel` 监听及 `window.setTimeout` VM 兼容。
+    - **P3 闭合**：补齐 `src/tools.js` `QUERY_PARAMETERS` 与 `toolRequest` 的 `path`/`workspaceId` 参数、`src/service.js` 未绑定工作区 Story 按 `path` 查 diff 返回 `NOT_FOUND`、区分 `implements` 节点层级与 `contract_with` 对等高亮集合、3 列边表排版及 `computeSwimlaneModel` 精确 `maxMs`，并补全全部对应单测与 DOM 挂载测试。
+- **未覆盖与明确边界**：
+  - 宿主机真实 Electron/GTK 窗口渲染、本地 `.cache/compat/verify-rc1.sh` / DSH Docker 容器实际页面截图与排版溢出的本轮实渲染尚未执行；
+  - `test/browser/insight-graph-click.mjs` 仅通过语法检查，尚未针对运行中的 DSH 页面执行真实鼠标点击；
+  - 真实大模型驱动下的端到端工作流尚未在本分支重跑。
+
 ## 2026-12-01 v0.8.0 发版门禁验证（`chore/release-v0.8.0`）
 
 基线 `18ab26a`，发布分支 `chore/release-v0.8.0`（`.worktree/chore/release-v0.8.0`）。范围仅版本与发布记录：`package.json` / `package-lock.json`（`0.8.0`）、`CHANGELOG.md`（合并 `[Unreleased]` 为 `## [0.8.0] - 2026-12-01` 并清空 `[Unreleased]`）、`README.md`、`AGENTS.md` 与本文件。

@@ -852,7 +852,7 @@ mountTest('complete Workbench later scope, subtab and manual task reading invali
     assert.equal(mounted.document.querySelector('[role="tabpanel"]')?.textContent, snapshot, intent);
     assert.equal(mounted.button('Return to reading position'), undefined);
     if (intent === 'scope') assert.equal(mounted.document.querySelector('.ks-scope select').value, stories[1].id);
-    if (intent === 'task') assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+    if (intent === 'task') assert.equal(mounted.document.querySelector('.ks-drawer [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
   });
 });
 
@@ -861,10 +861,10 @@ mountTest('complete Workbench preserves exact cross-scope navigation, normal det
   await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
   await mounted.click(mounted.button('Exact task')); await mounted.flushFrames();
   assert.equal(mounted.document.querySelector('.ks-scope select').value, task.storyId);
-  assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+  assert.equal(mounted.document.querySelector('.ks-drawer [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
   await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
   assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
-  assert.equal(mounted.document.querySelector('.ks-modal'), null);
+  assert.equal(mounted.document.querySelector('.ks-drawer'), null);
   assert.equal(mounted.document.activeElement.getAttribute('role'), 'tabpanel');
   for (const [label, expected] of [['Delayed report', /separately read detail/], ['Missing report', /exact target is unavailable/]]) {
     mounted.hold(payload => payload.view === 'report');
@@ -982,8 +982,15 @@ const element = (type, props, ...children) => ({ type, props: props || {}, child
 const nodes = tree => tree && typeof tree === 'object' ? [tree, ...tree.children.flatMap(nodes)] : [];
 const componentProbe = states => {
   let index = 0;
-  return { useState: initial => [index < states.length ? states[index++] : (index++, typeof initial === 'function' ? initial() : initial), () => {}],
-    useRef: () => ({ current: null }), useEffect: () => {}, useId: () => 'probe' };
+  return {
+    Fragment: 'Fragment',
+    useState: initial => [index < states.length ? states[index++] : (index++, typeof initial === 'function' ? initial() : initial), () => {}],
+    useRef: () => ({ current: null }),
+    useEffect: () => {},
+    useId: () => 'probe',
+    useCallback: fn => fn,
+    useMemo: fn => fn(),
+  };
 };
 
 test('ActionForm gates archive using the current form and JSON data, not the original seed', () => {
@@ -1177,27 +1184,38 @@ test('EvidenceView elevates host_run verifications above artifact cards with gat
 
 test('CheckpointEvidencePacket renders changed file chips, host checks, overflow/truncation, and diff lines', () => {
   const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
-  const runPacket = (packetState, reqPatch = {}) => runInNewContext(
-    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
-    {
-      React: componentProbe([packetState]),
-      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
-    },
-  ).CheckpointEvidencePacket({
-    ctx: {}, sessionId: 's1',
-    req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [], ...reqPatch },
-    stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
-    t: key => key,
-  });
+  const expand = node => {
+    if (node == null || typeof node !== 'object' || typeof node === 'boolean') return node;
+    if (Array.isArray(node)) return node.flat(Infinity).map(expand).filter(x => x != null && x !== false);
+    if (typeof node.type === 'function') return expand(node.type({ ...(node.props || {}), children: node.children }));
+    return { ...node, children: (node.children || []).flat(Infinity).map(expand).flat(Infinity).filter(x => x != null && x !== false) };
+  };
+  const buildProbe = (packetState, reqPatch = {}) => {
+    const scope = runInNewContext(
+      `${basic}\n${cockpitHelpers}\n${part('    function DiffCodeSpans(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket, DiffFileCard, classifyDiffLines})`,
+      {
+        React: componentProbe([packetState]),
+        h: element, Status: 'Status', ErrorBox: 'ErrorBox', Button: 'Button', IconButton: 'IconButton', Glyph: 'Glyph', SlideOverDrawer: 'SlideOverDrawer',
+        rpc: async () => ({ ok: true }), assertOK: x => x,
+      },
+    );
+    const tree = expand(scope.CheckpointEvidencePacket({
+      ctx: {}, sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [], ...reqPatch },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+    return { tree, ...scope };
+  };
 
   const manyFiles = Array.from({ length: 14 }, (_, idx) => `src/f-${idx}.js`);
-  const largeDiff = ['diff --git a/big.js b/big.js', '@@ -1,450 +1,450 @@', ...Array.from({ length: 420 }, (_, idx) => '+line ' + idx)].join('\n');
-  const largeTree = nodes(runPacket({
+  const largeDiff = ['diff --git a/src/f-0.js b/src/f-0.js', '@@ -1,450 +1,450 @@', ...Array.from({ length: 420 }, (_, idx) => '+line ' + idx)].join('\n');
+  const largeProbe = buildProbe({
     status: 'ready',
     error: null,
     diffs: [{
       workspaceId: 'ws-1', storyId: 's-1', storyTitle: 'Story 1', branch: 'feat/demo', currentHead: 'abcdef123456',
-      commitsAhead: 1, changedFiles: manyFiles, dirty: true, stat: '14 files changed', diff: largeDiff,
+      commitsAhead: 1, changedFiles: manyFiles, dirty: true, diffTruncated: true, stat: '14 files changed', diff: largeDiff,
     }],
   }, {
     tasks: [{ id: 't1', stageId: 'st1', status: 'accepted', version: 1 }],
@@ -1205,26 +1223,46 @@ test('CheckpointEvidencePacket renders changed file chips, host checks, overflow
       id: 'v1', targetType: 'task', targetId: 't1', targetVersion: 1, basis: 'host_run', result: 'failed', check: 'Smoke',
       evidence: 'timeout log', hostProof: { command: 'npm', args: ['test'], exitCode: null, timedOut: true, gitDirty: false, durationMs: 5000 },
     }],
-  }));
-  assert.equal(largeTree.filter(node => node.props?.className === 'ks-diff-file-chip').length, 12);
-  assert.ok(largeTree.some(node => node.children?.includes('diff.moreFiles')));
+  });
+  const largeTree = nodes(largeProbe.tree);
+  assert.equal(largeTree.filter(node => node.props?.className === 'ks-diff-file-chip').length, 14);
   assert.ok(largeTree.some(node => node.children?.includes('verify.timedOut')));
-  assert.ok(largeTree.some(node => node.children?.includes('diff.truncated')));
-  const detailsNode = largeTree.find(node => node.type === 'details' && 'open' in node.props);
-  assert.equal(detailsNode.props.open, false);
+  const collapsedToggles = largeTree.filter(node => node.props?.className === 'ks-diff-file-toggle');
+  assert.equal(collapsedToggles.length, 14);
+  assert.ok(collapsedToggles.every(node => node.props['aria-expanded'] === false));
 
-  const loadingNodes = nodes(runPacket({ status: 'loading', diffs: [], error: null }));
+  const parsedLarge = largeProbe.DiffFileCard({
+    filePath: 'src/f-0.js',
+    fileDiff: { path: 'src/f-0.js', hunks: [{ header: '@@ -1,450 +1,450 @@', rows: Array.from({ length: 420 }, (_, idx) => ({ kind: 'add', oldLine: null, newLine: idx + 1, text: 'line ' + idx })) }], additions: 420, deletions: 0, binary: false },
+    expanded: true,
+    splitMode: false,
+    syntaxOn: false,
+    truncated: true,
+    t: key => key,
+  });
+  const expandedNodes = nodes(expand(parsedLarge));
+  assert.equal(expandedNodes.filter(node => String(node.props?.className || '').startsWith('ks-diff-row')).length, 200);
+  assert.ok(expandedNodes.some(node => node.children?.includes('diff.showMoreLines')));
+  assert.ok(expandedNodes.some(node => node.children?.includes('diff.truncated')));
+
+  const loadingNodes = nodes(buildProbe({ status: 'loading', diffs: [], error: null }).tree);
   assert.ok(loadingNodes.some(node => node.children?.includes('diff.loading')));
-  const emptyNodes = nodes(runPacket({ status: 'ready', diffs: [], error: null }));
+  const emptyNodes = nodes(buildProbe({ status: 'ready', diffs: [], error: null }).tree);
   assert.ok(emptyNodes.some(node => node.children?.includes('diff.none')));
-  const errNodes = nodes(runPacket({ status: 'error', diffs: [], error: new Error('boom') }));
+  const errNodes = nodes(buildProbe({ status: 'error', diffs: [], error: new Error('boom') }).tree);
   assert.ok(errNodes.some(node => node.type === 'ErrorBox'));
 });
 
 test('CheckpointEvidencePacket renders small diff open and classifies lines accurately', () => {
   const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
-  const { CheckpointEvidencePacket } = runInNewContext(
-    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
+  const expand = node => {
+    if (node == null || typeof node !== 'object' || typeof node === 'boolean') return node;
+    if (Array.isArray(node)) return node.flat(Infinity).map(expand).filter(x => x != null && x !== false);
+    if (typeof node.type === 'function') return expand(node.type({ ...(node.props || {}), children: node.children }));
+    return { ...node, children: (node.children || []).flat(Infinity).map(expand).flat(Infinity).filter(x => x != null && x !== false) };
+  };
+  const { CheckpointEvidencePacket, classifyDiffLines } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${part('    function DiffCodeSpans(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket, classifyDiffLines})`,
     {
       React: componentProbe([{
         status: 'ready',
@@ -1242,22 +1280,80 @@ test('CheckpointEvidencePacket renders small diff open and classifies lines accu
           diff: 'diff --git a/src/index.js b/src/index.js\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n',
         }],
       }]),
-      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
+      h: element, Status: 'Status', ErrorBox: 'ErrorBox', Button: 'Button', IconButton: 'IconButton', Glyph: 'Glyph', SlideOverDrawer: 'SlideOverDrawer',
+      rpc: async () => ({ ok: true }), assertOK: x => x,
     },
   );
-  const tree = CheckpointEvidencePacket({
+  const tree = expand(CheckpointEvidencePacket({
     ctx: {}, sessionId: 's1',
     req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
     stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
     t: key => key,
-  });
+  }));
   const all = nodes(tree);
   assert.deepEqual(
-    all.filter(node => String(node.props?.className || '').includes('ks-diff-file-chip')).map(node => node.children.join('')),
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-file-chip')).map(node => node.children.map(c => c.children?.join('') || '').join('')),
     ['src/index.js', 'test/index.test.js'],
   );
+  const toggles = all.filter(node => node.props?.className === 'ks-diff-file-toggle');
+  assert.equal(toggles[0].props['aria-expanded'], true);
+  assert.equal(toggles[1].props['aria-expanded'], false);
   assert.deepEqual(
-    all.filter(node => String(node.props?.className || '').includes('ks-diff-line')).map(node => node.props.className),
-    ['ks-diff-line is-meta', 'ks-diff-line is-hunk', 'ks-diff-line is-del', 'ks-diff-line is-add', 'ks-diff-line is-ctx'],
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-row')).map(node => node.props.className),
+    ['ks-diff-row is-hunk', 'ks-diff-row is-del', 'ks-diff-row is-add', 'ks-diff-row is-ctx'],
   );
+  const gutters = all.filter(node => node.props?.className === 'ks-diff-gutter').map(node => node.children[0] ?? '');
+  assert.deepEqual(gutters, [1, '', '', 1, 2, 2]);
+  assert.deepEqual(
+    Array.from(classifyDiffLines('diff --git a/src/index.js b/src/index.js\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n').lines.map(row => row.kind)),
+    ['meta', 'hunk', 'del', 'add', 'ctx'],
+  );
+});
+
+mountTest('CommandPalette respects Escape stacking over SlideOverDrawer, excludes USER_ONLY actions, and locks on pending writes', async t => {
+  const { React } = domTools;
+  const f = await hostFixture(t);
+  await f.readyTask();
+  const mounted = await mountWorkbench(t, f);
+  await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+  await mounted.click(mounted.button('View task and next steps'));
+  await mounted.flushFrames();
+  assert.ok(mounted.document.querySelector('.ks-drawer'));
+
+  const press = async (key, extra = {}) => {
+    await React.act(async () => {
+      const target = mounted.document.querySelector('.ks-root') || mounted.document.body;
+      const ev = Object.assign(new mounted.window.Event('keydown', { bubbles: true, cancelable: true }), { key, ...extra });
+      target.dispatchEvent(ev);
+    });
+  };
+  await press('k', { ctrlKey: true });
+  const dialog = mounted.document.querySelector('.ks-cmdk-dialog');
+  assert.ok(dialog, 'Ctrl+K opens CommandPalette');
+  const labels = [...dialog.querySelectorAll('.ks-cmdk-item')].map(el => el.textContent);
+  assert.equal(labels.some(text => /Approve checkpoint|checkpoint_decide|transfer_leader|Archive project/i.test(text)), false);
+
+  await press('Escape');
+  assert.equal(mounted.document.querySelector('.ks-cmdk-backdrop'), null, 'Escape closes CommandPalette');
+  assert.ok(mounted.document.querySelector('.ks-drawer'), 'underlying SlideOverDrawer stays open when CommandPalette closes');
+
+  // Trigger a pending uncertain write inside the task drawer, then verify Ctrl+K and Jump respect locked.
+  mounted.hold(payload => payload.type === 'run' && payload.action === 'dispatch');
+  const startBtn = mounted.button('Start execution') || mounted.button('Try original action (Host checks apply) · Start execution');
+  if (startBtn) {
+    await mounted.click(startBtn);
+    const heldDispatch = mounted.held.at(-1);
+    assert.ok(heldDispatch, 'dispatch should be held');
+    await mounted.settle(heldDispatch, null);
+    assert.ok(mounted.button('Retry the exact request'), 'data.pending should be active');
+    const jumpBtn = mounted.button('Jump');
+    assert.equal(jumpBtn.disabled, true);
+    await press('Escape'); // closes SlideOverDrawer
+    assert.equal(mounted.document.querySelector('.ks-drawer'), null);
+    await press('k', { ctrlKey: true });
+    assert.equal(mounted.document.querySelector('.ks-cmdk-backdrop'), null, 'Ctrl+K must not open while data.pending is locked');
+  } else {
+    await press('Escape');
+    assert.equal(mounted.document.querySelector('.ks-drawer'), null, 'next Escape closes SlideOverDrawer');
+  }
 });

@@ -58,9 +58,5 @@
         "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
-  },
-  "devDependencies": {
-    "@antv/g6": "5.1.1",
-    "esbuild": "0.28.2"
   }
 }

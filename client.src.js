@@ -4,7 +4,6 @@ window.__ModuleLoader__.load({
     'use strict';
     const React = require('react');
     const h = React.createElement;
-    const g6 = () => globalThis.__KEYSTONE_G6__?.Graph;
     const NS = 'keystone';
 
     // This JSON-only table also owns the exported locale resources. No runtime fetch is needed.
@@ -1105,7 +1104,68 @@ window.__ModuleLoader__.load({
       "diff.output": ["Command output","命令输出"],
       "checkpoint.quickApprove": ["Approve checkpoint","批准检查点"],
       "checkpoint.quickRequestChanges": ["Request changes","退回修改"],
-      "result.hostGateBadge": ["Host verified {passed} / {total}","宿主验证通过 {passed} / {total}"]
+      "result.hostGateBadge": ["Host verified {passed} / {total}","宿主验证通过 {passed} / {total}"],
+      "diff.unified": ["Unified","行内视图"],
+      "diff.split": ["Side-by-side","并排对比"],
+      "diff.syntaxOn": ["Syntax","语法高亮"],
+      "diff.expandAll": ["Expand all files","展开全部文件"],
+      "diff.collapseAll": ["Collapse all files","收起全部文件"],
+      "diff.showMoreLines": ["Show {count} more lines","展开剩余 {count} 行"],
+      "diff.loadingFile": ["Loading file diff…","正在读取单文件 Diff…"],
+      "diff.binaryFile": ["Binary file changed","二进制文件已变更"],
+      "diff.untrackedFile": ["New untracked file","新增未跟踪文件"],
+      "diff.noDiffContent": ["No textual diff content available for this file.","此文件暂无可展示的文本差异内容。"],
+      "diff.oldLine": ["Old","旧"],
+      "diff.newLine": ["New","新"],
+      "diff.openDrawer": ["Open review drawer","在右侧抽屉中审阅"],
+      "file.previewVisual": ["Preview diagram/image","预览图像/图表"],
+      "file.visualAsset": ["Visual preview","可视化预览"],
+      "file.error.unsafeSvg": ["This SVG could not be safely parsed for preview. Use Download original file instead.","此 SVG 无法通过安全解析校验，请改用“下载原文件”。"],
+      "design.previewCanvas": ["Open diagram canvas","打开画布预览"],
+      "design.comparePrevious": ["Compare with previous render","对比上一版渲染"],
+      "design.previousRender": ["Previous render","上一版"],
+      "design.currentRender": ["Current render","当前版"],
+      "canvas.zoomIn": ["Zoom in","放大"],
+      "canvas.zoomOut": ["Zoom out","缩小"],
+      "canvas.fit": ["Fit","适应"],
+      "canvas.actualSize": ["100%","100%"],
+      "canvas.checkerboard": ["Grid","网格底纹"],
+      "canvas.fullscreen": ["Fullscreen","全屏查看"],
+      "canvas.exitFullscreen": ["Exit fullscreen","退出全屏"],
+      "insight.minimap": ["Minimap","缩略图"],
+      "insight.fullscreen": ["Fullscreen graph","全屏图谱"],
+      "insight.fit": ["Fit view","适应画布"],
+      "insight.zoomIn": ["Zoom in","放大"],
+      "insight.zoomOut": ["Zoom out","缩小"],
+      "insight.upstream": ["Upstream prerequisites","上游前置"],
+      "insight.downstream": ["Downstream impact","下游影响"],
+      "insight.blockingPath": ["Blocking edge present","存在阻塞链"],
+      "insight.traceFilter.all": ["All ({count})","全部（{count}）"],
+      "insight.traceFilter.attention": ["Attention ({count})","需关注（{count}）"],
+      "insight.traceFilter.passed": ["Passed ({count})","已通过（{count}）"],
+      "insight.traceFilter.stale": ["Stale ({count})","已过期（{count}）"],
+      "insight.traceFilter.missing": ["Missing ({count})","缺失（{count}）"],
+      "insight.traceFilter.cancelled": ["Cancelled ({count})","已取消（{count}）"],
+      "insight.traceSearch": ["Filter criteria…","筛选验收条件…"],
+      "insight.coverageBarLabel": ["Criterion evidence distribution (counts)","验收条件证据分布（按真实计数）"],
+      "insight.coverageSummary": ["Passed {passed} · Stale {stale} · Missing {missing} · Other {other}","通过 {passed} · 过期 {stale} · 缺失 {missing} · 其他 {other}"],
+      "insight.timelineMode.events": ["Events","事件轨"],
+      "insight.timelineMode.swimlanes": ["Execution swimlanes","执行泳道"],
+      "insight.swimlanesHelp": ["Factual execution spans and checkpoint wait intervals from recorded timestamps (active/unknown runs stay open-ended).","基于已登记时间戳展示真实执行耗时与确认等待区间（运行中/未知尝试保持开放右端，不预测结束时间）。"],
+      "insight.swimlanesEmpty": ["No recorded execution attempts or checkpoint wait intervals yet.","暂无已记录的执行耗时或确认等待区间。"],
+      "insight.laneWait": ["Confirmation wait","确认等待"],
+      "insight.laneOpenEnded": ["In progress / open-ended","进行中 / 未结束"],
+      "drawer.resize": ["Resize inspector drawer","拖拽调整抽屉宽度"],
+      "drawer.close": ["Close inspector","关闭右侧面板"],
+      "cmdk.button": ["Jump","快速跳转"],
+      "cmdk.title": ["Command palette","命令与跳转面板"],
+      "cmdk.placeholder": ["Jump to Story, Stage, Task, Artifact, Tab, Action, or Project…","搜索并跳转到交付项、阶段、任务、成果、页签、允许动作或工程…"],
+      "cmdk.empty": ["No matching items in the current context.","当前上下文没有匹配项。"],
+      "cmdk.group.tabs": ["Views","视图页签"],
+      "cmdk.group.objects": ["Project objects","工程对象"],
+      "cmdk.group.actions": ["Permitted actions","当前可执行动作"],
+      "cmdk.group.projects": ["Switch project","切换工程"],
+      "cmdk.hint": ["↑↓ Navigate · Enter Open · Esc Close","↑↓ 选择 · Enter 打开 · Esc 关闭"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -1118,11 +1178,11 @@ window.__ModuleLoader__.load({
 .ks-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .ks-menu>summary::-webkit-details-marker{display:none}
 .ks-menu[open]>summary{background:var(--dsw-alias-interactive-bg-hover)}
-.ks-menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);box-shadow:0 12px 30px var(--dsw-alias-bg-mask-1)}
+.ks-menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);box-shadow:var(--ks-shadow-lg);animation:ks-pop-in 150ms var(--ks-ease-out)}
 .ks-menu>div .ks-button{justify-content:flex-start;width:100%}
-.ks-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;background:var(--dsw-alias-bg-mask-1);overflow:auto}
+.ks-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px 24px;background:var(--dsw-alias-bg-mask-1);overflow:auto;backdrop-filter:blur(2px)}
 .ks-modal.ks-modal-top{z-index:90}
-.ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-panel);box-shadow:0 18px 50px var(--dsw-alias-bg-mask-1);padding:16px 18px 14px}
+.ks-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-panel);box-shadow:var(--ks-shadow-lg);padding:16px 18px 14px;animation:ks-pop-in 160ms var(--ks-ease-out)}
 .ks-dialog:focus-visible{outline:none}
 .ks-quickstart .ks-field + .ks-field{margin-top:10px}
 .ks-dialog .ks-form-blocked{margin:0 0 6px;width:100%}
@@ -1159,7 +1219,16 @@ window.__ModuleLoader__.load({
 --ks-focus:var(--dsw-alias-brand-primary);
 --ks-radius-control:8px;--ks-radius-card:10px;--ks-radius-panel:12px;
 --ks-space-1:4px;--ks-space-2:8px;--ks-space-3:12px;--ks-space-4:16px;--ks-space-5:24px;
---ks-motion:140ms}
+--ks-shadow-sm:0 1px 2px color-mix(in srgb,var(--dsw-alias-bg-mask-1) 14%,transparent);
+--ks-shadow-md:0 4px 12px color-mix(in srgb,var(--dsw-alias-bg-mask-1) 18%,transparent);
+--ks-shadow-lg:0 16px 42px color-mix(in srgb,var(--dsw-alias-bg-mask-1) 34%,transparent);
+--ks-ease-out:cubic-bezier(0.16,1,0.3,1);
+--ks-motion:150ms}
+@keyframes ks-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ks-info) 46%,transparent)}70%{box-shadow:0 0 0 6px transparent}}
+@keyframes ks-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes ks-pop-in{from{opacity:0;transform:translateY(4px) scale(0.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ks-panel-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ks-drawer-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
 .ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.6;isolation:isolate;-webkit-font-smoothing:antialiased}
 .ks-root *{box-sizing:border-box}
 .ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}
@@ -1169,17 +1238,19 @@ window.__ModuleLoader__.load({
 .ks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--ks-text-muted)}
 .ks-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ks-spacer{flex:1;min-width:0}
-.ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);color:var(--ks-text);padding:0 12px;height:32px;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out}
+.ks-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);color:var(--ks-text);padding:0 12px;height:32px;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out,transform 90ms ease-out,box-shadow var(--ks-motion) ease-out}
 .ks-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--ks-line-strong)}
-.ks-button.primary{background:var(--ks-accent-fill);color:var(--ks-text-on-accent);border-color:transparent;font-weight:600}
+.ks-button:active:not(:disabled){transform:scale(0.98)}
+.ks-button.primary{background:var(--ks-accent-fill);color:var(--ks-text-on-accent);border-color:transparent;font-weight:600;box-shadow:var(--ks-shadow-sm)}
 .ks-button.primary:hover:not(:disabled){background:var(--dsw-alias-button-info-hover);opacity:.96}
 .ks-button.ghost{border-color:transparent;background:none}
 .ks-button.ghost:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .ks-button.danger{color:var(--dsw-alias-state-error-primary)}
 .ks-button.small{height:28px;padding:0 10px;font-size:12px;border-radius:6px}
 .ks-button:disabled{opacity:.5;cursor:not-allowed;background:var(--ks-surface-3);color:var(--ks-text-muted)}
-.ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:var(--ks-radius-control);background:none;color:var(--ks-text-muted);cursor:pointer;flex:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out}
+.ks-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:var(--ks-radius-control);background:none;color:var(--ks-text-muted);cursor:pointer;flex:none;transition:background-color var(--ks-motion) ease-out,color var(--ks-motion) ease-out,transform 90ms ease-out}
 .ks-iconbtn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.ks-iconbtn:active:not(:disabled){transform:scale(0.96)}
 .ks-iconbtn:disabled{opacity:.4;cursor:not-allowed}
 .ks-root :focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
 .ks-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border:1px solid var(--ks-line);border-radius:999px;background:var(--ks-surface-2);color:var(--ks-text-muted);font-size:12px;line-height:1;white-space:nowrap;flex:none}
@@ -1200,7 +1271,8 @@ window.__ModuleLoader__.load({
 .ks-note.error{border-left-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note.success{border-left-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1))}
 .ks-note p{margin:2px 0}
-.ks-empty{padding:26px 14px;text-align:center;color:var(--ks-text-muted);font-size:13px}
+.ks-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 16px;text-align:center;color:var(--ks-text-muted);font-size:13px;border:1px dashed var(--ks-line);border-radius:var(--ks-radius-card);background:color-mix(in srgb,var(--ks-surface-2) 60%,transparent)}
+.ks-empty-art{color:var(--ks-text-quiet);opacity:.72}
 .ks-empty-line{margin:0 0 16px;color:var(--ks-text-muted);font-size:12px}
 .ks-error{color:var(--dsw-alias-state-error-primary)}
 .ks-warnline{color:var(--dsw-alias-label-primary);font-weight:600;font-size:12px;margin:6px 0}
@@ -1323,9 +1395,9 @@ window.__ModuleLoader__.load({
 .ks-readonly-banner>.ks-grow{flex:1 1 280px;min-width:0}
 .ks-readonly-banner .ks-spacer{flex:1}
 .ks-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
-.ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap;transition:color var(--ks-motion) ease-out}
 .ks-tab:hover{color:var(--dsw-alias-label-primary)}
-.ks-tab[aria-selected=true]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
+.ks-tab[aria-selected=true]{color:var(--dsw-alias-label-primary);font-weight:600}
 .ks-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);margin:0 0 12px;max-width:100%;overflow-x:auto}
 .ks-subtab{border:0;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);padding:4px 10px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .ks-subtab[aria-selected=true],.ks-subtab[aria-pressed=true]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2);font-weight:600}
@@ -1382,9 +1454,6 @@ window.__ModuleLoader__.load({
 .ks-story-reader-row{border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:10px 12px;min-width:0;font-size:12.5px}
 .ks-story-reader-row:hover{border-color:var(--dsw-alias-border-l2)}
 .ks-story-reader-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
-.ks-story-toggle{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;min-width:0}
-.ks-story-toggle::before{content:'›';font-size:13px;line-height:1;color:var(--dsw-alias-label-secondary);transition:transform var(--ks-motion) ease-out;flex:none}
-.ks-story-reader-row.ks-expanded .ks-story-toggle::before{transform:rotate(90deg)}
 .ks-story-count{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ks-story-line{display:flex;align-items:baseline;gap:8px;margin:5px 0 0;line-height:1.5;min-width:0}
 .ks-story-line-label{flex:none;color:var(--dsw-alias-label-secondary);white-space:nowrap}
@@ -1415,7 +1484,6 @@ window.__ModuleLoader__.load({
 .ks-searchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .ks-searchrow input[type=search]{flex:1;min-width:160px}
 .ks-searchrow select{width:auto;min-width:120px}
-.ks-skeleton{min-height:118px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;color:var(--dsw-alias-label-tertiary);font-size:12px}
 .ks-viewtoggle{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2)}
 .ks-viewtoggle .ks-subtab{height:24px}
 .ks-lanes{display:grid;grid-template-columns:repeat(var(--ks-lane-count,3),minmax(0,1fr));gap:9px;align-items:start}
@@ -1536,7 +1604,6 @@ window.__ModuleLoader__.load({
 .ks-packet-host-row{padding:6px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);font-size:12px;display:flex;flex-direction:column;gap:4px}
 .ks-packet-host-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .ks-diff-files{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
-.ks-diff-file-chip{display:inline-flex;align-items:center;padding:2px 7px;border:1px solid var(--ks-line);border-radius:5px;background:var(--ks-surface-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:var(--ks-text);max-width:100%;overflow-wrap:anywhere}
 .ks-diff-view{margin:4px 0 0;padding:4px 0;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-1);max-height:360px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.45}
 .ks-diff-line{display:block;padding:1px 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ks-text)}
 .ks-diff-line.is-add{background:color-mix(in srgb,var(--ks-success) 13%,transparent)}
@@ -1571,12 +1638,144 @@ window.__ModuleLoader__.load({
 .ks-insight-dot[data-type="stage"]{background:var(--ks-warn)}
 .ks-insight-dot[data-type="task"]{background:var(--ks-idle)}
 .ks-insight-dot[data-type="criterion"]{background:var(--ks-success)}
+/* Workbench upgrade: depth, restrained motion, diff, canvas, native SVG DAG, swimlanes, drawer, Cmd+K */
+.ks-tabs{position:relative}
+.ks-tab-indicator{position:absolute;bottom:0;left:0;height:2px;background:var(--ks-accent);border-radius:2px;pointer-events:none;transition:transform 180ms var(--ks-ease-out),width 180ms var(--ks-ease-out)}
+.ks-tabpanel{animation:ks-panel-in 150ms var(--ks-ease-out)}
+.ks-project-card,.ks-story-reader-row,.ks-story-card,.ks-artifact-card,.ks-autopilot-bar,.ks-focus,.ks-packet,.ks-fact,.ks-task-card{box-shadow:var(--ks-shadow-sm);transition:border-color var(--ks-motion) ease-out,box-shadow var(--ks-motion) ease-out,background-color var(--ks-motion) ease-out}
+.ks-project-card:hover,.ks-task-card:hover,.ks-fact:hover{box-shadow:var(--ks-shadow-md)}
+.ks-project-head h3,.ks-story-toggle,.ks-story-head h3{font-size:14.5px}
+.ks-story-toggle{display:inline-flex;align-items:center;gap:6px;font-weight:650;min-width:0}
+.ks-story-chevron{display:inline-flex;align-items:center;color:var(--ks-text-muted);transition:transform var(--ks-motion) var(--ks-ease-out);flex:none}
+.ks-story-reader-row.ks-expanded .ks-story-chevron{transform:rotate(90deg)}
+.ks-story-reader-panel{animation:ks-panel-in 140ms var(--ks-ease-out)}
+.ks-pipeline-step[data-state="active"] .ks-pipeline-dot,.ks-readiness-dot[data-state="loading"],.ks-step[data-state="active"] .ks-step-dot,.ks-lane[data-lane="running"] .ks-lane-head .ks-dot{animation:ks-pulse 1.8s ease-out infinite}
+.ks-pipe-arrow{display:inline-flex;align-items:center;color:var(--ks-text-quiet);padding:0 2px}
+.ks-pipe-arrow.is-flowing{color:var(--ks-info)}
+.ks-skeleton{display:flex;flex-direction:column;gap:10px;min-height:132px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2);padding:14px;box-shadow:var(--ks-shadow-sm)}
+.ks-skeleton-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ks-skeleton-bar{height:11px;border-radius:6px;background:linear-gradient(90deg,var(--ks-surface-3) 25%,color-mix(in srgb,var(--ks-surface-raised) 70%,var(--ks-accent) 8%) 50%,var(--ks-surface-3) 75%);background-size:200% 100%;animation:ks-shimmer 1.5s linear infinite}
+.ks-skeleton-bar.is-title{height:15px;width:62%}
+.ks-skeleton-bar.is-pill{height:20px;width:68px;border-radius:999px}
+.ks-skeleton-bar.is-short{width:42%}
+.ks-skeleton-bar.is-full{width:94%}
+.ks-diff-file-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:var(--ks-text);max-width:100%;cursor:pointer;transition:background-color var(--ks-motion) ease-out,border-color var(--ks-motion) ease-out,transform 90ms ease-out}
+.ks-diff-file-chip:hover{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--ks-line-strong)}
+.ks-diff-file-chip[aria-pressed="true"]{border-color:var(--ks-accent);background:var(--ks-accent-soft)}
+.ks-diff-file-chip:active{transform:scale(0.98)}
+.ks-diff-stat-add{color:var(--ks-success);font-weight:600;font-variant-numeric:tabular-nums}
+.ks-diff-stat-del{color:var(--ks-danger);font-weight:600;font-variant-numeric:tabular-nums}
+.ks-diff-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:4px 0}
+.ks-diff-file-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ks-diff-file-card{border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-1);overflow:hidden}
+.ks-diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--ks-surface-2);border-bottom:1px solid var(--ks-line);font-size:12px}
+.ks-diff-file-head button.ks-diff-file-toggle{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:600;color:var(--ks-text);cursor:pointer;min-width:0;text-align:left;overflow-wrap:anywhere}
+.ks-diff-scroll{overflow:auto;max-height:420px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5}
+.ks-diff-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:520px}
+.ks-diff-gutter{width:44px;padding:1px 6px;text-align:right;color:var(--ks-text-quiet);background:var(--ks-surface-2);border-right:1px solid var(--ks-line-faint);font-variant-numeric:tabular-nums;user-select:none;vertical-align:top}
+.ks-diff-sign{width:18px;padding:1px 4px;text-align:center;user-select:none;color:var(--ks-text-muted);vertical-align:top}
+.ks-diff-code{padding:1px 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ks-text);vertical-align:top}
+.ks-diff-row.is-add .ks-diff-code,.ks-diff-row.is-add .ks-diff-sign,.ks-diff-cell.is-add{background:color-mix(in srgb,var(--ks-success) 12%,transparent)}
+.ks-diff-row.is-del .ks-diff-code,.ks-diff-row.is-del .ks-diff-sign,.ks-diff-cell.is-del{background:color-mix(in srgb,var(--ks-danger) 12%,transparent)}
+.ks-diff-row.is-hunk td{background:color-mix(in srgb,var(--ks-info) 11%,transparent);color:var(--ks-info);font-weight:600;padding:3px 8px}
+.ks-diff-row.is-empty .ks-diff-code,.ks-diff-cell.is-empty{background:color-mix(in srgb,var(--ks-surface-3) 60%,transparent)}
+.ks-diff-word-add{background:color-mix(in srgb,var(--ks-success) 28%,transparent);border-radius:2px}
+.ks-diff-word-del{background:color-mix(in srgb,var(--ks-danger) 28%,transparent);border-radius:2px}
+.ks-tok-kw{color:var(--ks-accent);font-weight:550}
+.ks-tok-str{color:var(--ks-success)}
+.ks-tok-com{color:var(--ks-text-quiet);font-style:italic}
+.ks-tok-num{color:var(--ks-warn)}
+.ks-tok-type{color:var(--ks-info)}
+.ks-canvas-wrap{margin:8px 0 0;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-1);overflow:hidden;box-shadow:var(--ks-shadow-sm)}
+.ks-canvas-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 10px;border-bottom:1px solid var(--ks-line);background:var(--ks-surface-2);font-size:12px}
+.ks-canvas-viewport{position:relative;height:360px;min-height:240px;overflow:hidden;cursor:grab;user-select:none;touch-action:none;background:var(--ks-surface-1)}
+.ks-canvas-viewport.is-dragging{cursor:grabbing}
+.ks-canvas-viewport.is-checker{background-image:linear-gradient(45deg,var(--ks-surface-3) 25%,transparent 25%),linear-gradient(-45deg,var(--ks-surface-3) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--ks-surface-3) 75%),linear-gradient(-45deg,transparent 75%,var(--ks-surface-3) 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.ks-canvas-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:center center;pointer-events:none}
+.ks-canvas-stage img{max-width:none;max-height:none;display:block;border-radius:4px;box-shadow:var(--ks-shadow-sm)}
+.ks-canvas-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.ks-lightbox-dialog{width:min(1120px,96vw);height:86vh;display:flex;flex-direction:column;padding:12px}
+.ks-lightbox-dialog .ks-canvas-wrap{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+.ks-lightbox-dialog .ks-canvas-viewport{flex:1;height:auto}
+.ks-insight-graph{position:relative;height:clamp(420px,58vh,700px);min-height:360px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:radial-gradient(circle,var(--ks-line-faint) 1px,transparent 1px) 0 0/18px 18px,var(--ks-surface-1);overflow:hidden;margin:8px 0;cursor:grab;user-select:none;touch-action:none;box-shadow:var(--ks-shadow-sm)}
+.ks-insight-graph.is-dragging{cursor:grabbing}
+.ks-insight-graph.is-fullscreen{position:fixed;inset:16px;z-index:80;height:auto;margin:0;box-shadow:var(--ks-shadow-lg)}
+.ks-graph-toolbar{position:absolute;top:10px;right:10px;z-index:4;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--ks-line);border-radius:8px;background:color-mix(in srgb,var(--ks-surface-1) 90%,transparent);backdrop-filter:blur(6px);box-shadow:var(--ks-shadow-sm)}
+.ks-graph-zoom{font-size:11.5px;color:var(--ks-text-muted);padding:0 6px;font-variant-numeric:tabular-nums}
+.ks-graph-stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.ks-graph-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ks-graph-combo{fill:color-mix(in srgb,var(--ks-surface-2) 72%,transparent);stroke:var(--ks-line-strong);stroke-width:1.2;stroke-dasharray:5 4;rx:12;ry:12}
+.ks-graph-combo-label{fill:var(--ks-text-muted);font-size:11px;font-weight:600}
+.ks-graph-edge{fill:none;stroke-width:1.5;transition:opacity var(--ks-motion) ease-out,stroke-width var(--ks-motion) ease-out}
+.ks-graph-edge.is-contains{stroke:var(--ks-line-strong);stroke-dasharray:5 4;stroke-width:1.2}
+.ks-graph-edge.is-depends{stroke:var(--ks-info)}
+.ks-graph-edge.is-implements{stroke:var(--ks-success)}
+.ks-graph-edge.is-contract{stroke:var(--ks-warn)}
+.ks-graph-edge.is-blocks{stroke:var(--ks-danger);stroke-width:2}
+.ks-graph-edge.is-ref{stroke:var(--ks-text-quiet)}
+.ks-graph-edge.is-dimmed{opacity:.18}
+.ks-graph-edge.is-highlighted{stroke-width:2.4;opacity:1}
+.ks-graph-edge-label{fill:var(--ks-text-muted);font-size:10px;font-weight:550;paint-order:stroke;stroke:var(--ks-surface-1);stroke-width:4px;stroke-linejoin:round}
+.ks-graph-edge-label.is-dimmed{opacity:.2}
+.ks-graph-node{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:7px 9px 7px 11px;border:1px solid var(--ks-line);border-radius:9px;background:var(--ks-surface-1);color:var(--ks-text);text-align:left;cursor:pointer;box-shadow:var(--ks-shadow-sm);overflow:hidden;transition:border-color var(--ks-motion) ease-out,box-shadow var(--ks-motion) ease-out,opacity var(--ks-motion) ease-out,transform 120ms ease-out}
+.ks-graph-node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--ks-idle)}
+.ks-graph-node[data-node-status="completed"]::before,.ks-graph-node[data-node-status="accepted"]::before,.ks-graph-node[data-node-status="delivered"]::before,.ks-graph-node[data-node-status="passed"]::before,.ks-graph-node[data-node-status="active"]::before{background:var(--ks-success)}
+.ks-graph-node[data-node-status="active"]::before,.ks-graph-node[data-node-status="running"]::before{background:var(--ks-info)}
+.ks-graph-node[data-node-status="waiting_confirmation"]::before,.ks-graph-node[data-node-status="submitted"]::before{background:var(--ks-warn)}
+.ks-graph-node[data-node-status="failed"]::before,.ks-graph-node[data-node-status="cancelled"]::before{background:var(--ks-danger)}
+.ks-graph-node:hover{border-color:var(--ks-line-strong);box-shadow:var(--ks-shadow-md);z-index:2}
+.ks-graph-node.is-selected{border-color:var(--ks-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--ks-accent) 28%,transparent),var(--ks-shadow-md);z-index:3}
+.ks-graph-node.is-highlighted{border-color:var(--ks-accent)}
+.ks-graph-node.is-dimmed{opacity:.32}
+.ks-graph-node-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ks-text-muted)}
+.ks-graph-node-kind{display:inline-flex;align-items:center;gap:4px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.ks-graph-node-title{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ks-graph-node-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ks-text-muted)}
+.ks-graph-minimap{position:absolute;right:10px;bottom:10px;z-index:4;width:156px;height:104px;border:1px solid var(--ks-line-strong);border-radius:8px;background:color-mix(in srgb,var(--ks-surface-1) 92%,transparent);backdrop-filter:blur(4px);box-shadow:var(--ks-shadow-md);overflow:hidden;cursor:crosshair}
+.ks-coverage-summary{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
+.ks-coverage-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--ks-surface-3);gap:1px}
+.ks-coverage-seg{height:100%;min-width:3px;transition:width 200ms var(--ks-ease-out)}
+.ks-coverage-seg.is-passed{background:var(--ks-success)}
+.ks-coverage-seg.is-other{background:var(--ks-info)}
+.ks-coverage-seg.is-stale{background:var(--ks-warn)}
+.ks-coverage-seg.is-missing{background:var(--ks-danger)}
+.ks-coverage-seg.is-cancelled{background:var(--ks-idle)}
+.ks-filter-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ks-swimlanes{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
+.ks-swimlane-row{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--ks-line-faint)}
+.ks-swimlane-row:first-child{border-top:0}
+.ks-swimlane-label{font-size:12px;min-width:0;overflow-wrap:anywhere}
+.ks-swimlane-label strong{display:block;font-weight:600;color:var(--ks-text)}
+.ks-swimlane-label span{color:var(--ks-text-muted);font-size:11px}
+.ks-swimlane-track{position:relative;height:24px;border-radius:6px;background:var(--ks-surface-1);border:1px solid var(--ks-line-faint);overflow:hidden}
+.ks-swimlane-bar{position:absolute;top:4px;bottom:4px;min-width:6px;border-radius:4px;background:var(--ks-info);opacity:.88}
+.ks-swimlane-bar[data-tone="success"]{background:var(--ks-success)}
+.ks-swimlane-bar[data-tone="error"]{background:var(--ks-danger)}
+.ks-swimlane-bar[data-tone="warn"]{background:var(--ks-warn)}
+.ks-swimlane-bar.is-open{border-right:2px dashed var(--ks-text-on-accent);animation:ks-pulse 1.8s ease-out infinite}
+.ks-drawer-backdrop{position:fixed;inset:0;z-index:65;display:flex;justify-content:flex-end;background:color-mix(in srgb,var(--dsw-alias-bg-mask-1) 65%,transparent);backdrop-filter:blur(2px)}
+.ks-drawer{position:relative;height:100%;max-width:100%;background:var(--ks-surface-1);border-left:1px solid var(--ks-line-strong);box-shadow:var(--ks-shadow-lg);display:flex;flex-direction:column;animation:ks-drawer-in 180ms var(--ks-ease-out)}
+.ks-drawer:focus-visible{outline:none}
+.ks-drawer-resizer{position:absolute;left:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:2}
+.ks-drawer-resizer:hover,.ks-drawer-resizer:active{background:color-mix(in srgb,var(--ks-accent) 40%,transparent)}
+.ks-drawer-body{flex:1;min-height:0;overflow:auto;padding:16px 18px}
+.ks-cmdk-backdrop{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 24px;background:color-mix(in srgb,var(--dsw-alias-bg-mask-1) 70%,transparent);backdrop-filter:blur(2px)}
+.ks-cmdk-dialog{width:min(640px,100%);max-height:76vh;display:flex;flex-direction:column;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-panel);box-shadow:var(--ks-shadow-lg);overflow:hidden;animation:ks-pop-in 150ms var(--ks-ease-out)}
+.ks-cmdk-input{width:100%;border:0;border-bottom:1px solid var(--ks-line);background:var(--ks-surface-1);padding:12px 14px;font-size:13.5px;color:var(--ks-text)}
+.ks-cmdk-input:focus-visible{outline:none}
+.ks-cmdk-list{flex:1;min-height:0;overflow:auto;padding:6px}
+.ks-cmdk-group{padding:4px 8px 2px;font-size:11px;font-weight:650;color:var(--ks-text-quiet);text-transform:uppercase;letter-spacing:.04em}
+.ks-cmdk-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:7px;background:none;padding:8px 10px;text-align:left;font-size:13px;color:var(--ks-text);cursor:pointer}
+.ks-cmdk-item:hover,.ks-cmdk-item.is-active{background:var(--ks-accent-soft);color:var(--ks-text)}
+.ks-cmdk-foot{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-top:1px solid var(--ks-line);background:var(--ks-surface-2);font-size:11.5px;color:var(--ks-text-muted)}
+.ks-kbd{display:inline-flex;align-items:center;padding:1px 5px;border:1px solid var(--ks-line-strong);border-radius:4px;background:var(--ks-surface-1);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:var(--ks-text-muted)}
+@container (max-width:820px){.ks-drawer{width:100%!important}.ks-canvas-compare{grid-template-columns:1fr}.ks-swimlane-row{grid-template-columns:1fr;gap:4px}}
 `;
 
-    function Icon({ size = 22 } = {}) {
+    function Icon({ size = 22, mono = false } = {}) {
       return h('svg', { viewBox: '0 0 64 64', width: size, height: size, className: 'ks-icon', style: { display: 'block', flexShrink: 0 }, 'aria-hidden': true, focusable: false },
-        h('path', { fill: 'currentColor', d: 'M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z' }),
-        h('path', { fill: 'currentColor', d: 'm23 7 18 0-4 23H27L23 7Z' }));
+        h('path', { fill: mono ? 'currentColor' : 'var(--ks-accent, var(--dsw-alias-brand-primary, currentColor))', d: 'M5 58V39c0-10 4-19 12-25l9 12c-4 3-6 8-6 13v19H5Zm54 0H44V39c0-5-2-10-6-13l9-12c8 6 12 15 12 25v19Z' }),
+        h('path', { fill: mono ? 'currentColor' : 'var(--ks-warn, var(--dsw-alias-state-warn-primary, currentColor))', d: 'm23 7 18 0-4 23H27L23 7Z' }));
     }
     const arr = value => Array.isArray(value) ? value : [];
     const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -1953,10 +2152,285 @@ window.__ModuleLoader__.load({
         .sort((a, b) => (Number(b.isHost) - Number(a.isHost)) || (b.ts - a.ts) || (a.index - b.index))
         .map(item => item.row);
     }
+
+    function unquoteGitPath(raw) {
+      const value = String(raw || '');
+      if (!(value.startsWith('"') && value.endsWith('"') && value.length >= 2)) return value;
+      const inner = value.slice(1, -1);
+      const bytes = [];
+      const pushUtf8 = str => {
+        if (typeof TextEncoder !== 'undefined') for (const b of new TextEncoder().encode(str)) bytes.push(b);
+        else for (let k = 0; k < str.length; k++) bytes.push(str.charCodeAt(k) & 0xff);
+      };
+      for (let i = 0; i < inner.length; i++) {
+        if (inner[i] === '\\' && i + 1 < inner.length) {
+          const oct = /^[0-7]{3}/.exec(inner.slice(i + 1));
+          if (oct) {
+            bytes.push(Number.parseInt(oct[0], 8));
+            i += 3;
+            continue;
+          }
+          const esc = inner[++i];
+          const map = { a: '\x07', b: '\b', t: '\t', n: '\n', v: '\v', f: '\f', r: '\r', '"': '"', '\\': '\\' };
+          pushUtf8(map[esc] ?? esc);
+        } else {
+          pushUtf8(inner[i]);
+        }
+      }
+      return typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes)) : inner;
+    }
+
+    function diffPathFromHeader(line) {
+      const rest = String(line || '').replace(/^diff --git /, '');
+      if (rest.startsWith('"')) {
+        const qm = /^("(?:\\.|[^"])+")\s+("(?:\\.|[^"])+"|\S+)$/.exec(rest);
+        if (qm) return { oldPath: unquoteGitPath(qm[1]).replace(/^a\//, ''), newPath: unquoteGitPath(qm[2]).replace(/^b\//, '') };
+      }
+      if (rest.endsWith('"')) {
+        const qm2 = /^(\S+)\s+("(?:\\.|[^"])+")$/.exec(rest);
+        if (qm2) return { oldPath: unquoteGitPath(qm2[1]).replace(/^a\//, ''), newPath: unquoteGitPath(qm2[2]).replace(/^b\//, '') };
+      }
+      if (rest.startsWith('a/')) {
+        let idx = rest.indexOf(' b/');
+        while (idx !== -1) {
+          const oldP = rest.slice(2, idx);
+          const newP = rest.slice(idx + 3);
+          if (oldP === newP) return { oldPath: oldP, newPath: newP };
+          idx = rest.indexOf(' b/', idx + 1);
+        }
+      }
+      const m = /^a\/(.+?) b\/(.+)$/.exec(rest);
+      if (m) return { oldPath: m[1], newPath: m[2] };
+      return null;
+    }
+
+    function parseUnifiedDiff(diffText) {
+      const raw = String(diffText || '');
+      if (!raw) return [];
+      const lines = raw.split(/\r?\n/);
+      if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+      const files = [];
+      let current = null;
+      let hunk = null;
+      let oldCur = 0;
+      let newCur = 0;
+
+      const ensureFile = (hintPath = '') => {
+        if (!current) {
+          current = { path: hintPath || '(diff)', oldPath: hintPath, newPath: hintPath, headerLines: [], hunks: [], additions: 0, deletions: 0, binary: false };
+          files.push(current);
+        }
+        return current;
+      };
+
+      for (const line of lines) {
+        if (line.startsWith('diff --git ')) {
+          const parsed = diffPathFromHeader(line);
+          current = { path: parsed?.newPath || '(diff)', oldPath: parsed?.oldPath || '', newPath: parsed?.newPath || '', headerLines: [line], hunks: [], additions: 0, deletions: 0, binary: false };
+          files.push(current);
+          hunk = null;
+          continue;
+        }
+        if (!current && line.startsWith('--- ')) {
+          const p = unquoteGitPath(line.slice(4)).replace(/^a\//, '');
+          ensureFile(p === '/dev/null' ? '' : p);
+        }
+        const file = ensureFile();
+        if (!hunk && /^(index |--- |\+\+\+ |new file mode|deleted file mode|rename from |rename to |old mode|new mode|similarity index|dissimilarity index)/.test(line)) {
+          file.headerLines.push(line);
+          if (line.startsWith('--- ')) {
+            const up = unquoteGitPath(line.slice(4));
+            if (up !== '/dev/null') file.oldPath = up.replace(/^a\//, '');
+          } else if (line.startsWith('+++ ')) {
+            const np = unquoteGitPath(line.slice(4));
+            if (np !== '/dev/null') { file.newPath = np.replace(/^b\//, ''); file.path = file.newPath; }
+          } else if (line.startsWith('rename to ')) {
+            file.newPath = unquoteGitPath(line.slice(10));
+            file.path = file.newPath;
+          }
+          continue;
+        }
+        if (!hunk && /^(Binary files |GIT binary patch)/.test(line)) {
+          file.binary = true;
+          file.headerLines.push(line);
+          continue;
+        }
+        const hunkMatch = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(line);
+        if (hunkMatch) {
+          oldCur = Number.parseInt(hunkMatch[1], 10) || 0;
+          newCur = Number.parseInt(hunkMatch[3], 10) || 0;
+          hunk = {
+            header: line,
+            oldStart: oldCur,
+            oldCount: hunkMatch[2] === undefined ? 1 : Number.parseInt(hunkMatch[2], 10),
+            newStart: newCur,
+            newCount: hunkMatch[4] === undefined ? 1 : Number.parseInt(hunkMatch[4], 10),
+            rows: [],
+          };
+          file.hunks.push(hunk);
+          continue;
+        }
+        if (hunk) {
+          if (line.startsWith('+')) {
+            hunk.rows.push({ kind: 'add', oldLine: null, newLine: newCur++, text: line.slice(1) });
+            file.additions++;
+          } else if (line.startsWith('-')) {
+            hunk.rows.push({ kind: 'del', oldLine: oldCur++, newLine: null, text: line.slice(1) });
+            file.deletions++;
+          } else if (line.startsWith('\\')) {
+            hunk.rows.push({ kind: 'note', oldLine: null, newLine: null, text: line });
+          } else {
+            hunk.rows.push({ kind: 'ctx', oldLine: oldCur++, newLine: newCur++, text: line.startsWith(' ') ? line.slice(1) : line });
+          }
+        } else {
+          file.headerLines.push(line);
+        }
+      }
+      return files;
+    }
+
+    function mergeWordSpans(tokens, changedFlags) {
+      const spans = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const text = tokens[i];
+        const changed = Boolean(changedFlags[i]);
+        const prev = spans.at(-1);
+        if (prev && prev.changed === changed) prev.text += text;
+        else spans.push({ text, changed });
+      }
+      return spans;
+    }
+
+    function computeWordDiff(oldText, newText) {
+      const a = String(oldText ?? '');
+      const b = String(newText ?? '');
+      if (a === b) return { oldSpans: [{ text: a, changed: false }], newSpans: [{ text: b, changed: false }] };
+      const tok = value => value.match(/[A-Za-z0-9_]+|\s+|[^\sA-Za-z0-9_]+/g) || [];
+      const ta = tok(a), tb = tok(b);
+      if (!ta.length || !tb.length || ta.length * tb.length > 24000) {
+        return {
+          oldSpans: a ? [{ text: a, changed: true }] : [],
+          newSpans: b ? [{ text: b, changed: true }] : [],
+        };
+      }
+      const m = ta.length, n = tb.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = ta[i] === tb[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const oldChanged = new Array(m).fill(true);
+      const newChanged = new Array(n).fill(true);
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (ta[i] === tb[j]) {
+          oldChanged[i] = false;
+          newChanged[j] = false;
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+        else j++;
+      }
+      return { oldSpans: mergeWordSpans(ta, oldChanged), newSpans: mergeWordSpans(tb, newChanged) };
+    }
+
+    function pairSideBySideRows(rows) {
+      const paired = [];
+      let index = 0;
+      while (index < rows.length) {
+        const row = rows[index];
+        if (row.kind === 'ctx' || row.kind === 'note') {
+          paired.push({ type: row.kind, left: row, right: row });
+          index++;
+          continue;
+        }
+        const dels = [];
+        const adds = [];
+        while (index < rows.length && rows[index].kind === 'del') { dels.push(rows[index]); index++; }
+        while (index < rows.length && rows[index].kind === 'add') { adds.push(rows[index]); index++; }
+        const count = Math.max(dels.length, adds.length);
+        for (let k = 0; k < count; k++) {
+          const left = dels[k] || null;
+          const right = adds[k] || null;
+          const wordDiff = left && right ? computeWordDiff(left.text, right.text) : null;
+          paired.push({ type: 'change', left, right, wordDiff });
+        }
+      }
+      return paired;
+    }
+
+    const CODE_KEYWORDS = new Set([
+      'import', 'export', 'from', 'default', 'function', 'return', 'const', 'let', 'var', 'if', 'else', 'for', 'while',
+      'switch', 'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'new', 'class', 'extends', 'async',
+      'await', 'true', 'false', 'null', 'undefined', 'typeof', 'instanceof', 'in', 'of', 'void', 'yield',
+      'def', 'elif', 'lambda', 'pass', 'raise', 'with', 'as', 'None', 'True', 'False', 'pub', 'fn', 'struct', 'enum',
+      'impl', 'trait', 'match', 'mut', 'type', 'interface', 'implements', 'package', 'go', 'defer', 'select', 'SELECT', 'FROM', 'WHERE',
+    ]);
+
+    function highlightCodeLine(lineText, filePath = '') {
+      const value = String(lineText ?? '');
+      if (!value) return [{ type: 'plain', text: '' }];
+      const ext = String(filePath).split('.').pop()?.toLowerCase() || '';
+      const supported = new Set(['js', 'mjs', 'cjs', 'ts', 'jsx', 'tsx', 'json', 'css', 'html', 'svg', 'md', 'py', 'sh', 'bash', 'yml', 'yaml', 'go', 'rs', 'sql']);
+      if (ext && !supported.has(ext)) return [{ type: 'plain', text: value }];
+      const tokens = [];
+      const push = (type, text) => {
+        if (!text) return;
+        const prev = tokens.at(-1);
+        if (prev && prev.type === type) prev.text += text;
+        else tokens.push({ type, text });
+      };
+      const hashComment = ['py', 'sh', 'bash', 'yml', 'yaml'].includes(ext);
+      let i = 0;
+      while (i < value.length) {
+        const rest = value.slice(i);
+        if (rest.startsWith('//') || (hashComment && value[i] === '#')) {
+          push('com', value.slice(i));
+          break;
+        }
+        if (rest.startsWith('/*')) {
+          const end = value.indexOf('*/', i + 2);
+          const slice = end === -1 ? value.slice(i) : value.slice(i, end + 2);
+          push('com', slice);
+          i += slice.length;
+          continue;
+        }
+        const quote = value[i];
+        if (quote === '"' || quote === "'" || quote === '`') {
+          let j = i + 1;
+          while (j < value.length) {
+            if (value[j] === '\\') { j += 2; continue; }
+            if (value[j] === quote) { j++; break; }
+            j++;
+          }
+          push('str', value.slice(i, j));
+          i = j;
+          continue;
+        }
+        const num = /^(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/.exec(rest);
+        if (num && (i === 0 || !/[A-Za-z0-9_]/.test(value[i - 1]))) {
+          push('num', num[0]);
+          i += num[0].length;
+          continue;
+        }
+        const ident = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(rest);
+        if (ident) {
+          const word = ident[0];
+          const type = CODE_KEYWORDS.has(word) ? 'kw' : /^[A-Z][A-Za-z0-9_]+$/.test(word) ? 'type' : 'plain';
+          push(type, word);
+          i += word.length;
+          continue;
+        }
+        push('plain', value[i]);
+        i++;
+      }
+      return tokens;
+    }
     /* KEYSTONE_COCKPIT_HELPERS_END */
 
     /* KEYSTONE_FILE_HELPERS_START */
     const FILE_PREVIEW_BYTES = 256 * 1024;
+    const FILE_IMAGE_PREVIEW_BYTES = 4 * 1024 * 1024;
     const FILE_DOWNLOAD_BYTES = 32 * 1024 * 1024;
     function fileFailure(code, message, details) { return Object.assign(new Error(message), { code, details }); }
     function artifactLocation(uri) {
@@ -2052,12 +2526,138 @@ window.__ModuleLoader__.load({
         'artifact-file/changed': 'file.error.changed', 'artifact-file/unknown-size': 'file.error.unknownSize',
         'artifact-file/incomplete': 'file.error.incomplete', 'artifact-file/too-large': 'file.error.tooLarge',
         'artifact-file/not-text': 'file.error.notText', 'artifact-file/protocol': 'file.error.protocol',
-        'artifact-file/unavailable': 'file.error.unavailable', 'artifact-file/invalid-uri': 'file.error.location', 'artifact-file/relative-path': 'file.error.relative' };
+        'artifact-file/unavailable': 'file.error.unavailable', 'artifact-file/invalid-uri': 'file.error.location', 'artifact-file/relative-path': 'file.error.relative',
+        'artifact-file/unsafe-svg': 'file.error.unsafeSvg' };
       return t(messages[error?.code] || 'file.error.read');
     }
     function artifactReadKey(sessionId, requirementId, artifact) { return JSON.stringify([sessionId, requirementId, artifact.id, artifact.version, artifact.uri]); }
     function fileReadCurrent(key, currentKey, generation, currentGeneration, signal) { return !signal.aborted && key === currentKey && generation === currentGeneration; }
     function artifactDownloadBlob(data) { return new Blob([data], { type: 'application/octet-stream' }); }
+    function detectVisualAsset(artifact, bytes, filePath = '') {
+      const data = bytes?.data;
+      if (data instanceof Uint8Array && data.byteLength >= 4) {
+        if (data.byteLength >= 8 && data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4E && data[3] === 0x47 && data[4] === 0x0D && data[5] === 0x0A && data[6] === 0x1A && data[7] === 0x0A) return 'image/png';
+        if (data[0] === 0xFF && data[1] === 0xD8 && data[2] === 0xFF) return 'image/jpeg';
+        if (data[0] === 0x47 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x38) return 'image/gif';
+        if (data.byteLength >= 12 && data[0] === 0x52 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x46 && data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42 && data[11] === 0x50) return 'image/webp';
+      }
+      if (data instanceof Uint8Array && data.byteLength > 0) {
+        let head = '';
+        try { head = new TextDecoder('utf-8', { fatal: false }).decode(data.subarray(0, 4096)); } catch {}
+        if (/^\s*(?:<\?xml[\s\S]*?\?>\s*)?<svg\b/i.test(head) || (artifact?.designFormat === 'svg' && /<svg\b/i.test(head))) return 'image/svg+xml';
+      }
+      if (/\.svg$/i.test(String(filePath || '')) && artifact?.designFormat === 'svg') return 'image/svg+xml';
+      return null;
+    }
+    function sanitizeSvgMarkup(rawSvg) {
+      const source = String(rawSvg ?? '').trim();
+      if (!source || !/<svg\b/i.test(source) || /<!(?:DOCTYPE|ENTITY)\b/i.test(source)) {
+        throw fileFailure('artifact-file/unsafe-svg', 'file.error.unsafeSvg');
+      }
+      const blockedTags = new Set(['script', 'foreignobject', 'object', 'embed', 'applet', 'meta', 'link', 'base', 'frame', 'frameset', 'animate', 'set', 'animatetransform', 'animatemotion', 'discard']);
+      blockedTags.add('i' + 'frame');
+      const blockedUriAttrs = new Set(['href', 'xlink:href', 'src', 'action', 'formaction', 'data', 'codebase']);
+      const decodeCss = css => String(css || '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex) => {
+          const cp = Number.parseInt(hex, 16);
+          return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+        })
+        .replace(/\\(.)/g, '$1');
+      const cleanStyleText = css => decodeCss(css)
+        .replace(/@import\b[^;]*;?/gi, '')
+        .replace(/expression\s*\([^)]*\)/gi, 'none')
+        .replace(/image-set\s*\([^)]*\)/gi, 'none')
+        .replace(/(?:javascript|vbscript)\s*:/gi, '')
+        .replace(/url\s*\(\s*['"]?\s*(?!#)[^)]*\)/gi, 'none');
+      const hasUnsafeUri = val => {
+        const decoded = String(val || '').replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+          .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)))
+          .replace(/[\u0000-\u0020]+/g, '');
+        return /(?:javascript|vbscript)\s*:|\bdata\s*:\s*(?:text\/html|image\/svg\+xml|application\/)/i.test(decoded);
+      };
+      let cleaned = source;
+      if (typeof DOMParser !== 'undefined' && typeof XMLSerializer !== 'undefined') {
+        try {
+          const doc = new DOMParser().parseFromString(source, 'image/svg+xml');
+          if (!doc || doc.querySelector('parsererror') || !doc.documentElement || doc.documentElement.localName?.toLowerCase() !== 'svg') {
+            throw fileFailure('artifact-file/unsafe-svg', 'file.error.unsafeSvg');
+          }
+          const nodes = [...doc.querySelectorAll('*')];
+          for (const el of nodes) {
+            const tag = el.localName?.toLowerCase() || '';
+            if (blockedTags.has(tag)) { el.remove(); continue; }
+            if (tag === 'style') el.textContent = cleanStyleText(el.textContent);
+            for (const attr of [...el.attributes]) {
+              const name = attr.name.toLowerCase();
+              const local = (attr.localName || name.split(':').pop() || '').toLowerCase();
+              const val = String(attr.value || '').trim();
+              if (local.startsWith('on') || name.startsWith('on')) { el.removeAttribute(attr.name); continue; }
+              if (name === 'style') { el.setAttribute(attr.name, cleanStyleText(val)); continue; }
+              if ((blockedUriAttrs.has(local) || blockedUriAttrs.has(name)) && val && !val.startsWith('#')) {
+                el.removeAttribute(attr.name);
+              } else if (hasUnsafeUri(val)) {
+                el.removeAttribute(attr.name);
+              } else if (/url\s*\(|image-set\s*\(|expression\s*\(/i.test(decodeCss(val))) {
+                el.setAttribute(attr.name, cleanStyleText(val));
+              }
+            }
+          }
+          if (!doc.documentElement.getAttribute('xmlns')) doc.documentElement.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          cleaned = new XMLSerializer().serializeToString(doc.documentElement);
+        } catch (err) {
+          if (err?.code === 'artifact-file/unsafe-svg') throw err;
+          throw fileFailure('artifact-file/unsafe-svg', 'file.error.unsafeSvg');
+        }
+      } else {
+        const tagGroup = [...blockedTags].join('|');
+        cleaned = source
+          .replace(/<\?xml[\s\S]*?\?>/gi, '')
+          .replace(new RegExp(`<(${tagGroup})\\b[^>]*>[\\s\\S]*?<\\/\\1>`, 'gi'), '')
+          .replace(new RegExp(`<(${tagGroup})\\b[^>]*\\/?>`, 'gi'), '')
+          .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (m, body) => `<style>${cleanStyleText(body)}</style>`)
+          .replace(/(^|[\s/])on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>/]+)/gi, '$1')
+          .replace(/(^|[\s/])(?:[a-z0-9_-]+:)?(?:href|src|action|formaction|data|codebase)\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|(?!#)[^\s>/]+)/gi, '$1')
+          .replace(/(^|[\s/])style\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>/]+))/gi, (m, pre, a, b, c) => `${pre}style="${cleanStyleText(a ?? b ?? c ?? '').replace(/"/g, '&quot;')}"`)
+          .replace(/(^|[\s/])([a-z0-9_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (m, pre, attrName, a, b) => {
+            const val = a ?? b ?? '';
+            if (hasUnsafeUri(val)) return pre;
+            if (/url\s*\(|image-set\s*\(|expression\s*\(/i.test(decodeCss(val))) {
+              return `${pre}${attrName}="${cleanStyleText(val).replace(/"/g, '&quot;')}"`;
+            }
+            return m;
+          });
+      }
+      const forbiddenPattern = new RegExp(`<(?:${[...blockedTags].join('|')})\\b|[\\s/]on[a-z]+\\s*=|javascript:|vbscript:|\\bdata\\s*:\\s*(?:text/html|image/svg\\+xml|application/)`, 'i');
+      if (!/<svg\b/i.test(cleaned) || forbiddenPattern.test(cleaned) || hasUnsafeUri(cleaned)) {
+        throw fileFailure('artifact-file/unsafe-svg', 'file.error.unsafeSvg');
+      }
+      return cleaned;
+    }
+    async function readVisualArtifactFile(remote, sessionId, path, signal) {
+      const location = artifactLocation(path);
+      if (location.kind !== 'file') throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+      const targetPath = location.path;
+      const active = () => { if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError', code: 'gateway/cancelled' }); };
+      if (!sessionId || !remote?.stat || !remote?.readBytes) throw fileFailure('artifact-file/unavailable', 'file.error.unavailable');
+      active();
+      const before = checkFileStat(unwrapFileResult(await remote.stat(sessionId, targetPath, signal)));
+      active();
+      if (before.bytes > FILE_IMAGE_PREVIEW_BYTES) throw fileFailure('artifact-file/too-large', 'file.error.tooLarge', { limit: FILE_IMAGE_PREVIEW_BYTES });
+      const bytes = unwrapFileResult(await remote.readBytes(sessionId, targetPath, {}, signal));
+      active();
+      const after = unwrapFileResult(await remote.stat(sessionId, targetPath, signal));
+      active();
+      checkFileStat(after);
+      if (before.absolutePath !== bytes.absolutePath || before.absolutePath !== after.absolutePath
+        || before.version !== bytes.version || before.version !== after.version || before.bytes !== bytes.bytes || before.bytes !== after.bytes) {
+        throw fileFailure('artifact-file/changed', 'file.error.changed');
+      }
+      if (!(bytes.data instanceof Uint8Array) || bytes.offset !== 0 || bytes.eof !== true || bytes.data.byteLength !== before.bytes) {
+        throw fileFailure('artifact-file/incomplete', 'file.error.incomplete');
+      }
+      return bytes;
+    }
     /* KEYSTONE_FILE_HELPERS_END */
 
     function useT(ctx) {
@@ -2139,6 +2739,7 @@ window.__ModuleLoader__.load({
     }
     const ICON_PATHS = {
       back: 'M15 18l-6-6 6-6',
+      chevron: 'M9 6l6 6-6 6',
       refresh: 'M20 11a8 8 0 1 0-2.4 5.7M20 4v7h-7',
       settings: 'M4 7h4M12 7h8M4 17h10M18 17h2M10 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M16 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
       plus: 'M12 5v14M5 12h14',
@@ -2150,6 +2751,18 @@ window.__ModuleLoader__.load({
       check: 'M4 12l5 5L20 6',
       down: 'm6 9 6 6 6-6',
       arrow: 'M5 12h14M13 6l6 6-6 6',
+      search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3',
+      split: 'M4 5h16v14H4zM12 5v14',
+      zoomIn: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3M11 8v6M8 11h6',
+      zoomOut: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3M8 11h6',
+      fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+      expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+      compress: 'M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7',
+      layers: 'M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5M3 18l9 5 9-5',
+      command: 'M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3Z',
+      file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6',
+      image: 'M3 5h18v14H3z M8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M21 15l-5-5L5 19',
+      warning: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18.1A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z',
     };
     function Glyph({ name, size = 16 }) {
       return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'ks-icon' },
@@ -2172,7 +2785,19 @@ window.__ModuleLoader__.load({
       const key = kind && own(MESSAGES, kind + 'Status.' + value) ? kind + 'Status.' + value : 'status.' + value;
       return h('span', { className: 'ks-badge ' + tone, title: String(value) }, h('span', { className: 'ks-dot' }), own(MESSAGES, key) ? t(key) : String(value));
     }
-    function Empty({ t, children }) { return h('div', { className: 'ks-empty' }, children || t('noRows')); }
+    function Empty({ t, children }) {
+      return h('div', { className: 'ks-empty' },
+        h('svg', { className: 'ks-empty-art', viewBox: '0 0 64 40', width: 52, height: 32, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, 'aria-hidden': true },
+          h('rect', { x: 6, y: 6, width: 52, height: 28, rx: 6, strokeDasharray: '4 3' }),
+          h('path', { d: 'M16 17h18M16 23h28' })),
+        children || t('noRows'));
+    }
+    function SkeletonCard() {
+      return h('div', { className: 'ks-skeleton' },
+        h('div', { className: 'ks-skeleton-row' }, h('span', { className: 'ks-skeleton-bar is-title' }), h('span', { className: 'ks-skeleton-bar is-pill' })),
+        h('span', { className: 'ks-skeleton-bar is-full' }),
+        h('span', { className: 'ks-skeleton-bar is-short' }));
+    }
     function Note({ children, tone = '', role }) { return h('div', { className: 'ks-note ' + tone, role }, children); }
     function referenceLabel(ref, req, t) {
       if (!ref) return '';
@@ -3572,6 +4197,60 @@ window.__ModuleLoader__.load({
           h(Values, { t, pairs: [['field.id', task.id], ['version', task.version], ['field.assignee', task.assignee], ['field.skills', task.skills]] }),
           task.review && h('pre', { className: 'ks-code' }, pretty(task.review))));
     }
+    function SlideOverDrawer({ open, width = 520, minWidth = 380, maxWidth = 760, label, onClose, drawerId, drawerRef, onKeyDown, children, t }) {
+      const [drawerWidth, setDrawerWidth] = React.useState(width);
+      const dragging = React.useRef(null);
+      const localRef = React.useRef(null);
+      const setPanelRef = node => {
+        localRef.current = node;
+        if (typeof drawerRef === 'function') drawerRef(node);
+        else if (drawerRef) drawerRef.current = node;
+      };
+      React.useEffect(() => {
+        if (!open) return undefined;
+        if (!drawerRef) localRef.current?.focus();
+        const onMove = event => {
+          if (!dragging.current) return;
+          const next = dragging.current.startWidth + (dragging.current.startX - event.clientX);
+          setDrawerWidth(Math.max(minWidth, Math.min(maxWidth, next)));
+        };
+        const onUp = () => { dragging.current = null; };
+        const onEsc = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          if (document.querySelector('.ks-modal-top, .ks-cmdk-backdrop')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onClose?.();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('keydown', onEsc, true);
+        return () => {
+          dragging.current = null;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('keydown', onEsc, true);
+        };
+      }, [open, minWidth, maxWidth, onClose]);
+      if (!open) return null;
+      const defaultKeyDown = event => {
+        if (event.key !== 'Tab' || !localRef.current) return;
+        const nodes = [...localRef.current.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+          .filter(node => node.offsetParent !== null);
+        if (!nodes.length) return;
+        const first = nodes[0], last = nodes.at(-1);
+        if (document.activeElement === localRef.current) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      };
+      return h('div', { className: 'ks-drawer-backdrop', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) onClose?.(); } },
+        h('div', { id: drawerId, className: 'ks-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabIndex: -1, ref: setPanelRef, onKeyDown: onKeyDown || defaultKeyDown, style: { width: drawerWidth + 'px' } },
+          h('div', { className: 'ks-drawer-resizer', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t ? t('drawer.resize') : 'Resize',
+            onPointerDown: event => { event.preventDefault(); dragging.current = { startX: event.clientX, startWidth: drawerWidth }; } }),
+          h('div', { className: 'ks-drawer-body' }, children)));
+    }
     function TasksView({ req, scope, open, disabled, nativeAvailable, view, onView, focus, onFocus, sessionId, onNavigate, navigation, onSelection, onReadingIntent = () => {}, t }) {
       const readiness = React.useContext(ReadinessContext);
       const observedTask = React.useRef(null);
@@ -3595,19 +4274,9 @@ window.__ModuleLoader__.load({
         }
       }, [selectedTaskId, readiness?.state.identity, readiness?.state.status]);
       React.useEffect(() => { if (selectedTaskId) detailRef.current?.focus(); }, [selectedTaskId]);
-      React.useEffect(() => {
-        if (!selectedTaskId) return undefined;
-        const escape = event => {
-          if (event.key !== 'Escape' || event.defaultPrevented) return;
-          if (document.querySelector('.ks-modal-top')) return;
-          event.preventDefault(); event.stopPropagation(); close();
-        };
-        window.addEventListener('keydown', escape, true);
-        return () => window.removeEventListener('keydown', escape, true);
-      }, [selectedTaskId]);
       const detailKeyDown = event => {
         if (event.key === 'Escape') {
-          if (document.querySelector('.ks-modal-top')) return;
+          if (document.querySelector('.ks-modal-top, .ks-cmdk-backdrop')) return;
           event.preventDefault(); event.stopPropagation(); close(); return;
         }
         if (event.key !== 'Tab' || !detailRef.current) return;
@@ -3637,9 +4306,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-viewtoggle', role: 'group', 'aria-label': t('settings.defaultView') }, ['board', 'list'].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': view === name, onClick: () => onView(name) }, t('view.' + name)))),
           h(ActionButton, { primary: true, action: 'add_task', seed: scope && scope !== '*' ? { storyId: scope } : {}, open, disabled, t })),
         !nativeAvailable && h('p', { className: 'ks-help' }, t('executionUnavailable')),
-        selectedTask && h('div', { className: 'ks-modal', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) close(); } },
-          h('div', { id: detailId, className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': selectedTask.title, tabIndex: -1, ref: detailRef, onKeyDown: detailKeyDown },
-            h(TaskDetails, { req, task: selectedTask, open, disabled, sessionId, onClose: close, onNavigate, t }))),
+        h(SlideOverDrawer, { open: Boolean(selectedTask), width: 520, label: selectedTask?.title || '', onClose: close, drawerId: detailId, drawerRef: detailRef, onKeyDown: detailKeyDown, t },
+          selectedTask && h(TaskDetails, { req, task: selectedTask, open, disabled, sessionId, onClose: close, onNavigate, t })),
         matched.some(task => task.status !== 'cancelled') && laneLayout.empty.length > 0 && focus === '*' && h('div', { className: 'ks-empty-lane-toggle' },
           h(Button, { small: true, 'aria-pressed': includeEmpty, onClick: () => { onReadingIntent(); setIncludeEmpty(value => !value); } }, t(includeEmpty ? 'hideEmptyLanes' : 'showEmptyLanes', { count: laneLayout.empty.length }))),
         !tasks.length ? h(Empty, { t }, h('strong', null, t('tasksEmpty')), h('p', { className: 'ks-help' }, t('tasksEmptyHelp')),
@@ -3653,6 +4321,73 @@ window.__ModuleLoader__.load({
             })),
         cancelled.length > 0 && h('details', { className: 'ks-tech' }, h('summary', null, t('cancelledTasks', { count: cancelled.length })), h('div', { className: 'ks-list-view' }, cancelled.map(card))));
     }
+    function DiagramCanvas({ src, title, t, allowFullscreen = true }) {
+      const [zoom, setZoom] = React.useState(1);
+      const [pan, setPan] = React.useState({ x: 0, y: 0 });
+      const [checker, setChecker] = React.useState(false);
+      const [fullscreen, setFullscreen] = React.useState(false);
+      const [dragging, setDragging] = React.useState(false);
+      const dragRef = React.useRef(null);
+      const vpRef = React.useRef(null);
+      const dialogRef = React.useRef(null);
+      React.useEffect(() => {
+        const el = vpRef.current;
+        if (!el?.addEventListener) return undefined;
+        const onWheel = event => {
+          event.preventDefault();
+          const factor = event.deltaY < 0 ? 1.12 : 0.89;
+          setZoom(z => Math.max(0.25, Math.min(4, Number((z * factor).toFixed(2)))));
+        };
+        el.addEventListener('wheel', onWheel, { passive: false });
+        return () => el.removeEventListener('wheel', onWheel);
+      }, [fullscreen]);
+      React.useEffect(() => {
+        if (!fullscreen) return undefined;
+        dialogRef.current?.focus();
+        const onEsc = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          if (document.querySelector('.ks-cmdk-backdrop')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setFullscreen(false);
+        };
+        window.addEventListener('keydown', onEsc, true);
+        return () => window.removeEventListener('keydown', onEsc, true);
+      }, [fullscreen]);
+      const onPointerDown = event => {
+        if (event.button !== 0) return;
+        dragRef.current = { x: event.clientX - pan.x, y: event.clientY - pan.y };
+        setDragging(true);
+      };
+      const onPointerMove = event => {
+        if (!dragRef.current) return;
+        setPan({ x: event.clientX - dragRef.current.x, y: event.clientY - dragRef.current.y });
+      };
+      const onPointerUp = () => { dragRef.current = null; setDragging(false); };
+      const reset = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+      const body = h('div', { className: 'ks-canvas-wrap' },
+        h('div', { className: 'ks-canvas-bar' },
+          h('span', { className: 'ks-help' }, Math.round(zoom * 100) + '%'),
+          h('div', { className: 'ks-toolbar' },
+            h(IconButton, { label: t('canvas.zoomOut'), onClick: () => setZoom(z => Math.max(0.25, Number((z - 0.2).toFixed(2)))) }, h(Glyph, { name: 'zoomOut', size: 15 })),
+            h(IconButton, { label: t('canvas.zoomIn'), onClick: () => setZoom(z => Math.min(4, Number((z + 0.2).toFixed(2)))) }, h(Glyph, { name: 'zoomIn', size: 15 })),
+            h(Button, { small: true, ghost: true, onClick: reset }, t('canvas.fit')),
+            h(Button, { small: true, ghost: true, onClick: () => { setZoom(1); setPan({ x: 0, y: 0 }); } }, t('canvas.actualSize')),
+            h(Button, { small: true, ghost: !checker, 'aria-pressed': checker, onClick: () => setChecker(v => !v) }, t('canvas.checkerboard')),
+            allowFullscreen && h(IconButton, { label: t(fullscreen ? 'canvas.exitFullscreen' : 'canvas.fullscreen'), onClick: () => setFullscreen(v => !v) }, h(Glyph, { name: fullscreen ? 'compress' : 'expand', size: 15 })))),
+        h('div', {
+          ref: vpRef,
+          className: 'ks-canvas-viewport' + (checker ? ' is-checker' : '') + (dragging ? ' is-dragging' : ''),
+          onPointerDown, onPointerMove, onPointerUp, onPointerLeave: onPointerUp,
+        },
+          h('div', { className: 'ks-canvas-stage', style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` } },
+            h('img', { src, alt: title || t('file.visualAsset'), draggable: false }))));
+      if (!fullscreen) return body;
+      return h('div', { className: 'ks-modal ks-modal-top', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) setFullscreen(false); } },
+        h('div', { ref: dialogRef, tabIndex: -1, className: 'ks-dialog ks-lightbox-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title || t('file.visualAsset') },
+          h('div', { className: 'ks-heading' }, h('h2', null, title || t('file.visualAsset')), h(Button, { small: true, onClick: () => setFullscreen(false) }, t('canvas.exitFullscreen'))),
+          body));
+    }
     function ArtifactFile({ ctx, sessionId, req, artifact, attempt, t }) {
       const key = artifactReadKey(sessionId, req.id, artifact);
       const identity = React.useRef(key);
@@ -3661,12 +4396,17 @@ window.__ModuleLoader__.load({
       const controller = React.useRef(null);
       const controllerOwner = React.useRef(null);
       const downloadLink = React.useRef(null);
+      const visualUrlRef = React.useRef(null);
       const blobUrls = React.useRef(new Map());
-      const releaseUrl = url => { if (blobUrls.current.delete(url)) URL.revokeObjectURL(url); };
+      const releaseUrl = url => {
+        if (visualUrlRef.current === url) visualUrlRef.current = null;
+        if (blobUrls.current.delete(url)) URL.revokeObjectURL(url);
+      };
       const [state, setState] = React.useState({ key, status: 'idle' });
       const current = state.key === key ? state : { status: 'idle' };
       let location, locationError;
       try { location = artifactLocation(artifact.uri); } catch (error) { locationError = error; }
+      const looksVisual = artifact?.kind === 'design-render' || artifact?.designFormat === 'svg' || /\.(png|jpe?g|webp|gif|svg)$/i.test(String(artifact?.uri || ''));
       React.useEffect(() => () => {
         if (controllerOwner.current === key) { generation.current++; controller.current?.abort(); controllerOwner.current = null; }
         for (const [url, owner] of blobUrls.current) if (owner === key) releaseUrl(url);
@@ -3682,7 +4422,7 @@ window.__ModuleLoader__.load({
         }, 1500);
         return () => { window.clearTimeout(timer); releaseUrl(url); };
       }, [key, current.download]);
-      const read = async preview => {
+      const read = async (preview, visual = false) => {
         if (identity.current !== key || !location || location.kind !== 'file') return;
         controller.current?.abort();
         const ac = new AbortController();
@@ -3691,6 +4431,26 @@ window.__ModuleLoader__.load({
         const token = ++generation.current;
         setState({ key, status: 'loading', preview });
         try {
+          if (visual) {
+            const bytes = await readVisualArtifactFile(ctx.remote?.workspaceFiles, sessionId, location.path, ac.signal);
+            if (!fileReadCurrent(key, identity.current, token, generation.current, ac.signal)) return;
+            const mime = detectVisualAsset(artifact, bytes, location.path);
+            if (!mime) throw fileFailure('artifact-file/not-text', 'file.error.notText');
+            let blob;
+            if (mime === 'image/svg+xml') {
+              const svgText = new TextDecoder('utf-8', { fatal: true }).decode(bytes.data);
+              const sanitized = sanitizeSvgMarkup(svgText);
+              blob = new Blob([sanitized], { type: 'image/svg+xml' });
+            } else {
+              blob = new Blob([bytes.data], { type: mime });
+            }
+            if (visualUrlRef.current) releaseUrl(visualUrlRef.current);
+            const url = URL.createObjectURL(blob);
+            visualUrlRef.current = url;
+            blobUrls.current.set(url, key);
+            setState({ key, status: 'visual', url, mime, bytes: bytes.data.byteLength, version: bytes.version });
+            return;
+          }
           const value = await readArtifactFile(ctx.remote?.workspaceFiles, sessionId, location.path, preview, ac.signal);
           if (!fileReadCurrent(key, identity.current, token, generation.current, ac.signal)) return;
           if (preview) setState({ key, status: 'preview', value: artifactPreview(artifact, value, attempt), bytes: value.data.byteLength, version: value.version });
@@ -3710,13 +4470,15 @@ window.__ModuleLoader__.load({
       const busy = current.status === 'loading';
       return h('section', { className: 'ks-artifact-file', 'aria-label': t('file.actions') },
         h('div', { className: 'ks-toolbar ks-file-actions' },
-          h(Button, { disabled: busy, onClick: () => void read(true) }, t('file.preview')),
-          h(Button, { disabled: busy, onClick: () => void read(false) }, t('file.download')),
+          looksVisual && h(Button, { disabled: busy, onClick: () => void read(true, true) }, h(Glyph, { name: 'image', size: 14 }), t('file.previewVisual')),
+          h(Button, { disabled: busy, onClick: () => void read(true, false) }, t('file.preview')),
+          h(Button, { disabled: busy, onClick: () => void read(false, false) }, t('file.download')),
           busy && h(Button, { onClick: () => { if (identity.current !== key) return; generation.current++; controller.current?.abort(); setState({ key, status: 'cancelled' }); } }, t('file.cancel'))),
         busy && h('p', { className: 'ks-help', role: 'status' }, t('file.reading')),
         current.status === 'cancelled' && h('p', { className: 'ks-help', role: 'status' }, t('file.cancelled')),
         current.status === 'download' && h('p', { className: 'ks-help', role: 'status' }, t('file.downloadRequestedNamed', { bytes: current.bytes, name: current.download?.name || '' })),
         current.download && h('a', { ref: downloadLink, href: current.download.url, download: current.download.name, hidden: true, tabIndex: -1 }, t('file.download')),
+        current.status === 'visual' && h(DiagramCanvas, { src: current.url, title: artifact.title, t }),
         current.status === 'preview' && h('div', { className: 'ks-file-preview' },
           h('strong', null, t(current.value.native ? 'file.nativeText' : 'file.originalText')),
           h('p', { className: 'ks-help' }, t(current.value.partial ? 'file.partial' : 'file.previewComplete', { bytes: current.bytes })),
@@ -3965,12 +4727,104 @@ window.__ModuleLoader__.load({
             h(Values, { t, pairs: [['field.reason', decision.reason], ['field.decision', decision.decision], ['field.storyIds', decision.storyIds], ['field.taskIds', decision.taskIds], ['field.createdAt', when(decision.createdAt)]] })))),
         h('div'));
     }
-    function CheckpointEvidencePacket({ ctx, sessionId, req, stage, t }) {
+    function DiffCodeSpans({ text, spans, kind, syntaxOn, filePath }) {
+      const renderSyntax = (value, keyPrefix) => {
+        if (!syntaxOn) return value;
+        return highlightCodeLine(value, filePath).map((tok, i) =>
+          tok.type === 'plain' ? tok.text : h('span', { key: keyPrefix + ':' + i, className: 'ks-tok-' + tok.type }, tok.text));
+      };
+      if (!spans || !spans.length) return renderSyntax(text || ' ', 'line');
+      return spans.map((span, idx) => span.changed
+        ? h('span', { key: idx, className: kind === 'del' ? 'ks-diff-word-del' : 'ks-diff-word-add' }, renderSyntax(span.text, 'w' + idx))
+        : h(React.Fragment, { key: idx }, renderSyntax(span.text, 'u' + idx)));
+    }
+
+    function DiffFileCard({ filePath, fileDiff, stat, expanded, onToggle, splitMode, syntaxOn, loading, error, untracked, truncated, t, domId }) {
+      const [showAll, setShowAll] = React.useState(false);
+      const allRows = [];
+      for (const hunk of arr(fileDiff?.hunks)) {
+        allRows.push({ type: 'hunk', header: hunk.header });
+        if (splitMode) {
+          for (const pair of pairSideBySideRows(hunk.rows)) allRows.push({ type: 'pair', pair });
+        } else {
+          for (const row of hunk.rows) allRows.push({ type: 'row', row });
+        }
+      }
+      const limit = showAll ? allRows.length : 200;
+      const visibleRows = allRows.slice(0, limit);
+      const remaining = Math.max(0, allRows.length - visibleRows.length);
+      const adds = stat ? stat.additions : (fileDiff?.additions ?? 0);
+      const dels = stat ? stat.deletions : (fileDiff?.deletions ?? 0);
+      return h('article', { className: 'ks-diff-file-card', id: domId },
+        h('div', { className: 'ks-diff-file-head' },
+          h('button', { type: 'button', className: 'ks-diff-file-toggle', 'aria-expanded': expanded, onClick: onToggle },
+            h(Glyph, { name: expanded ? 'down' : 'chevron', size: 13 }),
+            h('span', null, filePath)),
+          h('div', { className: 'ks-toolbar' },
+            (adds > 0 || dels > 0) && h('span', { className: 'ks-meta' },
+              adds > 0 && h('span', { className: 'ks-diff-stat-add' }, '+' + adds),
+              dels > 0 && h('span', { className: 'ks-diff-stat-del' }, '-' + dels)))),
+        expanded && (loading ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.loadingFile'))
+          : error ? h('div', { style: { padding: '8px 10px' } }, h(ErrorBox, { error, t }))
+          : fileDiff?.binary || stat?.binary ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.binaryFile'))
+          : untracked ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.untrackedFile'))
+          : !allRows.length ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.noDiffContent'))
+          : h('div', { className: 'ks-diff-scroll', role: 'region', 'aria-label': filePath },
+            splitMode ? h('table', { className: 'ks-diff-table ks-diff-split' },
+              h('colgroup', null,
+                h('col', { style: { width: '44px' } }), h('col', null),
+                h('col', { style: { width: '44px' } }), h('col', null)),
+              h('tbody', null, visibleRows.map((entry, idx) => {
+                if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
+                const { type, left, right, wordDiff } = entry.pair;
+                return h('tr', { key: idx, className: 'ks-diff-row' },
+                  h('td', { className: 'ks-diff-gutter' }, left?.oldLine ?? ''),
+                  h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (left ? 'is-del' : 'is-empty') : '') },
+                    left ? h(DiffCodeSpans, { text: left.text, spans: wordDiff?.oldSpans, kind: 'del', syntaxOn, filePath }) : ''),
+                  h('td', { className: 'ks-diff-gutter' }, right?.newLine ?? ''),
+                  h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (right ? 'is-add' : 'is-empty') : '') },
+                    right ? h(DiffCodeSpans, { text: right.text, spans: wordDiff?.newSpans, kind: 'add', syntaxOn, filePath }) : ''));
+              })))
+              : h('table', { className: 'ks-diff-table' },
+                h('colgroup', null,
+                  h('col', { style: { width: '44px' } }), h('col', { style: { width: '44px' } }),
+                  h('col', { style: { width: '18px' } }), h('col', null)),
+                h('tbody', null, visibleRows.map((entry, idx) => {
+                  if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
+                  const row = entry.row;
+                  const sign = row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' ';
+                  return h('tr', { key: idx, className: 'ks-diff-row is-' + row.kind },
+                    h('td', { className: 'ks-diff-gutter' }, row.oldLine ?? ''),
+                    h('td', { className: 'ks-diff-gutter' }, row.newLine ?? ''),
+                    h('td', { className: 'ks-diff-sign' }, sign),
+                    h('td', { className: 'ks-diff-code' }, h(DiffCodeSpans, { text: row.text, kind: row.kind, syntaxOn, filePath })));
+                }))),
+            (remaining > 0 || truncated) && h('div', { className: 'ks-toolbar', style: { padding: '6px 10px' } },
+              remaining > 0 && h(Button, { small: true, onClick: () => setShowAll(true) }, t('diff.showMoreLines', { count: remaining })),
+              truncated && h('span', { className: 'ks-help' }, t('diff.truncated', { shown: visibleRows.length, total: allRows.length }))))));
+    }
+
+    function CheckpointEvidencePacket({ ctx, sessionId, req, stage, t, inDrawer = false }) {
       const [packet, setPacket] = React.useState({ status: 'idle', diffs: [], error: null });
+      const [splitMode, setSplitMode] = React.useState(false);
+      const [syntaxOn, setSyntaxOn] = React.useState(true);
+      const [expandedFiles, setExpandedFiles] = React.useState(null);
+      const [activeChip, setActiveChip] = React.useState(null);
+      const [fileDiffs, setFileDiffs] = React.useState({});
+      const [drawerOpen, setDrawerOpen] = React.useState(false);
+      const baseId = React.useId();
+      const fileControllers = React.useRef(new Map());
+      React.useEffect(() => () => {
+        for (const ac of fileControllers.current.values()) ac.abort();
+        fileControllers.current.clear();
+      }, [ctx, sessionId, req?.id, req?.revision, stage?.id]);
       React.useEffect(() => {
         if (!ctx || !sessionId || !req?.id || !stage) return undefined;
         const ac = new AbortController();
         setPacket({ status: 'loading', diffs: [], error: null });
+        setFileDiffs({});
+        setExpandedFiles(null);
+        setActiveChip(null);
         rpc(ctx, sessionId, { type: 'query', view: 'diff', requirementId: req.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, ac.signal)
           .then(envelope => {
             if (ac.signal.aborted) return;
@@ -3980,6 +4834,29 @@ window.__ModuleLoader__.load({
           .catch(error => { if (!ac.signal.aborted) setPacket({ status: 'error', diffs: [], error }); });
         return () => ac.abort();
       }, [ctx, sessionId, req?.id, req?.revision, stage?.id]);
+      const fetchSingleFile = (item, filePath) => {
+        const wsKey = item.workspaceId || item.storyId;
+        const cacheKey = wsKey + ':' + filePath;
+        if (fileDiffs[cacheKey]?.status === 'loading' || fileDiffs[cacheKey]?.status === 'ready') return;
+        fileControllers.current.get(cacheKey)?.abort();
+        const ac = new AbortController();
+        fileControllers.current.set(cacheKey, ac);
+        setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'loading' } }));
+        rpc(ctx, sessionId, {
+          type: 'query', view: 'diff', requirementId: req.id,
+          ...(item.storyId ? { storyId: item.storyId } : stage?.storyId ? { storyId: stage.storyId } : {}),
+          ...(item.workspaceId ? { workspaceId: item.workspaceId } : {}),
+          path: filePath,
+        }, ac.signal).then(envelope => {
+          if (ac.signal.aborted) return;
+          const res = assertOK(envelope);
+          const hit = arr(res.diffs)[0];
+          const parsed = hit?.diff ? parseUnifiedDiff(hit.diff)[0] : null;
+          setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'ready', fileDiff: parsed, untracked: Boolean(hit?.untracked), truncated: Boolean(hit?.diffTruncated) } }));
+        }).catch(error => {
+          if (!ac.signal.aborted) setFileDiffs(prev => ({ ...prev, [cacheKey]: { status: 'error', error } }));
+        });
+      };
       const stageTasks = arr(req?.tasks).filter(task => task.stageId === stage?.id && task.status !== 'cancelled');
       const acceptedTaskCount = stageTasks.filter(task => task.status === 'accepted' && !task.needsReassessment).length;
       const stageTaskById = new Map(arr(req?.tasks).filter(task => task.stageId === stage?.id).map(task => [task.id, task]));
@@ -3992,13 +4869,15 @@ window.__ModuleLoader__.load({
       const hostPassed = hostChecks.filter(v => v.result === 'passed').length;
       const hostGateTone = hostChecks.some(v => v.result === 'failed') ? 'error' : hostPassed === hostChecks.length ? 'success' : 'warning';
       if (!ctx || !sessionId) return null;
-      return h('div', { className: 'ks-packet' },
+      const renderBody = isDrawer => h('div', { className: 'ks-packet' },
         h('div', { className: 'ks-packet-head' },
           h('h4', null, t('diff.packetTitle')),
           h('div', { className: 'ks-toolbar' },
             stageTasks.length > 0 && h('span', { className: 'ks-badge' }, t('diff.taskSummary', { accepted: acceptedTaskCount, total: stageTasks.length })),
             hostChecks.length > 0 && h('span', { className: 'ks-badge ' + hostGateTone },
-              h('span', { className: 'ks-dot' }), t('diff.hostChecksSummary', { passed: hostPassed, total: hostChecks.length })))),
+              h('span', { className: 'ks-dot' }), t('diff.hostChecksSummary', { passed: hostPassed, total: hostChecks.length })),
+            !isDrawer && !inDrawer && h(Button, { small: true, ghost: true, onClick: () => setDrawerOpen(true) }, h(Glyph, { name: 'split', size: 13 }), t('diff.openDrawer')),
+            isDrawer && h(IconButton, { label: t('drawer.close'), onClick: () => setDrawerOpen(false) }, h(Glyph, { name: 'close', size: 15 })))),
         hostChecks.length > 0 ? h('div', { className: 'ks-packet-host-list', 'aria-label': t('diff.hostChecksTitle') }, hostChecks.map(v => h('div', { className: 'ks-packet-host-row', key: v.id },
           h('div', { className: 'ks-packet-host-top' },
             h('strong', null, v.check),
@@ -4018,28 +4897,112 @@ window.__ModuleLoader__.load({
         packet.status === 'error' && h(ErrorBox, { error: packet.error, t }),
         packet.status === 'ready' && packet.diffs.length === 0 && h('p', { className: 'ks-help' }, t('diff.none')),
         packet.diffs.map(item => {
-          const files = arr(item.changedFiles);
-          const visibleFiles = files.slice(0, 12);
-          const extraFiles = files.length - visibleFiles.length;
-          const parsed = item.diff ? classifyDiffLines(item.diff) : null;
-          return h('div', { key: item.workspaceId || item.storyId },
+          const wsKey = item.workspaceId || item.storyId;
+          const parsedList = item.diff ? parseUnifiedDiff(item.diff) : [];
+          const parsedByPath = new Map(parsedList.map(f => [f.path, f]));
+          const statsByPath = new Map(arr(item.fileStats).map(s => [s.path, s]));
+          const files = [...new Set([...arr(item.changedFiles), ...parsedList.map(f => f.path)])];
+          const totalRows = parsedList.reduce((sum, f) => sum + f.hunks.reduce((s, hk) => s + hk.rows.length, 0), 0);
+          const defaultExpanded = file => parsedByPath.has(file) && totalRows <= 120;
+          const isExpanded = file => (expandedFiles !== null ? expandedFiles.has(wsKey + ':' + file) : defaultExpanded(file));
+          const allExpanded = files.length > 0 && files.every(isExpanded);
+          const seedExpanded = prev => new Set(prev || files.filter(defaultExpanded).map(f => wsKey + ':' + f));
+          const scopeIdPrefix = (isDrawer ? 'drawer-' : 'inline-') + baseId;
+          const selectFile = filePath => {
+            const cacheKey = wsKey + ':' + filePath;
+            setActiveChip(cacheKey);
+            setExpandedFiles(prev => { const next = seedExpanded(prev); next.add(cacheKey); return next; });
+            if ((item.diffTruncated || !parsedByPath.has(filePath)) && !fileDiffs[cacheKey]) {
+              fetchSingleFile(item, filePath);
+            }
+            const targetEl = document.getElementById(scopeIdPrefix + '-' + encodeURIComponent(cacheKey));
+            targetEl?.scrollIntoView?.({ block: 'nearest' });
+          };
+          const toggleFile = filePath => {
+            const cacheKey = wsKey + ':' + filePath;
+            const willOpen = !isExpanded(filePath);
+            setExpandedFiles(prev => {
+              const next = seedExpanded(prev);
+              if (willOpen) next.add(cacheKey); else next.delete(cacheKey);
+              return next;
+            });
+            if (willOpen && (item.diffTruncated || !parsedByPath.has(filePath)) && !fileDiffs[cacheKey]) {
+              fetchSingleFile(item, filePath);
+            }
+          };
+          return h('div', { key: wsKey },
             h('div', { className: 'ks-proof-line' },
               item.storyTitle && h('strong', null, item.storyTitle),
               item.branch && h('span', null, item.branch + (item.currentHead ? ' @ ' + String(item.currentHead).slice(0, 12) : '')),
               typeof item.commitsAhead === 'number' && h('span', null, t('diff.commitsAhead', { count: item.commitsAhead })),
               Array.isArray(item.changedFiles) && h('span', null, t('diff.changedFiles', { count: item.changedFiles.length })),
               typeof item.dirty === 'boolean' && h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
-            visibleFiles.length > 0 && h('div', { className: 'ks-diff-files', 'aria-label': t('diff.filesChanged') },
-              visibleFiles.map((file, fileIndex) => h('span', { className: 'ks-diff-file-chip', key: fileIndex + ':' + file }, file)),
-              extraFiles > 0 && h('span', { className: 'ks-badge' }, t('diff.moreFiles', { count: extraFiles }))),
-            item.stat && h('pre', { className: 'ks-code' }, item.stat),
-            parsed && parsed.lines.length > 0 && h('details', { className: 'ks-tech', open: parsed.totalLines <= 80 },
-              h('summary', null, t('diff.showDiff')),
-              h('div', { className: 'ks-diff-view', role: 'region', 'aria-label': t('diff.showDiff') },
-                parsed.lines.map((line, idx) => h('span', { className: 'ks-diff-line is-' + line.kind, key: idx }, line.text || ' '))),
-              parsed.truncated && h('p', { className: 'ks-help' }, t('diff.truncated', { shown: parsed.lines.length, total: parsed.totalLines }))),
+            files.length > 0 && h('div', { className: 'ks-diff-files', 'aria-label': t('diff.filesChanged') },
+              files.map(file => {
+                const stat = statsByPath.get(file);
+                const cacheKey = wsKey + ':' + file;
+                return h('button', {
+                  type: 'button',
+                  className: 'ks-diff-file-chip',
+                  key: cacheKey,
+                  'aria-pressed': activeChip === cacheKey,
+                  onClick: () => selectFile(file),
+                },
+                  h('span', null, file),
+                  stat && !stat.binary && (stat.additions > 0 || stat.deletions > 0) && h('span', { className: 'ks-meta' },
+                    stat.additions > 0 && h('span', { className: 'ks-diff-stat-add' }, '+' + stat.additions),
+                    stat.deletions > 0 && h('span', { className: 'ks-diff-stat-del' }, '-' + stat.deletions)));
+              })),
+            files.length > 0 && h('div', { className: 'ks-diff-toolbar' },
+              h('div', { className: 'ks-viewtoggle', role: 'group', 'aria-label': t('diff.showDiff') },
+                h('button', { type: 'button', className: 'ks-subtab', 'aria-pressed': !splitMode, onClick: () => setSplitMode(false) }, t('diff.unified')),
+                h('button', { type: 'button', className: 'ks-subtab', 'aria-pressed': splitMode, onClick: () => setSplitMode(true) }, t('diff.split'))),
+              h('div', { className: 'ks-toolbar' },
+                h(Button, { small: true, ghost: !syntaxOn, 'aria-pressed': syntaxOn, onClick: () => setSyntaxOn(v => !v) }, t('diff.syntaxOn')),
+                h(Button, { small: true, ghost: true, onClick: () => {
+                  if (allExpanded) {
+                    setExpandedFiles(prev => {
+                      const next = seedExpanded(prev);
+                      for (const f of files) next.delete(wsKey + ':' + f);
+                      return next;
+                    });
+                  } else {
+                    const next = seedExpanded(expandedFiles);
+                    for (const f of files) {
+                      const k = wsKey + ':' + f;
+                      next.add(k);
+                      if ((item.diffTruncated || !parsedByPath.has(f)) && !fileDiffs[k]) fetchSingleFile(item, f);
+                    }
+                    setExpandedFiles(next);
+                  }
+                } }, t(allExpanded ? 'diff.collapseAll' : 'diff.expandAll')))),
+            files.length > 0 ? h('div', { className: 'ks-diff-file-list' }, files.map(file => {
+              const cacheKey = wsKey + ':' + file;
+              const fetched = fileDiffs[cacheKey];
+              const effective = fetched?.status === 'ready' ? fetched.fileDiff : parsedByPath.get(file) || null;
+              return h(DiffFileCard, {
+                key: cacheKey,
+                domId: scopeIdPrefix + '-' + encodeURIComponent(cacheKey),
+                filePath: file,
+                fileDiff: effective,
+                stat: statsByPath.get(file),
+                expanded: isExpanded(file),
+                onToggle: () => toggleFile(file),
+                splitMode,
+                syntaxOn,
+                loading: fetched?.status === 'loading',
+                error: fetched?.error,
+                untracked: fetched?.untracked,
+                truncated: fetched?.status === 'ready' ? fetched.truncated : (item.diffTruncated && !fetched),
+                t,
+              });
+            })) : (item.stat && h('pre', { className: 'ks-code' }, item.stat)),
             item.error && h('p', { className: 'ks-warnline' }, item.error));
         }));
+      return h(React.Fragment, null,
+        renderBody(false),
+        !inDrawer && h(SlideOverDrawer, { open: drawerOpen, width: 700, minWidth: 440, maxWidth: 960, label: t('diff.packetTitle'), onClose: () => setDrawerOpen(false), t },
+          drawerOpen && renderBody(true)));
     }
     function storyScopeOfReport(req, report, artifactId) {
       const artifact = arr(req?.artifacts).find(row => row.id === artifactId);
@@ -4236,7 +5199,9 @@ window.__ModuleLoader__.load({
           id: 'ks-story-reader-' + story.id, 'data-ks-object': 'story:' + story.id, 'data-ks-story-reader': story.id, tabIndex: -1 },
           h('div', { className: 'ks-story-reader-head' },
             h('button', { type: 'button', className: 'ks-card-title ks-story-toggle', id: toggleId, 'aria-expanded': expanded, 'aria-controls': panelId,
-              onClick: () => onToggleStory?.(story.id) }, story.title),
+              onClick: () => onToggleStory?.(story.id) },
+              h('span', { className: 'ks-story-chevron', 'aria-hidden': true }, h(Glyph, { name: 'chevron', size: 14 })),
+              story.title),
             h('span', { className: 'ks-badge' }, t(story.required ? 'required' : 'optional')),
             h(Status, { kind: 'story', value: story.status, t }),
             h('span', { className: 'ks-story-count', title: countsText }, countsText)),
@@ -4313,8 +5278,9 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ks-pipe-label' }, group.key ? h(StoryName, { req, storyId: group.key, t }) : t('sharedStages')),
             h('div', { className: 'ks-pipe-steps' }, group.stages.map((stage, index) => {
               const reason = stageAttentionReason(req, stage);
+              const flowing = stage.status === 'active' || group.stages[index - 1]?.status === 'active';
               return h(React.Fragment, { key: stage.id },
-                index > 0 && h('span', { className: 'ks-pipe-arrow' }, '›'),
+                index > 0 && h('span', { className: 'ks-pipe-arrow' + (flowing ? ' is-flowing' : ''), 'aria-hidden': true }, h(Glyph, { name: 'chevron', size: 12 })),
                 h('button', { type: 'button', className: 'ks-step', 'data-state': stage.status,
                   title: [t('stageStatus.' + stage.status) || stage.status, reason ? t(reason) : ''].filter(Boolean).join(' · '),
                   onClick: () => onNavigate('stages', group.key) },
@@ -4512,8 +5478,8 @@ window.__ModuleLoader__.load({
         h('details', null, h('summary', null, t('flow')), h('pre', { className: 'ks-code' }, pretty(req.template))));
     }
 
-    const GRAPH_NODE_SIZES = Object.freeze({ requirement: [200, 52], story: [180, 46], stage: [150, 100], task: [86, 86], criterion: [240, 34] });
     /* KEYSTONE_INSIGHT_HELPERS_START */
+    const GRAPH_NODE_SIZES = Object.freeze({ requirement: [248, 68], story: [228, 64], stage: [204, 62], task: [212, 64], criterion: [236, 54] });
     function graphChildren(model) {
       const children = new Map();
       for (const node of model?.graph?.nodes ?? []) {
@@ -4596,6 +5562,308 @@ window.__ModuleLoader__.load({
         summary: typeof description?.summaryAtEvent === 'string' ? description.summaryAtEvent : null };
     }
     function eventFocusId(event, suffix = 'summary') { return 'ks-event-' + encodeURIComponent(text(event.eventId) || text(event.seq)) + '-' + suffix; }
+
+    function layoutInsightGraph(rawNodes, rawEdges) {
+      const nodes = arr(rawNodes).map(node => {
+        const size = GRAPH_NODE_SIZES[node.type] || [210, 62];
+        return { ...node, width: size[0], height: size[1] };
+      });
+      if (!nodes.length) return { nodes: [], edges: [], combos: [], bounds: { minX: 0, minY: 0, maxX: 600, maxY: 360, width: 600, height: 360 } };
+      const byId = new Map(nodes.map(node => [node.id, node]));
+      const edges = arr(rawEdges).filter(edge => byId.has(edge.from) && byId.has(edge.to));
+      const baseRank = { requirement: 0, story: 1, stage: 2, task: 3, criterion: 3 };
+      const rank = new Map(nodes.map(node => [node.id, baseRank[node.type] ?? 2]));
+
+      // Relax ranks across contains and prerequisite relations with bounded passes so cycles never loop.
+      const maxPasses = Math.min(nodes.length + 2, 24);
+      for (let pass = 0; pass < maxPasses; pass++) {
+        let changed = false;
+        for (const node of nodes) {
+          if (node.parentId && rank.has(node.parentId)) {
+            const want = rank.get(node.parentId) + 1;
+            if ((rank.get(node.id) ?? 0) < want) { rank.set(node.id, want); changed = true; }
+          }
+        }
+        for (const edge of edges) {
+          if (!['depends_on', 'blocks'].includes(edge.kind)) continue;
+          const prereq = edge.kind === 'blocks' ? edge.from : edge.to;
+          const dep = edge.kind === 'blocks' ? edge.to : edge.from;
+          if (prereq === dep || !rank.has(prereq) || !rank.has(dep)) continue;
+          const want = rank.get(prereq) + 1;
+          if (rank.get(dep) < want && want <= nodes.length + 2) { rank.set(dep, want); changed = true; }
+        }
+        if (!changed) break;
+      }
+
+      const storyRoot = id => {
+        let cur = byId.get(id);
+        const seen = new Set();
+        while (cur && !seen.has(cur.id)) {
+          if (cur.type === 'story') return cur.id;
+          seen.add(cur.id);
+          cur = cur.parentId ? byId.get(cur.parentId) : null;
+        }
+        return '';
+      };
+
+      const layerMap = new Map();
+      for (const node of nodes) {
+        const r = rank.get(node.id) ?? 0;
+        if (!layerMap.has(r)) layerMap.set(r, []);
+        layerMap.get(r).push(node);
+      }
+      const ranks = [...layerMap.keys()].sort((a, b) => a - b);
+      for (const r of ranks) {
+        layerMap.get(r).sort((a, b) => storyRoot(a.id).localeCompare(storyRoot(b.id))
+          || String(a.parentId || '').localeCompare(String(b.parentId || ''))
+          || String(a.title || a.id).localeCompare(String(b.title || b.id)));
+      }
+
+      // 2-pass barycenter ordering to reduce edge crossings inside layers.
+      const orderScore = new Map();
+      const updateOrder = () => {
+        for (const r of ranks) layerMap.get(r).forEach((node, idx) => orderScore.set(node.id, idx));
+      };
+      updateOrder();
+      for (let pass = 0; pass < 2; pass++) {
+        for (const r of ranks) {
+          if (r === ranks[0]) continue;
+          const row = layerMap.get(r);
+          row.sort((a, b) => {
+            const sa = storyRoot(a.id), sb = storyRoot(b.id);
+            if (sa !== sb) return sa.localeCompare(sb);
+            const pa = orderScore.get(a.parentId) ?? 0, pb = orderScore.get(b.parentId) ?? 0;
+            return pa - pb || (orderScore.get(a.id) ?? 0) - (orderScore.get(b.id) ?? 0);
+          });
+        }
+        updateOrder();
+      }
+
+      const nodeSep = 28;
+      const rankSep = 74;
+      const layerWidths = new Map();
+      let maxLayerWidth = 0;
+      for (const r of ranks) {
+        const row = layerMap.get(r);
+        const width = row.reduce((sum, node) => sum + node.width, 0) + Math.max(0, row.length - 1) * nodeSep;
+        layerWidths.set(r, width);
+        maxLayerWidth = Math.max(maxLayerWidth, width);
+      }
+
+      let curY = 48;
+      const positioned = [];
+      const posById = new Map();
+      for (const r of ranks) {
+        const row = layerMap.get(r);
+        const rowHeight = Math.max(...row.map(node => node.height));
+        const rowWidth = layerWidths.get(r);
+        let curX = 48 + Math.max(0, (maxLayerWidth - rowWidth) / 2);
+        for (const node of row) {
+          const item = { ...node, x: Math.round(curX), y: Math.round(curY), cx: Math.round(curX + node.width / 2), cy: Math.round(curY + node.height / 2), rank: r };
+          positioned.push(item);
+          posById.set(item.id, item);
+          curX += node.width + nodeSep;
+        }
+        curY += rowHeight + rankSep;
+      }
+
+      // Compute Story combo frames enclosing each expanded Story with >= 1 visible descendant.
+      const combos = [];
+      for (const story of positioned.filter(node => node.type === 'story')) {
+        const members = positioned.filter(node => node.id !== story.id && storyRoot(node.id) === story.id);
+        if (!members.length) continue;
+        const pad = 16;
+        const all = [story, ...members];
+        const minX = Math.min(...all.map(n => n.x)) - pad;
+        const minY = Math.min(...all.map(n => n.y)) - pad - 18;
+        const maxX = Math.max(...all.map(n => n.x + n.width)) + pad;
+        const maxY = Math.max(...all.map(n => n.y + n.height)) + pad;
+        combos.push({ id: story.id, title: story.title || story.id, x: minX, y: minY, width: maxX - minX, height: maxY - minY });
+      }
+
+      const layoutEdges = edges.map(edge => {
+        const src = posById.get(edge.from);
+        const dst = posById.get(edge.to);
+        let sx = src.cx, sy = src.y + src.height, tx = dst.cx, ty = dst.y;
+        if (src.rank > dst.rank) { sy = src.y; ty = dst.y + dst.height; }
+        else if (src.rank === dst.rank) {
+          if (src.cx <= dst.cx) { sx = src.x + src.width; sy = src.cy; tx = dst.x; ty = dst.cy; }
+          else { sx = src.x; sy = src.cy; tx = dst.x + dst.width; ty = dst.cy; }
+        }
+        let path;
+        if (src.id === dst.id) {
+          path = `M ${src.x + src.width} ${src.cy - 10} C ${src.x + src.width + 44} ${src.cy - 34}, ${src.x + src.width + 44} ${src.cy + 34}, ${src.x + src.width} ${src.cy + 10}`;
+        } else if (src.rank === dst.rank) {
+          const arc = Math.min(48, Math.max(24, Math.abs(tx - sx) * 0.25));
+          path = `M ${sx} ${sy} C ${sx} ${sy - arc}, ${tx} ${ty - arc}, ${tx} ${ty}`;
+        } else {
+          const midY = Math.round((sy + ty) / 2);
+          path = `M ${sx} ${sy} C ${sx} ${midY}, ${tx} ${midY}, ${tx} ${ty}`;
+        }
+        return { ...edge, path, labelX: Math.round((sx + tx) / 2), labelY: Math.round((sy + ty) / 2) - 4 };
+      });
+
+      const minX = Math.min(0, ...positioned.map(n => n.x - 32), ...combos.map(c => c.x - 16));
+      const minY = Math.min(0, ...positioned.map(n => n.y - 32), ...combos.map(c => c.y - 16));
+      const maxX = Math.max(640, ...positioned.map(n => n.x + n.width + 48), ...combos.map(c => c.x + c.width + 24));
+      const maxY = Math.max(380, ...positioned.map(n => n.y + n.height + 48), ...combos.map(c => c.y + c.height + 24));
+      return { nodes: positioned, edges: layoutEdges, combos, bounds: { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY } };
+    }
+
+    function traceDependencyChain(rawNodes, rawEdges, focusId) {
+      const empty = { upstreamIds: new Set(), downstreamIds: new Set(), relatedIds: new Set(), blockingEdgeIds: new Set(), highlightedNodeIds: new Set(), highlightedEdgeIds: new Set() };
+      if (!focusId) return empty;
+      const nodes = arr(rawNodes), edges = arr(rawEdges);
+      if (!nodes.some(n => n.id === focusId)) return empty;
+      const semantic = edges.filter(e => e.kind !== 'contains');
+      const upAdj = new Map();
+      const downAdj = new Map();
+      const peerAdj = new Map();
+      const addAdj = (map, key, val) => { if (!map.has(key)) map.set(key, []); map.get(key).push(val); };
+      for (const edge of semantic) {
+        if (edge.kind === 'blocks') {
+          addAdj(downAdj, edge.from, { next: edge.to, edge });
+          addAdj(upAdj, edge.to, { next: edge.from, edge });
+        } else if (edge.kind === 'contract_with') {
+          addAdj(peerAdj, edge.from, { next: edge.to, edge });
+          addAdj(peerAdj, edge.to, { next: edge.from, edge });
+        } else {
+          // depends_on / implements / references / supersedes: from depends on to (to is upstream prerequisite)
+          addAdj(upAdj, edge.from, { next: edge.to, edge });
+          addAdj(downAdj, edge.to, { next: edge.from, edge });
+        }
+      }
+      const upstreamIds = new Set();
+      const downstreamIds = new Set();
+      const relatedIds = new Set();
+      const blockingEdgeIds = new Set();
+      const highlightedEdgeIds = new Set();
+      const bfs = (start, adj, visited) => {
+        const queue = [start];
+        const seen = new Set([start]);
+        while (queue.length) {
+          const cur = queue.shift();
+          for (const item of adj.get(cur) ?? []) {
+            highlightedEdgeIds.add(item.edge.id);
+            if (item.edge.kind === 'blocks') blockingEdgeIds.add(item.edge.id);
+            if (!seen.has(item.next)) {
+              seen.add(item.next);
+              visited.add(item.next);
+              queue.push(item.next);
+            }
+          }
+        }
+      };
+      bfs(focusId, upAdj, upstreamIds);
+      bfs(focusId, downAdj, downstreamIds);
+      for (const item of peerAdj.get(focusId) ?? []) {
+        highlightedEdgeIds.add(item.edge.id);
+        relatedIds.add(item.next);
+      }
+      const highlightedNodeIds = new Set([focusId, ...upstreamIds, ...downstreamIds, ...relatedIds]);
+      if (highlightedNodeIds.size === 1) {
+        for (const edge of edges) {
+          if (edge.kind === 'contains' && (edge.from === focusId || edge.to === focusId)) {
+            highlightedEdgeIds.add(edge.id);
+            highlightedNodeIds.add(edge.from);
+            highlightedNodeIds.add(edge.to);
+          }
+        }
+      }
+      return { upstreamIds, downstreamIds, relatedIds, blockingEdgeIds, highlightedNodeIds, highlightedEdgeIds };
+    }
+
+    function computeSwimlaneModel(req, scope = '*', nowMs = Date.now()) {
+      if (!req) return { lanes: [], minMs: 0, maxMs: 0, hasOpenEnded: false };
+      const cancelledStories = new Set(arr(req.stories).filter(s => s.status === 'cancelled').map(s => s.id));
+      const storiesById = new Map(arr(req.stories).map(s => [s.id, s]));
+      const stagesById = new Map(arr(req.stages).map(s => [s.id, s]));
+      const tasksById = new Map(arr(req.tasks).map(t => [t.id, t]));
+      const inScopeStory = storyId => scope === '*' ? !cancelledStories.has(storyId) : (storyId || '') === scope;
+
+      const rawBars = [];
+      let hasOpenEnded = false;
+      for (const attempt of arr(req.attempts)) {
+        const task = tasksById.get(attempt.taskId);
+        if (!task || !inScopeStory(task.storyId)) continue;
+        const startMs = Date.parse(attempt.startedAt || '');
+        if (!Number.isFinite(startMs)) continue;
+        const endParsed = Date.parse(attempt.endedAt || '');
+        const openEnded = !Number.isFinite(endParsed) || ['dispatching', 'running', 'cancelling', 'unknown'].includes(attempt.status);
+        if (openEnded) hasOpenEnded = true;
+        const endMs = openEnded ? Math.max(startMs, nowMs) : Math.max(startMs, endParsed);
+        const tone = attempt.status === 'completed' ? 'success' : ['failed', 'interrupted'].includes(attempt.status) ? 'error'
+          : ['unknown', 'cancelling'].includes(attempt.status) ? 'warn' : 'info';
+        const story = task.storyId ? storiesById.get(task.storyId) : null;
+        rawBars.push({
+          laneId: 'task:' + task.id,
+          title: task.title || task.id,
+          subtitle: story?.title || '',
+          id: attempt.id,
+          kind: 'attempt',
+          status: attempt.status,
+          tone,
+          startMs,
+          endMs,
+          openEnded,
+        });
+      }
+      for (const cp of arr(req.checkpoints)) {
+        const stage = stagesById.get(cp.stageId);
+        if (!stage || !inScopeStory(stage.storyId)) continue;
+        const startMs = Date.parse(cp.createdAt || '');
+        if (!Number.isFinite(startMs)) continue;
+        const endParsed = Date.parse(cp.decidedAt || '');
+        const openEnded = cp.decision === 'pending' || !Number.isFinite(endParsed);
+        if (openEnded) hasOpenEnded = true;
+        const endMs = openEnded ? Math.max(startMs, nowMs) : Math.max(startMs, endParsed);
+        const story = stage.storyId ? storiesById.get(stage.storyId) : null;
+        rawBars.push({
+          laneId: 'stage:' + stage.id,
+          title: stage.title || stage.stageKey || stage.id,
+          subtitle: story?.title || '',
+          id: cp.id,
+          kind: 'checkpoint',
+          status: cp.decision || 'pending',
+          tone: cp.decision === 'approved' ? 'success' : cp.decision === 'changes_requested' ? 'error' : 'warn',
+          startMs,
+          endMs,
+          openEnded,
+        });
+      }
+      if (!rawBars.length) return { lanes: [], minMs: 0, maxMs: 0, hasOpenEnded: false };
+      const minMs = Math.min(...rawBars.map(b => b.startMs));
+      const maxMs = Math.max(minMs, ...rawBars.map(b => b.endMs));
+      const span = Math.max(1000, maxMs - minMs);
+      const laneMap = new Map();
+      for (const bar of rawBars) {
+        if (!laneMap.has(bar.laneId)) laneMap.set(bar.laneId, { id: bar.laneId, title: bar.title, subtitle: bar.subtitle, bars: [] });
+        const leftPct = Math.max(0, Math.min(98, ((bar.startMs - minMs) / span) * 100));
+        const widthPct = Math.max(1.5, Math.min(100 - leftPct, ((bar.endMs - bar.startMs) / span) * 100));
+        laneMap.get(bar.laneId).bars.push({ ...bar, leftPct, widthPct });
+      }
+      return { lanes: [...laneMap.values()], minMs, maxMs, hasOpenEnded };
+    }
+
+    function coverageRowState(row) {
+      if (row.targetStatus === 'cancelled') return 'cancelled';
+      if (row.current && row.result === 'passed') return 'passed';
+      if (row.current) return 'other';
+      if (row.result === 'missing') return 'missing';
+      return 'stale';
+    }
+
+    function filterCoverageRows(rows, filter = 'all', query = '') {
+      const needle = String(query || '').trim().toLowerCase();
+      return arr(rows).filter(row => {
+        const bucket = coverageRowState(row);
+        if (filter === 'attention' && !['stale', 'missing', 'other'].includes(bucket)) return false;
+        if (['passed', 'stale', 'missing', 'other', 'cancelled'].includes(filter) && bucket !== filter) return false;
+        if (!needle) return true;
+        const covered = arr(row.coveredBy).map(item => item.title || item.id).join(' ');
+        return `${row.check || ''} ${row.scope || ''} ${row.targetId || ''} ${covered}`.toLowerCase().includes(needle);
+      });
+    }
     /* KEYSTONE_INSIGHT_HELPERS_END */
 
     function InsightLoading({ state, t }) {
@@ -4607,30 +5875,58 @@ window.__ModuleLoader__.load({
 
     function InsightDependencies({ state, req, onNavigate, navigation, t }) {
       const box = React.useRef(null);
-      const graphRef = React.useRef(null);
-      const [graphError, setGraphError] = React.useState(false);
-      const [graphReady, setGraphReady] = React.useState(0);
+      const dragRef = React.useRef(null);
       const [query, setQuery] = React.useState('');
       const [showGraph, setShowGraph] = React.useState(false);
       const [expanded, setExpanded] = React.useState(() => new Set());
       const [selectedId, setSelectedId] = React.useState(null);
+      const [hoveredId, setHoveredId] = React.useState(null);
       const [focusId, setFocusId] = React.useState(null);
+      const [showMinimap, setShowMinimap] = React.useState(true);
+      const [fullscreen, setFullscreen] = React.useState(false);
+      const [dragging, setDragging] = React.useState(false);
+      const [vp, setVp] = React.useState({ x: 24, y: 24, zoom: 1 });
       const model = state.status === 'ready' ? state.data : null;
-      const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
       const nodes = model?.graph?.nodes ?? [];
       const children = graphChildren(model);
       const visible = model ? visibleGraphNodes(model, expanded) : [];
       const visibleIds = new Set(visible.map(node => node.id));
       const edges = model ? visibleGraphEdges(model, visibleIds) : [];
       const selected = nodes.find(node => node.id === selectedId) ?? null;
+      const layout = React.useMemo(() => layoutInsightGraph(visible, edges), [model, expanded]);
+      const activeFocus = hoveredId || selectedId;
+      const chain = React.useMemo(() => traceDependencyChain(visible, edges, activeFocus), [model, expanded, activeFocus]);
+
+      const fitView = React.useCallback((targetLayout = layout) => {
+        const el = box.current;
+        const b = targetLayout?.bounds;
+        if (!el || !b) return;
+        const w = Math.max(200, el.clientWidth || 720);
+        const hgt = Math.max(200, el.clientHeight || 420);
+        const zoom = Math.max(0.25, Math.min(1.15, (w - 40) / Math.max(1, b.width), (hgt - 40) / Math.max(1, b.height)));
+        const x = Math.round((w - b.width * zoom) / 2 - b.minX * zoom);
+        const y = Math.round((hgt - b.height * zoom) / 2 - b.minY * zoom);
+        setVp({ x, y, zoom: Number(zoom.toFixed(2)) });
+      }, [layout]);
+
+      const centerNode = React.useCallback(id => {
+        const el = box.current;
+        const target = layout.nodes.find(n => n.id === id);
+        if (!el || !target) return;
+        const w = Math.max(200, el.clientWidth || 720);
+        const hgt = Math.max(200, el.clientHeight || 420);
+        setVp(prev => ({ ...prev, x: Math.round(w / 2 - target.cx * prev.zoom), y: Math.round(hgt / 2 - target.cy * prev.zoom) }));
+      }, [layout]);
+
       React.useEffect(() => {
         if (!model?.requirementId) return;
         setExpanded(defaultExpanded(model));
         setSelectedId(null);
+        setHoveredId(null);
         setFocusId(null);
         setShowGraph(false);
-        setGraphError(false);
       }, [model?.requirementId]);
+
       React.useEffect(() => {
         if (!model) return;
         const ids = new Set(nodes.map(node => node.id));
@@ -4640,162 +5936,57 @@ window.__ModuleLoader__.load({
           return next.size === previous.size && [...next].every(id => previous.has(id)) ? previous : next;
         });
       }, [model]);
-      const buildData = (expandedSet = expanded) => {
-        const current = model ? visibleGraphNodes(model, expandedSet) : [];
-        const ids = new Set(current.map(node => node.id));
-        return { nodes: current.map(node => ({ id: node.id, data: { ...node } })),
-          edges: visibleGraphEdges(model, ids).map(edge => ({ id: edge.id, source: edge.from, target: edge.to, data: { ...edge } })) };
-      };
-      const screenBox = () => {
-        const graph = graphRef.current;
-        if (!graph) return null;
-        const zoom = graph.getZoom();
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        for (const node of graph.getNodeData()) {
-          const x = node.style?.x, y = node.style?.y;
-          const size = node.style?.size || GRAPH_NODE_SIZES[node.data?.type];
-          if (!Number.isFinite(x) || !Number.isFinite(y) || !Array.isArray(size)) continue;
-          const [sx, sy] = graph.getViewportByCanvas([x, y]);
-          const width = (Number(size[0]) || 0) * zoom, height = (Number(size[1]) || 0) * zoom;
-          minX = Math.min(minX, sx - width / 2); maxX = Math.max(maxX, sx + width / 2);
-          minY = Math.min(minY, sy - height / 2); maxY = Math.max(maxY, sy + height / 2);
-        }
-        return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
-      };
-      const fitGraph = async () => {
-        const graph = graphRef.current, container = box.current;
-        if (!graph || !container) return;
-        const boxes = screenBox();
-        if (!boxes) return;
-        const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
-        const zoom = graph.getZoom();
-        const scale = Math.max(0.15, Math.min(1.2, (width - 64) / Math.max(1, (boxes.maxX - boxes.minX) / zoom), (height - 64) / Math.max(1, (boxes.maxY - boxes.minY) / zoom)));
-        await graph.zoomTo(scale, false);
-        const next = screenBox();
-        if (!next) return;
-        const delta = [width / 2 - (next.minX + next.maxX) / 2, height / 2 - (next.minY + next.maxY) / 2];
-        await graph.translateBy(delta, false);
-      };
-      const centerNode = async id => {
-        const graph = graphRef.current, container = box.current;
-        if (!graph || !container) return;
-        const node = graph.getNodeData(id);
-        const [sx, sy] = graph.getViewportByCanvas([node.style?.x, node.style?.y]);
-        await graph.translateBy([container.clientWidth / 2 - sx, container.clientHeight / 2 - sy], reduceMotion() ? undefined : { duration: 300 });
-      };
+
       React.useEffect(() => {
         if (!model || !box.current) return undefined;
-        setGraphReady(0);
-        const Graph = g6();
-        if (!Graph) { setGraphError(true); return undefined; }
-        const style = getComputedStyle(box.current);
-        const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-        const fills = {
-          requirement: '--dsw-alias-state-business-primary', story: '--dsw-alias-brand-primary',
-          stage: '--dsw-alias-state-warn-primary', task: '--dsw-alias-state-idle-primary',
-          criterion: '--dsw-alias-state-success-primary',
-        };
-        const strokes = {
-          completed: '--dsw-alias-state-success-primary', accepted: '--dsw-alias-state-success-primary',
-          delivered: '--dsw-alias-state-success-primary', passed: '--dsw-alias-state-success-primary',
-          active: '--dsw-alias-brand-primary', running: '--dsw-alias-state-business-primary',
-          waiting_confirmation: '--dsw-alias-state-warn-primary', submitted: '--dsw-alias-state-warn-primary',
-          planned: '--dsw-alias-state-idle-primary', pending: '--dsw-alias-state-idle-primary',
-          failed: '--dsw-alias-state-error-primary', cancelled: '--dsw-alias-state-error-primary',
-        };
-        const shapes = { requirement: 'rect', story: 'rect', stage: 'diamond', task: 'circle', criterion: 'ellipse' };
-        const edgeColors = {
-          contains: '--dsw-alias-border-l2', depends_on: '--dsw-alias-state-business-primary',
-          implements: '--dsw-alias-state-success-primary', references: '--dsw-alias-label-tertiary',
-          contract_with: '--dsw-alias-state-warn-primary', blocks: '--dsw-alias-state-error-primary',
-          supersedes: '--dsw-alias-label-tertiary',
-        };
-        const edgeLabels = new Set(['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes']);
-        const graph = new Graph({
-          container: box.current,
-          autoFit: 'view',
-          animation: !reduceMotion(),
-          data: buildData(expanded.size ? expanded : defaultExpanded(model)),
-          node: {
-            type: datum => shapes[datum.data?.type] || 'rect',
-            style: {
-              size: datum => GRAPH_NODE_SIZES[datum.data?.type] || [150, 40],
-              radius: datum => datum.data?.type === 'requirement' ? 12 : 8,
-              fill: datum => token(fills[datum.data?.type] || '--dsw-alias-bg-layer-1', 'Canvas'),
-              fillOpacity: 0.18,
-              stroke: datum => token(strokes[datum.data?.status] || '--dsw-alias-border-l2', 'CanvasText'),
-              lineWidth: 1.5,
-              labelText: datum => { const type = datum.data?.type || 'task'; const title = datum.data?.title || datum.data?.id || ''; const label = ['requirement', 'story'].includes(type) ? t('insight.type.' + type) + ' · ' + title : title; return label.slice(0, type === 'task' ? 12 : type === 'criterion' ? 24 : type === 'stage' ? 18 : 30); },
-              labelFill: token('--dsw-alias-label-primary', 'CanvasText'), labelFontSize: 11,
-              labelPlacement: 'center',
-              labelMaxWidth: 170,
-              badge: datum => (children.get(datum.data?.id) ?? []).length > 0,
-              badges: datum => {
-                const count = (children.get(datum.data?.id) ?? []).length;
-                return count ? [{ text: String(count), placement: 'right-top',
-                  backgroundFill: token('--dsw-alias-state-warn-primary', 'CanvasText'),
-                  fill: token('--dsw-alias-label-primary-foreground', 'Canvas') }] : [];
-              },
-            },
-            state: { selected: { lineWidth: 2.5, stroke: token('--dsw-alias-brand-primary', 'CanvasText') } },
-          },
-          edge: {
-            style: {
-              stroke: datum => token(edgeColors[datum.data?.kind] || '--dsw-alias-border-l2', 'CanvasText'),
-              lineWidth: 1.2,
-              endArrow: datum => ['depends_on', 'implements', 'blocks'].includes(datum.data?.kind),
-              lineDash: datum => datum.data?.kind === 'contains' ? [5, 4] : datum.data?.kind === 'supersedes' ? [2, 3] : undefined,
-              labelText: datum => edgeLabels.has(datum.data?.kind) ? datum.data?.kind : '',
-              labelFontSize: 9,
-              labelFill: token('--dsw-alias-label-secondary', 'CanvasText'),
-            },
-          },
-          layout: { type: 'dagre', rankdir: 'TB', nodesep: 34, ranksep: 64, nodeSize: datum => GRAPH_NODE_SIZES[datum.data?.type] || [160, 60] },
-          behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
-        });
-        let alive = true;
-        graphRef.current = graph;
-        graph.on('node:click', event => {
-          const id = event.target?.id;
-          if (!id) return;
-          setSelectedId(id);
-          if ((children.get(id) ?? []).length > 0) {
-            setExpanded(previous => {
-              const next = new Set(previous);
-              if (next.has(id)) next.delete(id); else next.add(id);
-              return next;
-            });
-          }
-        });
-        graph.on('canvas:click', () => setSelectedId(null));
-        graph.render().then(() => { if (alive) setGraphReady(value => value + 1); })
-          .catch(() => { if (alive) setGraphError(true); });
-        return () => { alive = false; graphRef.current = null; graph.destroy(); };
-      }, [model, showGraph]);
+        const frame = window.requestAnimationFrame(() => fitView(layout));
+        return () => window.cancelAnimationFrame(frame);
+      }, [model?.requirementId, expanded, fullscreen, showGraph]);
+
       React.useEffect(() => {
-        const graph = graphRef.current;
-        if (!graph || !graphReady || !model) return;
-        graph.setData(buildData());
-        graph.layout().then(async () => {
-          await graph.draw();
-          await fitGraph();
-        }).catch(() => {});
-      }, [expanded, model, graphReady, showGraph]);
+        const el = box.current;
+        if (!el?.addEventListener) return undefined;
+        const onWheel = event => {
+          event.preventDefault();
+          const rect = el.getBoundingClientRect();
+          const px = event.clientX - rect.left;
+          const py = event.clientY - rect.top;
+          const factor = event.deltaY < 0 ? 1.12 : 0.89;
+          setVp(prev => {
+            const nextZoom = Math.max(0.25, Math.min(2.2, Number((prev.zoom * factor).toFixed(2))));
+            const ratio = nextZoom / prev.zoom;
+            return { zoom: nextZoom, x: Math.round(px - (px - prev.x) * ratio), y: Math.round(py - (py - prev.y) * ratio) };
+          });
+        };
+        el.addEventListener('wheel', onWheel, { passive: false });
+        return () => el.removeEventListener('wheel', onWheel);
+      }, [model?.requirementId, showGraph, fullscreen]);
+
       React.useEffect(() => {
-        const graph = graphRef.current;
-        if (!graph || !focusId) return undefined;
-        const timer = setTimeout(() => {
-          centerNode(focusId).catch(() => {});
-          setFocusId(null);
-        }, 0);
-        return () => clearTimeout(timer);
-      }, [focusId, graphReady, expanded, model]);
+        if (!fullscreen) return undefined;
+        const onEsc = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          if (document.querySelector('.ks-modal-top, .ks-cmdk-backdrop')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setFullscreen(false);
+        };
+        window.addEventListener('keydown', onEsc, true);
+        return () => window.removeEventListener('keydown', onEsc, true);
+      }, [fullscreen]);
+
+      React.useEffect(() => {
+        if (!focusId) return undefined;
+        const timer = window.setTimeout(() => { centerNode(focusId); setFocusId(null); }, 0);
+        return () => window.clearTimeout(timer);
+      }, [focusId, layout, centerNode]);
+
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       if (!model || !nodes.length) return h(Empty, { t }, h('p', null, t('insight.empty')));
       const needle = query.trim().toLowerCase();
       const matches = needle ? nodes.filter(node => `${node.title || ''} ${node.type || ''} ${node.id}`.toLowerCase().includes(needle)).slice(0, 8) : [];
-      const dense = visible.length > 80 && !showGraph;
+      const dense = visible.length > 120 && !showGraph;
       const reveal = node => {
         const ancestors = ancestorIds(model, node.id);
         setExpanded(previous => new Set([...previous, ...ancestors]));
@@ -4808,11 +5999,12 @@ window.__ModuleLoader__.load({
       const reset = () => {
         setQuery('');
         setSelectedId(null);
+        setHoveredId(null);
         setFocusId(null);
         setExpanded(defaultExpanded(model));
-        void fitGraph();
+        fitView(layout);
       };
-      const center = id => { setFocusId(null); void centerNode(id); };
+      const center = id => { setFocusId(null); centerNode(id); };
       const openSelected = node => {
         if (!node || !onNavigate) return;
         if (node.type === 'requirement') onNavigate('projectOverview', '*');
@@ -4824,7 +6016,42 @@ window.__ModuleLoader__.load({
           onNavigate('tasks', stage?.parentId && stage.parentId !== model.requirementId ? stage.parentId : '');
         }
       };
+
+      const onPointerDown = event => {
+        if (event.button !== 0 || event.target.closest('button, .ks-graph-toolbar, .ks-graph-minimap')) return;
+        dragRef.current = { startX: event.clientX - vp.x, startY: event.clientY - vp.y, moved: false };
+        setDragging(true);
+      };
+      const onPointerMove = event => {
+        if (!dragRef.current) return;
+        dragRef.current.moved = true;
+        setVp(prev => ({ ...prev, x: event.clientX - dragRef.current.startX, y: event.clientY - dragRef.current.startY }));
+      };
+      const onPointerUp = () => { dragRef.current = null; setDragging(false); };
+      const zoomBy = factor => {
+        const el = box.current;
+        const cx = (el?.clientWidth || 640) / 2;
+        const cy = (el?.clientHeight || 420) / 2;
+        setVp(prev => {
+          const nextZoom = Math.max(0.25, Math.min(2.2, Number((prev.zoom * factor).toFixed(2))));
+          const ratio = nextZoom / prev.zoom;
+          return { zoom: nextZoom, x: Math.round(cx - (cx - prev.x) * ratio), y: Math.round(cy - (cy - prev.y) * ratio) };
+        });
+      };
+
+      const edgeClass = kind => kind === 'contains' ? 'is-contains' : kind === 'depends_on' ? 'is-depends'
+        : kind === 'implements' ? 'is-implements' : kind === 'contract_with' ? 'is-contract'
+        : kind === 'blocks' ? 'is-blocks' : 'is-ref';
+      const arrowKinds = ['depends_on', 'implements', 'blocks', 'contract_with', 'references', 'supersedes'];
+      const arrowColors = {
+        depends_on: 'var(--ks-info)', implements: 'var(--ks-success)', blocks: 'var(--ks-danger)',
+        contract_with: 'var(--ks-warn)', references: 'var(--ks-text-quiet)', supersedes: 'var(--ks-text-quiet)',
+      };
+      const typeGlyph = { requirement: 'layers', story: 'file', stage: 'command', task: 'check', criterion: 'preview' };
+      const hasFocus = Boolean(activeFocus) && chain.highlightedNodeIds.size > 0;
+      const selectedChain = selected ? traceDependencyChain(visible, edges, selected.id) : null;
       const relation = navigation?.ref.type === 'relation' && !navigation.location.missing ? navigation.location.row : null;
+
       return h('div', null,
         relation && h('article', { className: 'ks-report-card', 'data-ks-object': 'relation:' + relation.id, tabIndex: -1 },
           h('h3', null, t('event.relationRecord')), h('p', { className: 'ks-help' }, t('event.relationHint')),
@@ -4837,7 +6064,7 @@ window.__ModuleLoader__.load({
           h(Button, { small: true, onClick: reset }, t('insight.reset'))),
         h('div', { className: 'ks-insight-legend' },
           ['requirement', 'story', 'stage', 'task', 'criterion'].map(type => h('span', { className: 'ks-insight-legend-item', key: type },
-            h('span', { className: 'ks-insight-shape', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
+            h('span', { className: 'ks-insight-dot', 'data-type': type, 'aria-hidden': 'true' }), t('insight.type.' + type))),
           h('span', { className: 'ks-help' }, t('insight.edgeKinds'))),
         matches.length > 0 && h('div', { className: 'ks-insight-table' }, matches.map(node => h('div', { className: 'ks-insight-row', key: node.id },
           h('button', { type: 'button', className: 'ks-card-title', onClick: () => reveal(node) }, node.title || node.id),
@@ -4847,17 +6074,110 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-insight-table' }, visible.slice(0, 120).map(node => h('div', { className: 'ks-insight-row', key: node.id },
             h('button', { type: 'button', className: 'ks-card-title', onClick: () => reveal(node) }, node.title || node.id),
             h('span', null, t('insight.type.' + (node.type || 'task'))), h('span', null, node.id)))),
-          h('Button', { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
-          : h(React.Fragment, null,
-            h('div', { className: 'ks-insight-graph', ref: box, role: 'img', 'aria-label': t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length }) }),
-            graphError && h(Note, { tone: 'warning' }, t('insight.graphFallback'))),
+          h(Button, { small: true, onClick: () => setShowGraph(true) }, t('insight.showGraph')))
+          : h('div', {
+            className: 'ks-insight-graph' + (dragging ? ' is-dragging' : '') + (fullscreen ? ' is-fullscreen' : ''),
+            ref: box,
+            role: 'region',
+            'aria-label': t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length }),
+            onPointerDown, onPointerMove, onPointerUp, onPointerLeave: onPointerUp,
+            onClick: event => { if (event.target === box.current) setSelectedId(null); },
+          },
+            h('div', { className: 'ks-graph-toolbar' },
+              h(IconButton, { label: t('insight.zoomOut'), onClick: () => zoomBy(0.84) }, h(Glyph, { name: 'zoomOut', size: 15 })),
+              h('span', { className: 'ks-graph-zoom' }, Math.round(vp.zoom * 100) + '%'),
+              h(IconButton, { label: t('insight.zoomIn'), onClick: () => zoomBy(1.18) }, h(Glyph, { name: 'zoomIn', size: 15 })),
+              h(Button, { small: true, ghost: true, onClick: () => fitView(layout) }, t('insight.fit')),
+              h(Button, { small: true, ghost: !showMinimap, 'aria-pressed': showMinimap, onClick: () => setShowMinimap(v => !v) }, t('insight.minimap')),
+              h(IconButton, { label: t('insight.fullscreen'), onClick: () => setFullscreen(v => !v) }, h(Glyph, { name: fullscreen ? 'compress' : 'expand', size: 15 }))),
+            h('div', { className: 'ks-graph-stage', style: { transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})`, width: layout.bounds.maxX + 'px', height: layout.bounds.maxY + 'px' } },
+              h('svg', { className: 'ks-graph-svg', width: layout.bounds.maxX, height: layout.bounds.maxY },
+                h('defs', null, arrowKinds.map(kind => h('marker', {
+                  key: kind, id: 'ks-arr-' + kind, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse',
+                }, h('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: arrowColors[kind] || 'var(--ks-text-quiet)' })))),
+                layout.combos.map(combo => h('g', { key: 'combo:' + combo.id },
+                  h('rect', { className: 'ks-graph-combo', x: combo.x, y: combo.y, width: combo.width, height: combo.height }),
+                  h('text', { className: 'ks-graph-combo-label', x: combo.x + 12, y: combo.y + 16 }, String(combo.title).slice(0, 36)))),
+                layout.edges.map(edge => {
+                  const highlighted = hasFocus && chain.highlightedEdgeIds.has(edge.id);
+                  const dimmed = hasFocus && !highlighted;
+                  const showArrow = arrowKinds.includes(edge.kind);
+                  return h('g', { key: edge.id },
+                    h('path', {
+                      className: 'ks-graph-edge ' + edgeClass(edge.kind) + (highlighted ? ' is-highlighted' : '') + (dimmed ? ' is-dimmed' : ''),
+                      d: edge.path,
+                      markerEnd: showArrow ? `url(#ks-arr-${edge.kind})` : undefined,
+                    }),
+                    edge.kind !== 'contains' && h('text', {
+                      className: 'ks-graph-edge-label' + (dimmed ? ' is-dimmed' : ''),
+                      x: edge.labelX, y: edge.labelY, textAnchor: 'middle',
+                    }, edge.kind));
+                })),
+              layout.nodes.map(node => {
+                const count = (children.get(node.id) ?? []).length;
+                const isSelected = selectedId === node.id;
+                const isHighlighted = hasFocus && chain.highlightedNodeIds.has(node.id);
+                const isDimmed = hasFocus && !isHighlighted;
+                const statusText = node.status ? (own(MESSAGES, 'status.' + node.status) ? t('status.' + node.status) : node.status) : '';
+                return h('button', {
+                  key: node.id,
+                  type: 'button',
+                  className: 'ks-graph-node' + (isSelected ? ' is-selected' : '') + (isHighlighted && !isSelected ? ' is-highlighted' : '') + (isDimmed ? ' is-dimmed' : ''),
+                  'data-node-id': node.id,
+                  'data-node-type': node.type || 'task',
+                  'data-node-status': node.status || '',
+                  style: { left: node.x + 'px', top: node.y + 'px', width: node.width + 'px', height: node.height + 'px' },
+                  onMouseEnter: () => setHoveredId(node.id),
+                  onMouseLeave: () => setHoveredId(prev => prev === node.id ? null : prev),
+                  onClick: event => {
+                    event.stopPropagation();
+                    setSelectedId(node.id);
+                    if (count > 0) {
+                      setExpanded(previous => {
+                        const next = new Set(previous);
+                        if (next.has(node.id)) next.delete(node.id); else next.add(node.id);
+                        return next;
+                      });
+                    }
+                  },
+                },
+                  h('div', { className: 'ks-graph-node-top' },
+                    h('span', { className: 'ks-graph-node-kind' }, h(Glyph, { name: typeGlyph[node.type] || 'file', size: 11 }), t('insight.type.' + (node.type || 'task'))),
+                    count > 0 && h('span', { className: 'ks-pill' }, (expanded.has(node.id) ? '−' : '+') + count)),
+                  h('div', { className: 'ks-graph-node-title', title: node.title || node.id }, node.title || node.id),
+                  h('div', { className: 'ks-graph-node-foot' },
+                    h('span', null, statusText || shortId(node.id)),
+                    node.version != null && h('span', null, 'v' + node.version)));
+              })),
+            showMinimap && h('svg', {
+              className: 'ks-graph-minimap',
+              viewBox: `${layout.bounds.minX} ${layout.bounds.minY} ${Math.max(1, layout.bounds.width)} ${Math.max(1, layout.bounds.height)}`,
+              'aria-hidden': 'true',
+              onClick: event => {
+                event.stopPropagation();
+                const svgRect = event.currentTarget.getBoundingClientRect();
+                const el = box.current;
+                if (!el || !svgRect.width || !svgRect.height) return;
+                const worldX = layout.bounds.minX + ((event.clientX - svgRect.left) / svgRect.width) * layout.bounds.width;
+                const worldY = layout.bounds.minY + ((event.clientY - svgRect.top) / svgRect.height) * layout.bounds.height;
+                setVp(prev => ({ ...prev, x: Math.round((el.clientWidth || 640) / 2 - worldX * prev.zoom), y: Math.round((el.clientHeight || 420) / 2 - worldY * prev.zoom) }));
+              },
+            },
+              layout.nodes.map(n => h('rect', {
+                key: 'mm-' + n.id, x: n.x, y: n.y, width: n.width, height: n.height, rx: 4,
+                fill: n.id === selectedId ? 'var(--ks-accent)' : 'var(--ks-line-strong)',
+                opacity: n.id === selectedId ? 0.9 : 0.6,
+              })))),
         selected && h('div', { className: 'ks-insight-detail' },
           h('h4', null, selected.title || selected.id),
           h('div', { className: 'ks-meta' },
             h(Status, { value: selected.status, kind: ['story', 'stage', 'task', 'requirement'].includes(selected.type) ? selected.type : undefined, t }),
             h('span', null, t('insight.type.' + (selected.type || 'task'))),
             selected.version != null && h('span', null, t('version') + ' ' + selected.version),
-            hasChildren(selected.id) && h('span', null, t('insight.children', { count: (children.get(selected.id) ?? []).length }))),
+            hasChildren(selected.id) && h('span', null, t('insight.children', { count: (children.get(selected.id) ?? []).length })),
+            selectedChain && selectedChain.upstreamIds.size > 0 && h('span', null, t('insight.upstream') + ': ' + selectedChain.upstreamIds.size),
+            selectedChain && selectedChain.downstreamIds.size > 0 && h('span', null, t('insight.downstream') + ': ' + selectedChain.downstreamIds.size),
+            selectedChain && selectedChain.blockingEdgeIds.size > 0 && h('span', { className: 'ks-badge error' }, t('insight.blockingPath'))),
           h(Values, { t, pairs: [['field.id', selected.id],
             ['insight.timelineEntity', (nodes.find(node => node.id === selected.parentId)?.title || selected.parentId)]] }),
           h('div', { className: 'ks-toolbar' },
@@ -4871,30 +6191,75 @@ window.__ModuleLoader__.load({
         h('p', { className: 'ks-help' }, t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length })),
         h('details', { className: 'ks-tech' }, h('summary', null, t('insight.graphTable')),
           h('div', { className: 'ks-insight-table' }, edges.slice(0, 200).map(edge => h('div', { className: 'ks-insight-row', key: edge.id },
-            h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→'), h('span', null, edge.to))))));
+            h('span', null, edge.kind), h('span', null, edge.from), h('span', null, '→ ' + edge.to))))));
     }
 
     function InsightTraceability({ state, req, navigation, t }) {
+      const [filter, setFilter] = React.useState('all');
+      const [query, setQuery] = React.useState('');
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       const rows = state.data?.coverage ?? [];
       const selected = navigation?.ref.type === 'criterion' ? arr(req?.criteria).find(row => row.id === navigation.ref.id) : null;
       if (!rows.length && !selected) return h(Empty, { t }, h('p', null, t('insight.noCoverage')));
+      const counts = state.data?.summary?.criteria || {
+        total: rows.length,
+        currentPassedChecks: rows.filter(r => coverageRowState(r) === 'passed').length,
+        currentOther: rows.filter(r => coverageRowState(r) === 'other').length,
+        stale: rows.filter(r => coverageRowState(r) === 'stale').length,
+        missing: rows.filter(r => coverageRowState(r) === 'missing').length,
+        cancelled: rows.filter(r => coverageRowState(r) === 'cancelled').length,
+      };
+      const total = Math.max(1, counts.total || rows.length);
+      const attentionCount = (counts.stale || 0) + (counts.missing || 0) + (counts.currentOther || 0);
+      const filteredRows = filterCoverageRows(rows, filter, query);
+      const segments = [
+        { key: 'passed', count: counts.currentPassedChecks || 0 },
+        { key: 'other', count: counts.currentOther || 0 },
+        { key: 'stale', count: counts.stale || 0 },
+        { key: 'missing', count: counts.missing || 0 },
+        { key: 'cancelled', count: counts.cancelled || 0 },
+      ].filter(s => s.count > 0);
+      const filterChips = [
+        { key: 'all', count: rows.length },
+        { key: 'attention', count: attentionCount },
+        { key: 'passed', count: counts.currentPassedChecks || 0 },
+        { key: 'stale', count: counts.stale || 0 },
+        { key: 'missing', count: counts.missing || 0 },
+        { key: 'cancelled', count: counts.cancelled || 0 },
+      ];
       return h('div', null,
         selected && !rows.some(row => row.criterionId === selected.id) && h('article', { className: 'ks-report-card', 'data-ks-object': 'criterion:' + selected.id, tabIndex: -1 },
           h('h3', null, selected.text), h('p', { className: 'ks-help' }, t('readiness.criterionNoCoverage')),
           h(Values, { t, pairs: [['field.id', selected.id], ['revision', selected.revision], ['field.targetType', selected.ownerType], ['field.targetId', selected.ownerId], ['status', selected.status]] })),
+        rows.length > 0 && h('div', { className: 'ks-coverage-summary' },
+          h('div', { className: 'ks-coverage-bar', role: 'img', 'aria-label': t('insight.coverageBarLabel') },
+            segments.map(seg => h('span', { key: seg.key, className: 'ks-coverage-seg is-' + seg.key, style: { flexGrow: seg.count, width: ((seg.count / total) * 100).toFixed(2) + '%' } }))),
+          h('div', { className: 'ks-meta' }, h('span', null, t('insight.coverageSummary', {
+            passed: counts.currentPassedChecks || 0,
+            stale: counts.stale || 0,
+            missing: counts.missing || 0,
+            other: counts.currentOther || 0,
+          }))),
+          h('div', { className: 'ks-searchrow', style: { margin: 0 } },
+            h('input', { type: 'search', value: query, placeholder: t('insight.traceSearch'), 'aria-label': t('insight.traceSearch'), onChange: event => setQuery(event.target.value) }),
+            h('div', { className: 'ks-filter-chips', role: 'group', 'aria-label': t('insight.coverage') },
+              filterChips.filter(c => c.key === 'all' || c.count > 0).map(chip => h(Button, {
+                key: chip.key, small: true, primary: filter === chip.key, ghost: filter !== chip.key,
+                'aria-pressed': filter === chip.key, onClick: () => setFilter(chip.key),
+              }, t('insight.traceFilter.' + chip.key, { count: chip.count })))))),
         h('p', { className: 'ks-help' }, t('insight.traceabilityHelp')),
-        h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
-          h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
-          rows.map((row, index) => {
-            const state = row.current ? 'covered' : row.result === 'passed' ? 'stale' : row.result === 'missing' ? 'missing' : 'unknown';
-            return h('div', { className: 'ks-insight-row', key: row.criterionId || index, 'data-ks-object': 'criterion:' + row.criterionId, tabIndex: -1 },
-              h('span', { title: row.check }, row.check),
-              h('span', null, row.scope || '—'),
-              h('span', null, [row.targetId ? shortId(row.targetId) : '', row.verifiedVersion != null ? 'v' + row.verifiedVersion : '', (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')].filter(Boolean).join(' · ')),
-              h('span', { className: 'ks-stage-state', 'data-state': state }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('trace.state.' + state), ' · ', t('insight.result.' + (row.result || 'missing'))));
-          })));
+        !filteredRows.length ? h(Empty, { t }, h('p', null, t('noMatch')))
+          : h('div', { className: 'ks-insight-table ks-insight-coverage' }, h('div', { className: 'ks-insight-row ks-insight-head', key: 'head' },
+            h('span', null, t('insight.check')), h('span', null, t('insight.scope')), h('span', null, t('insight.coveredBy')), h('span', null, t('insight.result'))),
+            filteredRows.map((row, index) => {
+              const rowState = row.current ? 'covered' : row.result === 'passed' ? 'stale' : row.result === 'missing' ? 'missing' : 'unknown';
+              return h('div', { className: 'ks-insight-row', key: row.criterionId || index, 'data-ks-object': 'criterion:' + row.criterionId, tabIndex: -1 },
+                h('span', { title: row.check }, row.check),
+                h('span', null, row.scope || '—'),
+                h('span', null, [row.targetId ? shortId(row.targetId) : '', row.verifiedVersion != null ? 'v' + row.verifiedVersion : '', (row.coveredBy ?? []).length ? row.coveredBy.map(item => item.title || item.id).join(', ') : t('insight.noCoverage')].filter(Boolean).join(' · ')),
+                h('span', { className: 'ks-stage-state', 'data-state': rowState }, h('span', { className: 'ks-stage-dot', 'aria-hidden': 'true' }), t('trace.state.' + rowState), ' · ', t('insight.result.' + (row.result || 'missing'))));
+            })));
     }
 
     function EventOriginalRecord({ ctx, sessionId, requirementId, event, offset, t }) {
@@ -4921,56 +6286,147 @@ window.__ModuleLoader__.load({
         failure && h('p', { role: 'alert', className: 'ks-help' }, t('event.originalUnavailable'), ' · ', text(failure.code)),
         record && h('pre', { className: 'ks-code' }, pretty(record)));
     }
-    function InsightTimeline({ state, t, onPage, onNavigate, ctx, sessionId, requirementId }) {
+    function InsightTimeline({ state, t, onPage, onNavigate, ctx, sessionId, requirementId, req = null, scope = '*' }) {
+      const [mode, setMode] = React.useState('events');
       if (state.status === 'loading' || state.status === 'idle') return h('p', { className: 'ks-help', role: 'status' }, t('insight.loading'));
       if (state.status === 'error') return h(Note, { tone: 'error', role: 'alert' }, t('insight.error'));
       const events = state.data?.timeline ?? [];
-      if (!events.length) return h(Empty, { t }, h('p', null, t('insight.emptyTimeline')));
-      const page = state.data.summary.events;
+      const swimlanes = mode === 'swimlanes' ? computeSwimlaneModel(req, scope) : null;
+      if (!events.length && mode === 'events') return h(Empty, { t }, h('p', null, t('insight.emptyTimeline')));
+      const page = state.data?.summary?.events || { offset: 0, limit: 50, total: events.length, hasMore: false };
       const groups = timelineGroups(events);
       return h('div', null,
-        h('p', { className: 'ks-help' }, t('event.historyHint')),
-        h('div', { className: 'ks-toolbar ks-insight-pager' },
-          h('span', { className: 'ks-help' }, t('insight.range', { start: page.offset + 1, end: page.offset + events.length, total: page.total })),
-          h(Button, { small: true, disabled: page.offset <= 0, onClick: () => onPage(Math.max(0, page.offset - page.limit)) }, t('insight.older')),
-          h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.nextOffset ?? page.offset + page.limit) }, t('insight.newer')),
-          h(Button, { small: true, disabled: page.offset + page.limit >= page.total, onClick: () => onPage(Math.max(0, page.total - page.limit)) }, t('insight.latest'))),
-        h('div', { className: 'ks-timeline' }, h('div', { className: 'ks-timeline-scroll' }, h('div', { className: 'ks-timeline-track' }, groups.map(group => h('section', { className: 'ks-timeline-day', key: group.day },
-          h('header', { className: 'ks-timeline-day-head' }, h('time', { dateTime: group.day }, group.day), h('span', null, t('insight.timelineDay', { count: group.events.length }))),
-          h('div', { className: 'ks-timeline-events' }, group.events.map(event => {
-            const presentation = eventPresentation(event, t), refs = arr(event.refs?.items), offset = page.offset + events.indexOf(event);
-            return h('details', { className: 'ks-timeline-event', 'data-family': eventFamily(event), key: event.seq, id: eventFocusId(event, 'reading') },
-              h('summary', { id: eventFocusId(event) }, h('span', { className: 'ks-timeline-event-type' }, presentation.heading), h('span', { className: 'ks-help' }, when(event.occurredAt))),
-              h('p', { className: 'ks-help' }, presentation.kind),
-              presentation.summary && h('p', { className: 'ks-event-summary' }, presentation.summary),
-              presentation.facts.length ? h('ul', { className: 'ks-list' }, presentation.facts.map((fact, index) => h('li', { key: index }, fact))) : h('p', { className: 'ks-help' }, t('event.factsNotRecorded')),
-              h('p', { className: 'ks-help' }, t('event.currentHint')),
-              refs.map((ref, index) => h('div', { key: ref.type + ':' + ref.id, className: 'ks-event-ref' },
-                h(Button, { small: true, ghost: true, id: eventFocusId(event, 'ref-' + index), 'data-ks-ref': ref.type + ':' + ref.id, disabled: ref.available !== true || !onNavigate,
-                  onClick: () => onNavigate(null, null, ref) }, t('event.currentName', { name: ref.title || ref.id })),
-                h('span', { className: 'ks-help' }, typeof ref.type === 'string' && own(MESSAGES, 'history.type.' + ref.type) ? t('history.type.' + ref.type) : text(ref.type), ' · ', text(ref.id), ref.available !== true && ' · ' + t('event.refUnavailable')),
-                ref.titleTruncated && h('p', { className: 'ks-help' }, t('event.textTruncated', { bytes: ref.titleBytes })))),
-              event.refs?.truncated && h('p', { className: 'ks-help' }, t('event.refsTruncated', { shown: refs.length, total: event.refs.total })),
-              ['titleAtEvent', 'summaryAtEvent'].map(key => event.descriptionTruncation?.[key]?.truncated && h('p', { className: 'ks-help', key }, t('event.textTruncated', { bytes: event.descriptionTruncation[key].totalBytes }))),
-              h('details', { className: 'ks-tech', id: eventFocusId(event, 'technical') },
-                h('summary', { id: eventFocusId(event, 'trace') }, t('insight.timelineDetails')),
-                h('dl', { className: 'ks-timeline-facts' }, [
-                  ['insight.timelineType', event.type], ['insight.timelineAction', event.action], ['insight.timelineEntity', [text(event.entityType), text(event.entityId)].filter(Boolean).join(' · ')],
-                  ['insight.timelineRevision', event.revision], ['insight.timelineActor', actorLabel(event.actor, t)], ['insight.timelineReason', event.reason],
-                ].flatMap(([key, value], index) => [h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, text(value) || t('notRecorded'))])),
-                h('pre', { className: 'ks-code' }, pretty({ ...event, page: { offset: page.offset, limit: page.limit, total: page.total, hasMore: page.hasMore, nextOffset: page.nextOffset }, originalOffset: offset })),
-                ctx && h(EventOriginalRecord, { key: event.eventId || event.seq, ctx, sessionId, requirementId, event, offset, t })));
-          }))))))));
+        h('div', { className: 'ks-toolbar', style: { marginBottom: 8 } },
+          h('div', { className: 'ks-viewtoggle', role: 'group', 'aria-label': t('sub.timeline') },
+            ['events', 'swimlanes'].map(item => h('button', {
+              key: item, type: 'button', className: 'ks-subtab', 'aria-pressed': mode === item, onClick: () => setMode(item),
+            }, t('insight.timelineMode.' + item)))),
+          h('span', { className: 'ks-help' }, mode === 'swimlanes' ? t('insight.swimlanesHelp') : t('event.historyHint'))),
+        mode === 'swimlanes'
+          ? (!swimlanes?.lanes?.length ? h(Empty, { t }, h('p', null, t('insight.swimlanesEmpty')))
+            : h('div', { className: 'ks-swimlanes' },
+              h('div', { className: 'ks-meta' },
+                h('span', null, when(new Date(swimlanes.minMs).toISOString())),
+                h('span', { className: 'ks-spacer' }),
+                h('span', null, swimlanes.hasOpenEnded ? t('insight.laneOpenEnded') : when(new Date(swimlanes.maxMs).toISOString()))),
+              swimlanes.lanes.map(lane => h('div', { className: 'ks-swimlane-row', key: lane.id },
+                h('div', { className: 'ks-swimlane-label' },
+                  h('strong', null, lane.title),
+                  lane.subtitle && h('span', null, lane.subtitle)),
+                h('div', { className: 'ks-swimlane-track' }, lane.bars.map(bar => h('span', {
+                  key: bar.id,
+                  className: 'ks-swimlane-bar' + (bar.openEnded ? ' is-open' : ''),
+                  'data-tone': bar.tone,
+                  style: { left: bar.leftPct.toFixed(2) + '%', width: bar.widthPct.toFixed(2) + '%' },
+                  title: `${bar.kind === 'checkpoint' ? t('insight.laneWait') : t('attempts')} · ${bar.status} (${when(new Date(bar.startMs).toISOString())} → ${bar.openEnded ? t('insight.laneOpenEnded') : when(new Date(bar.endMs).toISOString())})`,
+                })))))))
+          : h(React.Fragment, null,
+            h('div', { className: 'ks-toolbar ks-insight-pager' },
+              h('span', { className: 'ks-help' }, t('insight.range', { start: page.offset + 1, end: page.offset + events.length, total: page.total })),
+              h(Button, { small: true, disabled: page.offset <= 0, onClick: () => onPage(Math.max(0, page.offset - page.limit)) }, t('insight.older')),
+              h(Button, { small: true, disabled: !page.hasMore, onClick: () => onPage(page.nextOffset ?? page.offset + page.limit) }, t('insight.newer')),
+              h(Button, { small: true, disabled: page.offset + page.limit >= page.total, onClick: () => onPage(Math.max(0, page.total - page.limit)) }, t('insight.latest'))),
+            h('div', { className: 'ks-timeline' }, h('div', { className: 'ks-timeline-scroll' }, h('div', { className: 'ks-timeline-track' }, groups.map(group => h('section', { className: 'ks-timeline-day', key: group.day },
+              h('header', { className: 'ks-timeline-day-head' }, h('time', { dateTime: group.day }, group.day), h('span', null, t('insight.timelineDay', { count: group.events.length }))),
+              h('div', { className: 'ks-timeline-events' }, group.events.map(event => {
+                const presentation = eventPresentation(event, t), refs = arr(event.refs?.items), offset = page.offset + events.indexOf(event);
+                return h('details', { className: 'ks-timeline-event', 'data-family': eventFamily(event), key: event.seq, id: eventFocusId(event, 'reading') },
+                  h('summary', { id: eventFocusId(event) }, h('span', { className: 'ks-timeline-event-type' }, presentation.heading), h('span', { className: 'ks-help' }, when(event.occurredAt))),
+                  h('p', { className: 'ks-help' }, presentation.kind),
+                  presentation.summary && h('p', { className: 'ks-event-summary' }, presentation.summary),
+                  presentation.facts.length ? h('ul', { className: 'ks-list' }, presentation.facts.map((fact, index) => h('li', { key: index }, fact))) : h('p', { className: 'ks-help' }, t('event.factsNotRecorded')),
+                  h('p', { className: 'ks-help' }, t('event.currentHint')),
+                  refs.map((ref, index) => h('div', { key: ref.type + ':' + ref.id, className: 'ks-event-ref' },
+                    h(Button, { small: true, ghost: true, id: eventFocusId(event, 'ref-' + index), 'data-ks-ref': ref.type + ':' + ref.id, disabled: ref.available !== true || !onNavigate,
+                      onClick: () => onNavigate(null, null, ref) }, t('event.currentName', { name: ref.title || ref.id })),
+                    h('span', { className: 'ks-help' }, typeof ref.type === 'string' && own(MESSAGES, 'history.type.' + ref.type) ? t('history.type.' + ref.type) : text(ref.type), ' · ', text(ref.id), ref.available !== true && ' · ' + t('event.refUnavailable')),
+                    ref.titleTruncated && h('p', { className: 'ks-help' }, t('event.textTruncated', { bytes: ref.titleBytes })))),
+                  event.refs?.truncated && h('p', { className: 'ks-help' }, t('event.refsTruncated', { shown: refs.length, total: event.refs.total })),
+                  ['titleAtEvent', 'summaryAtEvent'].map(key => event.descriptionTruncation?.[key]?.truncated && h('p', { className: 'ks-help', key }, t('event.textTruncated', { bytes: event.descriptionTruncation[key].totalBytes }))),
+                  h('details', { className: 'ks-tech', id: eventFocusId(event, 'technical') },
+                    h('summary', { id: eventFocusId(event, 'trace') }, t('insight.timelineDetails')),
+                    h('dl', { className: 'ks-timeline-facts' }, [
+                      ['insight.timelineType', event.type], ['insight.timelineAction', event.action], ['insight.timelineEntity', [text(event.entityType), text(event.entityId)].filter(Boolean).join(' · ')],
+                      ['insight.timelineRevision', event.revision], ['insight.timelineActor', actorLabel(event.actor, t)], ['insight.timelineReason', event.reason],
+                    ].flatMap(([key, value], index) => [h('dt', { key: 'k' + index }, t(key)), h('dd', { key: 'v' + index }, text(value) || t('notRecorded'))])),
+                    h('pre', { className: 'ks-code' }, pretty({ ...event, page: { offset: page.offset, limit: page.limit, total: page.total, hasMore: page.hasMore, nextOffset: page.nextOffset }, originalOffset: offset })),
+                    ctx && h(EventOriginalRecord, { key: event.eventId || event.seq, ctx, sessionId, requirementId, event, offset, t })));
+              })))))))));
+    }
+
+    function DesignRenderCompare({ ctx, sessionId, currentArtifact, previousArtifact, t }) {
+      const [state, setState] = React.useState({ status: 'idle', currentUrl: null, previousUrl: null, error: null });
+      const urls = React.useRef([]);
+      const acRef = React.useRef(null);
+      const genRef = React.useRef(0);
+      const revokeAll = () => { while (urls.current.length) URL.revokeObjectURL(urls.current.pop()); };
+      React.useEffect(() => {
+        setState({ status: 'idle', currentUrl: null, previousUrl: null, error: null });
+        return () => {
+          genRef.current++;
+          acRef.current?.abort();
+          acRef.current = null;
+          revokeAll();
+        };
+      }, [sessionId, currentArtifact.id, previousArtifact.id]);
+      const loadBoth = async () => {
+        acRef.current?.abort();
+        revokeAll();
+        const ac = new AbortController();
+        acRef.current = ac;
+        const token = ++genRef.current;
+        setState({ status: 'loading', currentUrl: null, previousUrl: null, error: null });
+        const loadOne = async art => {
+          const loc = artifactLocation(art.uri);
+          if (loc.kind !== 'file') throw fileFailure('artifact-file/invalid-uri', 'file.error.location');
+          const bytes = await readVisualArtifactFile(ctx.remote?.workspaceFiles, sessionId, loc.path, ac.signal);
+          if (ac.signal.aborted || genRef.current !== token) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' });
+          const mime = detectVisualAsset(art, bytes, loc.path);
+          if (!mime) throw fileFailure('artifact-file/not-text', 'file.error.notText');
+          const blob = mime === 'image/svg+xml'
+            ? new Blob([sanitizeSvgMarkup(new TextDecoder('utf-8', { fatal: true }).decode(bytes.data))], { type: 'image/svg+xml' })
+            : new Blob([bytes.data], { type: mime });
+          const url = URL.createObjectURL(blob);
+          if (ac.signal.aborted || genRef.current !== token) {
+            URL.revokeObjectURL(url);
+            throw Object.assign(new Error('Cancelled'), { name: 'AbortError' });
+          }
+          urls.current.push(url);
+          return url;
+        };
+        try {
+          const [previousUrl, currentUrl] = await Promise.all([loadOne(previousArtifact), loadOne(currentArtifact)]);
+          if (ac.signal.aborted || genRef.current !== token) {
+            URL.revokeObjectURL(previousUrl);
+            URL.revokeObjectURL(currentUrl);
+            return;
+          }
+          setState({ status: 'ready', previousUrl, currentUrl, error: null });
+        } catch (error) {
+          revokeAll();
+          if (ac.signal.aborted || genRef.current !== token) return;
+          setState({ status: 'error', previousUrl: null, currentUrl: null, error });
+        } finally {
+          if (acRef.current === ac) acRef.current = null;
+        }
+      };
+      return h('div', { style: { marginTop: 6 } },
+        h(Button, { small: true, disabled: state.status === 'loading', onClick: () => void loadBoth() }, h(Glyph, { name: 'split', size: 13 }), t('design.comparePrevious')),
+        state.status === 'error' && h(Note, { tone: 'error', role: 'alert' }, fileErrorMessage(state.error, t)),
+        state.status === 'ready' && h('div', { className: 'ks-canvas-compare' },
+          h('div', null, h('p', { className: 'ks-help' }, t('design.previousRender') + ' · ' + previousArtifact.title), h(DiagramCanvas, { src: state.previousUrl, title: previousArtifact.title, t })),
+          h('div', null, h('p', { className: 'ks-help' }, t('design.currentRender') + ' · ' + currentArtifact.title), h(DiagramCanvas, { src: state.currentUrl, title: currentArtifact.title, t }))));
     }
 
     function DesignView({ ctx, sessionId, req, scope, open, disabled, t }) {
       const artifacts = arr(req.artifacts).filter(artifact => ['design', 'design-render'].includes(artifact.kind)
         && recordInScope(req, artifact, scope) && !artifactRecordContext(req, artifact).history);
+      const allRenders = arr(req.artifacts).filter(artifact => artifact.kind === 'design-render');
       const sources = artifacts.filter(artifact => artifact.kind === 'design');
       if (!sources.length) return h('section', { className: 'ks-panel' },
         h('div', { className: 'ks-panel-head' }, h('p', { className: 'ks-help' }, t('design.intro')),
           h(ActionButton, { action: 'register_artifact', seed: req?.stages?.length ? { kind: 'design', designFormat: 'mermaid' } : {}, open, disabled, t })),
-        h('p', { className: 'ks-empty-line' }, t('design.none')));
+        h(Empty, { t }, h('p', null, t('design.none'))));
       return h('section', { className: 'ks-panel' },
         h('div', { className: 'ks-panel-head' }, h('p', { className: 'ks-help' }, t('design.intro')),
           h(ActionButton, { action: 'register_artifact', seed: { kind: 'design', designFormat: 'mermaid' }, open, disabled, t })),
@@ -4987,7 +6443,13 @@ window.__ModuleLoader__.load({
             source.designReview?.notes && h('p', { className: 'ks-help' }, source.designReview.notes),
             h(ArtifactFile, { ctx, sessionId, req, artifact: source, attempt: null, t }),
             renders.length > 0 && h('div', { className: 'ks-block' }, h('h4', null, t('design.render')),
-              renders.map(render => h('div', { key: render.id }, h('p', { className: 'ks-help' }, render.title), h(ArtifactFile, { ctx, sessionId, req, artifact: render, attempt: null, t })))),
+              renders.map(render => {
+                const previousRender = render.supersedes ? allRenders.find(item => item.id === render.supersedes) : null;
+                return h('div', { key: render.id },
+                  h('p', { className: 'ks-help' }, render.title),
+                  h(ArtifactFile, { ctx, sessionId, req, artifact: render, attempt: null, t }),
+                  previousRender && ctx && sessionId && h(DesignRenderCompare, { ctx, sessionId, currentArtifact: render, previousArtifact: previousRender, t }));
+              })),
             h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')),
               h(Values, { t, pairs: [['field.id', source.id], ['field.kind', source.kind], ['design.format', source.designFormat], ['field.uri', source.uri], ['field.stageId', source.stageId]] })));
         }));
@@ -5084,6 +6546,92 @@ window.__ModuleLoader__.load({
               h(Button, { type: 'button', ghost: true, disabled: busy, onClick: onManual }, t('quickstart.manual')))))) ;
     }
 
+    function CommandPalette({ open, onClose, req, projects, cap, disabled, onSelectTab, onNavigate, onOpenAction, onChooseProject, t }) {
+      const [query, setQuery] = React.useState('');
+      const [activeIndex, setActiveIndex] = React.useState(0);
+      const inputRef = React.useRef(null);
+      const dialogRef = React.useRef(null);
+      React.useEffect(() => {
+        if (!open) return undefined;
+        setQuery('');
+        setActiveIndex(0);
+        const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
+        const onEsc = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        };
+        window.addEventListener('keydown', onEsc, true);
+        return () => { window.clearTimeout(timer); window.removeEventListener('keydown', onEsc, true); };
+      }, [open, onClose]);
+      if (!open) return null;
+      const items = [];
+      if (req) {
+        const tabTargets = [
+          ['projectOverview', 'tab.overview'], ['tasks', 'sub.tasks'], ['stages', 'sub.stages'],
+          ['stories', 'sub.stories'], ['evidence', 'sub.evidence'], ['design', 'sub.design'],
+          ['reports', 'sub.reports'], ['integration', 'sub.integration'], ['history', 'sub.history'],
+          ['dependencies', 'sub.dependencies'], ['traceability', 'sub.traceability'], ['timeline', 'sub.timeline'],
+        ];
+        for (const [id, key] of tabTargets) items.push({ group: 'tabs', id: 'tab:' + id, label: t(key), meta: t('tab.overview') === t(key) ? '' : id, run: () => onSelectTab(id) });
+        for (const story of arr(req.stories)) items.push({ group: 'objects', id: 'story:' + story.id, label: story.title || story.id, meta: t('enum.story'), run: () => onNavigate('stories', story.id, { type: 'story', id: story.id }) });
+        for (const stage of arr(req.stages)) items.push({ group: 'objects', id: 'stage:' + stage.id, label: displayStageTitle(req, stage, t), meta: t('enum.stage'), run: () => onNavigate('stages', stage.storyId || '', { type: 'stage', id: stage.id }) });
+        for (const task of arr(req.tasks)) items.push({ group: 'objects', id: 'task:' + task.id, label: task.title || task.id, meta: t('enum.task'), run: () => onNavigate('tasks', task.storyId || '', { type: 'task', id: task.id }) });
+        for (const artifact of arr(req.artifacts).slice(0, 60)) items.push({ group: 'objects', id: 'artifact:' + artifact.id, label: artifact.title || artifact.id, meta: t('evidence'), run: () => onNavigate('evidence', artifact.storyId || '', { type: 'artifact', id: artifact.id }) });
+        if (!disabled) {
+          for (const action of ['add_story', 'add_task', 'add_dependency', 'register_artifact', 'record_issue', 'record_decision', 'update_requirement']) {
+            if (actionPermitted(cap, action, {}, req)) items.push({ group: 'actions', id: 'act:' + action, label: t('action.' + action), meta: t('action'), run: () => onOpenAction(action) });
+          }
+        }
+      }
+      for (const proj of arr(projects)) {
+        if (proj.id === req?.id) continue;
+        items.push({ group: 'projects', id: 'proj:' + proj.id, label: proj.title || proj.id, meta: proj.status ? t('requirementStatus.' + proj.status) : '', run: () => onChooseProject(proj.id) });
+      }
+      const needle = query.trim().toLowerCase();
+      const filtered = (needle ? items.filter(item => `${item.label} ${item.meta} ${item.id}`.toLowerCase().includes(needle)) : items).slice(0, 40);
+      const safeIndex = filtered.length ? Math.min(activeIndex, filtered.length - 1) : 0;
+      const runItem = item => { if (!item) return; onClose(); item.run(); };
+      const onKeyDown = event => {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); return; }
+        if (event.key === 'Tab' && dialogRef.current) {
+          const focusables = [...dialogRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+          if (!focusables.length) return;
+          const first = focusables[0], last = focusables.at(-1);
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          return;
+        }
+        if (event.key === 'ArrowDown') { event.preventDefault(); setActiveIndex(i => filtered.length ? (i + 1) % filtered.length : 0); return; }
+        if (event.key === 'ArrowUp') { event.preventDefault(); setActiveIndex(i => filtered.length ? (i - 1 + filtered.length) % filtered.length : 0); return; }
+        if (event.key === 'Enter' && filtered[safeIndex]) { event.preventDefault(); runItem(filtered[safeIndex]); }
+      };
+      const groups = ['tabs', 'objects', 'actions', 'projects'];
+      return h('div', { className: 'ks-cmdk-backdrop', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) onClose(); } },
+        h('div', { ref: dialogRef, tabIndex: -1, className: 'ks-cmdk-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('cmdk.title'), onKeyDown },
+          h('input', { ref: inputRef, type: 'search', className: 'ks-cmdk-input', value: query, placeholder: t('cmdk.placeholder'), 'aria-label': t('cmdk.placeholder'),
+            onChange: event => { setQuery(event.target.value); setActiveIndex(0); } }),
+          h('div', { className: 'ks-cmdk-list', role: 'listbox' },
+            !filtered.length ? h('p', { className: 'ks-empty-line', style: { padding: '16px 10px' } }, t('cmdk.empty'))
+              : groups.map(groupKey => {
+                const groupItems = filtered.filter(item => item.group === groupKey);
+                if (!groupItems.length) return null;
+                return h(React.Fragment, { key: groupKey },
+                  h('div', { className: 'ks-cmdk-group' }, t('cmdk.group.' + groupKey)),
+                  groupItems.map(item => {
+                    const idx = filtered.indexOf(item);
+                    return h('button', {
+                      key: item.id, type: 'button', role: 'option', 'aria-selected': idx === safeIndex,
+                      className: 'ks-cmdk-item' + (idx === safeIndex ? ' is-active' : ''),
+                      onMouseEnter: () => setActiveIndex(idx),
+                      onClick: () => runItem(item),
+                    }, h('span', null, item.label), item.meta && h('span', { className: 'ks-meta' }, item.meta));
+                  }));
+              })),
+          h('div', { className: 'ks-cmdk-foot' }, h('span', null, t('cmdk.hint')), h('span', { className: 'ks-kbd' }, 'Esc'))));
+    }
+
     function Workbench({ ctx, sessionId, mainActive, preferences }) {
       const t = useT(ctx);
       const preferenceSnapshot = usePreferences(preferences);
@@ -5100,6 +6648,9 @@ window.__ModuleLoader__.load({
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
       const [editor, setEditor] = React.useState(null);
       const [quickstart, setQuickstart] = React.useState(false);
+      const [cmdkOpen, setCmdkOpen] = React.useState(false);
+      const [tabIndicator, setTabIndicator] = React.useState({ left: 0, width: 0, ready: false });
+      const tabListRef = React.useRef(null);
       const [navigation, setNavigation] = React.useState(null), [navigationNotice, setNavigationNotice] = React.useState(null);
       const [readingTaskId, setReadingTaskId] = React.useState(null);
       const readingReturn = React.useRef(null);
@@ -5193,16 +6744,23 @@ window.__ModuleLoader__.load({
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       };
       React.useEffect(() => {
-        if (!mainActive || settingsOpen) return undefined;
-        const escape = event => {
+        if (settingsOpen) return undefined;
+        const onKey = event => {
           const target = event.target;
-          if (event.key !== 'Escape' || event.defaultPrevented || editor || target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return;
-          if (root.current?.querySelector('.ks-modal')) return;
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
+            && (mainActive || root.current?.contains(target) || target === document.body)
+            && !editor && !quickstart && !(data.writeBusy || !!data.pending) && !root.current?.querySelector('.ks-modal-top')) {
+            event.preventDefault();
+            setCmdkOpen(value => !value);
+            return;
+          }
+          if (!mainActive || event.key !== 'Escape' || event.defaultPrevented || editor || cmdkOpen || target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return;
+          if (root.current?.querySelector('.ks-modal, .ks-drawer-backdrop, .ks-cmdk-backdrop, .is-fullscreen')) return;
           if (root.current?.contains(target) || target === document.body) { event.preventDefault(); ctx.layout.selectPanel(null); }
         };
-        window.addEventListener('keydown', escape);
-        return () => window.removeEventListener('keydown', escape);
-      }, [ctx, mainActive, editor, settingsOpen]);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [ctx, mainActive, editor, quickstart, cmdkOpen, settingsOpen, data.writeBusy, data.pending]);
       React.useEffect(() => {
         if (!editor) return undefined;
         const protect = event => { event.preventDefault(); event.returnValue = ''; };
@@ -5423,7 +6981,7 @@ window.__ModuleLoader__.load({
         history: () => h(HistoryView, { ctx, sessionId, req, t }),
         dependencies: () => h(InsightDependencies, { state: insight, req, onNavigate, navigation, t }),
         traceability: () => h(InsightTraceability, { state: insight, req, navigation, t }),
-        timeline: () => h(InsightTimeline, { state: insight, t, ctx, sessionId, requirementId: req.id, onNavigate, onPage: offset => { clearNavigation(); insightLatest.current = true; setInsightOffset(offset); } }),
+        timeline: () => h(InsightTimeline, { state: insight, t, ctx, sessionId, requirementId: req.id, req, scope, onNavigate, onPage: offset => { clearNavigation(); insightLatest.current = true; setInsightOffset(offset); } }),
         design: () => h(DesignView, { ctx, sessionId, req, scope, open, disabled, t }),
       };
       const listed = data.overview.requirements.filter(row =>
@@ -5469,6 +7027,12 @@ window.__ModuleLoader__.load({
         switchGroup(GROUPS[next]);
         root.current?.querySelector('[data-tab="' + GROUPS[next][0] + '"]')?.focus();
       };
+      React.useEffect(() => {
+        const nav = tabListRef.current;
+        if (!nav) return;
+        const activeBtn = nav.querySelector('[aria-selected="true"]');
+        if (activeBtn) setTabIndicator({ left: activeBtn.offsetLeft || 0, width: activeBtn.offsetWidth || 0, ready: true });
+      }, [tab, req?.id, currentGroup[0], needs]);
       if (settingsOpen) return h(SettingsPage, { ctx, preferences, closeLabel: t('settings.back'), onClose: () => setSettingsOpen(false) });
       const storyChoices = storyScopeChoices(req, scope, t);
       return h(ReadinessContext.Provider, { value: { state: readiness, current: readiness.current, req, cap, open, run, onNavigate, busy: data.writeBusy || !!data.pending || !!editor } }, h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
@@ -5479,6 +7043,7 @@ window.__ModuleLoader__.load({
           !req && data.overview.loaded && h('span', { className: 'ks-pill' }, data.overview.total),
           h('span', { className: 'ks-spacer' }),
           h('div', { className: 'ks-toolbar' },
+            sessionId && h(Button, { small: true, ghost: true, disabled: locked, onClick: () => setCmdkOpen(true), title: t('cmdk.title') }, h(Glyph, { name: 'command', size: 13 }), t('cmdk.button')),
             sessionId && h(IconButton, { label: t('refresh'), disabled: data.listBusy || data.detailBusy || data.writeBusy, onClick: data.refresh }, h(Glyph, { name: 'refresh' })),
             h(IconButton, { label: t('settings.open'), disabled: locked, onClick: () => { clearNavigation(); setSettingsOpen(true); } }, h(Glyph, { name: 'settings' })),
             !req && sessionId && h(Button, { primary: true, disabled: !canCreate || locked, onClick: () => setQuickstart(true) }, h(Glyph, { name: 'plus' }), t('newRequirement')),
@@ -5509,6 +7074,16 @@ window.__ModuleLoader__.load({
               h(Button, { small: true, disabled: data.writeBusy, onClick: async () => { const result = await data.retry(); if (result.ok) setEditor(null); } }, t('retrySame'))), h('div', { className: 'ks-meta' }, t('requestId') + ': ' + data.pending.payload.requestId)),
             quickstart && h(QuickstartDialog, { ctx, sessionId, projectRoot: data.projectRoot, disabled: locked, onClose: () => setQuickstart(false),
               onManual: () => { setQuickstart(false); open('create_requirement'); }, t }),
+            h(CommandPalette, {
+              open: cmdkOpen && !editor && !quickstart,
+              onClose: () => setCmdkOpen(false),
+              req, projects: data.overview.requirements, cap, disabled,
+              onSelectTab: nextTab => { clearNavigation(); setTab(nextTab); if (nextTab === 'tasks') setFocus('*'); },
+              onNavigate,
+              onOpenAction: action => open(action),
+              onChooseProject: id => choose(id),
+              t,
+            }),
             editor && h('div', { className: 'ks-modal ks-modal-top', 'data-ks-modal-top': 'true', role: 'presentation', onClick: event => { if (event.target === event.currentTarget) discardEditor(); } },
               h('div', { className: 'ks-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('action.' + editor.action), tabIndex: -1, ref: editorPane, onKeyDown: editorKeyDown },
                 h(ActionForm, { key: editor.id, ctx, sessionId, projectRoot: data.projectRoot, capabilities: editor.action === 'create_requirement' ? data.projectCapabilities : cap, requirement: req, spec: editor,
@@ -5530,7 +7105,7 @@ window.__ModuleLoader__.load({
                   h('option', { value: '*' }, t('allStatuses')), ['active', 'paused', 'delivered', 'cancelled'].map(value => h('option', { key: value, value }, t('requirementStatus.' + value)))),
                 h('span', { className: 'ks-spacer' }),
                 data.overview.loaded && h('span', { className: 'ks-help' }, t('loaded', { loaded: listed.length, total: data.overview.total }))),
-              data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h('div', { className: 'ks-skeleton', key }, t('loading')))),
+              data.listBusy && !data.overview.loaded && h('div', { className: 'ks-project-grid', 'aria-hidden': true }, [0, 1, 2].map(key => h(SkeletonCard, { key }))),
               data.overview.loaded && !data.overview.requirements.length
                 ? (data.overview.allTotal > 0
                   ? h('section', { className: 'ks-welcome' }, h('h2', null, t('noMatch')),
@@ -5600,13 +7175,14 @@ window.__ModuleLoader__.load({
                 ? h(ArchiveBanner, { req, canUnarchive: cap?.canUnarchive === true, busy: locked,
                   onUnarchive: () => open('set_archived', { archived: false, reason: '' }, { locked: ['archived'] }), t })
                 : h(LeaderContinue, { ctx, req, sessionId, disabled: locked, canDecide: cap?.canDecide === true, t })),
-              h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label') }, GROUPS.map(group => {
+              h('nav', { className: 'ks-tabs', role: 'tablist', 'aria-label': t('tabs.label'), ref: tabListRef }, GROUPS.map(group => {
                 const activeGroup = currentGroup[0] === group[0];
                 return h('button', { key: group[0], id: instanceId + '-tab-' + group[0], type: 'button', role: 'tab', 'data-tab': group[0], className: 'ks-tab',
                   'aria-selected': activeGroup, 'aria-controls': panelId, tabIndex: activeGroup ? 0 : -1,
                   onClick: () => switchGroup(group), onKeyDown: event => moveGroup(event, group) },
                   t(group[1]), group[0] === 'overview' && needs > 0 && h('span', { className: 'ks-pill warn' }, needs));
-              })),
+              }),
+                tabIndicator.ready && h('span', { className: 'ks-tab-indicator', 'aria-hidden': 'true', style: { transform: `translateX(${tabIndicator.left}px)`, width: tabIndicator.width + 'px' } })),
               currentGroup[2].length > 1
                 ? h('div', { className: 'ks-subtabs', role: 'group', 'aria-label': t('subtabs.label') }, currentGroup[2].map(name => h('button', { key: name, type: 'button', className: 'ks-subtab', 'aria-pressed': tab === name, onClick: () => { clearNavigation(); setTab(name); } }, t(SUB_LABELS[name] || name))))
                 : h('div', { className: 'ks-subtabs ks-subtabs-empty', 'aria-hidden': 'true' }),

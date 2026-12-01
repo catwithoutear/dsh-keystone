@@ -4,19 +4,19 @@
 
 从侧栏拱心石、工作台或输入工具条进入。工程目录默认只显示当前会话工作区的工程并排除已归档工程；可切换全部工作区、指定工作区、归档状态和工程状态。目录卡片给出工程名称、目标、登记状态、任务验收数量和计划交付数量；摘要不包含完整阶段，不用任务验收比冒充工程完成率。
 
-进入工程后默认看**概览**。工程头部只有一行：返回、名称、登记状态、刷新、设置与操作；下面是目标、计数和范围选择。五个页签分别是：
+进入工程后默认看**概览**。工程头部只有一行：返回、名称、登记状态、快速命令（`Cmd/Ctrl+K`）、刷新、设置与操作；下面是目标、计数和范围选择。五个页签分别是：
 
 | 页签 | 能看到什么 |
 |---|---|
 | 概览 | 需要你处理的事、按公共工作/交付项分组的阶段推进、正在做的工作、最近成果与折叠的工程信息。 |
-| 工作 | 任务看板/列表与阶段面板。 |
-| 交付 | 计划交付与已有成果、检查依据。 |
-| 记录 | 待确认汇报、阶段汇报、问题与决定、工作区与集成、活动记录。 |
-| 洞察 | 依赖图、验收追踪表与按天时间轴；只读，不改变工程状态。 |
+| 工作 | 任务看板/列表、右侧可调宽任务详情抽屉与阶段面板。 |
+| 交付 | 计划交付、已有成果、检查依据及设计（SVG/位图内置缩放画布与版本并排对比）。 |
+| 记录 | 待确认汇报（含 Unified/Side-by-Side Diff 审阅器与宽抽屉）、阶段汇报、问题与决定、工作区与集成、活动记录。 |
+| 洞察 | 原生 SVG 依赖图（关键/阻塞路径高亮与缩略图）、带覆盖率健康条的验收追踪表、按天时间轴 / 执行泳道；只读，不改变工程状态。 |
 
-交付页还有 **设计** 分段：设计源文件与预渲染成品按 Artifact 版本登记，支持 `mermaid`/`plantuml`/`c4`/`uml`/`bpmn`/`svg`/`png`/`image` 等格式；评审记录只追加，不删除。C4/UML/BPMN 作为设计源格式登记，当前不在客户端实时渲染。
+交付页还有 **设计** 分段：设计源文件与预渲染成品按 Artifact 版本登记，支持 `mermaid`/`plantuml`/`c4`/`uml`/`bpmn`/`svg`/`png`/`image` 等格式；评审记录只追加，不删除。对 SVG 与位图预渲染成品（最大 4 MiB），界面内置画布提供滚轮缩放（25%–400%）、拖拽平移、适应窗口/100%/棋盘格切换、全屏查看与基于 `supersedes` 关联的前后版本并排对比；其中 SVG 经安全清洗并仅在独立 `blob:image/svg+xml` 的 `<img>` 中渲染，不内联脚本。C4/UML/BPMN 作为设计源格式登记，仍不在客户端运行外部实时图表引擎。
 
-概览的“需要你处理”只列已登记事实：待确认汇报、待验收任务、需注意任务和已登记问题；没有记录时只说明这一事实，不代表没有风险。阶段推进显示真实阶段状态，多个交付项可以各自处于不同阶段；不生成全局百分比。任务页可按范围、文字和状态筛选；看板优先显示有内容的列，空列可展开，详情在弹窗中阅读完整边界。
+概览的“需要你处理”只列已登记事实：待确认汇报、待验收任务、需注意任务和已登记问题；没有记录时只说明这一事实，不代表没有风险。阶段推进显示真实阶段状态，多个交付项可以各自处于不同阶段；不生成全局百分比。任务页可按范围、文字和状态筛选；看板优先显示有内容的列，空列可展开，点击任务会在右侧可调宽抽屉中阅读完整边界与操作；顶部 `⌘K`（或 `Cmd/Ctrl+K`）可跨页签、工程对象与当前允许的操作快速跳转。
 
 ## Story 追踪阅读单元
 
@@ -30,7 +30,7 @@
 
 - **宿主实跑门禁（`host_run`）**：需求、Story 与任务均可选填 `verifyCommands`；调用 `keystone_run action=verify` 时，由 Keystone 宿主在已绑定工作区真实执行命令，将退出码、耗时、是否超时、真实 `gitHead` / `gitDirty` 与完整输出 SHA-256 固化为仅 `runtime` 可写的 `host_run` 验证记录。Agent 尝试伪造 `basis: "host_run"` 会被拒绝（`FORBIDDEN`）。
 - **零记账专家执行与自动 Diff 快照**：原生派发结束且 `stopReason === 'completed'` 时，宿主自动保存输出、捕获相对基线的真实 `gitSnapshot` 并在严格快进祖先成立时原子更新工作区 `HEAD`（不使 Story 失效），专家子会话无需在常规流程中手动调用 `register_artifact` / `submit_task`。
-- **自动推进引擎（`autopilot` / `autopilot_stop`）**：在工作台概览点击「自动推进到确认点」或调用 `keystone_run action=autopilot`，宿主按 DAG 与目录写锁互斥自动创建 worktree、开启就绪阶段、派发任务、执行宿主实跑门禁、拉起独立只读 Diff Reviewer、在重试上限内自动打回重做并汇总阶段，直到进入人工确认点停下。概览页自动推进栏内置「准备 → 执行 → 宿主验证 → 评审 → 检查点」5 步状态胶囊，仅按当前范围内真实记录派生，不生成百分比；停下时在 **记录 > 汇报确认** 呈现包含变更文件芯片、基于主题变量着色的 Unified Diff（`view=diff`）、阶段任务统计与 `host_run` 门禁明细的「确认点审阅包」，并提供「批准检查点 / 退回修改」快捷入口，点击后仍强制走 `USER_ONLY` 真实用户确认表单与精确版本绑定。
+- **自动推进引擎（`autopilot` / `autopilot_stop`）**：在工作台概览点击「自动推进到确认点」或调用 `keystone_run action=autopilot`，宿主按 DAG 与目录写锁互斥自动创建 worktree、开启就绪阶段、派发任务、执行宿主实跑门禁、拉起独立只读 Diff Reviewer、在重试上限内自动打回重做并汇总阶段，直到进入人工确认点停下。概览页自动推进栏内置「准备 → 执行 → 宿主验证 → 评审 → 检查点」5 步状态胶囊，仅按当前范围内真实记录派生，不生成百分比；停下时在 **记录 > 汇报确认** 呈现包含可点击跳转的文件芯片（含 `+N/-M` 行数统计）、行内（Unified）/双栏并排（Side-by-Side）切换、双行号、词级差异高亮、轻量语法着色与单文件按需拉取（`view=diff` 支持 `path`/`workspaceId` 参数）的「确认点审阅包」，支持在右侧宽抽屉中审阅，并提供「批准检查点 / 退回修改」快捷入口，点击后仍强制走 `USER_ONLY` 真实用户确认表单与精确版本绑定。
 
 ## 快速启动工程
 
@@ -46,7 +46,7 @@
 
 需求基线变更（目标、范围、验收、质量检查或共享约定）会让所有已有进展的 Story 默认失效；确实不受影响的 Story 要在 `unaffected` 里逐条写明理由，理由随变更记录保存。依赖已失效 Story 或任务的对象不能豁免。
 
-自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收；`trace` 行带稳定 `criterionId`/`criterionRevision`，文本只作展示。改名时把 `acceptanceIds`/`qualityCheckIds` 与文本一起传入可保留身份；`record_verification` 可带 `criterionId`，同一文本出现多次时必须带，否则按文本解析会拒绝歧义。阶段/集成的合同检查仍按文本。工作台新增 **Insight / 洞察** 页签，分 Dependencies / Traceability / Timeline：依赖图用 AntV G6（可拖动、缩放，失败时有边表回退），追踪表显示验收项、覆盖来源和当前证据，时间线按天展示横向事件轴，事件可展开详情。`offset/limit` 只控制 timeline 的事件页，工具输出会截断 graph/coverage 并保留当前 timeline 页；`query view=relations` 可查看已登记语义关系；Story/Task 用 `implements` 指向 requirement criterion 表示覆盖，`trace` 会在对应行显示 `coveredBy`。A1 中重复文本的旧工程升级后，可能需按 `criterionId` 为重复项分别补记证据。`events` 视图读取领域事件；事件列表只给摘要，before/after 不作为列表展开。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（Agent 自报执行的命令/测试）、`host_run`（由 Keystone 宿主实跑生成的不可伪造凭据，仅 `runtime` 可写）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，除 `host_run` 真实记录宿主命令退出码与 SHA-256 外其余不由内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
+自定义流程的每个共享阶段也必须至少声明一项成果或检查，内置 `keystone-default` 始终使用 v2 合同。阶段合同随模板保存：范围阶段需要 `scope-brief`，设计阶段需要 `design`，验证阶段需要 `test-report`，交付阶段需要 `delivery-record`；实施阶段的成果由已验收任务及其提交产物承担，不额外要求一份重复的阶段文档。设计、验证和交付的合同检查必须以 `passed` 记录；`not_applicable` 不能替代合同检查，整段不适用只能对可选阶段使用“跳过”并写明理由。阶段汇报要引用当前合同成果与检查证据。`keystone_query` 的 `trace` 视图用于查看验收覆盖：每行给出检查文本、目标状态、最新结果/来源和是否 current；summary 分 `currentPassedChecks`、`currentOther`、`stale`、`missing`、`cancelled`，分桶和等于 total，支持 `offset`/`limit`。`currentPassedChecks` 只表示“当前有一条通过的检查记录”，不等于任务或 Story 已验收；`trace` 行带稳定 `criterionId`/`criterionRevision`，文本只作展示。改名时把 `acceptanceIds`/`qualityCheckIds` 与文本一起传入可保留身份；`record_verification` 可带 `criterionId`，同一文本出现多次时必须带，否则按文本解析会拒绝歧义。阶段/集成的合同检查仍按文本。工作台 **Insight / 洞察** 页签分 Dependencies / Traceability / Timeline：依赖图使用零依赖原生 SVG 边线 + HTML 富卡片节点与 Story 分组框（支持缩放、平移、缩略图、全屏、悬停/选中高亮上下游与阻塞链，并在密集场景提供节点列表与一键显示图谱）；追踪表顶部提供按真实分桶计数的覆盖健康度条与状态筛选芯片；时间线支持在按天事件轴与按真实时间跨度绘制的「执行泳道」视图间切换（未结束的执行与待处理检查点保持开放边界，不伪造结束时间或百分比）。`offset/limit` 只控制 timeline 的事件页，工具输出会截断 graph/coverage 并保留当前 timeline 页；`query view=relations` 可查看已登记语义关系；Story/Task 用 `implements` 指向 requirement criterion 表示覆盖，`trace` 会在对应行显示 `coveredBy`。A1 中重复文本的旧工程升级后，可能需按 `criterionId` 为重复项分别补记证据。`events` 视图读取领域事件；事件列表只给摘要，before/after 不作为列表展开。每条验证还要说明来源：`agent_report`（Agent 自述）、`tool_run`（Agent 自报执行的命令/测试）、`host_run`（由 Keystone 宿主实跑生成的不可伪造凭据，仅 `runtime` 可写）、`ci_run`（CI 结果）、`review`（评审；是否独立由评审记录说明）、`user_acceptance`（真实用户验收）或 `external_record`（外部系统记录）。来源是登记事实，除 `host_run` 真实记录宿主命令退出码与 SHA-256 外其余不由内核核实；`user_acceptance` 只接受真实用户命令；`tool_run`、`ci_run` 和 `external_record` 必须提供非空证据文本；内容是否可复查仍由人核对。
 
 交付类型也包含**发布记录**：登记时必须提供最终交付阶段当前汇报中的 `release-record` 成果，并有一条 requirement 上 `check` 恰为 `Release <target>`、结果为 `passed`、来源为 `external_record` 的验证；这条验证也要出现在交付验证列表中。它表示“外部发布事实已被登记”，不代表内核核实了生产状态，也不提供部署或回滚操作。
 
@@ -80,7 +80,7 @@ Story 说明可观察目标、范围、非目标、验收和依赖。**交付 > 
 | 已验收 | 当前有效输入下的验收已通过。 |
 | 需处理 | 执行待核对/停止中、输入变化，或仍待执行的当前版本任务有最新失败/修改要求。 |
 
-任务详情在弹窗中保留完整边界、尝试、产物、验证和原始标识；卡片主动作使用“开始执行”“核对运行状态”“验收成果”等具体名称。历史失败不会覆盖后来已提交或已验收的状态。只有仍存在受管执行时，才说明它继续占用目录责任。
+任务详情在右侧可调宽抽屉中保留完整边界、尝试、产物、验证和原始标识；卡片主动作使用“开始执行”“核对运行状态”“验收成果”等具体名称。历史失败不会覆盖后来已提交或已验收的状态。只有仍存在受管执行时，才说明它继续占用目录责任。
 
 代码写任务先绑定已有 Git worktree，核对分支和提交。文档/调研不强制建 worktree。路径写在提示词中不算绑定；启动记录保留真实执行根、目录和输入快照。
 

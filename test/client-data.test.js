@@ -645,7 +645,7 @@ const nodes = value => !value || typeof value !== 'object' ? [] : Array.isArray(
 const treeText = value => value == null || typeof value === 'boolean' ? '' : typeof value !== 'object' ? String(value) : Array.isArray(value) ? value.map(treeText).join('\n') : treeText(value.children);
 function renderClient(context = {}) {
   return runInNewContext(`${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${fileSource}\n${labelSource}\n${choiceSource}\n${fieldSource}\n${reportHelpersSource}\n${reportsViewSource}\n${presenceSource}\n${deliverySource}\n${overviewSource}\n${panelSource}\n({referenceChoices,referenceLabel,entityReference,choicesFor,SchemaField,FormFields,overviewFacts,stageAttentionReason,checkpointBindingCurrent,ProjectOverview,panels,ReportsView,when,localizedErrorText,historyActionLabel,actorLabel,historyEntityLabel,checkPresence,DeliveryRecord})`,
-    { MESSAGES: messages, h: element, React: { useId: () => 'fixture-field' }, Button: 'Button', ProjectedButton: 'ProjectedButton', ReadinessPanel: 'ReadinessPanel', Status: 'Status', StoryName: 'StoryName', ActionButton: 'ActionButton', Values: 'Values', Note: 'Note', Empty: 'Empty', URL, Uint8Array, TextEncoder, TextDecoder, Blob,
+    { MESSAGES: messages, h: element, React: { useId: () => 'fixture-field' }, Button: 'Button', ProjectedButton: 'ProjectedButton', ReadinessPanel: 'ReadinessPanel', Status: 'Status', StoryName: 'StoryName', ActionButton: 'ActionButton', Values: 'Values', Note: 'Note', Empty: 'Empty', Glyph: 'Glyph', URL, Uint8Array, TextEncoder, TextDecoder, Blob,
       req: null, scope: '*', cap: { canDecide: false }, t: translate, onNavigate() {}, readiness: null, acceptedCounts: null, expandedStories: [], storyReads: {}, toggleStory() {}, reloadStory() {}, ...context });
 }
 const fixtureBoundary = title => ({ title, goal: 'Observable fixture result', scope: 'Client regression fixture', nonGoals: ['No external operations'], acceptance: ['Result recorded'], qualityChecks: [] });
@@ -1592,4 +1592,273 @@ test('ReportsView renders Approve checkpoint and Request changes quick triggers 
   nodes(projTree).find(node => node.type === 'Button' && node.children.includes(translate('checkpoint.quickApprove'))).props.onClick();
   assert.equal(projOpened[0].options.projection.observation, multiObs);
   assert.equal(projOpened[0].options.projection.action.seed.checkpointId, checkpoint.id);
+});
+
+const cockpitVm = runInNewContext(
+  `${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${source.slice(source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_END */'))}\n({unquoteGitPath, parseUnifiedDiff, computeWordDiff, pairSideBySideRows, highlightCodeLine})`,
+  { Uint8Array, TextEncoder, TextDecoder },
+);
+const fileVm = runInNewContext(
+  `${basic}\n${source.slice(source.indexOf('    /* KEYSTONE_FILE_HELPERS_START */'), source.indexOf('    /* KEYSTONE_FILE_HELPERS_END */'))}\n({detectVisualAsset, sanitizeSvgMarkup})`,
+  { URL, Uint8Array, TextEncoder, TextDecoder, Blob },
+);
+const insightHelpersSource = source.slice(source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_INSIGHT_HELPERS_END */'));
+const insightVm = runInNewContext(
+  `${basic}\n${insightHelpersSource}\n({layoutInsightGraph, traceDependencyChain, computeSwimlaneModel, coverageRowState, filterCoverageRows})`,
+  { MESSAGES: messages, internalActionLabel: (action, t, fallback) => fallback || action },
+);
+
+test('parseUnifiedDiff, computeWordDiff, pairSideBySideRows and highlightCodeLine parse and annotate diffs', () => {
+  assert.deepEqual(Array.from(cockpitVm.parseUnifiedDiff('')), []);
+  const diff = [
+    'diff --git a/src/app.js b/src/app.js',
+    'index 111..222 100644',
+    '--- a/src/app.js',
+    '+++ b/src/app.js',
+    '@@ -10,3 +10,3 @@',
+    ' const keep = true;',
+    '-const count = 1;',
+    '+const count = 2;',
+    '@@ -30,1 +30,2 @@',
+    ' return count;',
+    '+// done',
+    'diff --git a/assets/logo.png b/assets/logo.png',
+    'Binary files a/assets/logo.png and b/assets/logo.png differ',
+  ].join('\n');
+  const parsed = cockpitVm.parseUnifiedDiff(diff);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].path, 'src/app.js');
+  assert.equal(parsed[0].additions, 2);
+  assert.equal(parsed[0].deletions, 1);
+  assert.equal(parsed[0].hunks.length, 2);
+  assert.deepEqual(canonical(parsed[0].hunks[0].rows), [
+    { kind: 'ctx', oldLine: 10, newLine: 10, text: 'const keep = true;' },
+    { kind: 'del', oldLine: 11, newLine: null, text: 'const count = 1;' },
+    { kind: 'add', oldLine: null, newLine: 11, text: 'const count = 2;' },
+  ]);
+  assert.equal(parsed[0].hunks[1].rows[1].newLine, 31);
+  assert.equal(parsed[1].path, 'assets/logo.png');
+  assert.equal(parsed[1].binary, true);
+
+  const wd = cockpitVm.computeWordDiff('const count = 1;', 'const count = 2;');
+  assert.ok(wd.oldSpans.some(s => s.changed && s.text.includes('1')));
+  assert.ok(wd.newSpans.some(s => s.changed && s.text.includes('2')));
+  const sameWd = cockpitVm.computeWordDiff('same line', 'same line');
+  assert.ok(sameWd.oldSpans.every(s => !s.changed));
+
+  const paired = cockpitVm.pairSideBySideRows([
+    { kind: 'ctx', oldLine: 1, newLine: 1, text: 'a' },
+    { kind: 'del', oldLine: 2, newLine: null, text: 'old1' },
+    { kind: 'del', oldLine: 3, newLine: null, text: 'old2' },
+    { kind: 'add', oldLine: null, newLine: 2, text: 'new1' },
+  ]);
+  assert.equal(paired.length, 3);
+  assert.equal(paired[0].type, 'ctx');
+  assert.equal(paired[1].type, 'change');
+  assert.ok(paired[1].wordDiff);
+  assert.equal(paired[2].right, null);
+  assert.equal(paired[2].left.text, 'old2');
+
+  const jsTokens = Array.from(cockpitVm.highlightCodeLine('const x = "hi"; // note', 'src/app.js'));
+  assert.ok(jsTokens.some(t => t.type === 'kw' && t.text === 'const'));
+  assert.ok(jsTokens.some(t => t.type === 'str' && t.text === '"hi"'));
+  assert.ok(jsTokens.some(t => t.type === 'com' && t.text.includes('// note')));
+  const emptyTokens = Array.from(cockpitVm.highlightCodeLine('', 'src/unknown.bin'));
+  assert.deepEqual(canonical(emptyTokens), [{ type: 'plain', text: '' }]);
+  const unsupportedTokens = Array.from(cockpitVm.highlightCodeLine('const x = 1', 'src/unknown.bin'));
+  assert.deepEqual(canonical(unsupportedTokens), [{ type: 'plain', text: 'const x = 1' }]);
+});
+
+test('detectVisualAsset and sanitizeSvgMarkup enforce strict visual and SVG security boundaries', () => {
+  assert.equal(fileVm.detectVisualAsset({}, { data: new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0]) }), 'image/png');
+  assert.equal(fileVm.detectVisualAsset({}, { data: new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0]) }), 'image/jpeg');
+  assert.equal(fileVm.detectVisualAsset({}, { data: new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]) }), 'image/gif');
+  assert.equal(fileVm.detectVisualAsset({}, { data: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]) }), 'image/webp');
+  assert.equal(fileVm.detectVisualAsset({}, { data: new TextEncoder().encode('<svg viewBox="0 0 10 10"></svg>') }), 'image/svg+xml');
+  assert.equal(fileVm.detectVisualAsset({ designFormat: 'svg' }, null, 'diagram.svg'), 'image/svg+xml');
+  assert.equal(fileVm.detectVisualAsset({}, { data: new TextEncoder().encode('plain text notes') }, 'notes.txt'), null);
+
+  const dirtySvg = [
+    '<?xml version="1.0"?>',
+    '<svg viewBox="0 0 100 100" onload="alert(1)">',
+    '  <script>alert("xss")</script>',
+    '  <foreignObject><div xmlns="http://www.w3.org/1999/xhtml">bad</div></foreignObject>',
+    '  <iframe src="https://evil.example"></iframe>',
+    '  <object data="x"></object><embed src="x" /><link href="x" /><meta charset="utf-8" /><base href="/" />',
+    '  <animate attributeName="href" to="javascript:alert(1)" />',
+    '  <set attributeName="onbegin" to="alert(1)" />',
+    '  <style>@import url(https://evil.example/x.css); rect { fill: url(https://evil.example/a); }</style>',
+    '  <use href="https://evil.example/sprite.svg#a" />',
+    '  <rect id="safe-box" x="4" y="4" width="40" height="40" onclick="evil()" style="background: expression(alert(1)); fill: url(#grad1)" />',
+    '  <path d="M0 0 L10 10" />',
+    '  <text x="10" y="20">OK</text>',
+    '</svg>',
+  ].join('\n');
+  const cleaned = fileVm.sanitizeSvgMarkup(dirtySvg);
+  assert.doesNotMatch(cleaned, /<(?:script|foreignObject|iframe|object|embed|link|meta|base|animate|set)\b/i);
+  assert.doesNotMatch(cleaned, /\bon(?:load|click|begin)\s*=/i);
+  assert.doesNotMatch(cleaned, /https:\/\/evil\.example|javascript:|expression\(|@import/i);
+  assert.match(cleaned, /<rect\b[^>]*id="safe-box"/);
+  assert.match(cleaned, /url\(#grad1\)/);
+  assert.match(cleaned, /<path\b[^>]*d="M0 0 L10 10"/);
+  assert.match(cleaned, /<text\b[^>]*>OK<\/text>/);
+  assert.throws(() => fileVm.sanitizeSvgMarkup('<html><body>not svg</body></html>'), { code: 'artifact-file/unsafe-svg' });
+});
+
+test('layoutInsightGraph, traceDependencyChain, computeSwimlaneModel and filterCoverageRows operate deterministically', () => {
+  assert.equal(insightVm.layoutInsightGraph([], []).nodes.length, 0);
+
+  const nodes = [
+    { id: 'req-1', type: 'requirement', title: 'Req 1', status: 'active' },
+    { id: 'st-1', type: 'story', parentId: 'req-1', title: 'Story 1', status: 'active' },
+    { id: 'sg-1', type: 'stage', parentId: 'st-1', title: 'Impl', status: 'active' },
+    { id: 't-1', type: 'task', parentId: 'sg-1', title: 'Task 1', status: 'accepted' },
+    { id: 't-2', type: 'task', parentId: 'sg-1', title: 'Task 2', status: 'planned' },
+  ];
+  const edges = [
+    { id: 'c1', kind: 'contains', from: 'req-1', to: 'st-1' },
+    { id: 'c2', kind: 'contains', from: 'st-1', to: 'sg-1' },
+    { id: 'c3', kind: 'contains', from: 'sg-1', to: 't-1' },
+    { id: 'c4', kind: 'contains', from: 'sg-1', to: 't-2' },
+    // Include a cyclic dependency and a blocks edge to verify cycle-safety & chain tracing
+    { id: 'e1', kind: 'depends_on', from: 't-2', to: 't-1' },
+    { id: 'e2', kind: 'blocks', from: 't-1', to: 't-2' },
+    { id: 'e3', kind: 'depends_on', from: 't-1', to: 't-2' },
+  ];
+  const laidOut = insightVm.layoutInsightGraph(nodes, edges);
+  assert.equal(laidOut.nodes.length, 5);
+  for (const n of laidOut.nodes) {
+    assert.ok(Number.isFinite(n.x) && Number.isFinite(n.y) && Number.isFinite(n.width) && Number.isFinite(n.height));
+  }
+  assert.equal(laidOut.combos.length, 1);
+  assert.equal(laidOut.combos[0].id, 'st-1');
+  assert.ok(laidOut.edges.every(e => typeof e.path === 'string' && e.path.startsWith('M ')));
+
+  const chain = insightVm.traceDependencyChain(nodes, edges, 't-2');
+  assert.equal(chain.upstreamIds.has('t-1'), true);
+  assert.equal(chain.blockingEdgeIds.has('e2'), true);
+  assert.equal(chain.highlightedNodeIds.has('t-2'), true);
+
+  const isolatedChain = insightVm.traceDependencyChain(nodes, edges.slice(0, 4), 'sg-1');
+  assert.equal(isolatedChain.highlightedNodeIds.has('t-1'), true);
+  assert.equal(isolatedChain.highlightedNodeIds.has('st-1'), true);
+
+  const nowMs = Date.parse('2026-12-01T12:00:00Z');
+  const laneModel = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', title: 'S1', status: 'active' }, { id: 's2', title: 'S2', status: 'cancelled' }],
+    stages: [{ id: 'sg1', storyId: 's1', title: 'Impl' }, { id: 'sg2', storyId: 's2', title: 'Cancelled' }],
+    tasks: [{ id: 't1', storyId: 's1', title: 'Run tests' }, { id: 't2', storyId: 's2', title: 'Skip' }],
+    attempts: [
+      { id: 'a1', taskId: 't1', status: 'completed', startedAt: '2026-12-01T10:00:00Z', endedAt: '2026-12-01T10:30:00Z' },
+      { id: 'a2', taskId: 't1', status: 'running', startedAt: '2026-12-01T11:00:00Z' },
+      { id: 'a3', taskId: 't2', status: 'failed', startedAt: '2026-12-01T09:00:00Z', endedAt: '2026-12-01T09:10:00Z' },
+    ],
+    checkpoints: [{ id: 'cp1', stageId: 'sg1', decision: 'pending', createdAt: '2026-12-01T11:30:00Z' }],
+  }, '*', nowMs);
+  assert.equal(laneModel.hasOpenEnded, true);
+  assert.equal(laneModel.lanes.length, 2);
+  const taskLane = laneModel.lanes.find(l => l.id === 'task:t1');
+  assert.equal(taskLane.bars[0].openEnded, false);
+  assert.equal(taskLane.bars[1].openEnded, true);
+
+  const rows = [
+    { current: true, result: 'passed', check: 'Lint', scope: 'req' },
+    { current: false, result: 'missing', check: 'E2E', scope: 'story-1' },
+    { current: false, result: 'passed', check: 'Old test', scope: 'story-1' },
+    { current: true, result: 'failed', check: 'Unit', scope: 'story-2' },
+    { targetStatus: 'cancelled', current: false, result: 'missing', check: 'Dropped', scope: 'story-3' },
+  ];
+  assert.equal(insightVm.coverageRowState(rows[0]), 'passed');
+  assert.equal(insightVm.coverageRowState(rows[1]), 'missing');
+  assert.equal(insightVm.coverageRowState(rows[2]), 'stale');
+  assert.equal(insightVm.coverageRowState(rows[3]), 'other');
+  assert.equal(insightVm.coverageRowState(rows[4]), 'cancelled');
+  assert.equal(insightVm.filterCoverageRows(rows, 'attention').length, 3);
+  assert.equal(insightVm.filterCoverageRows(rows, 'passed', 'lint').length, 1);
+  assert.equal(insightVm.filterCoverageRows(rows, 'missing').length, 1);
+});
+
+let linkedomDomParser = null;
+try {
+  const linkedomMod = await import('linkedom');
+  if (typeof linkedomMod.DOMParser === 'function') linkedomDomParser = linkedomMod.DOMParser;
+} catch (error) {
+  if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+}
+
+test('unquoteGitPath and parseUnifiedDiff decode quoted UTF-8 paths and names containing " b/"', () => {
+  assert.equal(cockpitVm.unquoteGitPath('"src/\\344\\270\\255\\346\\226\\207.js"'), 'src/中文.js');
+  const quotedDiff = [
+    'diff --git "a/src/\\344\\270\\255\\346\\226\\207.js" "b/src/\\344\\270\\255\\346\\226\\207.js"',
+    '--- "a/src/\\344\\270\\255\\346\\226\\207.js"',
+    '+++ "b/src/\\344\\270\\255\\346\\226\\207.js"',
+    '@@ -1 +1 @@',
+    '-1',
+    '+2',
+    'diff --git a/dir b/file.js b/dir b/file.js',
+    'Binary files a/dir b/file.js and b/dir b/file.js differ',
+  ].join('\n');
+  const parsed = cockpitVm.parseUnifiedDiff(quotedDiff);
+  assert.equal(parsed[0].path, 'src/中文.js');
+  assert.equal(parsed[1].path, 'dir b/file.js');
+  assert.equal(parsed[1].binary, true);
+});
+
+test('sanitizeSvgMarkup blocks advanced bypass vectors under both fallback regex and real DOMParser', { skip: !linkedomDomParser && 'Requires optional linkedom DOMParser' }, () => {
+  const domFileVm = runInNewContext(
+    `${basic}\n${source.slice(source.indexOf('    /* KEYSTONE_FILE_HELPERS_START */'), source.indexOf('    /* KEYSTONE_FILE_HELPERS_END */'))}\n({sanitizeSvgMarkup})`,
+    {
+      URL, Uint8Array, TextEncoder, TextDecoder, Blob,
+      DOMParser: linkedomDomParser,
+      XMLSerializer: class { serializeToString(el) { return el.outerHTML ?? el.toString(); } },
+    },
+  );
+  const hostile = [
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xl="http://www.w3.org/1999/xlink" viewBox="0 0 80 80">',
+    '  <use xl:href="data:image/svg+xml;base64,PHN2Zz4=" />',
+    '  <a xl:href="data:text/html,<script>alert(1)</script>"><rect x="1" y="1" width="10" height="10" /></a>',
+    '  <rect id="paint-trap" x="2" y="2" width="10" height="10" fill="url(https://evil.example/leak#a)" filter="url(//evil.example/f)" style="fill: url/*bypass*/(https://evil.example/s); stroke: \\75rl(https://evil.example/esc)" />',
+    '  <circle id="safe" cx="10" cy="10" r="4" fill="url(#localGrad)" />',
+    '</svg>',
+  ].join('\n');
+  for (const runner of [fileVm, domFileVm]) {
+    const cleaned = runner.sanitizeSvgMarkup(hostile);
+    assert.doesNotMatch(cleaned, /evil\.example|data:text\/html|data:image\/svg\+xml|xl:href|javascript:/i);
+    assert.match(cleaned, /id="safe"/);
+    assert.match(cleaned, /url\(#localGrad\)/);
+    assert.throws(() => runner.sanitizeSvgMarkup('<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg><text>&xxe;</text></svg>'), { code: 'artifact-file/unsafe-svg' });
+  }
+});
+
+test('layoutInsightGraph, traceDependencyChain contract_with, and computeSwimlaneModel edge semantics hold', () => {
+  const nodes = [
+    { id: 'req', type: 'requirement', title: 'Req' },
+    { id: 'crit', type: 'criterion', parentId: 'req', title: 'AC1' },
+    { id: 'st', type: 'story', parentId: 'req', title: 'Story A' },
+    { id: 'st2', type: 'story', parentId: 'req', title: 'Story B' },
+  ];
+  const edges = [
+    { id: 'c1', kind: 'contains', from: 'req', to: 'crit' },
+    { id: 'c2', kind: 'contains', from: 'req', to: 'st' },
+    { id: 'c3', kind: 'contains', from: 'req', to: 'st2' },
+    { id: 'imp', kind: 'implements', from: 'st', to: 'crit' },
+    { id: 'ctr', kind: 'contract_with', from: 'st', to: 'st2' },
+  ];
+  const laid = insightVm.layoutInsightGraph(nodes, edges);
+  const stNode = laid.nodes.find(n => n.id === 'st');
+  assert.equal(stNode.rank, 1, 'implements edge from story to criterion must not push story below rank 1');
+
+  const chain = insightVm.traceDependencyChain(nodes, edges, 'st');
+  assert.equal(chain.relatedIds.has('st2'), true);
+  assert.equal(chain.upstreamIds.has('st2'), false);
+  assert.equal(chain.downstreamIds.has('st2'), false);
+  assert.equal(chain.highlightedNodeIds.has('st2'), true);
+
+  const lane = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', status: 'active' }],
+    stages: [{ id: 'sg1', storyId: 's1' }],
+    tasks: [{ id: 't1', storyId: 's1', title: 'Instant' }],
+    attempts: [{ id: 'a1', taskId: 't1', status: 'completed', startedAt: '2026-12-01T10:00:00Z', endedAt: '2026-12-01T10:00:00Z' }],
+  });
+  assert.equal(lane.maxMs, lane.minMs);
 });

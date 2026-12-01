@@ -6,7 +6,7 @@ import { writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fixture, scopeData } from './host-fixtures.js';
-import { bindWorkspace, inspectWorkspace, validateWorkspace, queueIntegration, verifyIntegration, assertDeliveryBaseline } from '../src/git.js';
+import { bindWorkspace, inspectWorkspace, validateWorkspace, queueIntegration, verifyIntegration, assertDeliveryBaseline, captureWorkspaceDiff, captureWorkspaceFileDiff } from '../src/git.js';
 
 const exec = promisify(execFile);
 const git = async (directory, ...args) => (await exec('git', ['-C', directory, ...args], {
@@ -150,4 +150,57 @@ test('R2: delivered branch receipt replays after later Git drift, while a new in
   const newIntent = await f.raw({ ...payload, requestId: randomUUID(), expectedRevision: first.revision });
   assert.equal(newIntent.ok, false);
   assert.equal(newIntent.error.code, 'WORKSPACE_MISMATCH');
+});
+
+test('captureWorkspaceDiff includes fileStats and captureWorkspaceFileDiff enforces changedFiles allowlist', async t => {
+  const f = await fixture(t);
+  const worktree = await repository(f);
+  const baseHead = await git(worktree, 'rev-parse', 'HEAD');
+  await commit(worktree, 'result.txt', 'line 1\nline 2\nline 3\n');
+  await writeFile(path.join(worktree, 'untracked.txt'), 'brand new file\n');
+
+  const full = await captureWorkspaceDiff(worktree, baseHead);
+  assert.ok(Array.isArray(full.fileStats));
+  assert.deepEqual(full.fileStats, [{ path: 'result.txt', additions: 3, deletions: 1, binary: false }]);
+
+  const single = await captureWorkspaceFileDiff(worktree, baseHead, 'result.txt');
+  assert.equal(single.path, 'result.txt');
+  assert.equal(single.untracked, false);
+  assert.match(single.diff, /\+line 2/);
+
+  const bounded = await captureWorkspaceFileDiff(worktree, baseHead, 'result.txt', { maxBytes: 40 });
+  assert.equal(bounded.diffTruncated, true);
+  assert.ok(Buffer.byteLength(bounded.diff) <= 40);
+
+  const untracked = await captureWorkspaceFileDiff(worktree, baseHead, 'untracked.txt');
+  assert.equal(untracked.untracked, true);
+  assert.equal(untracked.diff, '');
+
+  for (const bad of ['../secret.txt', '.git/config', '--help', 'nonexistent.txt']) {
+    await assert.rejects(captureWorkspaceFileDiff(worktree, baseHead, bad), error => error.code === 'NOT_FOUND');
+  }
+  await assert.rejects(captureWorkspaceFileDiff(worktree, baseHead, 'bad\0path'), error => error.code === 'INVALID_INPUT');
+});
+
+test('captureWorkspaceDiff and captureWorkspaceFileDiff handle non-ASCII UTF-8 and renamed filenames', async t => {
+  const f = await fixture(t);
+  const worktree = await repository(f);
+  await commit(worktree, 'old name.js', 'export const v = 1;\n');
+  const baseHead = await git(worktree, 'rev-parse', 'HEAD');
+  await git(worktree, 'mv', 'old name.js', '中文 new.js');
+  await writeFile(path.join(worktree, '中文 new.js'), 'export const v = 2;\n');
+  await writeFile(path.join(worktree, 'docs 说明.md'), '# hello\n');
+
+  const full = await captureWorkspaceDiff(worktree, baseHead);
+  assert.equal(full.changedFiles.includes('中文 new.js'), true);
+  assert.equal(full.changedFiles.includes('docs 说明.md'), true);
+  assert.ok(full.fileStats.some(s => s.path === '中文 new.js'));
+
+  const singleUtf8 = await captureWorkspaceFileDiff(worktree, baseHead, '中文 new.js');
+  assert.equal(singleUtf8.path, '中文 new.js');
+  assert.equal(singleUtf8.untracked, false);
+  assert.match(singleUtf8.diff, /export const v = 2/);
+
+  const singleUntracked = await captureWorkspaceFileDiff(worktree, baseHead, 'docs 说明.md');
+  assert.equal(singleUntracked.untracked, true);
 });

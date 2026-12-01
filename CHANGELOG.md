@@ -7,6 +7,16 @@ there is no npm publication.
 
 ## [Unreleased]
 
+### Changed
+
+- **Workbench UI Upgrade (`client.src.js`, `client.js`, `locale/{en,zh}.json`, `src/contracts.js`, `src/git.js`, `src/service.js`)**:
+  - Replaced the 1.55 MB `@antv/g6` bundle dependency and `esbuild` build toolchain with a pure Node build (`scripts/build-client.mjs`) and a zero-dependency native SVG + HTML interactive card DAG (`layoutInsightGraph`, `traceDependencyChain`), reducing `client.js` from ~1.93 MB to ~579 KB while keeping zero runtime dependencies.
+  - Added layered elevation tokens (`--ks-shadow-sm/md/lg`), restrained micro-motion (`ks-pulse`, `ks-shimmer`, `ks-pop-in`, `ks-panel-in`, `ks-drawer-in`, `:active` tactile press, sliding tab indicator) strictly gated by `prefers-reduced-motion: reduce`, SVG chevrons/icons replacing `'›'` text indicators, dual-tone `Icon` tokens, structured skeletons, and illustrated empty states.
+  - Upgraded `CheckpointEvidencePacket` diff review with clickable file chips showing `+N/-M` numstat badges, on-demand single-file `query view=diff` fetching (`path` + `workspaceId` with strict `changedFiles` allowlist and `--` git separation), Unified / Side-by-Side split toggle, dual line numbers, word-level inline diff highlights, theme-token syntax highlighting, progressive file expansion, and wide drawer review.
+  - Added `DiagramCanvas` and `DesignRenderCompare` to `DesignView` / `ArtifactFile` for pan/zoom/fit/checkerboard/fullscreen preview of bitmaps and sanitized SVGs (strictly stripped via `sanitizeSvgMarkup` and rendered inside `blob:image/svg+xml` `<img>` tags, up to 4 MiB).
+  - Enhanced `Insight` with Story Combo frames, hover/selection upstream/downstream/blocking chain highlighting, minimap & fullscreen toggle in `InsightDependencies`, discrete-count coverage health bar + filter chips in `InsightTraceability`, and a toggleable factual `Execution swimlanes` view in `InsightTimeline`.
+  - Added resizable right `SlideOverDrawer` (wired into `TasksView` and `CheckpointEvidencePacket`) and `Cmd/Ctrl+K` `CommandPalette` (respecting `actionPermitted` / `USER_ONLY` authority boundaries).
+
 ## [0.8.0] - 2026-12-01
 
 ### Added
