@@ -1626,3 +1626,86 @@ mountTest('CheckpointEvidencePacket renders mode-only, pure rename, and rename+e
   assert.match(editedMeta, /rename from src\/a\.js/);
   assert.match(cards[2].textContent, /const a = 2;/);
 });
+
+mountTest('CommandPalette and SlideOverDrawer keep state and focus across parent rerenders with fresh onClose callbacks', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  let focused = window.document.body;
+  Object.defineProperty(window.document, 'activeElement', { configurable: true, get: () => focused });
+  window.HTMLElement.prototype.focus = function () { focused = this; };
+
+  const drawerSource = part('    function SlideOverDrawer(', '    function TasksView(');
+  const paletteSource = part('    function CommandPalette(', '    function Workbench(');
+  const { SlideOverDrawer, CommandPalette } = runInNewContext(
+    `${basic}\n${drawerSource}\n${paletteSource}\n({SlideOverDrawer, CommandPalette})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      actionPermitted: () => false,
+      displayStageTitle: (_r, s) => s.title || s.stageKey,
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  const paletteClosed = [];
+  const projects = [{ id: 'p1', title: 'Alpha' }, { id: 'p2', title: 'Beta' }, { id: 'p3', title: 'Alpha Two' }];
+  const renderPalette = cb => React.act(async () => {
+    root.render(React.createElement(CommandPalette, {
+      open: true, onClose: cb, req: null, projects, cap: {}, disabled: false,
+      onSelectTab: () => {}, onNavigate: () => {}, onOpenAction: () => {}, onChooseProject: () => {}, t: key => key,
+    }));
+  });
+
+  await renderPalette(() => paletteClosed.push('v1'));
+  const input = window.document.querySelector('.ks-cmdk-input');
+  const inputProps = input[Object.keys(input).find(key => key.startsWith('__reactProps$'))];
+  await React.act(async () => { input.value = 'alpha'; inputProps.onChange({ target: input }); });
+  const dialog = window.document.querySelector('.ks-cmdk-dialog');
+  await React.act(async () => {
+    dialog.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'ArrowDown' }));
+  });
+  const activeBefore = [...window.document.querySelectorAll('.ks-cmdk-item')].findIndex(el => el.getAttribute('aria-selected') === 'true');
+  assert.equal(activeBefore, 1);
+
+  await renderPalette(() => paletteClosed.push('v2'));
+  assert.equal(window.document.querySelector('.ks-cmdk-input').value, 'alpha');
+  const activeAfter = [...window.document.querySelectorAll('.ks-cmdk-item')].findIndex(el => el.getAttribute('aria-selected') === 'true');
+  assert.equal(activeAfter, 1);
+
+  await React.act(async () => {
+    window.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }));
+  });
+  assert.deepEqual(paletteClosed, ['v2']);
+
+  const drawerClosed = [];
+  const renderDrawer = cb => React.act(async () => {
+    root.render(React.createElement(SlideOverDrawer, {
+      open: true, label: 'Drawer', onClose: cb, t: key => key,
+    }, React.createElement('button', { id: 'inner-btn', type: 'button' }, 'Inner')));
+  });
+  await renderDrawer(() => drawerClosed.push('v1'));
+  const innerBtn = window.document.getElementById('inner-btn');
+  innerBtn.focus();
+  assert.equal(window.document.activeElement, innerBtn);
+
+  await renderDrawer(() => drawerClosed.push('v2'));
+  assert.equal(window.document.activeElement, innerBtn, 'SlideOverDrawer must not steal focus on parent rerenders');
+
+  await React.act(async () => {
+    window.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }));
+  });
+  assert.deepEqual(drawerClosed, ['v2']);
+});

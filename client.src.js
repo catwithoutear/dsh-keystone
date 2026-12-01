@@ -4226,14 +4226,18 @@ window.__ModuleLoader__.load({
       const [drawerWidth, setDrawerWidth] = React.useState(width);
       const dragging = React.useRef(null);
       const localRef = React.useRef(null);
+      const onCloseRef = React.useRef(onClose);
+      onCloseRef.current = onClose;
       const setPanelRef = node => {
         localRef.current = node;
         if (typeof drawerRef === 'function') drawerRef(node);
         else if (drawerRef) drawerRef.current = node;
       };
       React.useEffect(() => {
+        if (open && !drawerRef) localRef.current?.focus();
+      }, [open]);
+      React.useEffect(() => {
         if (!open) return undefined;
-        if (!drawerRef) localRef.current?.focus();
         const onMove = event => {
           if (!dragging.current) return;
           const next = dragging.current.startWidth + (dragging.current.startX - event.clientX);
@@ -4245,7 +4249,7 @@ window.__ModuleLoader__.load({
           if (document.querySelector('.ks-modal-top, .ks-cmdk-backdrop')) return;
           event.preventDefault();
           event.stopPropagation();
-          onClose?.();
+          onCloseRef.current?.();
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -4258,7 +4262,7 @@ window.__ModuleLoader__.load({
           window.removeEventListener('pointercancel', onUp);
           window.removeEventListener('keydown', onEsc, true);
         };
-      }, [open, minWidth, maxWidth, onClose]);
+      }, [open, minWidth, maxWidth]);
       if (!open) return null;
       const defaultKeyDown = event => {
         if (event.key !== 'Tab' || !localRef.current) return;
@@ -6617,20 +6621,26 @@ window.__ModuleLoader__.load({
       const [activeIndex, setActiveIndex] = React.useState(0);
       const inputRef = React.useRef(null);
       const dialogRef = React.useRef(null);
+      const onCloseRef = React.useRef(onClose);
+      onCloseRef.current = onClose;
       React.useEffect(() => {
         if (!open) return undefined;
         setQuery('');
         setActiveIndex(0);
         const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
+        return () => window.clearTimeout(timer);
+      }, [open]);
+      React.useEffect(() => {
+        if (!open) return undefined;
         const onEsc = event => {
           if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           event.stopPropagation();
-          onClose();
+          onCloseRef.current?.();
         };
         window.addEventListener('keydown', onEsc, true);
-        return () => { window.clearTimeout(timer); window.removeEventListener('keydown', onEsc, true); };
-      }, [open, onClose]);
+        return () => window.removeEventListener('keydown', onEsc, true);
+      }, [open]);
       if (!open) return null;
       const items = [];
       if (req) {
