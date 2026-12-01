@@ -1866,7 +1866,9 @@ test('sanitizeSvgMarkup blocks advanced bypass vectors under both fallback regex
     '  <use xl:href="data:image/svg+xml;base64,PHN2Zz4=" />',
     '  <a xl:href="data:text/html,<script>alert(1)</script>"><rect x="1" y="1" width="10" height="10" /></a>',
     '  <rect id="paint-trap" x="2" y="2" width="10" height="10" fill="url(https://evil.example/leak#a)" filter="url(//evil.example/f)" style="fill: url/*bypass*/(https://evil.example/s); stroke: \\75rl(https://evil.example/esc)" />',
+    '  <rect id="bad-frag" x="3" y="3" width="4" height="4" fill="url(\'https://evil.example/#a\')" stroke="url( //evil.example/x )" mask="url(#)" />',
     '  <circle id="safe" cx="10" cy="10" r="4" fill="url(#localGrad)" />',
+    '  <rect id="safe-quoted" x="1" y="1" width="8" height="8" fill="url(\'#gradient\')" filter="url( #blur )" style="clip-path: url( \'#clip-1\' ); mask: url(\'#m1\')" />',
     '</svg>',
   ].join('\n');
   for (const runner of [fileVm, domFileVm]) {
@@ -1874,6 +1876,11 @@ test('sanitizeSvgMarkup blocks advanced bypass vectors under both fallback regex
     assert.doesNotMatch(cleaned, /evil\.example|data:text\/html|data:image\/svg\+xml|xl:href|javascript:/i);
     assert.match(cleaned, /id="safe"/);
     assert.match(cleaned, /url\(#localGrad\)/);
+    assert.match(cleaned, /url\(#gradient\)/);
+    assert.match(cleaned, /url\(#blur\)/);
+    assert.match(cleaned, /url\(#clip-1\)/);
+    assert.match(cleaned, /url\(#m1\)/);
+    assert.match(cleaned, /id="bad-frag"[^>]*none/);
     assert.throws(() => runner.sanitizeSvgMarkup('<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg><text>&xxe;</text></svg>'), { code: 'artifact-file/unsafe-svg' });
   }
 });
@@ -1932,4 +1939,46 @@ test('layoutInsightGraph, traceDependencyChain contract_with, and computeSwimlan
   assert.equal(approvedLane.hasOpenEnded, false);
   assert.equal(approvedLane.lanes[0].bars[0].openEnded, false);
   assert.equal(approvedLane.lanes[0].bars[0].endMs, Date.parse('2026-12-01T10:05:00Z'));
+
+  const supersededCompleted = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', status: 'active' }],
+    stages: [{ id: 'sg1', storyId: 's1', title: 'Review stage', status: 'completed', reportId: 'rep-2', contentVersion: 1, evidenceVersion: 1 }],
+    tasks: [],
+    attempts: [],
+    reports: [
+      { id: 'rep-1', stageId: 'sg1', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'rep-2', stageId: 'sg1', createdAt: '2026-12-01T10:10:00Z' },
+    ],
+    checkpoints: [
+      { id: 'cp1', stageId: 'sg1', reportId: 'rep-1', contentVersion: 1, evidenceVersion: 1, decision: 'pending', createdAt: '2026-12-01T10:02:00Z', decidedAt: null },
+      { id: 'cp2', stageId: 'sg1', reportId: 'rep-2', contentVersion: 1, evidenceVersion: 1, decision: 'approved', createdAt: '2026-12-01T10:11:00Z', decidedAt: '2026-12-01T10:15:00Z' },
+    ],
+  }, '*', Date.parse('2026-12-01T10:30:00Z'));
+  assert.equal(supersededCompleted.hasOpenEnded, false);
+  assert.equal(supersededCompleted.lanes[0].bars[0].status, 'superseded');
+  assert.equal(supersededCompleted.lanes[0].bars[0].openEnded, false);
+  assert.equal(supersededCompleted.lanes[0].bars[0].endMs, Date.parse('2026-12-01T10:10:00Z'));
+  assert.equal(supersededCompleted.lanes[0].bars[1].status, 'approved');
+  assert.equal(supersededCompleted.lanes[0].bars[1].openEnded, false);
+  assert.equal(supersededCompleted.maxMs, Date.parse('2026-12-01T10:15:00Z'));
+
+  const supersededWaiting = insightVm.computeSwimlaneModel({
+    stories: [{ id: 's1', status: 'active' }],
+    stages: [{ id: 'sg1', storyId: 's1', title: 'Review stage', status: 'waiting_confirmation', reportId: 'rep-2', contentVersion: 1, evidenceVersion: 1 }],
+    tasks: [],
+    attempts: [],
+    reports: [
+      { id: 'rep-1', stageId: 'sg1', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'rep-2', stageId: 'sg1', createdAt: '2026-12-01T10:10:00Z' },
+    ],
+    checkpoints: [
+      { id: 'cp1', stageId: 'sg1', reportId: 'rep-1', contentVersion: 1, evidenceVersion: 1, decision: 'pending', createdAt: '2026-12-01T10:02:00Z', decidedAt: null },
+      { id: 'cp2', stageId: 'sg1', reportId: 'rep-2', contentVersion: 1, evidenceVersion: 1, decision: 'pending', createdAt: '2026-12-01T10:11:00Z', decidedAt: null },
+    ],
+  }, '*', Date.parse('2026-12-01T10:30:00Z'));
+  assert.equal(supersededWaiting.hasOpenEnded, true);
+  assert.equal(supersededWaiting.lanes[0].bars[0].status, 'superseded');
+  assert.equal(supersededWaiting.lanes[0].bars[0].openEnded, false);
+  assert.equal(supersededWaiting.lanes[0].bars[1].status, 'pending');
+  assert.equal(supersededWaiting.lanes[0].bars[1].openEnded, true);
 });

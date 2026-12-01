@@ -2584,7 +2584,13 @@ window.__ModuleLoader__.load({
         .replace(/expression\s*\([^)]*\)/gi, 'none')
         .replace(/image-set\s*\([^)]*\)/gi, 'none')
         .replace(/(?:javascript|vbscript)\s*:/gi, '')
-        .replace(/url\s*\(\s*['"]?\s*(?!#)[^)]*\)/gi, 'none');
+        .replace(/url\s*\(([^)]*)\)/gi, (_, inner) => {
+          const trimmed = String(inner || '').trim();
+          const unquoted = ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"')))
+            ? trimmed.slice(1, -1).trim()
+            : trimmed;
+          return /^#[A-Za-z0-9_.:-]+$/.test(unquoted) ? `url(${unquoted})` : 'none';
+        });
       const hasUnsafeUri = val => {
         const decoded = String(val || '').replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
           .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)))
@@ -5878,15 +5884,47 @@ window.__ModuleLoader__.load({
           openEnded,
         });
       }
-      for (const cp of arr(req.checkpoints)) {
+      const reportsByStage = new Map();
+      for (const rep of arr(req.reports)) {
+        const ts = Date.parse(rep.createdAt || '');
+        const list = reportsByStage.get(rep.stageId) || [];
+        list.push({ ...rep, ts });
+        reportsByStage.set(rep.stageId, list);
+      }
+      const checkpointsByStage = new Map();
+      arr(req.checkpoints).forEach((cp, idx) => {
+        const ts = Date.parse(cp.createdAt || '');
+        const list = checkpointsByStage.get(cp.stageId) || [];
+        list.push({ ...cp, ts, idx });
+        checkpointsByStage.set(cp.stageId, list);
+      });
+      for (const [cpIdx, cp] of arr(req.checkpoints).entries()) {
         const stage = stagesById.get(cp.stageId);
         if (!stage || !inScopeStory(stage.storyId)) continue;
         const startMs = Date.parse(cp.createdAt || '');
         if (!Number.isFinite(startMs)) continue;
+        const decision = cp.decision || 'pending';
+        const isWaitingDecision = ['pending', 'deferred'].includes(decision);
         const endParsed = Date.parse(cp.decidedAt || '');
-        const openEnded = ['pending', 'deferred'].includes(cp.decision || 'pending') || !Number.isFinite(endParsed);
+        const stageCps = checkpointsByStage.get(stage.id) || [];
+        const laterCps = stageCps.filter(c => c.id !== cp.id && Number.isFinite(c.ts) && (c.ts > startMs || (c.ts === startMs && c.idx > cpIdx)))
+          .sort((a, b) => (a.ts - b.ts) || (a.idx - b.idx));
+        const laterCp = laterCps[0] || null;
+        const stageReports = reportsByStage.get(stage.id) || [];
+        const laterReports = stageReports.filter(rep => rep.id !== cp.reportId && Number.isFinite(rep.ts) && rep.ts >= startMs)
+          .sort((a, b) => a.ts - b.ts);
+        const laterReport = laterReports[0] || null;
+        const stageNotWaiting = Boolean(stage.status) && stage.status !== 'waiting_confirmation';
+        const reportMismatch = Boolean(cp.reportId && stage.reportId && cp.reportId !== stage.reportId);
+        const versionMismatch = (cp.contentVersion != null && stage.contentVersion != null && cp.contentVersion !== stage.contentVersion)
+          || (cp.evidenceVersion != null && stage.evidenceVersion != null && cp.evidenceVersion !== stage.evidenceVersion);
+        const superseded = isWaitingDecision && (stageNotWaiting || reportMismatch || versionMismatch || Boolean(laterCp));
+        const openEnded = isWaitingDecision && !superseded;
         if (openEnded) hasOpenEnded = true;
-        const endMs = openEnded ? Math.max(startMs, nowMs) : Math.max(startMs, endParsed);
+        const supersededEndCandidates = [laterReport?.ts, laterCp?.ts, endParsed].filter(ts => Number.isFinite(ts) && ts >= startMs);
+        const endMs = openEnded ? Math.max(startMs, nowMs)
+          : superseded ? (supersededEndCandidates.length ? Math.min(...supersededEndCandidates) : startMs)
+          : (Number.isFinite(endParsed) ? Math.max(startMs, endParsed) : startMs);
         const story = stage.storyId ? storiesById.get(stage.storyId) : null;
         rawBars.push({
           laneId: 'stage:' + stage.id,
@@ -5894,8 +5932,8 @@ window.__ModuleLoader__.load({
           subtitle: story?.title || '',
           id: cp.id,
           kind: 'checkpoint',
-          status: cp.decision || 'pending',
-          tone: cp.decision === 'approved' ? 'success' : cp.decision === 'changes_requested' ? 'error' : 'warn',
+          status: superseded ? 'superseded' : decision,
+          tone: superseded ? 'info' : decision === 'approved' ? 'success' : decision === 'changes_requested' ? 'error' : 'warn',
           startMs,
           endMs,
           openEnded,
