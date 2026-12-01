@@ -2,7 +2,22 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.8.0；发行状态以对应 GitHub Release 为准。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.8.1；发行状态以对应 GitHub Release 为准。
+
+## 2026-12-01 v0.8.1 发版门禁验证（`chore/release-v0.8.1`）
+
+基线 `266a2eb`，发布分支 `chore/release-v0.8.1`（`.worktree/chore/release-v0.8.1`）。范围仅版本与发布记录：`package.json` / `package-lock.json`（`0.8.1`）、`CHANGELOG.md`（合并 `[Unreleased]` 并补充本次 8 项用户可见修复为 `## [0.8.1] - 2026-12-01` 且清空 `[Unreleased]`）、`README.md`、`AGENTS.md` 与本文件。
+
+- **自动化门禁（本地 & 离线容器）**：
+  - 本机 Node `v22.22.3`：`node scripts/build-client.mjs --check`、`node scripts/check.mjs`（20 入口/模块、双语 1:1、零颜色字面量、SVG 安全与 manifest）、`npm pack --dry-run --ignore-scripts`（白名单 **30 成员**，零运行时与构建期第三方依赖）、`git diff --check origin/main...HEAD` 全通过；`node --test test/*.js` 共 **630 项：630 通过、0 失败、0 取消、0 跳过**。
+  - 离线 Node 24 容器（`node:24-bookworm`，`--network=none --read-only`）：`node scripts/build-client.mjs --check && node scripts/check.mjs && node --test test/*.js` 共 **564 项：527 通过、0 失败、0 取消、37 跳过**（容器未装可选 `linkedom`/`react` devDependencies，对应 DOM 挂载用例跳过）。
+- **精确 desktop 隔离门禁（本地，不依赖 GitHub Actions）**：
+  - 镜像 `dsh-keystone-verify:0.2.2-rc.3-current`（ID `sha256:c83ff7010c019ba455b803a2845a359abb5daf0b2f7c498ad86c309ead9cd14c`，`dsh 0.2.2-rc.3` / `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.3` / Node `v24.22.3`）。
+  - 在 `--network=none --read-only` 容器离线安装 `dsh-keystone-0.8.1.tgz`（`367,750` bytes，SHA-256 `2f20b1a4496a8ee78e6c6276b1f574df7768ab31d630e7975578c3a7e6e563d5`，无 exact-version exemption），`pnpm v10.34.9` 离线安装退出码 `0`。
+  - `agent-browser` 无头 Chromium 巡检（`.cache/verify-release-0.8.1/ui-out/`）退出码 `0`：`ok: true`、`noG6Global: true`、`pageErrors: ""`；1440 亮/暗与 390 窄屏均满足 `docOverflow === 0`、`rootOverflow === 0`、`overflow: []`、`overlaps: []`；实测总览流水线/Tab 滑块（`109px`）、抽屉（`520px`）、`Cmd/Ctrl+K` 面板（`29` 项、`exposesUserOnly: false`）、证据顺序（`hostAboveArtifact: true`）、安全 SVG 画布与对比（全走受控 `blob:`）、原生 SVG 依赖图真鼠点击展开/收起（`20 -> 21 -> 20`）、覆盖健康条与执行泳道，并人工核查渲染截图；宿主日志无 `TypeError`/`is not a function`/`INFRASTRUCTURE_ERROR`/`WORKSPACE_MISMATCH`/`drainChildren`/`roots is not` 错误。
+- **未覆盖与明确边界**：
+  - 宿主机真实 Electron/GTK 原生窗口进程、本机日常 `~/.dsh` 热升级尚未执行；
+  - 本次 `0.8.1` 归档包本身未重新执行真实大模型端到端实跑（前序分支代码态归档 `be8d742b...` 已在 `dsh-keystone-e2e:0.2.2-rc.3-local` 上完成一次 DeepSeek 真实模型全链路实跑并独立校验 SQLite/SHA-256/`view=diff`）；此桌面门禁在本地隔离镜像执行，GitHub Actions 不覆盖 desktop 渲染。
 
 ## 2026-12-01 工作台体验全面升级与零依赖原生 SVG 图谱（`feat/workbench-ui-upgrade`，未合并）
 
