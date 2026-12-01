@@ -2,7 +2,20 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.7.6；发行状态以对应 GitHub Release 为准。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.8.0；发行状态以对应 GitHub Release 为准。
+
+## 2026-12-01 v0.8.0 发版门禁验证（`chore/release-v0.8.0`）
+
+基线 `18ab26a`，发布分支 `chore/release-v0.8.0`（`.worktree/chore/release-v0.8.0`）。范围仅版本与发布记录：`package.json` / `package-lock.json`（`0.8.0`）、`CHANGELOG.md`（合并 `[Unreleased]` 为 `## [0.8.0] - 2026-12-01` 并清空 `[Unreleased]`）、`README.md`、`AGENTS.md` 与本文件。
+
+- **自动化门禁**：
+  - 本机 Node 22.22.3：`node scripts/check.mjs`（20 入口/模块、双语 1:1、零颜色字面量、SVG 与 manifest）、`npm pack --dry-run --ignore-scripts`（30 成员，内容与 `files` 白名单一致）、`git diff --check origin/main...HEAD` 全通过；`node --test test/*.js` 共 **546 项：515 通过、0 失败、31 跳过**（跳过项为缺省可选 DOM 依赖的 `mountTest`）。
+  - Node 24 隔离离线容器（`node:24-bookworm`，`v24.22.3`，`--network=none --read-only`）：`node scripts/check.mjs && node --test test/*.js` 共 **546 项：515 通过、0 失败、31 跳过**。
+- **精确 desktop 隔离门禁（本地）**：
+  - 镜像 `dsh-keystone-verify:0.2.2-rc.3-current`（ID `sha256:c83ff7010c019ba455b803a2845a359abb5daf0b2f7c498ad86c309ead9cd14c`，`dsh 0.2.2-rc.3` / `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.3` / Node `v24.22.3`）。
+  - 在 `--network=none --read-only` 容器离线安装 `dsh-keystone-0.8.0.tgz`（SHA-256 `f85aa1d295954c43b1b4743711386a54548d9e891fbf20f15d967072254a2021`，无 exact-version exemption），`dsh plugin --profile web add --offline --ignore-scripts` 退出码 `0`。
+  - Chromium/`agent-browser`（输出目录 `.cache/verify-release-0.8.0/ui-out/`）：`ui-result.json` `ok: true`；Overview 1440 亮/暗及 390×844（38px `.ks-readiness-status`、5 步流水线胶囊 `Provision/Execute/Host verify/Review/Checkpoint`）、Delivery → Results（`hostAboveArtifact: true`、`Host verified 1 / 1`、非 primary 下载按钮）、Records → Updates（`Checkpoint review packet` + 快捷 `Approve checkpoint` / `Request changes` 与预填弹窗）均 `docOverflow === 0`、`rootOverflow === 0`、无组件重叠、无 `pageErrors`、宿主日志无兼容/运行时错误；未改动宿主机 `~/.dsh`。
+- **未覆盖**：宿主机真实 Electron/GTK 窗口进程、本机日常 `~/.dsh` 热升级、v0.8.0 归档包上的真实模型实跑（前序代码态 `feat/keystone-autopilot-gate` 已完成一次 `deepseek-flash` 端到端实跑）与 `linkedom` 挂载测试；此桌面门禁在本地隔离镜像执行，不由 GitHub Actions 重建。
 
 ## 2026-12-01 工作台层次重塑、5 步推进条与审阅台升级（`feat/ui-cockpit-polish`，未发布）
 
