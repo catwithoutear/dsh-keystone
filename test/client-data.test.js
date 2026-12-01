@@ -1372,3 +1372,224 @@ test('all current Host reason keys have two explicit localizations and unknown d
   assert.deepEqual(missing, []);
   assert.match(part('    function ReadinessReason(', '    function ReadinessPanel('), /own\(MESSAGES, reason.reasonKey\) \? reason.reasonKey : 'readiness.reasonUnknown'/);
 });
+
+const cockpitSource = source.slice(source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_START */'), source.indexOf('    /* KEYSTONE_COCKPIT_HELPERS_END */'));
+const { autopilotPipelineSteps, classifyDiffLines, sortVerificationsForDisplay } = runInNewContext(
+  `${basic}\n${eligibility}\n${helpers}\n${boardSource}\n${cockpitSource}\n({autopilotPipelineSteps, classifyDiffLines, sortVerificationsForDisplay})`,
+);
+
+test('autopilotPipelineSteps derives 5 truthful phases from conductor and requirement facts', () => {
+  const stepMap = steps => Object.fromEntries(steps.map(row => [row.key, row.state]));
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps(null, { status: 'active', stories: [], stages: [], tasks: [] }, '*')), {
+    provision: 'idle', dispatch: 'idle', verify: 'idle', review: 'idle', checkpoint: 'idle',
+  });
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps({ status: 'running', trace: [] }, { status: 'active', stories: [], stages: [], tasks: [] }, '*')), {
+    provision: 'active', dispatch: 'idle', verify: 'idle', review: 'idle', checkpoint: 'idle',
+  });
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'running', trace: [{ kind: 'workspace_provisioned' }, { kind: 'stage_started' }, { kind: 'task_dispatched' }] },
+    { status: 'active', stories: [{ id: 's1', status: 'active', workspaceId: 'ws1' }], stages: [{ id: 'st1', storyId: 's1', stageKey: 'implementation', status: 'active' }],
+      tasks: [{ id: 't1', storyId: 's1', stageId: 'st1', status: 'running' }], attempts: [{ id: 'a1', taskId: 't1', status: 'running' }] },
+    's1',
+  )), {
+    provision: 'done', dispatch: 'active', verify: 'idle', review: 'idle', checkpoint: 'idle',
+  });
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'stopped', stopReason: 'verification_failed', trace: [{ kind: 'task_dispatched' }, { kind: 'host_verify_failed' }] },
+    { status: 'active', stories: [{ id: 's1', status: 'active', workspaceId: 'ws1' }], stages: [{ id: 'st1', storyId: 's1', stageKey: 'implementation', status: 'active' }],
+      tasks: [{ id: 't1', storyId: 's1', stageId: 'st1', status: 'submitted' }], verifications: [{ id: 'v1', targetType: 'task', targetId: 't1', basis: 'host_run', result: 'failed' }] },
+    '*',
+  )), {
+    provision: 'done', dispatch: 'done', verify: 'failed', review: 'waiting', checkpoint: 'idle',
+  });
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'stopped', stopReason: 'waiting_checkpoint', trace: [{ kind: 'host_verify_passed' }, { kind: 'task_accepted' }, { kind: 'stage_concluded' }] },
+    { status: 'active', stories: [{ id: 's1', status: 'active', workspaceId: 'ws1' }], stages: [{ id: 'st1', storyId: 's1', stageKey: 'implementation', status: 'waiting_confirmation' }],
+      tasks: [{ id: 't1', storyId: 's1', stageId: 'st1', status: 'accepted' }], verifications: [{ id: 'v1', targetType: 'task', targetId: 't1', basis: 'host_run', result: 'passed' }] },
+    '*',
+  )), {
+    provision: 'done', dispatch: 'done', verify: 'done', review: 'done', checkpoint: 'waiting',
+  });
+
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'stopped', stopReason: 'delivered', trace: [] },
+    { status: 'delivered', stories: [{ id: 's1', status: 'completed', workspaceId: 'ws1' }], stages: [{ id: 'st1', storyId: 's1', stageKey: 'delivery', status: 'completed' }],
+      tasks: [{ id: 't1', storyId: 's1', stageId: 'st1', status: 'accepted' }], verifications: [{ id: 'v1', targetType: 'stage', targetId: 'st1', basis: 'host_run', result: 'passed' }] },
+    '*',
+  )), {
+    provision: 'done', dispatch: 'done', verify: 'done', review: 'done', checkpoint: 'done',
+  });
+
+  // Scoped view for s2 must ignore workspaces, conductor failures/traces, and verification failures on s1.
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'stopped', storyId: 's1', stopReason: 'verification_failed', trace: [{ kind: 'task_dispatched' }, { kind: 'host_verify_failed' }] },
+    { status: 'active',
+      workspaces: [{ id: 'ws1', storyId: 's1' }],
+      stories: [{ id: 's1', status: 'active', workspaceId: 'ws1' }, { id: 's2', status: 'active' }, { id: 's-cancel', status: 'cancelled', workspaceId: 'ws-c' }],
+      stages: [
+        { id: 'st1', storyId: 's1', stageKey: 'implementation', status: 'waiting_confirmation' },
+        { id: 'st2', storyId: 's2', stageKey: 'implementation', status: 'skipped' },
+        { id: 'st-cancel', storyId: 's-cancel', stageKey: 'implementation', status: 'active' },
+      ],
+      tasks: [
+        { id: 't1', storyId: 's1', stageId: 'st1', status: 'submitted', version: 1 },
+        { id: 't-cancel', storyId: 's-cancel', stageId: 'st-cancel', status: 'submitted', version: 1 },
+      ],
+      verifications: [{ id: 'v1', targetType: 'task', targetId: 't1', targetVersion: 1, basis: 'host_run', result: 'failed' }] },
+    's2',
+  )), {
+    provision: 'idle', dispatch: 'idle', verify: 'idle', review: 'idle', checkpoint: 'idle',
+  });
+
+  // Scope '' selects shared project work, excludes cancelled stories, and honors newer current host_run pass over obsolete failed versions/traces.
+  assert.deepEqual(stepMap(autopilotPipelineSteps(
+    { status: 'stopped', stopReason: 'verification_failed', trace: [{ kind: 'host_verify_failed' }] },
+    { status: 'active',
+      workspaces: [{ id: 'ws1', storyId: 's1' }],
+      stories: [{ id: 's1', status: 'cancelled', workspaceId: 'ws1' }],
+      stages: [
+        { id: 'st-shared', storyId: null, stageKey: 'validation', status: 'active', contentVersion: 2 },
+        { id: 'st-c', storyId: 's1', stageKey: 'implementation', status: 'waiting_confirmation', contentVersion: 1 },
+      ],
+      tasks: [{ id: 't-c', storyId: 's1', stageId: 'st-c', status: 'submitted', version: 1 }],
+      verifications: [
+        { id: 'v-old-fail', targetType: 'stage', targetId: 'st-shared', targetVersion: 1, basis: 'host_run', result: 'failed' },
+        { id: 'v-cur-pass', targetType: 'stage', targetId: 'st-shared', targetVersion: 2, basis: 'host_run', result: 'passed' },
+      ] },
+    '',
+  )), {
+    provision: 'done', dispatch: 'idle', verify: 'done', review: 'idle', checkpoint: 'idle',
+  });
+});
+
+test('classifyDiffLines classifies unified diff lines and caps output cleanly', () => {
+  assert.deepEqual(canonical(classifyDiffLines('')), { lines: [], totalLines: 0, truncated: false });
+  const sample = [
+    'diff --git a/app.js b/app.js',
+    'index 1111111..2222222 100644',
+    '--- a/app.js',
+    '+++ b/app.js',
+    '@@ -1,4 +1,4 @@',
+    ' const a = 1;',
+    '--- deleted SQL/YAML divider',
+    '+++ added marker in hunk',
+    '-const b = 2;',
+    '+const b = 3;',
+    'diff --git a/note.md b/note.md',
+    '--- a/note.md',
+    '+++ b/note.md',
+    '@@ -1 +1 @@',
+    '-old',
+    '+new',
+    '',
+  ].join('\r\n');
+  const full = classifyDiffLines(sample);
+  assert.equal(full.totalLines, 16);
+  assert.equal(full.truncated, false);
+  assert.deepEqual(Array.from(full.lines, item => item.kind), [
+    'meta', 'meta', 'meta', 'meta', 'hunk', 'ctx', 'del', 'add', 'del', 'add',
+    'meta', 'meta', 'meta', 'hunk', 'del', 'add',
+  ]);
+
+  const capped = classifyDiffLines(sample, 5);
+  assert.equal(capped.totalLines, 16);
+  assert.equal(capped.truncated, true);
+  assert.equal(capped.lines.length, 5);
+
+  const zeroCapped = classifyDiffLines(sample, 0);
+  assert.equal(zeroCapped.totalLines, 16);
+  assert.equal(zeroCapped.truncated, true);
+  assert.equal(zeroCapped.lines.length, 0);
+});
+
+test('sortVerificationsForDisplay places host_run and hostProof first with stable invalid-date fallback without mutating input', () => {
+  const input = [
+    { id: 'v-agent-new', basis: 'agent_report', createdAt: '2026-12-01T10:00:00Z' },
+    { id: 'v-hostproof-nodate-1', hostProof: { exitCode: 0 } },
+    { id: 'v-host-old', basis: 'host_run', createdAt: '2026-12-01T08:00:00Z' },
+    { id: 'v-tool-invalid', basis: 'tool_run', createdAt: 'not-a-date' },
+    { id: 'v-hostproof-nodate-2', basis: 'host_run', createdAt: 'invalid' },
+    { id: 'v-host-new', basis: 'host_run', createdAt: '2026-12-01T11:00:00Z' },
+  ];
+  const sorted = sortVerificationsForDisplay(input);
+  assert.deepEqual(Array.from(sorted, row => row.id), [
+    'v-host-new', 'v-host-old', 'v-hostproof-nodate-1', 'v-hostproof-nodate-2', 'v-agent-new', 'v-tool-invalid',
+  ]);
+  assert.deepEqual(input.map(row => row.id), [
+    'v-agent-new', 'v-hostproof-nodate-1', 'v-host-old', 'v-tool-invalid', 'v-hostproof-nodate-2', 'v-host-new',
+  ]);
+});
+
+test('ReportsView renders Approve checkpoint and Request changes quick triggers with locked exact binding', t => {
+  const f = clientEngine(t), api = renderClient(), { checkpoint } = waitingFixture(f);
+  const req = f.current();
+  const opened = [];
+  const tree = api.ReportsView({
+    req, scope: '*',
+    open: (action, seed, options) => opened.push({ action, seed, options }),
+    disabled: false, canDecide: true, canMutate: true, onNavigate() {}, t: translate,
+  });
+  const buttons = nodes(tree).filter(node => node.type === 'Button');
+  const approve = buttons.find(node => node.children.includes(translate('checkpoint.quickApprove')));
+  const reject = buttons.find(node => node.children.includes(translate('checkpoint.quickRequestChanges')));
+  assert.ok(approve);
+  assert.ok(reject);
+  assert.equal(approve.props.primary, true);
+  assert.equal(approve.props.disabled, false);
+  assert.equal(reject.props.disabled, false);
+
+  approve.props.onClick();
+  reject.props.onClick();
+  assert.equal(opened.length, 2);
+  assert.deepEqual(canonical(opened[0]), {
+    action: 'checkpoint_decide',
+    seed: { checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion, decision: 'approved' },
+    options: { locked: ['checkpointId', 'reportId', 'reportVersion'] },
+  });
+  assert.deepEqual(canonical(opened[1]), {
+    action: 'checkpoint_decide',
+    seed: { checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion, decision: 'changes_requested' },
+    options: { locked: ['checkpointId', 'reportId', 'reportVersion'] },
+  });
+
+  // Disabled when !canDecide, archived, delivered, or cancelled
+  for (const [label, patch, canDecide] of [
+    ['non-user', {}, false],
+    ['archived', { archive: { archivedAt: '2026-12-01T00:00:00Z' } }, true],
+    ['delivered', { status: 'delivered' }, true],
+    ['cancelled', { status: 'cancelled' }, true],
+  ]) {
+    const gated = api.ReportsView({ req: { ...req, ...patch }, scope: '*', open() {}, disabled: false, canDecide, canMutate: false, onNavigate() {}, t: translate });
+    const gatedButtons = nodes(gated).filter(node => node.type === 'Button');
+    const gatedApprove = gatedButtons.find(node => node.children.includes(translate('checkpoint.quickApprove')));
+    const gatedReject = gatedButtons.find(node => node.children.includes(translate('checkpoint.quickRequestChanges')));
+    assert.equal(gatedApprove.props.disabled, true, label + ' approve');
+    assert.equal(gatedReject.props.disabled, true, label + ' reject');
+  }
+
+  // Multi-item ReadinessContext observation still finds the checkpoint_decide projection
+  const multiObs = {
+    items: [
+      { targetType: 'story', targetId: 's1', actions: [] },
+      { targetType: 'stage', targetId: checkpoint.stageId, actions: [{ action: 'checkpoint_decide', seed: { checkpointId: checkpoint.id } }] },
+    ],
+  };
+  const projOpened = [];
+  const projApi = renderClient({
+    ReadinessContext: { state: { observation: multiObs }, current: obs => obs === multiObs },
+    React: { useId: () => 'fixture-field', useContext: ctx => ctx },
+  });
+  const projTree = projApi.ReportsView({
+    req, scope: '*',
+    open: (action, seed, options) => projOpened.push({ action, seed, options }),
+    disabled: false, canDecide: true, canMutate: true, onNavigate() {}, t: translate,
+  });
+  nodes(projTree).find(node => node.type === 'Button' && node.children.includes(translate('checkpoint.quickApprove'))).props.onClick();
+  assert.equal(projOpened[0].options.projection.observation, multiObs);
+  assert.equal(projOpened[0].options.projection.action.seed.checkpointId, checkpoint.id);
+});

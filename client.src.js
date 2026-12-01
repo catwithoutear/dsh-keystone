@@ -1083,7 +1083,29 @@ window.__ModuleLoader__.load({
       "diff.uncommitted": ["Uncommitted changes","有未提交改动"],
       "diff.clean": ["Clean tree","工作区干净"],
       "diff.showDiff": ["View unified diff","查看完整 Diff"],
-      "diff.hostChecksSummary": ["Host-verified checks: {passed}/{total} passed","宿主实跑门禁：{passed}/{total} 通过"]
+      "diff.hostChecksSummary": ["Host-verified checks: {passed}/{total} passed","宿主实跑门禁：{passed}/{total} 通过"],
+      "readiness.about": ["About readiness","关于状态说明"],
+      "autopilot.pipeline": ["Autopilot pipeline","自动推进流程"],
+      "autopilot.phase.provision": ["Provision","准备"],
+      "autopilot.phase.dispatch": ["Execute","执行"],
+      "autopilot.phase.verify": ["Host verify","宿主验证"],
+      "autopilot.phase.review": ["Review","评审"],
+      "autopilot.phase.checkpoint": ["Checkpoint","检查点"],
+      "autopilot.state.done": ["Done","已完成"],
+      "autopilot.state.active": ["In progress","进行中"],
+      "autopilot.state.waiting": ["Waiting","等待确认"],
+      "autopilot.state.failed": ["Needs attention","需处理"],
+      "autopilot.state.idle": ["Not started","未开始"],
+      "diff.noHostChecks": ["No host verification commands recorded for this stage yet.","当前阶段尚未记录宿主验证命令。"],
+      "diff.hostChecksTitle": ["Host verification proof","宿主验证实证"],
+      "diff.taskSummary": ["Stage tasks: {accepted} / {total} accepted","阶段任务：已验收 {accepted} / {total}"],
+      "diff.filesChanged": ["Changed files","变更文件"],
+      "diff.moreFiles": ["+{count} more","另有 {count} 个文件"],
+      "diff.truncated": ["Showing first {shown} of {total} diff lines.","仅展示前 {shown} / {total} 行差异。"],
+      "diff.output": ["Command output","命令输出"],
+      "checkpoint.quickApprove": ["Approve checkpoint","批准检查点"],
+      "checkpoint.quickRequestChanges": ["Request changes","退回修改"],
+      "result.hostGateBadge": ["Host verified {passed} / {total}","宿主验证通过 {passed} / {total}"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -1297,7 +1319,8 @@ window.__ModuleLoader__.load({
 .ks-statline .ks-grow{flex:1;min-width:8px}
 .ks-scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ks-scope select{border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);height:26px;padding:0 6px;max-width:230px;font-size:12px}
-.ks-readonly-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;margin:8px 0 12px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-readonly-banner{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 10px;margin:4px 0 10px;border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-2);font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ks-readonly-banner>.ks-grow{flex:1 1 280px;min-width:0}
 .ks-readonly-banner .ks-spacer{flex:1}
 .ks-tabs{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
 .ks-tab{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -1480,11 +1503,48 @@ window.__ModuleLoader__.load({
 .ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}
 .ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
 .ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}
-.ks-autopilot-bar{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-card);background:var(--ks-accent-soft)}
+.ks-autopilot-bar{display:flex;flex-direction:column;gap:9px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--ks-line-strong);border-left:3px solid var(--ks-accent);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-autopilot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ks-autopilot-head h2{margin:0;font-size:13.5px;font-weight:650}
-.ks-packet{margin:8px 0;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-1);display:flex;flex-direction:column;gap:6px}
+.ks-pipeline{list-style:none;margin:0;padding:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ks-pipeline-step{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--ks-line);background:var(--ks-surface-1);font-size:12px;line-height:1.2;color:var(--ks-text-muted)}
+.ks-pipeline-dot{width:7px;height:7px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-pipeline-step[data-state="done"]{border-color:color-mix(in srgb,var(--ks-success) 38%,transparent);background:color-mix(in srgb,var(--ks-success) 10%,var(--ks-surface-1));color:var(--ks-text)}
+.ks-pipeline-step[data-state="done"] .ks-pipeline-dot{background:var(--ks-success)}
+.ks-pipeline-step[data-state="active"]{border-color:color-mix(in srgb,var(--ks-info) 45%,transparent);background:color-mix(in srgb,var(--ks-info) 12%,var(--ks-surface-1));color:var(--ks-text);font-weight:600}
+.ks-pipeline-step[data-state="active"] .ks-pipeline-dot{background:var(--ks-info)}
+.ks-pipeline-step[data-state="waiting"]{border-color:color-mix(in srgb,var(--ks-warn) 45%,transparent);background:color-mix(in srgb,var(--ks-warn) 12%,var(--ks-surface-1));color:var(--ks-text);font-weight:600}
+.ks-pipeline-step[data-state="waiting"] .ks-pipeline-dot{background:var(--ks-warn)}
+.ks-pipeline-step[data-state="failed"]{border-color:color-mix(in srgb,var(--ks-danger) 45%,transparent);background:color-mix(in srgb,var(--ks-danger) 10%,var(--ks-surface-1));color:var(--ks-text);font-weight:600}
+.ks-pipeline-step[data-state="failed"] .ks-pipeline-dot{background:var(--ks-danger)}
+.ks-readiness-status{margin:2px 0 8px;padding:4px 10px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);font-size:12px;color:var(--ks-text-muted)}
+.ks-readiness-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.ks-readiness-dot{width:7px;height:7px;border-radius:999px;background:var(--ks-idle);flex:none}
+.ks-readiness-dot[data-state="ready"]{background:var(--ks-success)}
+.ks-readiness-dot[data-state="loading"]{background:var(--ks-info)}
+.ks-readiness-dot[data-state="stale"],.ks-readiness-dot[data-state="unavailable"]{background:var(--ks-warn)}
+.ks-readiness-dot[data-state="error"]{background:var(--ks-danger)}
+.ks-readiness-label{font-weight:550;color:var(--ks-text)}
+.ks-readiness-info-btn{border:0;background:none;padding:0;font-size:11.5px;color:var(--ks-text-quiet);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ks-readiness-info-btn:hover{color:var(--ks-text)}
+.ks-readiness-hint{margin:4px 0 2px;font-size:12px}
+.ks-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ks-packet{margin:8px 0;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-1);display:flex;flex-direction:column;gap:8px}
+.ks-packet-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .ks-packet h4{margin:0;font-size:12.5px;font-weight:650}
+.ks-packet-host-list{display:flex;flex-direction:column;gap:5px}
+.ks-packet-host-row{padding:6px 8px;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-2);font-size:12px;display:flex;flex-direction:column;gap:4px}
+.ks-packet-host-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.ks-diff-files{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.ks-diff-file-chip{display:inline-flex;align-items:center;padding:2px 7px;border:1px solid var(--ks-line);border-radius:5px;background:var(--ks-surface-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:var(--ks-text);max-width:100%;overflow-wrap:anywhere}
+.ks-diff-view{margin:4px 0 0;padding:4px 0;border:1px solid var(--ks-line);border-radius:6px;background:var(--ks-surface-1);max-height:360px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.45}
+.ks-diff-line{display:block;padding:1px 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ks-text)}
+.ks-diff-line.is-add{background:color-mix(in srgb,var(--ks-success) 13%,transparent)}
+.ks-diff-line.is-del{background:color-mix(in srgb,var(--ks-danger) 13%,transparent)}
+.ks-diff-line.is-hunk{background:color-mix(in srgb,var(--ks-info) 12%,transparent);color:var(--ks-info);font-weight:600}
+.ks-diff-line.is-meta{color:var(--ks-text-muted);background:var(--ks-surface-2)}
+.ks-verification-card.is-host-proof{border-left:3px solid var(--ks-success)}
+.ks-verification-card.is-host-proof[data-result="failed"]{border-left-color:var(--ks-danger)}
 .ks-proof-line{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ks-text-muted);margin:4px 0}
 .ks-fact-label{font-size:12px;color:var(--ks-text-muted)}
 .ks-fact[data-tone="attention"]{border-color:color-mix(in srgb,var(--ks-warn) 34%,var(--ks-line))}
@@ -1766,6 +1826,134 @@ window.__ModuleLoader__.load({
       return groups.map(group => ({ ...group, label: group.key ? arr(req?.stories).find(story => story.id === group.key)?.title || group.key : '' }));
     }
     /* KEYSTONE_BOARD_HELPERS_END */
+
+    /* KEYSTONE_COCKPIT_HELPERS_START */
+    function isCurrentVerification(req, v) {
+      if (!v || typeof v !== 'object') return false;
+      if (v.targetVersion == null) return true;
+      let currentVersion;
+      if (v.targetType === 'requirement') currentVersion = v.targetId === req?.id ? req?.version : undefined;
+      else if (v.targetType === 'story') currentVersion = arr(req?.stories).find(s => s.id === v.targetId)?.version;
+      else if (v.targetType === 'stage') currentVersion = arr(req?.stages).find(s => s.id === v.targetId)?.contentVersion;
+      else if (v.targetType === 'task') currentVersion = arr(req?.tasks).find(t => t.id === v.targetId)?.version;
+      if (typeof currentVersion !== 'number') return true;
+      return v.targetVersion === currentVersion;
+    }
+
+    function autopilotPipelineSteps(conductor, req, scope = '*') {
+      const cancelledStories = new Set(arr(req?.stories).filter(story => story.status === 'cancelled').map(story => story.id));
+      const scopedStories = arr(req?.stories).filter(story => story.status !== 'cancelled' && (scope === '*' || story.id === scope));
+      const scopedStages = arr(req?.stages).filter(stage => !cancelledStories.has(stage.storyId)
+        && (scope === '*' ? true : (stage.storyId || '') === scope));
+      const stageIds = new Set(scopedStages.map(stage => stage.id));
+      const scopedTasks = arr(req?.tasks).filter(task => task.status !== 'cancelled' && !cancelledStories.has(task.storyId)
+        && (scope === '*' ? true : (task.storyId || '') === scope || stageIds.has(task.stageId)));
+      const taskIds = new Set(scopedTasks.map(task => task.id));
+      const scopedAttempts = arr(req?.attempts).filter(attempt => taskIds.has(attempt.taskId));
+      const scopedHostVerifications = sortVerificationsForDisplay(arr(req?.verifications).filter(v => (v.basis === 'host_run' || Boolean(v.hostProof))
+        && isCurrentVerification(req, v)
+        && (scope === '*' || (v.targetType === 'requirement' && !scope) || (v.targetType === 'story' && v.targetId === scope)
+          || (v.targetType === 'stage' && stageIds.has(v.targetId)) || (v.targetType === 'task' && taskIds.has(v.targetId)))));
+
+      const running = conductor?.status === 'running';
+      const conductorApplies = scope === '*' || (Boolean(conductor?.storyId) && conductor.storyId === scope);
+      const stopReason = conductorApplies ? (conductor?.stopReason || null) : null;
+      const trace = conductorApplies ? arr(conductor?.trace) : [];
+      const latestTrace = trace.at(-1)?.kind || '';
+      const hasTrace = kind => trace.some(item => item?.kind === kind);
+      const lastTraceIndex = kind => {
+        for (let i = trace.length - 1; i >= 0; i--) if (trace[i]?.kind === kind) return i;
+        return -1;
+      };
+
+      const scopedWorkspaces = arr(req?.workspaces).filter(ws => scope === '*' || (ws.storyId || '') === scope || scopedStories.some(story => story.workspaceId === ws.id));
+      const provisioned = scopedWorkspaces.length > 0
+        || scopedStories.some(story => Boolean(story.workspaceId))
+        || scopedStages.some(stage => stage.stageKey !== 'scope' && ['active', 'waiting_confirmation', 'completed'].includes(stage.status))
+        || (conductorApplies && (hasTrace('workspace_provisioned') || hasTrace('stage_started')));
+      const provision = stopReason === 'needs_workspace' ? 'waiting'
+        : (running && conductorApplies && !provisioned) ? 'active'
+        : provisioned ? 'done' : 'idle';
+
+      const activeRuns = scopedAttempts.some(attempt => ['dispatching', 'running'].includes(attempt.status));
+      const uncertainRuns = scopedAttempts.some(attempt => ['unknown', 'cancelling'].includes(attempt.status));
+      const allExecuted = scopedTasks.length > 0 && scopedTasks.every(task => ['submitted', 'accepted'].includes(task.status));
+      const latestAttemptFailed = scopedTasks.some(task => taskLane(req, task) === 'attention' && task.review?.decision !== 'changes_requested' && !task.needsReassessment);
+      const dispatch = (activeRuns || running && conductorApplies && (latestTrace === 'stage_started' || latestTrace === 'task_dispatched') && !allExecuted) ? 'active'
+        : (stopReason === 'needs_reconcile' || stopReason === 'provider_unavailable' || uncertainRuns) ? 'waiting'
+        : allExecuted ? 'done'
+        : latestAttemptFailed ? 'failed'
+        : 'idle';
+
+      const currentHostFailed = scopedHostVerifications.some(v => v.result === 'failed');
+      const currentHostPassed = scopedHostVerifications.some(v => v.result === 'passed');
+      const verify = currentHostFailed ? 'failed'
+        : currentHostPassed ? 'done'
+        : (stopReason === 'verification_failed' || lastTraceIndex('host_verify_failed') > lastTraceIndex('host_verify_passed')) ? 'failed'
+        : hasTrace('host_verify_passed') ? 'done'
+        : 'idle';
+
+      const allAccepted = scopedTasks.length > 0 && scopedTasks.every(task => task.status === 'accepted' && !task.needsReassessment);
+      const anySubmitted = scopedTasks.some(task => task.status === 'submitted');
+      const changesReq = scopedTasks.some(task => task.review?.decision === 'changes_requested' && task.status !== 'accepted');
+      const review = (stopReason === 'review_changes_requested' || changesReq) ? 'failed'
+        : stopReason === 'needs_review' ? 'waiting'
+        : allAccepted ? 'done'
+        : (running && conductorApplies && (anySubmitted || latestTrace === 'host_verify_passed')) ? 'active'
+        : anySubmitted ? 'waiting' : 'idle';
+
+      const hasPendingCheckpoint = scopedStages.some(stage => stage.status === 'waiting_confirmation')
+        || arr(req?.checkpoints).some(cp => stageIds.has(cp.stageId) && checkpointBindingCurrent(req, { checkpointId: cp.id, reportId: cp.reportId, reportVersion: cp.reportVersion }));
+      const checkpoint = (stopReason === 'delivered' || req?.status === 'delivered') ? 'done'
+        : (stopReason === 'waiting_checkpoint' || hasPendingCheckpoint) ? 'waiting'
+        : scopedStages.some(stage => stage.status === 'completed' && arr(req?.checkpoints).some(cp => cp.stageId === stage.id && cp.decision === 'approved')) ? 'done'
+        : 'idle';
+
+      return [
+        { key: 'provision', state: provision },
+        { key: 'dispatch', state: dispatch },
+        { key: 'verify', state: verify },
+        { key: 'review', state: review },
+        { key: 'checkpoint', state: checkpoint },
+      ];
+    }
+
+    function classifyDiffLines(diffText, maxLines = 400) {
+      const raw = String(diffText || '');
+      if (!raw) return { lines: [], totalLines: 0, truncated: false };
+      const all = raw.split(/\r?\n/);
+      if (all.length > 1 && all[all.length - 1] === '') all.pop();
+      const parsedLimit = maxLines === null || maxLines === undefined ? NaN : Number(maxLines);
+      const limit = Number.isFinite(parsedLimit) ? Math.max(0, Math.floor(parsedLimit)) : 400;
+      const sliced = all.slice(0, limit);
+      let inHunk = false;
+      const lines = sliced.map(line => {
+        let kind = 'ctx';
+        if (line.startsWith('diff --git ')) {
+          inHunk = false;
+          kind = 'meta';
+        } else if (line.startsWith('@@')) {
+          inHunk = true;
+          kind = 'hunk';
+        } else if (!inHunk && /^(index |--- |\+\+\+ |new file mode|deleted file mode|rename from |rename to |Binary files )/.test(line)) {
+          kind = 'meta';
+        } else if (line.startsWith('+')) {
+          kind = 'add';
+        } else if (line.startsWith('-')) {
+          kind = 'del';
+        }
+        return { kind, text: line };
+      });
+      return { lines, totalLines: all.length, truncated: all.length > limit };
+    }
+
+    function sortVerificationsForDisplay(verifications) {
+      return arr(verifications)
+        .map((row, index) => ({ row, index, isHost: row?.basis === 'host_run' || Boolean(row?.hostProof), ts: Date.parse(row?.createdAt || '') || 0 }))
+        .sort((a, b) => (Number(b.isHost) - Number(a.isHost)) || (b.ts - a.ts) || (a.index - b.index))
+        .map(item => item.row);
+    }
+    /* KEYSTONE_COCKPIT_HELPERS_END */
 
     /* KEYSTONE_FILE_HELPERS_START */
     const FILE_PREVIEW_BYTES = 256 * 1024;
@@ -2388,7 +2576,7 @@ window.__ModuleLoader__.load({
         reason.truncated && h('p', null, t('readiness.refsTruncated', { total: reason.total })),
         h('details', null, h('summary', null, t('technicalDetails')), h('pre', { className: 'ks-code' }, pretty(reason))));
     }
-    function ReadinessPanel({ target, t }) {
+    function ReadinessPanel({ target, compact = false, t }) {
       const context = React.useContext(ReadinessContext);
       if (!context || !target) return null;
       const { state, req, onNavigate } = context;
@@ -2396,9 +2584,10 @@ window.__ModuleLoader__.load({
       const observation = state.observation;
       const current = observation && context.current(observation) && observation.items[0]?.targetType === target.type && observation.items[0]?.targetId === target.id;
       const row = current ? observation.items[0] : item;
+      const staleActionsNotice = !current && !compact && h('p', { className: 'ks-help', tabIndex: 0 }, t('readiness.actionsStale'));
       return h('div', { className: 'ks-readiness' },
-        row?.observation && h('p', { className: 'ks-help' }, t('readiness.observed', { time: row.observation.generatedAt }), row.observation.revision !== req.revision && ' · ' + t('readiness.stale')),
-        target.type === 'stage' && typeof row?.facts.reportCurrent === 'boolean' && h('p', { className: 'ks-help' },
+        row?.observation && (!compact || row.observation.revision !== req.revision) && h('p', { className: 'ks-help' }, t('readiness.observed', { time: row.observation.generatedAt }), row.observation.revision !== req.revision && ' · ' + t('readiness.stale')),
+        target.type === 'stage' && typeof row?.facts.reportCurrent === 'boolean' && (!compact || !row.facts.reportCurrent) && h('p', { className: 'ks-help' },
           t(row.facts.reportCurrent ? 'readiness.reportCurrent' : 'readiness.reportNotCurrent'), row.facts.requiresUserConfirmation && ' · ' + t('readiness.requiresConfirmation'),
           row.facts.reportId && h(Button, { small: true, ghost: true, onClick: () => onNavigate(null, null, { type: 'report', id: row.facts.reportId }) }, t('reports'))),
         target.type === 'task' && typeof row?.facts.acceptedCurrent === 'boolean' && h('p', { className: 'ks-help' }, t(row.facts.acceptedCurrent ? 'readiness.acceptedCurrent' : 'readiness.acceptanceNotCurrent')),
@@ -2413,7 +2602,7 @@ window.__ModuleLoader__.load({
             action.requiredFields.length > 0 && h('p', { className: 'ks-help' }, t('readiness.inputs') + ': ' + action.requiredFields.map(key => fieldLabel(key, t)).join(', ')),
             action.hostChecks.length > 0 && h('p', { className: 'ks-help' }, t('readiness.hostChecks') + ': ' + action.hostChecks.map(key => t(own(MESSAGES, 'readiness.host.' + key) ? 'readiness.host.' + key : 'readiness.hostUnknown')).join(', ')))),
           h('pre', { className: 'ks-code' }, pretty({ revision: observation.requirementRevision, audience: observation.audience, scope: observation.scope, generation: observation.generation })))
-          : h('p', { className: 'ks-help', tabIndex: 0 }, t('readiness.actionsStale')));
+          : staleActionsNotice);
     }
     function ProjectedButton({ action, seed = {}, primary = false, small = false, t }) {
       const context = React.useContext(ReadinessContext);
@@ -3522,7 +3711,7 @@ window.__ModuleLoader__.load({
       return h('section', { className: 'ks-artifact-file', 'aria-label': t('file.actions') },
         h('div', { className: 'ks-toolbar ks-file-actions' },
           h(Button, { disabled: busy, onClick: () => void read(true) }, t('file.preview')),
-          h(Button, { primary: true, disabled: busy, onClick: () => void read(false) }, t('file.download')),
+          h(Button, { disabled: busy, onClick: () => void read(false) }, t('file.download')),
           busy && h(Button, { onClick: () => { if (identity.current !== key) return; generation.current++; controller.current?.abort(); setState({ key, status: 'cancelled' }); } }, t('file.cancel'))),
         busy && h('p', { className: 'ks-help', role: 'status' }, t('file.reading')),
         current.status === 'cancelled' && h('p', { className: 'ks-help', role: 'status' }, t('file.cancelled')),
@@ -3611,7 +3800,12 @@ window.__ModuleLoader__.load({
     }
     function EvidenceView({ ctx, sessionId, req, scope, open, disabled, onNavigate, t }) {
       const artifacts = arr(req.artifacts).filter(row => recordInScope(req, row, scope));
-      const verifications = arr(req.verifications).filter(row => recordInScope(req, row, scope));
+      const verifications = sortVerificationsForDisplay(arr(req.verifications).filter(row => recordInScope(req, row, scope)));
+      const allHostRuns = verifications.filter(v => v.basis === 'host_run' || Boolean(v.hostProof));
+      const currentHostRuns = allHostRuns.filter(v => isCurrentVerification(req, v));
+      const hostRuns = currentHostRuns.length > 0 ? currentHostRuns : allHostRuns;
+      const hostPassed = hostRuns.filter(v => v.result === 'passed').length;
+      const hostGateTone = hostRuns.some(v => v.result === 'failed') ? 'error' : hostPassed === hostRuns.length ? 'success' : 'warning';
       const historical = artifacts.filter(artifact => artifactRecordContext(req, artifact).history);
       const records = artifacts.filter(artifact => !artifactRecordContext(req, artifact).history);
       const card = artifact => {
@@ -3639,44 +3833,56 @@ window.__ModuleLoader__.load({
               ['field.author', artifact.author], ['field.createdAt', artifact.createdAt], ['field.supersedes', artifact.supersedes]] }),
             artifact.content !== undefined && h('pre', { className: 'ks-code' }, text(artifact.content))));
       };
-      return h('section', { className: 'ks-panel ks-results' },
+      const verificationsBlock = h('section', { className: 'ks-block', key: 'verifications' },
+        h('div', { className: 'ks-block-head' },
+          h('div', { className: 'ks-toolbar' },
+            h('h2', null, t('result.verifications')),
+            hostRuns.length > 0 && h('span', { className: 'ks-badge ' + hostGateTone },
+              h('span', { className: 'ks-dot' }), t('result.hostGateBadge', { passed: hostPassed, total: hostRuns.length }))),
+          h(ActionButton, { action: 'record_verification', seed: { targetType: scope && scope !== '*' ? 'story' : 'requirement', targetId: scope && scope !== '*' ? scope : req.id,
+            targetVersion: scope && scope !== '*' ? arr(req.stories).find(story => story.id === scope)?.version : req.version }, open, disabled, t })),
+        verifications.length ? verifications.map(verification => {
+          const target = entityReference(req, verification.targetType, verification.targetId);
+          const entity = versionsFor(req, verification.targetType).find(row => row.id === verification.targetId);
+          const targetVersion = contentVersion(entity, verification.targetType);
+          const isHostProof = verification.basis === 'host_run' || Boolean(verification.hostProof);
+          return h('article', {
+            className: 'ks-verification-card' + (isHostProof ? ' is-host-proof' : ''),
+            key: verification.id, 'data-ks-object': 'verification:' + verification.id,
+            'data-result': verification.result, tabIndex: -1,
+          },
+            h('div', { className: 'ks-artifact-head' },
+              h('div', null, h('h3', null, verification.check), target && h('p', { className: 'ks-help' }, referenceLabel(target, req, t))),
+              h(Status, { value: verification.result, t })),
+            typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
+            verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
+            verification.hostProof && h('div', { className: 'ks-proof-line' },
+              h('span', null, t('verify.command') + ': ' + verification.hostProof.command
+                + (arr(verification.hostProof.args).length ? ' ' + arr(verification.hostProof.args).join(' ') : '')),
+              h('span', null, t('verify.exitCode') + ': ' + verification.hostProof.exitCode),
+              verification.hostProof.timedOut && h('span', null, t('verify.timedOut')),
+              verification.hostProof.gitHead && h('span', null, t('verify.gitHead') + ': ' + String(verification.hostProof.gitHead).slice(0, 12)),
+              h('span', null, t(verification.hostProof.gitDirty ? 'verify.dirty' : 'verify.clean')),
+              h('span', null, t('verify.duration') + ': ' + verification.hostProof.durationMs + 'ms')),
+            verification.evidence && h('p', { className: 'ks-verification-evidence' }, verification.evidence),
+            verification.reason && h('p', { className: 'ks-help' }, verification.reason),
+            h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', verification.id], ['field.targetType', verification.targetType], ['field.targetId', verification.targetId], ['field.targetVersion', verification.targetVersion],
+              ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt],
+              ...(verification.hostProof ? [['verify.hostProof', verification.hostProof]] : [])] })));
+        }) : h('p', { className: 'ks-empty-line' }, t('noRows')));
+      const artifactsBlock = h('section', { className: 'ks-block', key: 'artifacts' },
         h('div', { className: 'ks-panel-head' },
           h('p', { className: 'ks-help' }, t('result.intro')),
           h(ActionButton, { action: 'register_artifact', open, disabled, t })),
         records.length ? h('div', null, records.map(card)) : h('p', { className: 'ks-empty-line' }, t('overview.noResults')),
-        historical.length > 0 && h('details', { className: 'ks-result-history' }, h('summary', null, t('result.history', { count: historical.length })), historical.map(card)),
-        h('section', { className: 'ks-block', style: { marginTop: 18 } },
-          h('div', { className: 'ks-block-head' },
-            h('h2', null, t('result.verifications')),
-            h(ActionButton, { action: 'record_verification', seed: { targetType: scope && scope !== '*' ? 'story' : 'requirement', targetId: scope && scope !== '*' ? scope : req.id,
-              targetVersion: scope && scope !== '*' ? arr(req.stories).find(story => story.id === scope)?.version : req.version }, open, disabled, t })),
-          verifications.length ? verifications.map(verification => {
-            const target = entityReference(req, verification.targetType, verification.targetId);
-            const entity = versionsFor(req, verification.targetType).find(row => row.id === verification.targetId);
-            const targetVersion = contentVersion(entity, verification.targetType);
-            return h('article', { className: 'ks-verification-card', key: verification.id, 'data-ks-object': 'verification:' + verification.id, tabIndex: -1 },
-              h('div', { className: 'ks-artifact-head' },
-                h('div', null, h('h3', null, verification.check), target && h('p', { className: 'ks-help' }, referenceLabel(target, req, t))),
-                h(Status, { value: verification.result, t })),
-              typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
-              verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
-              verification.hostProof && h('div', { className: 'ks-proof-line' },
-                h('span', null, t('verify.command') + ': ' + verification.hostProof.command
-                  + (arr(verification.hostProof.args).length ? ' ' + arr(verification.hostProof.args).join(' ') : '')),
-                h('span', null, t('verify.exitCode') + ': ' + verification.hostProof.exitCode),
-                verification.hostProof.timedOut && h('span', null, t('verify.timedOut')),
-                verification.hostProof.gitHead && h('span', null, t('verify.gitHead') + ': ' + String(verification.hostProof.gitHead).slice(0, 12)),
-                h('span', null, t(verification.hostProof.gitDirty ? 'verify.dirty' : 'verify.clean')),
-                h('span', null, t('verify.duration') + ': ' + verification.hostProof.durationMs + 'ms')),
-              verification.evidence && h('p', { className: 'ks-verification-evidence' }, verification.evidence),
-              verification.reason && h('p', { className: 'ks-help' }, verification.reason),
-              h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', verification.id], ['field.targetType', verification.targetType], ['field.targetId', verification.targetId], ['field.targetVersion', verification.targetVersion],
-                ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt],
-                ...(verification.hostProof ? [['verify.hostProof', verification.hostProof]] : [])] })));
-          }) : h('p', { className: 'ks-empty-line' }, t('noRows'))));
+        historical.length > 0 && h('details', { className: 'ks-result-history' }, h('summary', null, t('result.history', { count: historical.length })), historical.map(card)));
+      return h('section', { className: 'ks-panel ks-results' },
+        verifications.length > 0 ? [verificationsBlock, artifactsBlock] : [artifactsBlock, verificationsBlock]);
     }
     function ReportsView({ req, scope, open, disabled, canDecide, canMutate, onNavigate, ctx = null, sessionId = null, t }) {
+      const readinessContext = typeof ReadinessContext !== 'undefined' && typeof React?.useContext === 'function' ? React.useContext(ReadinessContext) : null;
       const writeDisabled = disabled || !canMutate;
+      const decideDisabled = disabled || !canDecide || Boolean(req?.archive?.archivedAt) || ['delivered', 'cancelled'].includes(req?.status);
       const stages = arr(req.stages).filter(stage => scope === '*' || (stage.storyId || '') === scope);
       const stageIds = new Set(stages.map(stage => stage.id));
       const reports = arr(req.reports).filter(report => stageIds.has(report.stageId)).slice().sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
@@ -3684,6 +3890,16 @@ window.__ModuleLoader__.load({
       const issues = arr(req.issues).filter(issue => issueInScope(req, issue, scope));
       const binding = checkpoint => ({ checkpointId: checkpoint.id, reportId: checkpoint.reportId, reportVersion: checkpoint.reportVersion });
       const isPending = checkpoint => checkpointBindingCurrent(req, binding(checkpoint));
+      const openDecision = (checkpoint, decision) => {
+        const observation = readinessContext?.state?.observation;
+        const candidate = observation && readinessContext.current(observation)
+          ? arr(observation.items).flatMap(row => arr(row?.actions)).find(row => row.action === 'checkpoint_decide' && row.seed?.checkpointId === checkpoint.id)
+          : null;
+        open('checkpoint_decide', { ...binding(checkpoint), decision }, {
+          locked: ['checkpointId', 'reportId', 'reportVersion'],
+          ...(candidate ? { projection: { observation, action: candidate } } : {}),
+        });
+      };
       const currentCheckpoints = checkpoints.filter(isPending);
       const historicalCheckpoints = checkpoints.filter(checkpoint => !isPending(checkpoint));
       const checkpointCard = checkpoint => {
@@ -3694,12 +3910,13 @@ window.__ModuleLoader__.load({
             h('div', null, h('h3', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, storyLabelOf(req, checkpoint.stageId, t))),
             checkpoint.decision && checkpoint.decision !== 'pending' ? h(Status, { value: checkpoint.decision, t }) : h('span', { className: 'ks-badge warning' }, h('span', { className: 'ks-dot' }), t('stepStatus.waiting_confirmation'))),
           report?.summary && h('p', { className: 'ks-report-summary' }, report.summary),
-          stage && h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, t }),
+          stage && h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, compact: true, t }),
           ctx && sessionId && isPending(checkpoint) && stage && h(CheckpointEvidencePacket, { ctx, sessionId, req, stage, t }),
           isPending(checkpoint) && h('p', { className: 'ks-help' },
             t('checkpointBindingLine', { report: checkpoint.reportVersion, content: checkpoint.contentVersion, evidence: checkpoint.evidenceVersion }), ' · ', t('checkpointEffect')),
           isPending(checkpoint) && h('div', { className: 'ks-toolbar' },
-            h(ActionButton, { primary: true, action: 'checkpoint_decide', seed: binding(checkpoint), locked: ['checkpointId', 'reportId', 'reportVersion'], open, disabled: disabled || !canDecide, t })),
+            h(Button, { primary: true, disabled: decideDisabled, onClick: () => openDecision(checkpoint, 'approved') }, t('checkpoint.quickApprove')),
+            h(Button, { disabled: decideDisabled, onClick: () => openDecision(checkpoint, 'changes_requested') }, t('checkpoint.quickRequestChanges'))),
           h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.checkpointId', checkpoint.id], ['field.reportId', checkpoint.reportId], ['field.reportVersion', checkpoint.reportVersion],
             ['contentVersion', checkpoint.contentVersion], ['evidenceVersion', checkpoint.evidenceVersion], ['field.reason', checkpoint.reason], ['field.source', checkpoint.source]] })));
       };
@@ -3763,33 +3980,66 @@ window.__ModuleLoader__.load({
           .catch(error => { if (!ac.signal.aborted) setPacket({ status: 'error', diffs: [], error }); });
         return () => ac.abort();
       }, [ctx, sessionId, req?.id, req?.revision, stage?.id]);
+      const stageTasks = arr(req?.tasks).filter(task => task.stageId === stage?.id && task.status !== 'cancelled');
+      const acceptedTaskCount = stageTasks.filter(task => task.status === 'accepted' && !task.needsReassessment).length;
       const stageTaskById = new Map(arr(req?.tasks).filter(task => task.stageId === stage?.id).map(task => [task.id, task]));
       const stageStory = stage?.storyId ? arr(req?.stories).find(story => story.id === stage.storyId) : null;
-      const hostChecks = arr(req?.verifications).filter(v => v.basis === 'host_run'
+      const hostChecks = sortVerificationsForDisplay(arr(req?.verifications).filter(v => (v.basis === 'host_run' || Boolean(v.hostProof))
         && ((v.targetType === 'stage' && v.targetId === stage?.id && v.targetVersion === stage?.contentVersion)
           || (v.targetType === 'task' && stageTaskById.get(v.targetId)?.version === v.targetVersion)
           || (v.targetType === 'story' && stageStory && v.targetId === stageStory.id && v.targetVersion === stageStory.version)
-          || (v.targetType === 'requirement' && !stage?.storyId && v.targetId === req?.id && v.targetVersion === req?.version)));
+          || (v.targetType === 'requirement' && !stage?.storyId && v.targetId === req?.id && v.targetVersion === req?.version))));
       const hostPassed = hostChecks.filter(v => v.result === 'passed').length;
+      const hostGateTone = hostChecks.some(v => v.result === 'failed') ? 'error' : hostPassed === hostChecks.length ? 'success' : 'warning';
       if (!ctx || !sessionId) return null;
       return h('div', { className: 'ks-packet' },
-        h('h4', null, t('diff.packetTitle')),
-        hostChecks.length > 0 && h('p', { className: 'ks-help' }, t('diff.hostChecksSummary', { passed: hostPassed, total: hostChecks.length })),
+        h('div', { className: 'ks-packet-head' },
+          h('h4', null, t('diff.packetTitle')),
+          h('div', { className: 'ks-toolbar' },
+            stageTasks.length > 0 && h('span', { className: 'ks-badge' }, t('diff.taskSummary', { accepted: acceptedTaskCount, total: stageTasks.length })),
+            hostChecks.length > 0 && h('span', { className: 'ks-badge ' + hostGateTone },
+              h('span', { className: 'ks-dot' }), t('diff.hostChecksSummary', { passed: hostPassed, total: hostChecks.length })))),
+        hostChecks.length > 0 ? h('div', { className: 'ks-packet-host-list', 'aria-label': t('diff.hostChecksTitle') }, hostChecks.map(v => h('div', { className: 'ks-packet-host-row', key: v.id },
+          h('div', { className: 'ks-packet-host-top' },
+            h('strong', null, v.check),
+            h(Status, { value: v.result, t })),
+          v.hostProof && h('div', { className: 'ks-proof-line' },
+            h('span', null, v.hostProof.command + (arr(v.hostProof.args).length ? ' ' + arr(v.hostProof.args).join(' ') : '')),
+            h('span', null, t('verify.exitCode') + ': ' + v.hostProof.exitCode),
+            v.hostProof.timedOut && h('span', null, t('verify.timedOut')),
+            v.hostProof.gitHead && h('span', null, String(v.hostProof.gitHead).slice(0, 12)),
+            h('span', null, t(v.hostProof.gitDirty ? 'verify.dirty' : 'verify.clean')),
+            h('span', null, v.hostProof.durationMs + 'ms')),
+          v.evidence && h('details', { className: 'ks-tech' },
+            h('summary', null, t('diff.output')),
+            h('pre', { className: 'ks-code' }, v.evidence)))))
+          : h('p', { className: 'ks-help' }, t('diff.noHostChecks')),
         packet.status === 'loading' && h('p', { className: 'ks-help' }, t('diff.loading')),
         packet.status === 'error' && h(ErrorBox, { error: packet.error, t }),
         packet.status === 'ready' && packet.diffs.length === 0 && h('p', { className: 'ks-help' }, t('diff.none')),
-        packet.diffs.map(item => h('div', { key: item.workspaceId || item.storyId },
-          h('div', { className: 'ks-proof-line' },
-            item.storyTitle && h('strong', null, item.storyTitle),
-            item.branch && h('span', null, item.branch + (item.currentHead ? ' @ ' + String(item.currentHead).slice(0, 12) : '')),
-            typeof item.commitsAhead === 'number' && h('span', null, t('diff.commitsAhead', { count: item.commitsAhead })),
-            Array.isArray(item.changedFiles) && h('span', null, t('diff.changedFiles', { count: item.changedFiles.length })),
-            typeof item.dirty === 'boolean' && h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
-          item.stat && h('pre', { className: 'ks-code' }, item.stat),
-          item.diff && h('details', { className: 'ks-tech' },
-            h('summary', null, t('diff.showDiff')),
-            h('pre', { className: 'ks-code' }, item.diff)),
-          item.error && h('p', { className: 'ks-warnline' }, item.error))));
+        packet.diffs.map(item => {
+          const files = arr(item.changedFiles);
+          const visibleFiles = files.slice(0, 12);
+          const extraFiles = files.length - visibleFiles.length;
+          const parsed = item.diff ? classifyDiffLines(item.diff) : null;
+          return h('div', { key: item.workspaceId || item.storyId },
+            h('div', { className: 'ks-proof-line' },
+              item.storyTitle && h('strong', null, item.storyTitle),
+              item.branch && h('span', null, item.branch + (item.currentHead ? ' @ ' + String(item.currentHead).slice(0, 12) : '')),
+              typeof item.commitsAhead === 'number' && h('span', null, t('diff.commitsAhead', { count: item.commitsAhead })),
+              Array.isArray(item.changedFiles) && h('span', null, t('diff.changedFiles', { count: item.changedFiles.length })),
+              typeof item.dirty === 'boolean' && h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
+            visibleFiles.length > 0 && h('div', { className: 'ks-diff-files', 'aria-label': t('diff.filesChanged') },
+              visibleFiles.map((file, fileIndex) => h('span', { className: 'ks-diff-file-chip', key: fileIndex + ':' + file }, file)),
+              extraFiles > 0 && h('span', { className: 'ks-badge' }, t('diff.moreFiles', { count: extraFiles }))),
+            item.stat && h('pre', { className: 'ks-code' }, item.stat),
+            parsed && parsed.lines.length > 0 && h('details', { className: 'ks-tech', open: parsed.totalLines <= 80 },
+              h('summary', null, t('diff.showDiff')),
+              h('div', { className: 'ks-diff-view', role: 'region', 'aria-label': t('diff.showDiff') },
+                parsed.lines.map((line, idx) => h('span', { className: 'ks-diff-line is-' + line.kind, key: idx }, line.text || ' '))),
+              parsed.truncated && h('p', { className: 'ks-help' }, t('diff.truncated', { shown: parsed.lines.length, total: parsed.totalLines }))),
+            item.error && h('p', { className: 'ks-warnline' }, item.error));
+        }));
     }
     function storyScopeOfReport(req, report, artifactId) {
       const artifact = arr(req?.artifacts).find(row => row.id === artifactId);
@@ -3933,7 +4183,7 @@ window.__ModuleLoader__.load({
           return focusRow({ key: checkpoint.id, primary: true,
             title: t(canDecide ? 'overview.yourConfirmation' : 'overview.waitingConfirmation'),
             detail: [displayStageTitle(req, stage, t), stage?.storyId ? storyTitle(stage.storyId) : ''].filter(Boolean).join(' · '),
-            action: t('overview.viewConfirmation'), onClick: () => onNavigate('reports', stage?.storyId || '') });
+            action: t('overview.viewConfirmation'), onClick: () => onNavigate('reports', stage?.storyId || '', { type: 'checkpoint', id: checkpoint.id }) });
         }),
         facts.attentionTasks.length > 0 && focusRow({ key: 'attention-tasks',
           title: t('overview.attentionCount', { count: facts.attentionTasks.length }),
@@ -4170,17 +4420,29 @@ window.__ModuleLoader__.load({
       };
       const stopLabel = conductor?.stopReason && own(MESSAGES, 'autopilot.stopReason.' + conductor.stopReason)
         ? t('autopilot.stopReason.' + conductor.stopReason) : conductor?.stopReason || null;
+      const stopTone = conductor?.stopReason === 'waiting_checkpoint' || conductor?.stopReason === 'needs_review' ? 'warning'
+        : ['verification_failed', 'failed', 'review_changes_requested'].includes(conductor?.stopReason) ? 'error'
+        : conductor?.stopReason === 'delivered' ? 'success' : running ? 'info' : '';
+      const pipeline = autopilotPipelineSteps(conductor, req, scope);
       return h('section', { className: 'ks-autopilot-bar', 'aria-label': t('autopilot.title') },
         h('div', { className: 'ks-autopilot-head' },
-          h('div', null,
-            h('h2', null, t('autopilot.title')),
-            h('p', { className: 'ks-help' }, running ? t('autopilot.running')
-              : conductor?.message && conductor?.status !== 'idle' ? conductor.message : t('autopilot.idle'))),
           h('div', { className: 'ks-toolbar' },
-            stopLabel && h('span', { className: 'ks-badge' }, stopLabel),
-            conductor?.stepsCompleted > 0 && h('span', { className: 'ks-meta' }, t('autopilot.steps', { count: conductor.stepsCompleted })),
+            h('h2', null, t('autopilot.title')),
+            stopLabel && h('span', { className: 'ks-badge' + (stopTone ? ' ' + stopTone : '') }, h('span', { className: 'ks-dot' }), stopLabel),
+            conductor?.stepsCompleted > 0 && h('span', { className: 'ks-meta' }, t('autopilot.steps', { count: conductor.stepsCompleted }))),
+          h('div', { className: 'ks-toolbar' },
             !running ? h(Button, { primary: true, small: true, disabled: !canAutopilot, onClick: startAutopilot }, t('autopilot.run'))
               : h(Button, { danger: true, small: true, disabled: stopping || !canAutopilot, onClick: stopAutopilot }, t(stopping ? 'autopilot.stopping' : 'autopilot.stop')))),
+        h('ol', { className: 'ks-pipeline', 'aria-label': t('autopilot.pipeline') },
+          pipeline.map(step => h('li', {
+            key: step.key, className: 'ks-pipeline-step', 'data-phase': step.key, 'data-state': step.state,
+            'aria-current': step.state === 'active' || step.state === 'waiting' ? 'step' : undefined,
+          },
+            h('span', { className: 'ks-pipeline-dot', 'aria-hidden': 'true' }),
+            h('span', null, t('autopilot.phase.' + step.key)),
+            h('span', { className: 'ks-sr-only' }, ' (' + t('autopilot.state.' + step.state) + ')')))),
+        h('p', { className: 'ks-help' }, running ? t('autopilot.running')
+          : conductor?.message && conductor?.status !== 'idle' ? conductor.message : t('autopilot.idle')),
         error && h(ErrorBox, { error, t, onClear: () => setError(null) }),
         arr(conductor?.trace).length > 0 && h('details', { className: 'ks-tech' },
           h('summary', null, t('autopilot.trace') + ' (' + conductor.trace.length + ')'),
@@ -4235,8 +4497,7 @@ window.__ModuleLoader__.load({
         }
       };
       return h('div', { className: 'ks-readonly-banner' },
-        h('span', null, t('browse.heading'), h('span', { className: 'ks-help' }, ' · ' + t(req.leaderSessionId === sessionId ? 'browse.sameSession' : (canDecide ? 'browse.decisionException' : 'browse.explanation')))),
-        h('span', { className: 'ks-spacer' }),
+        h('span', { className: 'ks-grow' }, t('browse.heading'), h('span', { className: 'ks-help' }, ' · ' + t(req.leaderSessionId === sessionId ? 'browse.sameSession' : (canDecide ? 'browse.decisionException' : 'browse.explanation')))),
         disabled && h('span', { className: 'ks-help' }, t('browse.finishDraft')),
         h(Button, { small: true, disabled: disabled || !workspace || !req.leaderSessionId, onClick: () => void openLeader() }, t('browse.openLeader')),
         failure && h('span', { className: 'ks-error', role: 'alert' }, failure, failureDetail && h('details', { className: 'ks-tech' }, h('summary', null, t('errorDetails')), h('code', null, failureDetail))));
@@ -4833,6 +5094,7 @@ window.__ModuleLoader__.load({
       const [view, setView] = React.useState(appearance.defaultView);
       const [focus, setFocus] = React.useState('*');
       const [settingsOpen, setSettingsOpen] = React.useState(false);
+      const [readinessInfoOpen, setReadinessInfoOpen] = React.useState(false);
       const [query, setQuery] = React.useState('');
       const [importWarnings, setImportWarnings] = React.useState([]);
       React.useEffect(() => setView(appearance.defaultView), [appearance.defaultView]);
@@ -5309,8 +5571,13 @@ window.__ModuleLoader__.load({
             data.selectedId && !req && h('p', { className: 'ks-help', style: { padding: '6px 0' } }, t('loading')),
             req && h(React.Fragment, null,
               h('div', { className: 'ks-readiness-status', role: 'status', tabIndex: 0 },
-                t('readiness.state.' + readiness.status), ' · ', t('readiness.observationHint'),
-                h(Button, { small: true, disabled: locked || readiness.status === 'loading', onClick: () => void readiness.observe(null) }, t('readiness.refresh')),
+                h('div', { className: 'ks-readiness-row' },
+                  h('span', { className: 'ks-readiness-dot', 'data-state': readiness.status, 'aria-hidden': 'true' }),
+                  h('span', { className: 'ks-readiness-label' }, t('readiness.state.' + readiness.status)),
+                  h('button', { type: 'button', className: 'ks-readiness-info-btn', 'aria-expanded': readinessInfoOpen, onClick: () => setReadinessInfoOpen(value => !value) }, t('readiness.about')),
+                  h('span', { className: 'ks-spacer' }),
+                  h(Button, { small: true, ghost: true, disabled: locked || readiness.status === 'loading', onClick: () => void readiness.observe(null) }, t('readiness.refresh'))),
+                readinessInfoOpen && h('p', { className: 'ks-help ks-readiness-hint' }, t('readiness.observationHint')),
                 readiness.error && h('details', null, h('summary', null, t('errorDetails')), h('pre', { className: 'ks-code' }, pretty({ code: readiness.error.code, message: readiness.error.message, details: readiness.error.details })))),
               (navigation || navigationNotice) && h(Note, { role: 'status' },
                 navigationNotice && h('p', null, t(navigationNotice)), navigation && h('p', { className: 'ks-help' }, navigation.ref.type + ' · ' + navigation.ref.id),
