@@ -48,8 +48,17 @@ const relationTypes = enumeration('requirement', 'story', 'task', 'criterion', '
 const relationQueryKinds = enumeration('depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes');
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const result = enumeration('passed', 'failed', 'not_run', 'not_applicable');
-const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record');
-const scopeCore = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts };
+const basis = enumeration('agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record', 'host_run');
+const verifyCommand = object({
+  label: text,
+  command: text,
+  args: texts,
+  criterionId: id,
+  check: text,
+  timeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+}, ['command']);
+const verifyCommands = array(verifyCommand);
+const scopeCore = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts, verifyCommands };
 const scope = { ...scopeCore, acceptanceIds: ids, qualityCheckIds: ids };
 const scopeRequired = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
 const initialStory = object({ clientKey: id, ...scopeCore, required: boolean, dependsOnKeys: ids },
@@ -120,9 +129,17 @@ define('submit_task', 'Submit current task results; submission is not acceptance
 define('review_task', 'Accept or request changes with explicit acceptance and quality-check evidence. checks must match task criteria verbatim (including backticks) or pass criterionId; a mismatch returns INVALID_INPUT with up to five candidate criterionId/text pairs.', {
   taskId: id, decision: enumeration('accepted', 'changes_requested'), summary: text, checks,
 }, ['taskId', 'decision', 'summary', 'checks']);
-define('report_stage', 'Freeze a report of the current content and evidence versions. verificationIds must include every current verification of the stage, including rows superseded by review.', {
+define('report_stage', 'Freeze a report of the current content and evidence versions. verificationIds defaults to every current verification of the stage when omitted.', {
   stageId: id, summary: text, results: text, artifactIds: ids, verificationIds: ids, risks: texts, nextSteps: text,
-}, ['stageId', 'summary', 'results', 'artifactIds', 'verificationIds', 'risks', 'nextSteps']);
+}, ['stageId', 'summary', 'results']);
+define('conclude_stage', 'Atomically register optional stage artifact, freeze report with auto-collected current artifacts/verifications, and advance stage.', {
+  stageId: id, summary: text, results: optionalText, risks: texts, nextSteps: optionalText,
+  artifact: object({
+    kind: id, title: text, uri: text, content: optionalText,
+    designFormat: enumeration('mermaid', 'plantuml', 'c4', 'uml', 'bpmn', 'svg', 'png', 'image', 'other'),
+    designSource: optionalText, designRenderOf: id,
+  }, ['kind', 'title', 'uri']),
+}, ['stageId', 'summary']);
 define('advance_stage', 'Run shared exit guards and apply the frozen human acceptance policy.', { stageId: id }, ['stageId']);
 define('checkpoint_decide', 'Record a real user decision for the exact current report.', {
   checkpointId: id, reportId: id, reportVersion: integer,
@@ -137,6 +154,9 @@ define('record_decision', 'Retain the leader coordination decision and its affec
   title: text, reason: text, decision: text, storyIds: ids, taskIds: ids,
 }, ['title', 'reason', 'decision', 'storyIds']);
 define('bind_workspace', 'Host operation: verify an existing Git worktree before binding.', { storyId: id, path: text, expectedBranch: text }, ['storyId', 'path']);
+define('provision_workspace', 'Host operation: create or reuse a Story Git worktree and bind it.', {
+  storyId: id, branch: text, path: text, baseRef: text,
+}, ['storyId']);
 define('queue_integration', 'Host operation: freeze actual source and target Git versions.', { storyId: id, sourceCommit: text, targetBranch: text }, ['storyId', 'sourceCommit', 'targetBranch']);
 define('record_integration', 'Host operation: verify ancestry and checks for the frozen target.', { integrationId: id, verificationIds: ids }, ['integrationId', 'verificationIds']);
 define('complete_story', 'Complete a Story only after its own activities, criteria and delivery are satisfied; summary is required and the Story workspace must be bound first (documents Stories included).', { storyId: id, summary: text }, ['storyId', 'summary']);
@@ -159,11 +179,30 @@ define('_link_delegation', 'Record immutable native delegation identities and co
 define('_attempt_status', 'Record a particular runtime observation without releasing responsibility.', {
   attemptId: id, status: enumeration('running', 'cancelling', 'unknown'), reason: text, actualCwd: text, messageId: id,
 }, ['attemptId', 'status']);
+const gitSnapshot = object({
+  baseHead: text, currentHead: text, branch: optionalText, dirty: boolean,
+  commitsAhead: { type: 'integer', minimum: 0 }, changedFiles: texts,
+  stat: optionalText, diffUri: text, diffTruncated: boolean, fastForward: boolean, capturedAt: text,
+}, ['baseHead', 'currentHead', 'dirty', 'changedFiles', 'capturedAt']);
 define('_settle_attempt', 'Record a trusted terminal event on its original attempt, never a newer result.', {
   attemptId: id, stopReason: id, output: optionalText, outputUri: text, diagnostic: optionalText,
   outputMeta: object({ sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
     originalBytes: { type: 'integer', minimum: 0 }, truncated: boolean }, ['sha256', 'originalBytes', 'truncated']),
+  gitSnapshot,
 }, ['attemptId', 'stopReason', 'output']);
+define('_record_host_verification', 'Trusted host-executed command verification anchored to actual workspace Git state and output digest.', {
+  targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'), targetId: id,
+  targetVersion: integer, check: text, criterionId: id, result: enumeration('passed', 'failed'),
+  evidence: text,
+  hostProof: object({
+    command: text, args: texts, cwd: text,
+    exitCode: { type: 'integer', minimum: -1, maximum: 65535 },
+    timedOut: boolean, durationMs: { type: 'integer', minimum: 0 },
+    gitHead: optionalText, gitBranch: optionalText, gitDirty: boolean,
+    outputSha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
+    outputUri: text, truncated: boolean,
+  }, ['command', 'cwd', 'exitCode', 'timedOut', 'durationMs', 'gitDirty', 'outputSha256', 'outputUri', 'truncated']),
+}, ['targetType', 'targetId', 'targetVersion', 'check', 'result', 'evidence', 'hostProof']);
 define('_queue_integration', 'Trusted Git snapshot of the integration queue entry.', {
   storyId: id, sourceCommit: text, targetBranch: text, targetCommit: text, targetTree: text, verifiedAt: text,
 }, ['storyId', 'sourceCommit', 'targetBranch', 'targetCommit', 'targetTree', 'verifiedAt']);
@@ -259,26 +298,39 @@ export function validateActor(actor) {
 }
 
 export function getRunContract(action) {
-  ensure(['dispatch', 'cancel', 'reconcile', 'wait'].includes(action), 'UNKNOWN_ACTION', 'Unknown Keystone run action.');
+  ensure(['dispatch', 'cancel', 'reconcile', 'wait', 'verify', 'autopilot', 'autopilot_stop'].includes(action), 'UNKNOWN_ACTION', 'Unknown Keystone run action.');
   const schema = action === 'wait' ? object({ afterRevision: { type: 'integer', minimum: 0 },
     timeoutMs: { type: 'integer', minimum: 0, maximum: 30000 } }, ['afterRevision'])
     : action === 'dispatch' ? object({ taskId: id }, ['taskId'])
-      : object({ attemptId: id }, action === 'cancel' ? ['attemptId'] : []);
+      : action === 'verify' ? object({
+        targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'),
+        targetId: id, check: text, criterionId: id, command: text, args: texts,
+        timeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+      }, ['targetType', 'targetId'])
+        : action === 'autopilot' ? object({
+          storyId: id, mode: enumeration('step', 'until_checkpoint'),
+          maxSteps: { type: 'integer', minimum: 1, maximum: 50 },
+          maxRetries: { type: 'integer', minimum: 0, maximum: 5 },
+          autoProvisionWorktree: boolean, autoReview: boolean,
+          verifyCommand: text, verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+        }, [])
+          : action === 'autopilot_stop' ? object({ runId: id }, [])
+            : object({ attemptId: id }, action === 'cancel' ? ['attemptId'] : []);
   return { action, schema: structuredClone(schema) };
 }
 
 export function validateRunRequest(request) {
   const action = request?.action;
   const data = getRunContract(action).schema;
-  const waiting = action === 'wait';
-  validate(request, object({ action: enumeration('dispatch', 'cancel', 'reconcile', 'wait'), requirementId: id,
+  const envelopeOptional = ['wait', 'verify', 'autopilot', 'autopilot_stop'].includes(action);
+  validate(request, object({ action: enumeration('dispatch', 'cancel', 'reconcile', 'wait', 'verify', 'autopilot', 'autopilot_stop'), requirementId: id,
     requestId: id, expectedRevision: integer, data }, ['action', 'requirementId', 'data',
-    ...(waiting ? [] : ['requestId', 'expectedRevision'])]), '$');
+    ...(envelopeOptional ? [] : ['requestId', 'expectedRevision'])]), '$');
   return request;
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'),
     requirementId: id, storyId: id, stageId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     workspaceRoot: text, scope: enumeration('workspace', 'all'), archive: enumeration('exclude', 'include', 'only'),
@@ -291,7 +343,7 @@ export function validateQuery(request) {
     ensure(!(request.stageId && request.taskId), 'INVALID_INPUT', 'readiness stageId and taskId are mutually exclusive.');
   }
   if (request.view !== 'readiness') ensure(request.stageId === undefined, 'INVALID_INPUT', 'stageId only applies to readiness.');
-  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'trace', 'artifact', 'attempt', 'report'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
+  if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   if (request.view === 'workspaces') ensure(!request.requirementId, 'INVALID_INPUT', 'Workspace discovery does not take a requirementId.');
   if (request.view !== 'overview') for (const key of ['workspaceRoot', 'scope', 'archive', 'status']) {

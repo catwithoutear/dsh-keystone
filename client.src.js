@@ -155,6 +155,7 @@ window.__ModuleLoader__.load({
       "enum.review": ["Review","评审"],
       "enum.user_acceptance": ["User acceptance","用户验收"],
       "enum.external_record": ["External record","外部记录"],
+      "enum.host_run": ["Host verified","宿主实跑验真"],
       "enum.blocking": ["Blocking","阻塞"],
       "enum.advisory": ["Advisory","建议"],
       "enum.story": ["Planned deliverable","计划交付"],
@@ -208,12 +209,14 @@ window.__ModuleLoader__.load({
       "action.submit_task": ["Submit existing results","提交已有成果"],
       "action.review_task": ["Review and accept results","任务验收"],
       "action.report_stage": ["Submit stage report","提交阶段汇报"],
+      "action.conclude_stage": ["Report and advance stage","汇总并推进阶段"],
       "action.advance_stage": ["Check and advance stage","检查并推进阶段"],
       "action.checkpoint_decide": ["Review report and confirm","查看汇报并确认"],
       "action.record_issue": ["Record issue","登记问题"],
       "action.resolve_issue": ["Resolve issue","解决问题"],
       "action.record_decision": ["Record coordination decision","记录协调决定"],
       "action.bind_workspace": ["Bind existing workspace","绑定已有工作区"],
+      "action.provision_workspace": ["Create and bind worktree","自动创建并绑定工作区"],
       "action.queue_integration": ["Queue integration","加入集成队列"],
       "action.record_integration": ["Verify and record integration","核对并记录集成"],
       "action.complete_story": ["Record deliverable completion","登记交付项完成"],
@@ -776,6 +779,7 @@ window.__ModuleLoader__.load({
       "actionLabel.recordIntegration": ["Record integration","记录集成"],
       "actionLabel.staleIntegration": ["Check stale integration","核对集成失效"],
       "actionLabel.purgeArchive": ["Clean archived outputs","清理归档输出"],
+      "actionLabel.recordHostVerification": ["Record host verification","登记宿主实跑验证"],
       "stopReason.completed": ["Completed","正常结束"],
       "stopReason.failed": ["Failed","执行失败"],
       "stopReason.error": ["Error","执行错误"],
@@ -1031,7 +1035,55 @@ window.__ModuleLoader__.load({
       "readiness.criterionNoCoverage": ["This exact criterion is recorded in the project; it has no row on the loaded coverage page.","工程中保存了此确切验收项；已加载的覆盖页没有其条目。"],
       "readiness.reportCurrent": ["Report matches the observed current content and evidence.","汇报与本次观察的当前内容和证据一致。"],
       "readiness.reportNotCurrent": ["A matching current report has not been established.","尚无与当前内容和证据一致的汇报。"],
-      "readiness.requiresConfirmation": ["The stage policy requires real-user confirmation.","此阶段策略要求真实用户确认。"]
+      "readiness.requiresConfirmation": ["The stage policy requires real-user confirmation.","此阶段策略要求真实用户确认。"],
+      "field.verifyCommands": ["Host verification commands","宿主验证命令"],
+      "field.label": ["Label","显示名称"],
+      "field.command": ["Command","命令"],
+      "field.args": ["Arguments","命令参数"],
+      "field.timeoutMs": ["Timeout (ms)","超时时间（毫秒）"],
+      "field.baseRef": ["Base commit or branch","基线提交或分支"],
+      "field.artifact": ["Stage artifact","阶段成果"],
+      "autopilot.title": ["Autopilot conductor","自动推进引擎"],
+      "autopilot.run": ["Run to checkpoint","自动推进到确认点"],
+      "autopilot.stop": ["Stop autopilot","停止推进"],
+      "autopilot.running": ["Autopilot running…","正在自动推进…"],
+      "autopilot.stopping": ["Stopping…","正在停止…"],
+      "autopilot.steps": ["Steps: {count}","步数：{count}"],
+      "autopilot.trace": ["Conductor trace","推进记录"],
+      "autopilot.idle": ["Ready to run ready stages, host checks, and diff reviews up to the next checkpoint.","就绪阶段、宿主实跑门禁与独立 Diff 评审将自动推进至下一人工确认点。"],
+      "autopilot.stopReason.waiting_checkpoint": ["Paused at human checkpoint","已停在人工确认点"],
+      "autopilot.stopReason.step_complete": ["Step completed","单步推进完成"],
+      "autopilot.stopReason.verification_failed": ["Host verification failed","宿主实跑门禁失败"],
+      "autopilot.stopReason.needs_review": ["Needs manual review","等待人工或主会话验收"],
+      "autopilot.stopReason.review_changes_requested": ["Review requested changes","评审要求修改"],
+      "autopilot.stopReason.blocked": ["Blocked by issue or check","被阻塞项拦截"],
+      "autopilot.stopReason.needs_reconcile": ["Needs execution reconciliation","需先核对未确认执行"],
+      "autopilot.stopReason.needs_workspace": ["Needs workspace binding","需先绑定工作区"],
+      "autopilot.stopReason.provider_unavailable": ["Execution provider unavailable","执行后端不可用"],
+      "autopilot.stopReason.cancelled": ["Stopped","已停止"],
+      "autopilot.stopReason.max_steps": ["Step limit reached","已达步数上限"],
+      "autopilot.stopReason.idle": ["No ready work","暂无可推进工作"],
+      "autopilot.stopReason.delivered": ["Project delivered","工程已交付"],
+      "autopilot.stopReason.inactive": ["Project inactive","工程未处于推进状态"],
+      "autopilot.stopReason.failed": ["Conductor failed","推进异常结束"],
+      "autopilot.stopReason.not_leader": ["Leader changed","主会话负责人已变更"],
+      "verify.hostProof": ["Host proof","宿主实跑凭据"],
+      "verify.command": ["Command","执行命令"],
+      "verify.exitCode": ["Exit code","退出码"],
+      "verify.gitHead": ["Git HEAD","Git HEAD"],
+      "verify.clean": ["Clean","干净"],
+      "verify.dirty": ["Uncommitted changes","存在未提交改动"],
+      "verify.duration": ["Duration","耗时"],
+      "verify.timedOut": ["Timed out","已超时"],
+      "diff.packetTitle": ["Checkpoint review packet","确认点审阅包"],
+      "diff.loading": ["Loading Git diff and host checks…","正在读取 Git diff 与宿主验真记录…"],
+      "diff.none": ["No bound Git workspace diff in this scope.","当前范围没有已绑定 Git 工作区的代码改动。"],
+      "diff.changedFiles": ["{count} changed files","{count} 个变更文件"],
+      "diff.commitsAhead": ["{count} commits ahead","领先 {count} 个提交"],
+      "diff.uncommitted": ["Uncommitted changes","有未提交改动"],
+      "diff.clean": ["Clean tree","工作区干净"],
+      "diff.showDiff": ["View unified diff","查看完整 Diff"],
+      "diff.hostChecksSummary": ["Host-verified checks: {passed}/{total} passed","宿主实跑门禁：{passed}/{total} 通过"]
     } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
@@ -1428,6 +1480,12 @@ window.__ModuleLoader__.load({
 .ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}
 .ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
 .ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}
+.ks-autopilot-bar{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--ks-line-strong);border-radius:var(--ks-radius-card);background:var(--ks-accent-soft)}
+.ks-autopilot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ks-autopilot-head h2{margin:0;font-size:13.5px;font-weight:650}
+.ks-packet{margin:8px 0;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-1);display:flex;flex-direction:column;gap:6px}
+.ks-packet h4{margin:0;font-size:12.5px;font-weight:650}
+.ks-proof-line{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ks-text-muted);margin:4px 0}
 .ks-fact-label{font-size:12px;color:var(--ks-text-muted)}
 .ks-fact[data-tone="attention"]{border-color:color-mix(in srgb,var(--ks-warn) 34%,var(--ks-line))}
 .ks-fact[data-tone="attention"] .ks-fact-value{color:var(--ks-text)}
@@ -1588,9 +1646,9 @@ window.__ModuleLoader__.load({
     }
     function groupFields(entries) {
       const definitions = [
-        ['purpose', ['title', 'goal', 'scope', 'nonGoals', 'summary', 'content']],
-        ['acceptance', ['acceptance', 'qualityChecks', 'checks', 'result', 'basis', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
-        ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills', 'unaffected']],
+        ['purpose', ['title', 'goal', 'scope', 'nonGoals', 'summary', 'content', 'artifact']],
+        ['acceptance', ['acceptance', 'qualityChecks', 'verifyCommands', 'checks', 'result', 'basis', 'evidence', 'results', 'artifactIds', 'verificationIds', 'decision', 'reason']],
+        ['relations', ['storyId', 'stageId', 'taskId', 'targetType', 'targetId', 'targetVersion', 'fromId', 'toId', 'kind', 'assignee', 'readOnly', 'inputs', 'outputs', 'dependencies', 'skills', 'unaffected', 'baseRef']],
         ['policy', ['policy', 'delivery', 'template']],
       ];
       const used = new Set();
@@ -3531,6 +3589,7 @@ window.__ModuleLoader__.load({
     function internalActionLabel(action, t, fallback) {
       const known = { _bind_workspace: 'actionLabel.bindWorkspace', _reserve_attempt: 'actionLabel.reserveAttempt',
         _attempt_status: 'actionLabel.attemptStatus', _settle_attempt: 'actionLabel.settleAttempt',
+        _record_host_verification: 'actionLabel.recordHostVerification',
         _queue_integration: 'actionLabel.queueIntegration', _record_integration: 'actionLabel.recordIntegration',
         _stale_integration: 'actionLabel.staleIntegration', _purge_archive: 'actionLabel.purgeArchive' };
       return known[action] ? t(known[action]) : fallback ?? action.replace(/^_/, '').replace(/_/g, ' ');
@@ -3601,13 +3660,22 @@ window.__ModuleLoader__.load({
                 h(Status, { value: verification.result, t })),
               typeof targetVersion === 'number' && targetVersion !== verification.targetVersion && h('p', { className: 'ks-warnline' }, t('result.oldVerification')),
               verification.basis && h('p', { className: 'ks-help' }, t('result.basisBy', { basis: enumLabel(verification.basis, t), author: actorLabel(verification.author, t) })),
+              verification.hostProof && h('div', { className: 'ks-proof-line' },
+                h('span', null, t('verify.command') + ': ' + verification.hostProof.command
+                  + (arr(verification.hostProof.args).length ? ' ' + arr(verification.hostProof.args).join(' ') : '')),
+                h('span', null, t('verify.exitCode') + ': ' + verification.hostProof.exitCode),
+                verification.hostProof.timedOut && h('span', null, t('verify.timedOut')),
+                verification.hostProof.gitHead && h('span', null, t('verify.gitHead') + ': ' + String(verification.hostProof.gitHead).slice(0, 12)),
+                h('span', null, t(verification.hostProof.gitDirty ? 'verify.dirty' : 'verify.clean')),
+                h('span', null, t('verify.duration') + ': ' + verification.hostProof.durationMs + 'ms')),
               verification.evidence && h('p', { className: 'ks-verification-evidence' }, verification.evidence),
               verification.reason && h('p', { className: 'ks-help' }, verification.reason),
               h('details', { className: 'ks-tech' }, h('summary', null, t('technicalDetails')), h(Values, { t, pairs: [['field.id', verification.id], ['field.targetType', verification.targetType], ['field.targetId', verification.targetId], ['field.targetVersion', verification.targetVersion],
-                ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt]] })));
+                ['field.basis', verification.basis ? enumLabel(verification.basis, t) : null], ['field.author', verification.author], ['field.createdAt', verification.createdAt],
+                ...(verification.hostProof ? [['verify.hostProof', verification.hostProof]] : [])] })));
           }) : h('p', { className: 'ks-empty-line' }, t('noRows'))));
     }
-    function ReportsView({ req, scope, open, disabled, canDecide, canMutate, onNavigate, t }) {
+    function ReportsView({ req, scope, open, disabled, canDecide, canMutate, onNavigate, ctx = null, sessionId = null, t }) {
       const writeDisabled = disabled || !canMutate;
       const stages = arr(req.stages).filter(stage => scope === '*' || (stage.storyId || '') === scope);
       const stageIds = new Set(stages.map(stage => stage.id));
@@ -3627,6 +3695,7 @@ window.__ModuleLoader__.load({
             checkpoint.decision && checkpoint.decision !== 'pending' ? h(Status, { value: checkpoint.decision, t }) : h('span', { className: 'ks-badge warning' }, h('span', { className: 'ks-dot' }), t('stepStatus.waiting_confirmation'))),
           report?.summary && h('p', { className: 'ks-report-summary' }, report.summary),
           stage && h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, t }),
+          ctx && sessionId && isPending(checkpoint) && stage && h(CheckpointEvidencePacket, { ctx, sessionId, req, stage, t }),
           isPending(checkpoint) && h('p', { className: 'ks-help' },
             t('checkpointBindingLine', { report: checkpoint.reportVersion, content: checkpoint.contentVersion, evidence: checkpoint.evidenceVersion }), ' · ', t('checkpointEffect')),
           isPending(checkpoint) && h('div', { className: 'ks-toolbar' },
@@ -3678,6 +3747,49 @@ window.__ModuleLoader__.load({
             h('h3', null, decision.title),
             h(Values, { t, pairs: [['field.reason', decision.reason], ['field.decision', decision.decision], ['field.storyIds', decision.storyIds], ['field.taskIds', decision.taskIds], ['field.createdAt', when(decision.createdAt)]] })))),
         h('div'));
+    }
+    function CheckpointEvidencePacket({ ctx, sessionId, req, stage, t }) {
+      const [packet, setPacket] = React.useState({ status: 'idle', diffs: [], error: null });
+      React.useEffect(() => {
+        if (!ctx || !sessionId || !req?.id || !stage) return undefined;
+        const ac = new AbortController();
+        setPacket({ status: 'loading', diffs: [], error: null });
+        rpc(ctx, sessionId, { type: 'query', view: 'diff', requirementId: req.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, ac.signal)
+          .then(envelope => {
+            if (ac.signal.aborted) return;
+            const res = assertOK(envelope);
+            setPacket({ status: 'ready', diffs: arr(res.diffs), error: null });
+          })
+          .catch(error => { if (!ac.signal.aborted) setPacket({ status: 'error', diffs: [], error }); });
+        return () => ac.abort();
+      }, [ctx, sessionId, req?.id, req?.revision, stage?.id]);
+      const stageTaskById = new Map(arr(req?.tasks).filter(task => task.stageId === stage?.id).map(task => [task.id, task]));
+      const stageStory = stage?.storyId ? arr(req?.stories).find(story => story.id === stage.storyId) : null;
+      const hostChecks = arr(req?.verifications).filter(v => v.basis === 'host_run'
+        && ((v.targetType === 'stage' && v.targetId === stage?.id && v.targetVersion === stage?.contentVersion)
+          || (v.targetType === 'task' && stageTaskById.get(v.targetId)?.version === v.targetVersion)
+          || (v.targetType === 'story' && stageStory && v.targetId === stageStory.id && v.targetVersion === stageStory.version)
+          || (v.targetType === 'requirement' && !stage?.storyId && v.targetId === req?.id && v.targetVersion === req?.version)));
+      const hostPassed = hostChecks.filter(v => v.result === 'passed').length;
+      if (!ctx || !sessionId) return null;
+      return h('div', { className: 'ks-packet' },
+        h('h4', null, t('diff.packetTitle')),
+        hostChecks.length > 0 && h('p', { className: 'ks-help' }, t('diff.hostChecksSummary', { passed: hostPassed, total: hostChecks.length })),
+        packet.status === 'loading' && h('p', { className: 'ks-help' }, t('diff.loading')),
+        packet.status === 'error' && h(ErrorBox, { error: packet.error, t }),
+        packet.status === 'ready' && packet.diffs.length === 0 && h('p', { className: 'ks-help' }, t('diff.none')),
+        packet.diffs.map(item => h('div', { key: item.workspaceId || item.storyId },
+          h('div', { className: 'ks-proof-line' },
+            item.storyTitle && h('strong', null, item.storyTitle),
+            item.branch && h('span', null, item.branch + (item.currentHead ? ' @ ' + String(item.currentHead).slice(0, 12) : '')),
+            typeof item.commitsAhead === 'number' && h('span', null, t('diff.commitsAhead', { count: item.commitsAhead })),
+            Array.isArray(item.changedFiles) && h('span', null, t('diff.changedFiles', { count: item.changedFiles.length })),
+            typeof item.dirty === 'boolean' && h('span', null, t(item.dirty ? 'diff.uncommitted' : 'diff.clean'))),
+          item.stat && h('pre', { className: 'ks-code' }, item.stat),
+          item.diff && h('details', { className: 'ks-tech' },
+            h('summary', null, t('diff.showDiff')),
+            h('pre', { className: 'ks-code' }, item.diff)),
+          item.error && h('p', { className: 'ks-warnline' }, item.error))));
     }
     function storyScopeOfReport(req, report, artifactId) {
       const artifact = arr(req?.artifacts).find(row => row.id === artifactId);
@@ -3785,7 +3897,8 @@ window.__ModuleLoader__.load({
           picker));
     }
     function ProjectOverview({ req, scope, onNavigate, onTasks, canDecide, t, readiness = null, acceptedCounts = null,
-      expandedStories = [], storyReads = {}, onToggleStory = null, reloadStory = null }) {
+      expandedStories = [], storyReads = {}, onToggleStory = null, reloadStory = null,
+      ctx = null, sessionId = null, canAutopilot = false, onRefresh = null }) {
       const facts = overviewFacts(req, scope);
       const attention = facts.attentionTasks.length + facts.submittedTasks.length + facts.attentionStages.length + facts.checkpoints.length + facts.issues.length;
       const running = facts.tasks.filter(task => ['running', 'dispatching', 'cancelling'].includes(task.status)).length;
@@ -3939,6 +4052,7 @@ window.__ModuleLoader__.load({
         readingStories.length ? h('div', { className: 'ks-story-reader-list' }, readingStories.map(storyRow))
           : h('p', { className: 'ks-empty-line' }, t('overview.noStories')));
       return h('section', { className: 'ks-overview', 'aria-label': t('projectOverview') },
+        ctx && sessionId && h(AutopilotBar, { ctx, sessionId, req, scope, canAutopilot, onRefresh, t }),
         focus,
         factsBand,
         storyReader,
@@ -3978,6 +4092,100 @@ window.__ModuleLoader__.load({
               h('p', { className: 'ks-result-note' }, artifactRecordContext(req, artifact).history ? t(artifactRecordContext(req, artifact).history) : t('result.registered'))),
             h(Button, { small: true, onClick: () => onNavigate('evidence', scope) }, t('viewTarget'))))
             : h('p', { className: 'ks-empty-line' }, t('overview.noResults'))));
+    }
+    function AutopilotBar({ ctx, sessionId, req, scope, canAutopilot, onRefresh, t }) {
+      const [conductor, setConductor] = React.useState(null);
+      const [busy, setBusy] = React.useState(false);
+      const [stopping, setStopping] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const mounted = React.useRef(true);
+      const wasRunning = React.useRef(false);
+      React.useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+      }, []);
+      const fetchConductor = React.useCallback((signal) => {
+        if (!ctx || !sessionId || !req?.id) return Promise.resolve();
+        return rpc(ctx, sessionId, { type: 'query', view: 'conductor', requirementId: req.id }, signal)
+          .then(envelope => {
+            if (signal?.aborted || !mounted.current) return;
+            const next = assertOK(envelope).conductor || null;
+            setConductor(next);
+            const nowRunning = next?.status === 'running';
+            if (wasRunning.current && !nowRunning) onRefresh?.();
+            wasRunning.current = nowRunning;
+          })
+          .catch(() => {});
+      }, [ctx, sessionId, req?.id, onRefresh]);
+      React.useEffect(() => {
+        if (!ctx || !sessionId || !req?.id) return undefined;
+        const ac = new AbortController();
+        void fetchConductor(ac.signal);
+        return () => ac.abort();
+      }, [ctx, sessionId, req?.id, req?.revision, fetchConductor]);
+      const running = busy || conductor?.status === 'running';
+      React.useEffect(() => {
+        if (!running || !ctx || !sessionId || !req?.id) return undefined;
+        const ac = new AbortController();
+        const timer = setInterval(() => { void fetchConductor(ac.signal); }, 2000);
+        return () => { clearInterval(timer); ac.abort(); };
+      }, [running, ctx, sessionId, req?.id, fetchConductor]);
+      if (!ctx || !sessionId || !req) return null;
+      const startAutopilot = async () => {
+        if (running || !canAutopilot) return;
+        setBusy(true); setError(null);
+        try {
+          // Do not tie autopilot lifecycle to tab-unmount; users explicitly stop via autopilot_stop.
+          const envelope = await rpc(ctx, sessionId, {
+            type: 'run', action: 'autopilot', requirementId: req.id,
+            data: { ...(scope && scope !== '*' ? { storyId: scope } : {}), mode: 'until_checkpoint' },
+          }, new AbortController().signal);
+          const res = assertOK(envelope);
+          if (mounted.current) {
+            if (res.conductor) {
+              setConductor(res.conductor);
+              wasRunning.current = res.conductor.status === 'running';
+            }
+            onRefresh?.();
+          }
+        } catch (failure) {
+          if (mounted.current) setError(failure);
+        } finally {
+          if (mounted.current) setBusy(false);
+        }
+      };
+      const stopAutopilot = async () => {
+        if (stopping || !canAutopilot) return;
+        setStopping(true); setError(null);
+        try {
+          const envelope = await rpc(ctx, sessionId, { type: 'run', action: 'autopilot_stop', requirementId: req.id, data: {} }, new AbortController().signal);
+          const res = assertOK(envelope);
+          if (mounted.current && res.conductor) setConductor(res.conductor);
+          await fetchConductor(new AbortController().signal);
+        } catch (failure) {
+          if (mounted.current) setError(failure);
+        } finally {
+          if (mounted.current) setStopping(false);
+        }
+      };
+      const stopLabel = conductor?.stopReason && own(MESSAGES, 'autopilot.stopReason.' + conductor.stopReason)
+        ? t('autopilot.stopReason.' + conductor.stopReason) : conductor?.stopReason || null;
+      return h('section', { className: 'ks-autopilot-bar', 'aria-label': t('autopilot.title') },
+        h('div', { className: 'ks-autopilot-head' },
+          h('div', null,
+            h('h2', null, t('autopilot.title')),
+            h('p', { className: 'ks-help' }, running ? t('autopilot.running')
+              : conductor?.message && conductor?.status !== 'idle' ? conductor.message : t('autopilot.idle'))),
+          h('div', { className: 'ks-toolbar' },
+            stopLabel && h('span', { className: 'ks-badge' }, stopLabel),
+            conductor?.stepsCompleted > 0 && h('span', { className: 'ks-meta' }, t('autopilot.steps', { count: conductor.stepsCompleted })),
+            !running ? h(Button, { primary: true, small: true, disabled: !canAutopilot, onClick: startAutopilot }, t('autopilot.run'))
+              : h(Button, { danger: true, small: true, disabled: stopping || !canAutopilot, onClick: stopAutopilot }, t(stopping ? 'autopilot.stopping' : 'autopilot.stop')))),
+        error && h(ErrorBox, { error, t, onClear: () => setError(null) }),
+        arr(conductor?.trace).length > 0 && h('details', { className: 'ks-tech' },
+          h('summary', null, t('autopilot.trace') + ' (' + conductor.trace.length + ')'),
+          h('ul', { className: 'ks-list' }, conductor.trace.slice(-8).reverse().map((item, idx) =>
+            h('li', { key: idx }, (item.at ? when(item.at) + ' · ' : '') + item.detail)))));
     }
     function deliveryLabel(delivery, t) {
       if (!delivery) return t('notRecorded');
@@ -4939,12 +5147,16 @@ window.__ModuleLoader__.load({
       const scopedPending = facts ? facts.stages.filter(stage => stage.status === 'waiting_confirmation').length : 0;
       const panels = {
         projectOverview: () => h(ProjectOverview, { req, scope, onNavigate, onTasks: lane => { clearNavigation(); setFocus(lane); setTab('tasks'); }, canDecide: cap?.canDecide === true, t,
-          readiness, acceptedCounts, expandedStories, storyReads, onToggleStory: toggleStory, reloadStory }),
+          readiness, acceptedCounts, expandedStories, storyReads, onToggleStory: toggleStory, reloadStory,
+          ...(typeof ctx !== 'undefined' ? { ctx, sessionId } : {}),
+          canAutopilot: cap?.canAutopilot === true,
+          ...(typeof data !== 'undefined' ? { onRefresh: () => void data.refresh() } : {}) }),
         tasks: () => h(TasksView, { req, scope, open, disabled, nativeAvailable: cap?.nativeExecution === true, view, onView: value => { clearNavigation(); setView(value); }, focus, onFocus: value => { clearNavigation(); setFocus(value); }, sessionId, onNavigate, navigation, onSelection: setReadingTaskId, onReadingIntent: clearNavigation, t }),
         evidence: () => h(EvidenceView, { ctx, sessionId, req, scope, open, disabled, onNavigate, t }),
         stages: () => h(StagesView, { req, scope, open, disabled, onReports: () => { clearNavigation(); setTab('reports'); }, onNavigate, t }),
         stories: () => h(StoriesView, { req, scope, open, disabled, onNavigate, t }),
-        reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, onNavigate, t }),
+        reports: () => h(ReportsView, { req, scope, open, disabled: data.writeBusy || !!data.pending || !!editor, canDecide: cap?.canDecide === true, canMutate: cap?.canMutate === true, onNavigate,
+          ...(typeof ctx !== 'undefined' ? { ctx, sessionId } : {}), t }),
         integration: () => h(IntegrationView, { req, scope, open, disabled, onNavigate, t }),
         history: () => h(HistoryView, { ctx, sessionId, req, t }),
         dependencies: () => h(InsightDependencies, { state: insight, req, onNavigate, navigation, t }),

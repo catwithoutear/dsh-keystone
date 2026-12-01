@@ -5,7 +5,7 @@ export { clipBytes } from './insight.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），readiness 在可信调用上下文中返回当前有效计数及有限动作的首阻塞（可用 storyId/stageId/taskId 定位，查询不推进状态），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过）；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），readiness 在可信调用上下文中返回当前有效计数及有限动作的首阻塞（可用 storyId/stageId/taskId 定位，查询不推进状态），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过），conductor 查看自动推进状态与审阅包，diff 查看绑定工作区真实 Git diff；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, stageId: { type: 'string', description: 'view=readiness 的精确阶段；与 taskId 互斥。' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
@@ -45,17 +45,32 @@ export const STORAGE_PARAMETERS = {
 export const RUN_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    action: { type: 'string', enum: ['dispatch', 'cancel', 'reconcile', 'wait'] },
+    action: { type: 'string', enum: ['dispatch', 'cancel', 'reconcile', 'wait', 'verify', 'autopilot', 'autopilot_stop'] },
     requirementId: { type: 'string' },
-    expectedRevision: { type: 'integer', minimum: 1, description: 'dispatch/cancel/reconcile 使用当前 revision；wait 不需要。' },
-    requestId: { type: 'string', description: '写入操作必填且重试沿用；wait 不需要。' },
+    expectedRevision: { type: 'integer', minimum: 1, description: 'dispatch/cancel/reconcile 使用当前 revision；wait/verify/autopilot/autopilot_stop 可省略。' },
+    requestId: { type: 'string', description: 'dispatch/cancel/reconcile 必填且重试沿用；wait/verify/autopilot/autopilot_stop 可省略。' },
     data: {
       type: 'object', additionalProperties: false,
       properties: {
         taskId: { type: 'string', description: 'dispatch 必填。' },
         attemptId: { type: 'string', description: 'cancel 必填；reconcile 不传时核对本需求所有未确定尝试。' },
         afterRevision: { type: 'integer', minimum: 0, description: 'wait 必填，等待此 revision 之后的新事实。' },
-        timeoutMs: { type: 'integer', minimum: 0, maximum: 30000, description: 'wait 的最长观察时间，默认 30000；超时不是完成。' },
+        timeoutMs: { type: 'integer', minimum: 0, maximum: 600000, description: 'wait 最长 30000ms；verify 命令超时 1000-600000ms。' },
+        targetType: { type: 'string', enum: ['task', 'stage', 'story', 'requirement', 'integration'], description: 'verify 必填目标类型。' },
+        targetId: { type: 'string', description: 'verify 必填目标标识。' },
+        check: { type: 'string', description: 'verify 可选验收项名称。' },
+        criterionId: { type: 'string', description: 'verify 可选精确 criterionId。' },
+        command: { type: 'string', description: 'verify 可选单条命令；省略时执行目标声明的 verifyCommands。' },
+        args: { type: 'array', items: { type: 'string' }, description: 'verify 可选参数数组；省略时通过 shell 执行 command。' },
+        storyId: { type: 'string', description: 'autopilot 可选限定单个 Story。' },
+        mode: { type: 'string', enum: ['step', 'until_checkpoint'], description: 'autopilot 模式：step 或 until_checkpoint（默认）。' },
+        maxSteps: { type: 'integer', minimum: 1, maximum: 50, description: 'autopilot 单轮最大步数上限（默认 20）。' },
+        maxRetries: { type: 'integer', minimum: 0, maximum: 5, description: 'autopilot 验证/评审失败后自动重做次数上限（默认 2）。' },
+        autoProvisionWorktree: { type: 'boolean', description: 'autopilot 是否自动创建并绑定缺失的 Story worktree（默认 true）。' },
+        autoReview: { type: 'boolean', description: 'autopilot 是否自动拉起独立只读 Diff Reviewer 验收（默认 true）。' },
+        verifyCommand: { type: 'string', description: 'autopilot 在任务未声明 verifyCommands 时的兜底验证命令。' },
+        verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000, description: 'autopilot 兜底验证命令超时。' },
+        runId: { type: 'string', description: 'autopilot_stop 可选运行 ID。' },
       },
     },
   }, required: ['action', 'requirementId', 'data'],
@@ -65,15 +80,22 @@ function toolRequest(type, args) {
   const request = { ...args, type };
   if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
   const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'stageId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'scope', 'archive', 'status']
-    : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId'] : type === 'run' && args.action === 'wait' ? ['requestId'] : [];
+    : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId']
+      : type === 'run' && ['wait', 'verify', 'autopilot', 'autopilot_stop'].includes(args.action) ? ['requestId'] : [];
   for (const key of optionalIds) if (request[key] === '') delete request[key];
   if (type === 'mutate' && args.action === 'create_requirement' && request.expectedRevision === 1) delete request.expectedRevision;
+  if (type === 'run' && ['wait', 'verify', 'autopilot', 'autopilot_stop'].includes(args.action) && request.expectedRevision === 0) {
+    delete request.expectedRevision;
+  }
   if (type === 'run' && args.data && typeof args.data === 'object' && !Array.isArray(args.data)) {
     request.data = { ...args.data };
-    for (const key of ['taskId', 'attemptId', 'afterRevision', 'timeoutMs']) {
-      if ((['taskId', 'attemptId'].includes(key) && request.data[key] === '')
-        || (['afterRevision', 'timeoutMs'].includes(key) && args.action !== 'wait' && request.data[key] === 0)) delete request.data[key];
+    for (const key of ['taskId', 'attemptId', 'targetType', 'targetId', 'check', 'criterionId', 'command', 'storyId', 'mode', 'verifyCommand', 'runId']) {
+      if (request.data[key] === '') delete request.data[key];
     }
+    if (args.action !== 'wait' && request.data.afterRevision === 0) delete request.data.afterRevision;
+    if (args.action !== 'wait' && request.data.timeoutMs === 0) delete request.data.timeoutMs;
+    if (request.data.maxSteps === 0) delete request.data.maxSteps;
+    if (request.data.verifyTimeoutMs === 0) delete request.data.verifyTimeoutMs;
   }
   return request;
 }
@@ -88,7 +110,7 @@ export function serializeUiActionEnvelope(envelope) {
   return JSON.stringify({ ok: true, value: { result: { kind: 'success', text: JSON.stringify(envelope) } } });
 }
 
-function modelText(value) {
+export function modelText(value) {
   if (value.ok && value.result?.view === 'readiness') return serializeReadinessText(value);
   if (value.ok && value.result?.schemaVersion === 1 && value.result?.requirementId) {
     const model = value.result;
@@ -216,6 +238,75 @@ function modelText(value) {
       result: { ...page, events: compact },
       bounded: true, note: '事件时间线只返回摘要；before/after 实体与超长 reason 不展开，避免把执行快照带进上下文。' }, null, 2);
   }
+const MAX_MODEL_BYTES = 128 * 1024;
+
+function clipDiffList(diffs, { maxItems = 10, diffBytes = 4096, statBytes = 1024, maxFiles = 25 } = {}) {
+  return (diffs ?? []).slice(0, maxItems).map(item => ({
+    ...item,
+    ...(typeof item.diff === 'string' ? { diff: clipBytes(item.diff, diffBytes), diffTruncated: true } : {}),
+    ...(typeof item.stat === 'string' ? { stat: clipBytes(item.stat, statBytes) } : {}),
+    ...(Array.isArray(item.changedFiles) ? { changedFiles: item.changedFiles.slice(0, maxFiles) } : {}),
+  }));
+}
+
+function compactConductorValue(conductor, { traceCount = 15, maxItems = 8, diffBytes = 2048, statBytes = 1024, summaryBytes = 1024 } = {}) {
+  if (!conductor) return null;
+  const packet = conductor.checkpointPacket ? {
+    ...conductor.checkpointPacket,
+    reportSummary: conductor.checkpointPacket.reportSummary ? clipBytes(conductor.checkpointPacket.reportSummary, summaryBytes) : null,
+    diffs: clipDiffList(conductor.checkpointPacket.diffs, { maxItems, diffBytes, statBytes }),
+    hostVerifications: (conductor.checkpointPacket.hostVerifications ?? []).slice(0, 20).map(v => ({
+      ...v,
+      evidence: clipBytes(v.evidence, 512),
+      hostProof: v.hostProof ? { command: clipBytes(v.hostProof.command, 256), exitCode: v.hostProof.exitCode, outputSha256: v.hostProof.outputSha256 } : null,
+    })),
+    taskReviews: (conductor.checkpointPacket.taskReviews ?? []).slice(0, 20).map(r => ({
+      ...r,
+      summary: clipBytes(r.summary, 512),
+    })),
+  } : null;
+  return {
+    ...conductor,
+    message: clipBytes(conductor.message, 1024),
+    trace: (conductor.trace ?? []).slice(-traceCount).map(t => ({ ...t, detail: clipBytes(t.detail, 512) })),
+    checkpointPacket: packet,
+  };
+}
+
+function fitWithinModelLimit(buildEnvelope) {
+  const levels = [
+    { maxItems: 20, diffBytes: 8192, statBytes: 2048, maxFiles: 50, traceCount: 15, summaryBytes: 2048 },
+    { maxItems: 8, diffBytes: 2048, statBytes: 1024, maxFiles: 20, traceCount: 10, summaryBytes: 1024 },
+    { maxItems: 3, diffBytes: 512, statBytes: 256, maxFiles: 10, traceCount: 5, summaryBytes: 512 },
+    { maxItems: 1, diffBytes: 0, statBytes: 128, maxFiles: 5, traceCount: 3, summaryBytes: 256 },
+  ];
+  for (const level of levels) {
+    const text = JSON.stringify(buildEnvelope(level), null, 2);
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+  }
+  return JSON.stringify(buildEnvelope({ maxItems: 0, diffBytes: 0, statBytes: 0, maxFiles: 0, traceCount: 0, summaryBytes: 128 }), null, 2);
+}
+
+  if (value.ok && value.result?.view === 'conductor') {
+    const text = JSON.stringify(value, null, 2);
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+    return fitWithinModelLimit(opts => ({
+      ...value,
+      bounded: true,
+      note: 'conductor 状态已按 128 KiB 上限裁剪；完整 diff 可按单个 storyId 使用 view=diff 查询。',
+      result: { ...value.result, conductor: compactConductorValue(value.result.conductor, opts) },
+    }));
+  }
+  if (value.ok && value.result?.view === 'diff') {
+    const text = JSON.stringify(value, null, 2);
+    if (Buffer.byteLength(text) <= MAX_MODEL_BYTES) return text;
+    return fitWithinModelLimit(opts => ({
+      ...value,
+      bounded: true,
+      note: 'diff 输出已按 128 KiB 上限裁剪；完整 diff 可在工作区目录查看或按单个 storyId 查询。',
+      result: { ...value.result, diffs: clipDiffList(value.result.diffs, opts), totalDiffs: (value.result.diffs ?? []).length },
+    }));
+  }
   if (!value.ok || !value.result?.requirement) {
     const text = JSON.stringify(value, null, 2);
     if (!value.result?.requirements || Buffer.byteLength(text) <= 128 * 1024) return text;
@@ -246,11 +337,28 @@ function modelText(value) {
     'executionMode', 'workflowRunId', 'teamTaskId', 'delegationReason', 'coordinationError']
     .filter(key => entity[key] === null || ['string', 'number', 'boolean'].includes(typeof entity[key]))
     .map(key => [key, typeof entity[key] === 'string' ? label(entity[key]) : entity[key]])) : null;
+  const compactConductor = value.result.conductor
+    ? compactConductorValue(value.result.conductor, { traceCount: 10, maxItems: 3, diffBytes: 1024, statBytes: 512, summaryBytes: 512 })
+    : null;
+  const compactVerify = typeof value.result.allPassed === 'boolean' ? {
+    allPassed: value.result.allPassed,
+    results: (value.result.results ?? []).slice(0, 20).map(r => ({
+      verificationId: r.verificationId,
+      check: label(r.check),
+      passed: r.passed,
+      exitCode: r.exitCode,
+      timedOut: r.timedOut,
+      durationMs: r.durationMs,
+      sha256: r.sha256,
+    })),
+  } : null;
   return JSON.stringify({
     ok: true, projectRoot: value.projectRoot, project: value.project, storage: value.storage,
     capabilities: value.capabilities, requirementId: requirement.id, revision: requirement.revision,
     bounded: true, note: '工程较大，以下只显示对象目录前 20 项和缩略标题；使用 context + taskId/storyId 获取完整责任边界，详情用对应 id 查询。',
     result: { title: label(requirement.title), status: requirement.status, intentAccepted: value.result.intentAccepted,
+      ...(compactConductor ? { conductor: compactConductor } : {}),
+      ...(compactVerify ?? {}),
       stories: requirement.stories.slice(0, 20).map(({ id, title, status }) => ({ id, title: label(title), status })),
       tasks: requirement.tasks.slice(0, 20).map(({ id, title, status, storyId }) => ({ id, title: label(title), status, storyId })),
       stages: (requirement.stages ?? []).slice(0, 20).map(({ id, stageKey, title, storyId, status, optional, dependsOn, contentVersion, evidenceVersion, requiredArtifacts, checks }) => ({
@@ -272,7 +380,7 @@ export function registerTools(ctx, service) {
     { name: 'keystone_storage', type: 'storage', parameters: STORAGE_PARAMETERS,
       description: '检查当前主会话工作区的旧版 Keystone 数据，或按指纹显式复制到 HOME。保留源数据，返回工程 ID；不改负责人和验收结论。' },
     { name: 'keystone_run', type: 'run', parameters: RUN_PARAMETERS,
-      description: '在已核对工作区派发原生专家，适用时使用 Workflow agent() 并关联已启用 Team 的任务；取消、核对或等待受管尝试。未用 data 标识可留空，未用数字填 0。查看 attempt 的实际执行/协作关联，不另派重复专家。派发接纳和 Team 完成不等于任务验收；取消请求不证明停止，未知运行核对前不得重发。' },
+      description: '在已核对工作区派发原生专家、运行宿主实跑门禁（verify）或一键自动推进到人工节点（autopilot/autopilot_stop）；也可取消、核对或等待受管尝试。未用 data 标识可留空，未用数字填 0。派发接纳和 Team 完成不等于任务验收；取消请求不证明停止，未知运行核对前不得重发。' },
   ];
   return definitions.map(definition => ctx.tools.register({
     name: definition.name, description: definition.description, parameters: definition.parameters,
@@ -288,4 +396,4 @@ export function registerTools(ctx, service) {
   }));
 }
 
-export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; overview defaults to the calling workspace and excludes archived projects, so pass scope=all, workspaceRoot, archive or status only when the wider scope is intended. Use view=workspaces to discover workspace candidates. Importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Each stage carries a contract for the leader: read its required result kinds and checks from the requirement template, register those artifact kinds, and record every check as passed on the current content version before reporting. Use keystone_run dispatch for managed expert tasks: it uses native Workflow agent() when available at the verified caller directory, otherwise exact-directory spawn, and connects the user's enabled Agent Team board. Read the attempt's executionMode, workflowRunId, teamTaskId and coordinationError; capability availability does not prove an applicable directory, completed execution or acceptance. Do not duplicate a managed delegation with a separate workflow or teammate. For an automatically assigned Team task, read and confirm ownership instead of claiming it again; do not take back a human reassignment. Team completion is coordination only. Dispatched children record only their own task checks and task artifacts. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Semantic relations are first-class: use add_relation for implements coverage from a Story/Task to a requirement criterion, references/contract_with/blocks/supersedes; use add_dependency only for structural depends_on. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Use the applicable workflow's actual evidence; installed methods alone do not prove quality. Quickstart may pass initialStories to create_requirement only after the draft is confirmed; do not create Tasks or user acceptance during analysis.`;
+export const KEYSTONE_PROMPT = `Keystone keeps engineering records in DSH HOME. Project IDs retain their execution-workspace bindings independently of data paths. Query the overview for summaries and scoped context for facts; overview defaults to the calling workspace and excludes archived projects, so pass scope=all, workspaceRoot, archive or status only when the wider scope is intended. Use view=workspaces to discover workspace candidates. Importing an old workspace snapshot is explicit. A Story is a scoped deliverable, not an agent session or a worktree. Recover its saved context before coordinating work. Keep plan, execution, acceptance, integration, and delivery facts distinct. Prefer the low-ceremony host workflows to avoid spending context on state bookkeeping: use provision_workspace to create and bind a Story Git worktree automatically, declare verifyCommands on requirements/stories/tasks so keystone_run action=verify executes real commands and records tamper-proof host_run proof anchored to gitHead, use conclude_stage to atomically register an optional artifact + freeze report (artifactIds and verificationIds auto-collect when omitted) + advance_stage, and use keystone_run action=autopilot to drive ready stages/tasks/host-verification/diff-review up to human checkpoints. Dispatched specialist children do NOT need to call register_artifact or submit_task for normal completion because the Host captures their output, Git diff, and submission automatically. Use keystone_run dispatch for managed expert tasks: it uses native Workflow agent() when available at the verified caller directory, otherwise exact-directory spawn, and connects the user's enabled Agent Team board. Read the attempt's executionMode, workflowRunId, teamTaskId and coordinationError; capability availability does not prove an applicable directory, completed execution or acceptance. Do not duplicate a managed delegation with a separate workflow or teammate. For an automatically assigned Team task, read and confirm ownership instead of claiming it again; do not take back a human reassignment. Team completion is coordination only. A contract check cannot be marked not applicable; skip an optional stage as a whole with a reason instead. Semantic relations are first-class: use add_relation for implements coverage from a Story/Task to a requirement criterion, references/contract_with/blocks/supersedes; use add_dependency only for structural depends_on. Acceptance and quality criteria have stable criterionId values; pass criterionId when recording verification, especially when the same text appears more than once. When renaming criteria on update, align acceptanceIds/qualityCheckIds with the text to keep identity; otherwise old evidence becomes stale. Record every verification with its honest basis: agent_report for a claim, tool_run for an executed command, host_run (runtime-only via keystone_run verify) for host-verified command proof, ci_run for CI, review for independent review, user_acceptance only from a real user command, external_record for another system. Preserve neighboring Story responsibilities and report cross-boundary issues to the current leader. Quickstart may pass initialStories to create_requirement only after the draft is confirmed; do not create Tasks or user acceptance during analysis.`;

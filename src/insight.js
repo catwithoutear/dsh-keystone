@@ -61,7 +61,7 @@ function buildEventDescription(event, index, detailQuery) {
       versionAtEvent: Number.isSafeInteger(after?.version) ? after.version : null,
       decision: oneOf(decision, ['pending', 'deferred', 'approved', 'changes_requested', 'accepted']),
       result: oneOf(after?.result, ['passed', 'failed', 'not_run', 'not_applicable']),
-      basis: oneOf(after?.basis, ['agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record']) },
+      basis: oneOf(after?.basis, ['agent_report', 'tool_run', 'ci_run', 'review', 'user_acceptance', 'external_record', 'host_run']) },
     titleAtEvent, summaryAtEvent };
   const refs = new Map();
   const add = (type, id) => {

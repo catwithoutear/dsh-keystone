@@ -32,9 +32,11 @@ Keystone 是一个 DSH bundle 插件，由 `cordis.patch.yml` 插入 bundle（`i
 | [src/relations.js](../src/relations.js) | 语义关系、依赖投影迁移、覆盖关系与关系查询。 |
 | [src/store.js](../src/store.js) | `SqliteStore`：schema 5 统一数据库、`transact`（CAS + 回执 + history + events）、目录索引、旧库快照导入的落库侧。 |
 | [src/storage.js](../src/storage.js) | `ProjectStorage`：HOME 根解析、`projects/<id>` 目录、原生输出落盘与读取校验、0.1.1 旧库的只读快照与显式导入。 |
-| [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：责任预约、原生派发、停止请求、真实核对（settle/reconcile）、冷启动后的恢复与不确定处理。 |
+| [src/runtime.js](../src/runtime.js) | `KeystoneRuntime`：责任预约、原生派发、停止请求、真实核对（settle/reconcile）、Git diff 快照与只读独立评审执行、冷启动恢复与不确定处理。 |
+| [src/verifier.js](../src/verifier.js) | 宿主可执行门禁：在验证工作区真实执行命令（超时杀进程组）、采集真实 Git 状态与输出 SHA-256 并写入仅 `runtime` 可写的 `host_run` 证据。 |
+| [src/conductor.js](../src/conductor.js) | `KeystoneConductor`：有界自动推进引擎（worktree 准备、按读写互斥并发派发、宿主实跑、独立只读 Diff 评审、有限重试、自动汇总推进及确认点审阅包）；严守 `USER_ONLY` 与 `unknown` 边界。 |
 | [src/delegation.js](../src/delegation.js) | `DelegationCoordinator`：按调用者保留composition读取可选Workflow，按caller树读取共享Team，精确run事件关联、真实成员回链及协作CAS；不拥有工程验收或第二运行数据库。 |
-| [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、绑定、集成入队与祖先关系验证、交付基线检查。 |
+| [src/git.js](../src/git.js) | 工作区真实目录与共同仓库核对、worktree 自动创建与绑定（`provisionWorkspace`）、Git diff 捕获（`captureWorkspaceDiff`）、祖先核对、集成入队与交付基线检查。 |
 | [src/contracts.js](../src/contracts.js) | 动作 schema、`LIMITS`、`PUBLIC_ACTIONS`/`USER_ACTIONS`/`INTERNAL_ACTIONS` 与请求校验。 |
 | [src/config.js](../src/config.js) | HOME 根解析（`DSH_HOME` 或 `~/.dsh`）与 Schemastery `Config`（含默认看板/密度等外观字段）。 |
 | [src/templates.js](../src/templates.js) | 内置流程模板与规范化：阶段、依赖、可选阶段、必需成果类型与合同检查（默认模板 v2）。 |
