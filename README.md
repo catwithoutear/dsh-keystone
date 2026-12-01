@@ -8,7 +8,7 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 - **自动推进到人工确认点（Autopilot Conductor）**：支持按 DAG 与目录写锁自动创建/复用 Git worktree（`provision_workspace`）、开启就绪阶段、派发受管专家任务、触发宿主实跑门禁、拉起独立只读 Diff Reviewer 并汇总收尾，直到人工检查点停下（`autopilot` / `autopilot_stop`）。概览驾驶舱以 **准备 → 执行 → 宿主验证 → 评审 → 检查点** 5 枚状态胶囊反映当前范围真实进展，不伪造完成百分比。
 - **宿主实跑门禁（`host_run`）**：需求、Story 与任务均可选填 `verifyCommands`。调用 `keystone_run action=verify` 时由 Keystone 宿主在已绑定工作区直接运行命令，锁定退出码、耗时、超时标记、真实 `gitHead` / `gitDirty` 与完整输出 SHA-256 为不可伪造凭据；Agent 自报无法伪造 `basis: "host_run"`。
-- **零维护税执行与一屏检查点审阅台**：原生专家正常结束时宿主自动保存结果、捕获 `gitSnapshot` 并在严格快进祖先成立时更新绑定工作区 `HEAD`（不失效既有验收）。成果页置顶展示宿主实跑凭据与当前门禁汇总；待确认检查点同卡并排呈现任务汇总、`host_run` 明细、变更文件芯片、基于主题变量着色的 Unified Diff 与直达「批准检查点 / 退回修改」入口。
+- **零维护税执行与一屏检查点审阅台**：原生专家正常结束时宿主自动保存结果、捕获 `gitSnapshot` 并在严格快进祖先成立时更新绑定工作区 `HEAD`（不失效既有验收）。成果页置顶展示宿主实跑凭据与当前门禁汇总；待确认检查点同卡并排呈现任务汇总、`host_run` 明细、可点击跳转的文件芯片与 `+N/-M` 变更统计、支持行内（Unified）/双栏并排（Side-by-Side）切换与双行号/词级高亮/语法着色的按需 Diff 审阅器（支持右侧宽抽屉审阅），以及直达「批准检查点 / 退回修改」入口。
 - **可审计事实与严格人机权限**：SQLite schema 5 统一存储（`<DSH_HOME>/keystone/keystone.sqlite`），每次业务写入同事务追加领域事件、审计历史、`expectedRevision` CAS 校验与 `(session_id, request_id)` 幂等回执。人工确认（`checkpoint_decide`）、负责人移交（`transfer_leader`）与 `user_acceptance` 仅限真实用户命令；未知执行永不静默归零或触发整树 `drainDescendants`。
 
 ## 使用入口
@@ -17,11 +17,11 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 | 页签 | 核心内容 |
 |---|---|
-| **概览** | 5 步自动推进驾驶舱、**需要你处理**（直达待确认检查点/待验收任务）、Story 追踪阅读单元、分组阶段推进与折叠工程详情。 |
-| **工作** | 待执行 / 执行中 / 待验收 / 已验收 / 需处理泳道与列表，以及阶段推进/跳过/重开/前置核对面板。 |
-| **交付** | 计划交付（Story 范围与非目标）、已有成果（优先置顶 `host_run` 实跑凭据与门禁汇总，就地安全预览与次按钮下载原文件）及 **设计**（源文件与预渲染成品登记与评审）。 |
-| **记录** | 待确认汇报与一屏 Checkpoint 审阅包置顶；阶段汇报、问题、决定、Git 工作区与集成、活动记录按需展开。 |
-| **洞察** | 只读视图：G6 依赖图（点选/展开/居中/边表回退）、验收项追踪表（`coveredBy` 与实证口径）与按天横向事件时间轴。 |
+| **概览** | 5 步自动推进驾驶舱、**需要你处理**（直达待确认检查点/待验收任务）、Story 追踪阅读单元、分组阶段推进与折叠工程详情；顶部支持 `Cmd/Ctrl+K` 快速命令面板跳转。 |
+| **工作** | 待执行 / 执行中 / 待验收 / 已验收 / 需处理泳道与列表，右侧可调宽任务详情抽屉，以及阶段推进/跳过/重开/前置核对面板。 |
+| **交付** | 计划交付（Story 范围与非目标）、已有成果（优先置顶 `host_run` 实跑凭据与门禁汇总，就地安全预览与次按钮下载原文件）及 **设计**（安全清洗后内置画布就地缩放/平移/全屏预览 SVG 与位图成品、并排版本对比与评审追加）。 |
+| **记录** | 待确认汇报与一屏 Checkpoint Diff 审阅包置顶；阶段汇报、问题、决定、Git 工作区与集成、活动记录按需展开。 |
+| **洞察** | 只读视图：零依赖原生 SVG + HTML 富卡片依赖图（上下游/阻塞链高亮、Story Combo 框、缩略图与全屏）、带覆盖率健康条与状态筛选的验收项追踪表，以及按天时间轴 / 执行泳道视图。 |
 
 ### 关键工作流与约束
 
@@ -54,7 +54,7 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 - **当前版本**：**0.8.0**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
 - **运行时支持范围**：DSH **`>=0.2.2-alpha.2 <0.2.3-0`**（已在 desktop `0.2.2-rc.1-4e7f363` 与 `0.2.2-rc.3` 隔离镜像离线安装渲染验证）、**Node `>=22.13.0`**（依赖 `node:sqlite`，已在 Node 22 与离线 `node:24-bookworm` 验证）、可选 peer `@deepseek-ai/schemastery >=3.18.6-alpha.1 <4`。
-- **零运行时依赖**：运行时不包含第三方依赖，前端依赖的 `@antv/g6` 通过开发阶段 `esbuild` 预构建进 `client.js`；发行包内容由 [package.json](<package.json>) `files` 白名单严格控制（只包含 3 份公开文档 `docs/{requirements,usage,verification}.md`）。
+- **零运行时依赖**：运行时与前端均零第三方依赖，工作台 `client.js`（~579 KB）通过纯 Node [scripts/build-client.mjs](<scripts/build-client.mjs>) 生成（已移除 `@antv/g6` 与 `esbuild`）；发行包内容由 [package.json](<package.json>) `files` 白名单严格控制（只包含 3 份公开文档 `docs/{requirements,usage,verification}.md`）。
 - **desktop API 差异处理**：当 desktop 运行时缺失 `AgentRegistry.roots()` 时以持久 `header.origin !== 'subagent'` 与当前存活实例校验根会话入口；缺失 `subagents.drainChildren()` 时仅中断精确子会话并保留 `unknown`，绝不调用整树 `drainDescendants()`。
 - **崩溃证据边界**：`2026-11-05` 桌面崩溃日志仅记录宿主停止与 GLib 断言、无插件调用栈，因果未证实，禁止以时间相邻归因或重跑高危 CDP 探测，详见[0.4.2 兼容诊断](<.changes/keystone-0.4.2-desktop-compat/diagnosis.md>)。
 
@@ -63,8 +63,8 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 仅在源码 checkout 中运行：
 
 ```bash
-npm run build:client                        # 仅在修改 client.src.js 后重建 client.js（需安装 devDependencies）
-node scripts/build-client.mjs --check       # 校验生成物未过期（需要已安装 devDependencies 中的 esbuild）
+npm run build:client                        # 修改 client.src.js 后以纯 Node 脚本重建 client.js（零 devDependencies）
+node scripts/build-client.mjs --check       # 校验生成物 client.js 与源码 SHA-256 及 native-svg 标记未过期
 node scripts/check.mjs                      # 静态合同、模块语法、双语 1:1、零颜色字面量与 manifest 检查
 node --test test/*.js                       # 全量自动化测试（原生 SQLite / 临时 Git worktree / 受控模型替身）
 npm pack --dry-run --ignore-scripts         # 核对发行归档成员（以实际输出为准）

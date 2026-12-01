@@ -852,7 +852,7 @@ mountTest('complete Workbench later scope, subtab and manual task reading invali
     assert.equal(mounted.document.querySelector('[role="tabpanel"]')?.textContent, snapshot, intent);
     assert.equal(mounted.button('Return to reading position'), undefined);
     if (intent === 'scope') assert.equal(mounted.document.querySelector('.ks-scope select').value, stories[1].id);
-    if (intent === 'task') assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+    if (intent === 'task') assert.equal(mounted.document.querySelector('.ks-drawer [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
   });
 });
 
@@ -861,10 +861,10 @@ mountTest('complete Workbench preserves exact cross-scope navigation, normal det
   await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
   await mounted.click(mounted.button('Exact task')); await mounted.flushFrames();
   assert.equal(mounted.document.querySelector('.ks-scope select').value, task.storyId);
-  assert.equal(mounted.document.querySelector('.ks-modal [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
+  assert.equal(mounted.document.querySelector('.ks-drawer [data-ks-object]').getAttribute('data-ks-object'), 'task:' + task.id);
   await mounted.click(mounted.button('Return to reading position')); await mounted.flushFrames();
   assert.equal(mounted.document.querySelector('.ks-scope select').value, '*');
-  assert.equal(mounted.document.querySelector('.ks-modal'), null);
+  assert.equal(mounted.document.querySelector('.ks-drawer'), null);
   assert.equal(mounted.document.activeElement.getAttribute('role'), 'tabpanel');
   for (const [label, expected] of [['Delayed report', /separately read detail/], ['Missing report', /exact target is unavailable/]]) {
     mounted.hold(payload => payload.view === 'report');
@@ -982,8 +982,15 @@ const element = (type, props, ...children) => ({ type, props: props || {}, child
 const nodes = tree => tree && typeof tree === 'object' ? [tree, ...tree.children.flatMap(nodes)] : [];
 const componentProbe = states => {
   let index = 0;
-  return { useState: initial => [index < states.length ? states[index++] : (index++, typeof initial === 'function' ? initial() : initial), () => {}],
-    useRef: () => ({ current: null }), useEffect: () => {}, useId: () => 'probe' };
+  return {
+    Fragment: 'Fragment',
+    useState: initial => [index < states.length ? states[index++] : (index++, typeof initial === 'function' ? initial() : initial), () => {}],
+    useRef: () => ({ current: null }),
+    useEffect: () => {},
+    useId: () => 'probe',
+    useCallback: fn => fn,
+    useMemo: fn => fn(),
+  };
 };
 
 test('ActionForm gates archive using the current form and JSON data, not the original seed', () => {
@@ -1177,27 +1184,38 @@ test('EvidenceView elevates host_run verifications above artifact cards with gat
 
 test('CheckpointEvidencePacket renders changed file chips, host checks, overflow/truncation, and diff lines', () => {
   const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
-  const runPacket = (packetState, reqPatch = {}) => runInNewContext(
-    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
-    {
-      React: componentProbe([packetState]),
-      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
-    },
-  ).CheckpointEvidencePacket({
-    ctx: {}, sessionId: 's1',
-    req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [], ...reqPatch },
-    stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
-    t: key => key,
-  });
+  const expand = node => {
+    if (node == null || typeof node !== 'object' || typeof node === 'boolean') return node;
+    if (Array.isArray(node)) return node.flat(Infinity).map(expand).filter(x => x != null && x !== false);
+    if (typeof node.type === 'function') return expand(node.type({ ...(node.props || {}), children: node.children }));
+    return { ...node, children: (node.children || []).flat(Infinity).map(expand).flat(Infinity).filter(x => x != null && x !== false) };
+  };
+  const buildProbe = (packetState, reqPatch = {}) => {
+    const scope = runInNewContext(
+      `${basic}\n${cockpitHelpers}\n${part('    function DiffCodeSpans(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket, DiffFileCard, classifyDiffLines})`,
+      {
+        React: componentProbe([packetState]),
+        h: element, Status: 'Status', ErrorBox: 'ErrorBox', Button: 'Button', IconButton: 'IconButton', Glyph: 'Glyph', SlideOverDrawer: 'SlideOverDrawer',
+        rpc: async () => ({ ok: true }), assertOK: x => x,
+      },
+    );
+    const tree = expand(scope.CheckpointEvidencePacket({
+      ctx: {}, sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [], ...reqPatch },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+    return { tree, ...scope };
+  };
 
   const manyFiles = Array.from({ length: 14 }, (_, idx) => `src/f-${idx}.js`);
-  const largeDiff = ['diff --git a/big.js b/big.js', '@@ -1,450 +1,450 @@', ...Array.from({ length: 420 }, (_, idx) => '+line ' + idx)].join('\n');
-  const largeTree = nodes(runPacket({
+  const largeDiff = ['diff --git a/src/f-0.js b/src/f-0.js', '@@ -1,450 +1,450 @@', ...Array.from({ length: 420 }, (_, idx) => '+line ' + idx)].join('\n');
+  const largeProbe = buildProbe({
     status: 'ready',
     error: null,
     diffs: [{
       workspaceId: 'ws-1', storyId: 's-1', storyTitle: 'Story 1', branch: 'feat/demo', currentHead: 'abcdef123456',
-      commitsAhead: 1, changedFiles: manyFiles, dirty: true, stat: '14 files changed', diff: largeDiff,
+      commitsAhead: 1, changedFiles: manyFiles, dirty: true, diffTruncated: true, stat: '14 files changed', diff: largeDiff,
     }],
   }, {
     tasks: [{ id: 't1', stageId: 'st1', status: 'accepted', version: 1 }],
@@ -1205,26 +1223,46 @@ test('CheckpointEvidencePacket renders changed file chips, host checks, overflow
       id: 'v1', targetType: 'task', targetId: 't1', targetVersion: 1, basis: 'host_run', result: 'failed', check: 'Smoke',
       evidence: 'timeout log', hostProof: { command: 'npm', args: ['test'], exitCode: null, timedOut: true, gitDirty: false, durationMs: 5000 },
     }],
-  }));
-  assert.equal(largeTree.filter(node => node.props?.className === 'ks-diff-file-chip').length, 12);
-  assert.ok(largeTree.some(node => node.children?.includes('diff.moreFiles')));
+  });
+  const largeTree = nodes(largeProbe.tree);
+  assert.equal(largeTree.filter(node => node.props?.className === 'ks-diff-file-chip').length, 14);
   assert.ok(largeTree.some(node => node.children?.includes('verify.timedOut')));
-  assert.ok(largeTree.some(node => node.children?.includes('diff.truncated')));
-  const detailsNode = largeTree.find(node => node.type === 'details' && 'open' in node.props);
-  assert.equal(detailsNode.props.open, false);
+  const collapsedToggles = largeTree.filter(node => node.props?.className === 'ks-diff-file-toggle');
+  assert.equal(collapsedToggles.length, 14);
+  assert.ok(collapsedToggles.every(node => node.props['aria-expanded'] === false));
 
-  const loadingNodes = nodes(runPacket({ status: 'loading', diffs: [], error: null }));
+  const parsedLarge = largeProbe.DiffFileCard({
+    filePath: 'src/f-0.js',
+    fileDiff: { path: 'src/f-0.js', hunks: [{ header: '@@ -1,450 +1,450 @@', rows: Array.from({ length: 420 }, (_, idx) => ({ kind: 'add', oldLine: null, newLine: idx + 1, text: 'line ' + idx })) }], additions: 420, deletions: 0, binary: false },
+    expanded: true,
+    splitMode: false,
+    syntaxOn: false,
+    truncated: true,
+    t: key => key,
+  });
+  const expandedNodes = nodes(expand(parsedLarge));
+  assert.equal(expandedNodes.filter(node => String(node.props?.className || '').startsWith('ks-diff-row')).length, 200);
+  assert.ok(expandedNodes.some(node => node.children?.includes('diff.showMoreLines')));
+  assert.ok(expandedNodes.some(node => node.children?.includes('diff.truncated')));
+
+  const loadingNodes = nodes(buildProbe({ status: 'loading', diffs: [], error: null }).tree);
   assert.ok(loadingNodes.some(node => node.children?.includes('diff.loading')));
-  const emptyNodes = nodes(runPacket({ status: 'ready', diffs: [], error: null }));
+  const emptyNodes = nodes(buildProbe({ status: 'ready', diffs: [], error: null }).tree);
   assert.ok(emptyNodes.some(node => node.children?.includes('diff.none')));
-  const errNodes = nodes(runPacket({ status: 'error', diffs: [], error: new Error('boom') }));
+  const errNodes = nodes(buildProbe({ status: 'error', diffs: [], error: new Error('boom') }).tree);
   assert.ok(errNodes.some(node => node.type === 'ErrorBox'));
 });
 
 test('CheckpointEvidencePacket renders small diff open and classifies lines accurately', () => {
   const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
-  const { CheckpointEvidencePacket } = runInNewContext(
-    `${basic}\n${cockpitHelpers}\n${part('    function CheckpointEvidencePacket(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket})`,
+  const expand = node => {
+    if (node == null || typeof node !== 'object' || typeof node === 'boolean') return node;
+    if (Array.isArray(node)) return node.flat(Infinity).map(expand).filter(x => x != null && x !== false);
+    if (typeof node.type === 'function') return expand(node.type({ ...(node.props || {}), children: node.children }));
+    return { ...node, children: (node.children || []).flat(Infinity).map(expand).flat(Infinity).filter(x => x != null && x !== false) };
+  };
+  const { CheckpointEvidencePacket, classifyDiffLines } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${part('    function DiffCodeSpans(', '    function storyScopeOfReport(')}\n({CheckpointEvidencePacket, classifyDiffLines})`,
     {
       React: componentProbe([{
         status: 'ready',
@@ -1242,22 +1280,480 @@ test('CheckpointEvidencePacket renders small diff open and classifies lines accu
           diff: 'diff --git a/src/index.js b/src/index.js\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n',
         }],
       }]),
-      h: element, Status: 'Status', ErrorBox: 'ErrorBox', rpc: async () => ({ ok: true }), assertOK: x => x,
+      h: element, Status: 'Status', ErrorBox: 'ErrorBox', Button: 'Button', IconButton: 'IconButton', Glyph: 'Glyph', SlideOverDrawer: 'SlideOverDrawer',
+      rpc: async () => ({ ok: true }), assertOK: x => x,
     },
   );
-  const tree = CheckpointEvidencePacket({
+  const tree = expand(CheckpointEvidencePacket({
     ctx: {}, sessionId: 's1',
     req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
     stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
     t: key => key,
-  });
+  }));
   const all = nodes(tree);
   assert.deepEqual(
-    all.filter(node => String(node.props?.className || '').includes('ks-diff-file-chip')).map(node => node.children.join('')),
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-file-chip')).map(node => node.children.map(c => c.children?.join('') || '').join('')),
     ['src/index.js', 'test/index.test.js'],
   );
+  const toggles = all.filter(node => node.props?.className === 'ks-diff-file-toggle');
+  assert.equal(toggles[0].props['aria-expanded'], true);
+  assert.equal(toggles[1].props['aria-expanded'], false);
   assert.deepEqual(
-    all.filter(node => String(node.props?.className || '').includes('ks-diff-line')).map(node => node.props.className),
-    ['ks-diff-line is-meta', 'ks-diff-line is-hunk', 'ks-diff-line is-del', 'ks-diff-line is-add', 'ks-diff-line is-ctx'],
+    all.filter(node => String(node.props?.className || '').includes('ks-diff-row')).map(node => node.props.className),
+    ['ks-diff-row is-hunk', 'ks-diff-row is-del', 'ks-diff-row is-add', 'ks-diff-row is-ctx'],
   );
+  const gutters = all.filter(node => node.props?.className === 'ks-diff-gutter').map(node => node.children[0] ?? '');
+  assert.deepEqual(gutters, [1, '', '', 1, 2, 2]);
+  assert.deepEqual(
+    Array.from(classifyDiffLines('diff --git a/src/index.js b/src/index.js\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n').lines.map(row => row.kind)),
+    ['meta', 'hunk', 'del', 'add', 'ctx'],
+  );
+});
+
+mountTest('CommandPalette respects Escape stacking over SlideOverDrawer, excludes USER_ONLY actions, and locks on pending writes', async t => {
+  const { React } = domTools;
+  const f = await hostFixture(t);
+  await f.readyTask();
+  const mounted = await mountWorkbench(t, f);
+  await mounted.click(mounted.document.querySelector('[data-tab="work"]'));
+  await mounted.click(mounted.button('View task and next steps'));
+  await mounted.flushFrames();
+  assert.ok(mounted.document.querySelector('.ks-drawer'));
+
+  const press = async (key, extra = {}) => {
+    await React.act(async () => {
+      const target = mounted.document.querySelector('.ks-root') || mounted.document.body;
+      const ev = Object.assign(new mounted.window.Event('keydown', { bubbles: true, cancelable: true }), { key, ...extra });
+      target.dispatchEvent(ev);
+    });
+  };
+  await press('k', { ctrlKey: true });
+  const dialog = mounted.document.querySelector('.ks-cmdk-dialog');
+  assert.ok(dialog, 'Ctrl+K opens CommandPalette');
+  const labels = [...dialog.querySelectorAll('.ks-cmdk-item')].map(el => el.textContent);
+  assert.equal(labels.some(text => /Approve checkpoint|checkpoint_decide|transfer_leader|Archive project/i.test(text)), false);
+
+  await press('Escape');
+  assert.equal(mounted.document.querySelector('.ks-cmdk-backdrop'), null, 'Escape closes CommandPalette');
+  assert.ok(mounted.document.querySelector('.ks-drawer'), 'underlying SlideOverDrawer stays open when CommandPalette closes');
+
+  // Trigger a pending uncertain write inside the task drawer, then verify Ctrl+K and Jump respect locked.
+  mounted.hold(payload => payload.type === 'run' && payload.action === 'dispatch');
+  const startBtn = mounted.button('Start execution') || mounted.button('Try original action (Host checks apply) · Start execution');
+  if (startBtn) {
+    await mounted.click(startBtn);
+    const heldDispatch = mounted.held.at(-1);
+    assert.ok(heldDispatch, 'dispatch should be held');
+    await mounted.settle(heldDispatch, null);
+    assert.ok(mounted.button('Retry the exact request'), 'data.pending should be active');
+    const jumpBtn = mounted.button('Jump');
+    assert.equal(jumpBtn.disabled, true);
+    await press('Escape'); // closes SlideOverDrawer
+    assert.equal(mounted.document.querySelector('.ks-drawer'), null);
+    await press('k', { ctrlKey: true });
+    assert.equal(mounted.document.querySelector('.ks-cmdk-backdrop'), null, 'Ctrl+K must not open while data.pending is locked');
+  } else {
+    await press('Escape');
+    assert.equal(mounted.document.querySelector('.ks-drawer'), null, 'next Escape closes SlideOverDrawer');
+  }
+});
+
+mountTest('DiagramCanvas computes Fit scale from image and viewport sizes and updates on fullscreen', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  let viewportSize = { width: 760, height: 360 };
+  Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get() { return String(this.className || '').includes('ks-canvas-viewport') ? viewportSize.width : 0; },
+  });
+  Object.defineProperty(window.HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get() { return String(this.className || '').includes('ks-canvas-viewport') ? viewportSize.height : 0; },
+  });
+  Object.defineProperty(window.HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 1600 });
+  Object.defineProperty(window.HTMLImageElement.prototype, 'naturalHeight', { configurable: true, get: () => 900 });
+  window.HTMLElement.prototype.focus = function () {};
+  window.requestAnimationFrame = callback => { callback(); return 1; };
+  window.cancelAnimationFrame = () => {};
+
+  const fileHelpers = part('    /* KEYSTONE_FILE_HELPERS_START */', '    /* KEYSTONE_FILE_HELPERS_END */');
+  const diagramSource = part('    function DiagramCanvas(', '    function ArtifactFile(');
+  const { DiagramCanvas } = runInNewContext(
+    `${basic}\n${fileHelpers}\n${diagramSource}\n({DiagramCanvas})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      URL,
+      Blob,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(DiagramCanvas, { src: 'blob:diagram-1', title: 'Architecture', t: key => key }));
+  });
+  const label = () => window.document.querySelector('.ks-canvas-bar .ks-help')?.textContent;
+  const stage = () => window.document.querySelector('.ks-canvas-stage')?.getAttribute('style') || '';
+  const btn = text => [...window.document.querySelectorAll('button')].find(el => el.textContent === text || el.getAttribute('aria-label') === text);
+
+  assert.equal(label(), '37%');
+  assert.match(stage(), /scale\(0\.37\)/);
+
+  await React.act(async () => { btn('canvas.actualSize').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '100%');
+  assert.match(stage(), /scale\(1\)/);
+
+  await React.act(async () => { btn('canvas.fit').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '37%');
+  assert.match(stage(), /scale\(0\.37\)/);
+
+  viewportSize = { width: 1100, height: 700 };
+  await React.act(async () => { btn('canvas.fullscreen').dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(label(), '67%');
+  assert.match(stage(), /scale\(0\.67\)/);
+});
+
+mountTest('CheckpointEvidencePacket surfaces per-workspace single-file diff errors and retries on reopen', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  const calls = [];
+  const rpc = async (_ctx, _sessionId, payload) => {
+    calls.push(payload);
+    if (!payload.path) {
+      return {
+        ok: true,
+        result: {
+          diffs: [{
+            workspaceId: 'ws-1',
+            storyId: 's-1',
+            storyTitle: 'Story 1',
+            branch: 'feat/demo',
+            currentHead: 'abcdef123456',
+            commitsAhead: 1,
+            changedFiles: ['src/big.js'],
+            dirty: false,
+            stat: '1 file changed',
+            diff: '',
+            diffTruncated: true,
+          }],
+        },
+      };
+    }
+    const singleCount = calls.filter(p => p.path === 'src/big.js').length;
+    if (singleCount === 1) {
+      return { ok: true, result: { diffs: [{ workspaceId: 'ws-1', storyId: 's-1', error: 'workspace directory missing' }] } };
+    }
+    return {
+      ok: true,
+      result: {
+        diffs: [{
+          workspaceId: 'ws-1',
+          storyId: 's-1',
+          path: 'src/big.js',
+          diff: 'diff --git a/src/big.js b/src/big.js\n@@ -1 +1 @@\n-old\n+new\n',
+        }],
+      },
+    };
+  };
+
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const packetSource = part('    function DiffCodeSpans(', '    function storyScopeOfReport(');
+  const { CheckpointEvidencePacket } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${packetSource}\n({CheckpointEvidencePacket})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      AbortController,
+      uiError: (layer, code, message, details) => Object.assign(new Error(message || code), { layer, code, details }),
+      Status: ({ value }) => React.createElement('span', null, value),
+      ErrorBox: ({ error }) => error ? React.createElement('div', { className: 'ks-error', role: 'alert' }, error.message) : null,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+      SlideOverDrawer: ({ open, children }) => open ? React.createElement('div', null, children) : null,
+      rpc,
+      assertOK: envelope => envelope.result,
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(CheckpointEvidencePacket, {
+      ctx: {},
+      sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+  });
+
+  const toggle = () => window.document.querySelector('.ks-diff-file-toggle');
+  const cardText = () => window.document.querySelector('.ks-diff-file-card')?.textContent || '';
+
+  // Open file: receives per-workspace error inside ok:true envelope -> must surface error instead of empty diff notice.
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(calls.filter(p => p.path === 'src/big.js').length, 1);
+  assert.match(cardText(), /workspace directory missing/);
+  assert.doesNotMatch(cardText(), /diff\.noDiffContent/);
+
+  // Collapse and reopen: must retry the failed single-file request and render the recovered diff.
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  await React.act(async () => { toggle().dispatchEvent(new window.Event('click', { bubbles: true })); });
+  assert.equal(calls.filter(p => p.path === 'src/big.js').length, 2);
+  assert.doesNotMatch(cardText(), /workspace directory missing/);
+  assert.match(cardText(), /new/);
+});
+
+mountTest('CheckpointEvidencePacket renders mode-only, pure rename, and rename+edit metadata in DiffFileCard', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  const combinedDiff = [
+    'diff --git a/bin/run.sh b/bin/run.sh',
+    'old mode 100644',
+    'new mode 100755',
+    'diff --git a/old.js b/new.js',
+    'similarity index 100%',
+    'rename from old.js',
+    'rename to new.js',
+    'diff --git a/src/a.js b/src/b.js',
+    'similarity index 80%',
+    'rename from src/a.js',
+    'rename to src/b.js',
+    '--- a/src/a.js',
+    '+++ b/src/b.js',
+    '@@ -1 +1 @@',
+    '-const a = 1;',
+    '+const a = 2;',
+  ].join('\n');
+
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const packetSource = part('    function DiffCodeSpans(', '    function storyScopeOfReport(');
+  const { CheckpointEvidencePacket } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${packetSource}\n({CheckpointEvidencePacket})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      AbortController,
+      uiError: (layer, code, message, details) => Object.assign(new Error(message || code), { layer, code, details }),
+      Status: ({ value }) => React.createElement('span', null, value),
+      ErrorBox: ({ error }) => error ? React.createElement('div', { className: 'ks-error', role: 'alert' }, error.message) : null,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+      SlideOverDrawer: ({ open, children }) => open ? React.createElement('div', null, children) : null,
+      rpc: async () => ({
+        ok: true,
+        result: {
+          diffs: [{
+            workspaceId: 'ws-1',
+            storyId: 's-1',
+            storyTitle: 'Story 1',
+            branch: 'feat/meta',
+            changedFiles: ['bin/run.sh', 'new.js', 'src/b.js'],
+            diff: combinedDiff,
+          }],
+        },
+      }),
+      assertOK: envelope => envelope.result,
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(CheckpointEvidencePacket, {
+      ctx: {},
+      sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+  });
+
+  const cards = [...window.document.querySelectorAll('.ks-diff-file-card')];
+  assert.equal(cards.length, 3);
+
+  const modeMeta = cards[0].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(modeMeta, /old mode 100644/);
+  assert.match(modeMeta, /new mode 100755/);
+  assert.doesNotMatch(cards[0].textContent, /diff\.noDiffContent/);
+
+  const renameMeta = cards[1].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(renameMeta, /similarity index 100%/);
+  assert.match(renameMeta, /rename from old\.js/);
+  assert.match(renameMeta, /rename to new\.js/);
+  assert.doesNotMatch(cards[1].textContent, /diff\.noDiffContent/);
+
+  const editedMeta = cards[2].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(editedMeta, /rename from src\/a\.js/);
+  assert.match(cards[2].textContent, /const a = 2;/);
+});
+
+mountTest('CommandPalette and SlideOverDrawer keep state and focus across parent rerenders with fresh onClose callbacks', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  let focused = window.document.body;
+  Object.defineProperty(window.document, 'activeElement', { configurable: true, get: () => focused });
+  window.HTMLElement.prototype.focus = function () { focused = this; };
+
+  const drawerSource = part('    function SlideOverDrawer(', '    function TasksView(');
+  const paletteSource = part('    function CommandPalette(', '    function Workbench(');
+  const { SlideOverDrawer, CommandPalette } = runInNewContext(
+    `${basic}\n${drawerSource}\n${paletteSource}\n({SlideOverDrawer, CommandPalette})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      actionPermitted: () => false,
+      displayStageTitle: (_r, s) => s.title || s.stageKey,
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  const paletteClosed = [];
+  const projects = [{ id: 'p1', title: 'Alpha' }, { id: 'p2', title: 'Beta' }, { id: 'p3', title: 'Alpha Two' }];
+  const renderPalette = cb => React.act(async () => {
+    root.render(React.createElement(CommandPalette, {
+      open: true, onClose: cb, req: null, projects, cap: {}, disabled: false,
+      onSelectTab: () => {}, onNavigate: () => {}, onOpenAction: () => {}, onChooseProject: () => {}, t: key => key,
+    }));
+  });
+
+  await renderPalette(() => paletteClosed.push('v1'));
+  const input = window.document.querySelector('.ks-cmdk-input');
+  const inputProps = input[Object.keys(input).find(key => key.startsWith('__reactProps$'))];
+  await React.act(async () => { input.value = 'alpha'; inputProps.onChange({ target: input }); });
+  const dialog = window.document.querySelector('.ks-cmdk-dialog');
+  await React.act(async () => {
+    dialog.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'ArrowDown' }));
+  });
+  const activeBefore = [...window.document.querySelectorAll('.ks-cmdk-item')].findIndex(el => el.getAttribute('aria-selected') === 'true');
+  assert.equal(activeBefore, 1);
+
+  await renderPalette(() => paletteClosed.push('v2'));
+  assert.equal(window.document.querySelector('.ks-cmdk-input').value, 'alpha');
+  const activeAfter = [...window.document.querySelectorAll('.ks-cmdk-item')].findIndex(el => el.getAttribute('aria-selected') === 'true');
+  assert.equal(activeAfter, 1);
+
+  await React.act(async () => {
+    window.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }));
+  });
+  assert.deepEqual(paletteClosed, ['v2']);
+
+  const drawerClosed = [];
+  const renderDrawer = cb => React.act(async () => {
+    root.render(React.createElement(SlideOverDrawer, {
+      open: true, label: 'Drawer', onClose: cb, t: key => key,
+    }, React.createElement('button', { id: 'inner-btn', type: 'button' }, 'Inner')));
+  });
+  await renderDrawer(() => drawerClosed.push('v1'));
+  const innerBtn = window.document.getElementById('inner-btn');
+  innerBtn.focus();
+  assert.equal(window.document.activeElement, innerBtn);
+
+  await renderDrawer(() => drawerClosed.push('v2'));
+  assert.equal(window.document.activeElement, innerBtn, 'SlideOverDrawer must not steal focus on parent rerenders');
+
+  await React.act(async () => {
+    window.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }));
+  });
+  assert.deepEqual(drawerClosed, ['v2']);
+
+  // Verify focused result buttons sync activeIndex and keep Enter native instead of running stale index 0.
+  const chosen = [];
+  await React.act(async () => {
+    root.render(React.createElement(CommandPalette, {
+      open: true,
+      onClose: () => {},
+      req: null,
+      projects: [{ id: 'p1', title: 'Alpha' }, { id: 'p2', title: 'Beta' }],
+      cap: {},
+      disabled: false,
+      onSelectTab: () => {},
+      onNavigate: () => {},
+      onOpenAction: () => {},
+      onChooseProject: id => chosen.push(id),
+      t: key => key,
+    }));
+  });
+  const btns = [...window.document.querySelectorAll('.ks-cmdk-item')];
+  assert.equal(btns.length, 2);
+  const secondBtnProps = btns[1][Object.keys(btns[1]).find(key => key.startsWith('__reactProps$'))];
+  await React.act(async () => {
+    btns[1].focus();
+    secondBtnProps.onFocus();
+  });
+  assert.equal(btns[1].getAttribute('aria-selected'), 'true');
+  assert.equal(btns[0].getAttribute('aria-selected'), 'false');
+
+  const btnEnter = Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Enter' });
+  await React.act(async () => { btns[1].dispatchEvent(btnEnter); });
+  assert.equal(btnEnter.defaultPrevented, false, 'Enter on a focused result button must not be hijacked');
+  assert.deepEqual(chosen, []);
+
+  // Enter on search input activates the highlighted result via keydown handler.
+  const searchInput = window.document.querySelector('.ks-cmdk-input');
+  const currentDialog = window.document.querySelector('.ks-cmdk-dialog');
+  const dialogProps = currentDialog[Object.keys(currentDialog).find(key => key.startsWith('__reactProps$'))];
+  let inputEnterPrevented = false;
+  await React.act(async () => {
+    dialogProps.onKeyDown({
+      key: 'Enter',
+      target: searchInput,
+      preventDefault() { inputEnterPrevented = true; },
+      stopPropagation() {},
+    });
+  });
+  assert.equal(inputEnterPrevented, true);
+  assert.deepEqual(chosen, ['p2']);
 });

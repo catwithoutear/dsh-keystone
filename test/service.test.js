@@ -660,3 +660,48 @@ test('compact mutate responses omit the full requirement and keep entity plus re
   assert.equal(rejected.ok, false);
   assert.equal(rejected.error.code, 'INVALID_INPUT');
 });
+
+test('diff query supports workspaceId and allowlisted single-file path lookup', async t => {
+  const f = await fixture(t);
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const runGit = promisify(execFile);
+  await runGit('git', ['-C', f.root, 'init', '-b', 'main']);
+  await runGit('git', ['-C', f.root, 'config', 'user.name', 'Keystone test']);
+  await runGit('git', ['-C', f.root, 'config', 'user.email', 'keystone@example.invalid']);
+  await writeFile(path.join(f.root, 'alpha.js'), 'export const a = 1;\n');
+  await writeFile(path.join(f.root, 'beta.js'), 'export const b = 1;\n');
+  await runGit('git', ['-C', f.root, 'add', 'alpha.js', 'beta.js']);
+  await runGit('git', ['-C', f.root, 'commit', '-m', 'init']);
+
+  await f.create();
+  const story = (await f.mutate('add_story', scopeData('单文件 Diff'))).result.entity;
+  const prov = await f.mutate('provision_workspace', { storyId: story.id });
+  const ws = prov.result.entity;
+  await writeFile(path.join(ws.path, 'alpha.js'), 'export const a = 2;\n');
+  await writeFile(path.join(ws.path, 'beta.js'), 'export const b = 9;\n');
+
+  const summary = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, storyId: story.id }, 'agent');
+  assert.equal(summary.ok, true, JSON.stringify(summary));
+  assert.equal(summary.result.diffs.length, 1);
+  assert.equal(summary.result.diffs[0].fileStats.length, 2);
+
+  const single = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, storyId: story.id, workspaceId: ws.id, path: 'alpha.js' }, 'agent');
+  assert.equal(single.ok, true, JSON.stringify(single));
+  assert.equal(single.result.path, 'alpha.js');
+  assert.match(single.result.diffs[0].diff, /export const a = 2/);
+  assert.doesNotMatch(single.result.diffs[0].diff, /export const b = 9/);
+
+  const missingPath = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, workspaceId: ws.id, path: '../escape.js' }, 'agent');
+  assert.equal(missingPath.ok, false);
+  assert.equal(missingPath.error.code, 'NOT_FOUND');
+
+  const missingWs = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, workspaceId: 'ws-unknown' }, 'agent');
+  assert.equal(missingWs.ok, false);
+  assert.equal(missingWs.error.code, 'NOT_FOUND');
+
+  const unbound = (await f.mutate('add_story', scopeData('未绑定工作区'))).result.entity;
+  const unboundPath = await f.raw({ type: 'query', view: 'diff', requirementId: f.requirementId, storyId: unbound.id, path: 'alpha.js' }, 'agent');
+  assert.equal(unboundPath.ok, false);
+  assert.equal(unboundPath.error.code, 'NOT_FOUND');
+});

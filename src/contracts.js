@@ -332,6 +332,7 @@ export function validateRunRequest(request) {
 export function validateQuery(request) {
   validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'),
     requirementId: id, storyId: id, stageId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
+    workspaceId: id, path: text,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,
     workspaceRoot: text, scope: enumeration('workspace', 'all'), archive: enumeration('exclude', 'include', 'only'),
     status: enumeration('active', 'paused', 'delivered', 'cancelled'),
@@ -343,6 +344,10 @@ export function validateQuery(request) {
     ensure(!(request.stageId && request.taskId), 'INVALID_INPUT', 'readiness stageId and taskId are mutually exclusive.');
   }
   if (request.view !== 'readiness') ensure(request.stageId === undefined, 'INVALID_INPUT', 'stageId only applies to readiness.');
+  if (request.view !== 'diff') {
+    ensure(request.path === undefined, 'INVALID_INPUT', 'path only applies to diff.');
+    ensure(request.workspaceId === undefined, 'INVALID_INPUT', 'workspaceId only applies to diff.');
+  }
   if (['requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'].includes(request.view)) ensure(request.requirementId, 'INVALID_INPUT', 'Query requires requirementId.');
   if (['artifact', 'attempt', 'report'].includes(request.view)) ensure(request[`${request.view}Id`], 'INVALID_INPUT', 'Detail query requires the exact object id.');
   if (request.view === 'workspaces') ensure(!request.requirementId, 'INVALID_INPUT', 'Workspace discovery does not take a requirementId.');

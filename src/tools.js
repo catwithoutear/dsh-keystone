@@ -12,6 +12,8 @@ export const QUERY_PARAMETERS = {
     fromType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
     toType: { type: 'string', enum: ['requirement', 'story', 'task', 'criterion', 'verification'] },
     workspaceRoot: { type: 'string', description: 'view=overview 时按绝对工作区路径筛选；省略则使用调用会话的当前工作区。' },
+    workspaceId: { type: 'string', description: 'view=diff 时可选指定绑定工作区 ID。' },
+    path: { type: 'string', description: 'view=diff 时可选指定单个已变更文件相对路径，按需拉取完整 diff。' },
     scope: { type: 'string', enum: ['workspace', 'all'], description: 'view=overview 的范围；默认 workspace，all 表示不按工作区筛选。' },
     archive: { type: 'string', enum: ['exclude', 'include', 'only'], description: 'view=overview 的归档筛选；默认 exclude，only 只看已归档。' },
     status: { type: 'string', enum: ['active', 'paused', 'delivered', 'cancelled'], description: 'view=overview 的工程状态筛选。' },
@@ -79,7 +81,7 @@ export const RUN_PARAMETERS = {
 function toolRequest(type, args) {
   const request = { ...args, type };
   if (type === 'storage' && args.action === 'inspect' && request.expectedFingerprint === '') delete request.expectedFingerprint;
-  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'stageId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'scope', 'archive', 'status']
+  const optionalIds = type === 'query' ? ['requirementId', 'storyId', 'stageId', 'taskId', 'artifactId', 'attemptId', 'reportId', 'action', 'kind', 'fromType', 'toType', 'workspaceRoot', 'workspaceId', 'path', 'scope', 'archive', 'status']
     : type === 'mutate' && args.action === 'create_requirement' ? ['requirementId']
       : type === 'run' && ['wait', 'verify', 'autopilot', 'autopilot_stop'].includes(args.action) ? ['requestId'] : [];
   for (const key of optionalIds) if (request[key] === '') delete request[key];

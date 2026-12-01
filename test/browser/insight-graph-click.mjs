@@ -68,24 +68,6 @@ async function main() {
       await sleep(1000);
     }
   }
-  if (!(await waitFor('!!globalThis.__KEYSTONE_G6__?.Graph', 20_000))) {
-    const raw = run(['--json', 'eval', '({ g6: typeof globalThis.__KEYSTONE_G6__, panel: !!document.querySelector(".ks-root"), text: (document.body.innerText || "").slice(0, 120) })']);
-    const debug = raw.slice(0, 1200);
-    throw new Error(`Keystone G6 runtime is not loaded: ${JSON.stringify(debug)}`);
-  }
-  // Capture graph instances created after this point. Switching tabs forces a fresh instance.
-  evalValue(`(()=>{
-    const G = globalThis.__KEYSTONE_G6__;
-    if (!G.__clickRegressionWrapped) {
-      const Original = G.Graph;
-      G.Graph = class extends Original {
-        constructor(...args) { super(...args); (globalThis.__KEYSTONE_TEST_GRAPHS__ ||= []).push(this); }
-      };
-      G.__clickRegressionWrapped = true;
-    }
-    globalThis.__KEYSTONE_TEST_GRAPHS__ = [];
-    return true;
-  })()`);
   if (!(await waitFor('!!document.querySelector(".ks-root")', 20_000))) await click(['Keystone', '拱心石']);
   if (await waitFor('!!document.querySelector(".ks-card-title")', 5_000)) {
     const card = evalValue(`(()=>{const el=[...document.querySelectorAll('.ks-card-title')].find(x=>x.offsetParent!==null); if(!el) return false; el.click(); return true;})()`);
@@ -94,22 +76,26 @@ async function main() {
   }
   await click(['Insight', '洞察']);
   await click(['Dependencies', '依赖']);
-  // Re-enter the graph after wrapping so the instance is captured, then reset expansion.
-  await click(['Timeline', '时间线']);
-  await click(['Dependencies', '依赖']);
-  if (!(await waitFor('!!(globalThis.__KEYSTONE_TEST_GRAPHS__ || []).length', 10_000))) throw new Error('no G6 graph instance was captured');
+  if (!(await waitFor('!!document.querySelector(".ks-insight-graph .ks-graph-node")', 10_000))) {
+    const raw = run(['--json', 'eval', '({ panel: !!document.querySelector(".ks-root"), graph: !!document.querySelector(".ks-insight-graph"), text: (document.body.innerText || "").slice(0, 120) })']);
+    throw new Error(`Keystone native SVG graph nodes not rendered: ${raw.slice(0, 1200)}`);
+  }
   await click(['Reset view', '重置视图']);
   await sleep(waitMs);
 
   const candidates = evalValue(`(()=>{
-    const graph = (globalThis.__KEYSTONE_TEST_GRAPHS__ || []).at(-1);
-    if (!graph) return { error: 'no graph' };
-    const nodes = graph.getNodeData();
-    const stages = nodes.filter(node => node.data?.type === 'stage');
-    return { before: nodes.length, stages: stages.map(node => ({ id: node.id, type: node.data?.type, title: node.data?.title })) };
+    const nodes = [...document.querySelectorAll('.ks-insight-graph .ks-graph-node')];
+    const stages = nodes.filter(el => el.getAttribute('data-node-type') === 'stage');
+    return {
+      before: nodes.length,
+      stages: stages.map(el => ({
+        id: el.getAttribute('data-node-id'),
+        type: el.getAttribute('data-node-type'),
+        title: (el.querySelector('.ks-graph-node-title')?.textContent || el.textContent || '').trim(),
+      })),
+    };
   })()`);
-  if (candidates?.error) throw new Error(`graph target unavailable: ${JSON.stringify(candidates)}`);
-  if (!candidates.stages.length) throw new Error(`graph has no stage node to expand: ${JSON.stringify(candidates)}`);
+  if (!candidates?.stages?.length) throw new Error(`graph has no stage node to expand: ${JSON.stringify(candidates)}`);
 
   evalValue(`(()=>{document.querySelector('.ks-insight-graph')?.scrollIntoView({block:'center'}); return true;})()`);
   await sleep(300);
@@ -120,23 +106,23 @@ async function main() {
     await sleep(waitMs);
   };
   const pointFor = id => evalValue(`(()=>{
-    const graph = (globalThis.__KEYSTONE_TEST_GRAPHS__ || []).at(-1);
-    const node = graph.getNodeData(${JSON.stringify(id)});
-    const box = document.querySelector('.ks-insight-graph canvas').getBoundingClientRect();
-    const p = graph.getViewportByCanvas([node.style.x, node.style.y]);
-    return { x: box.left + p[0], y: box.top + p[1] };
+    const el = [...document.querySelectorAll('.ks-insight-graph .ks-graph-node')].find(n => n.getAttribute('data-node-id') === ${JSON.stringify(id)});
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   })()`);
   let target = null;
   let expanded = null;
   for (const candidate of candidates.stages) {
     const point = pointFor(candidate.id);
+    if (!point) continue;
     await mouse(point.x, point.y);
-    const count = evalValue(`(()=>{const g=(globalThis.__KEYSTONE_TEST_GRAPHS__||[]).at(-1); return g.getNodeData().length;})()`);
+    const count = evalValue(`document.querySelectorAll('.ks-insight-graph .ks-graph-node').length`);
     if (count > candidates.before) { target = candidate; expanded = count; break; }
   }
   if (!target) throw new Error(`real mouse click did not expand any stage node: ${JSON.stringify(candidates)}`);
   const point = pointFor(target.id);
-  const inside = point.x > 0 && point.y > 0 && point.x < 2000 && point.y < 1200;
+  const inside = point && point.x > 0 && point.y > 0 && point.x < 2000 && point.y < 1200;
   if (!inside) throw new Error(`graph node is outside the visible viewport: ${JSON.stringify(point)}`);
   const expandedCount = expanded;
   if (expandedCount <= candidates.before) throw new Error(`real mouse click did not expand ${target.id}: before=${candidates.before} after=${expandedCount}`);
@@ -145,7 +131,7 @@ async function main() {
 
   const same = pointFor(target.id);
   await mouse(same.x, same.y);
-  const collapsed = evalValue(`(()=>{const g=(globalThis.__KEYSTONE_TEST_GRAPHS__||[]).at(-1); return g.getNodeData().length;})()`);
+  const collapsed = evalValue(`document.querySelectorAll('.ks-insight-graph .ks-graph-node').length`);
   if (collapsed !== candidates.before) throw new Error(`second real mouse click did not collapse ${target.id}: before=${candidates.before} after=${collapsed}`);
   run(['screenshot', `${outDir}/graph-collapsed-by-click.png`]);
   console.log(JSON.stringify({ ok: true, nodeId: target.id, nodeType: target.type, before: candidates.before,

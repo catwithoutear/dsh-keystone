@@ -11,7 +11,7 @@ export { validateRunRequest } from './contracts.js';
 import { KeystoneRuntime, requirementOf } from './runtime.js';
 import { KeystoneConductor } from './conductor.js';
 import { runHostVerification } from './verifier.js';
-import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, captureWorkspaceDiff, provisionWorkspace, queueIntegration, storyDiffBaseHead, verifyIntegration } from './git.js';
+import { assertDeliveryBaseline, bindWorkspace, canonicalDirectory, captureWorkspaceDiff, captureWorkspaceFileDiff, provisionWorkspace, queueIntegration, storyDiffBaseHead, verifyIntegration } from './git.js';
 import { clipBytes, serializeReadinessText, serializeUiActionEnvelope } from './tools.js';
 
 const HOST_ACTIONS = new Set(['bind_workspace', 'provision_workspace', 'queue_integration', 'record_integration']);
@@ -514,25 +514,38 @@ export class KeystoneService {
             result: { view: 'conductor', conductor: this.conductor.status(requirement.id) } };
         } else if (request.view === 'diff') {
           const requirement = requirementOf(entry, request.requirementId);
-          const stories = request.storyId
+          let stories = request.storyId
             ? requirement.stories.filter(item => item.id === request.storyId)
             : requirement.stories.filter(item => item.status !== 'cancelled');
           if (request.storyId) ensure(stories.length === 1, 'NOT_FOUND', '没有找到目标 Story。', { storyId: request.storyId });
+          if (request.workspaceId) {
+            stories = stories.filter(item => item.workspaceId === request.workspaceId);
+            ensure(stories.length > 0, 'NOT_FOUND', '没有找到目标工作区。', { workspaceId: request.workspaceId });
+          }
           const diffs = [];
+          let fileNotFound = null;
           for (const story of stories) {
             if (!story.workspaceId) continue;
             const workspace = requirement.workspaces.find(item => item.id === story.workspaceId);
             if (!workspace) continue;
             try {
-              const captured = await captureWorkspaceDiff(workspace.path, storyDiffBaseHead(requirement, story, workspace), { signal });
+              const baseHead = storyDiffBaseHead(requirement, story, workspace);
+              const captured = request.path
+                ? await captureWorkspaceFileDiff(workspace.path, baseHead, request.path, { signal })
+                : await captureWorkspaceDiff(workspace.path, baseHead, { signal });
               diffs.push({ storyId: story.id, storyTitle: story.title, workspaceId: workspace.id, ...captured });
             } catch (error) {
-              if (error?.code === 'CANCELLED' || signal?.aborted) throw error;
+              if (error?.code === 'CANCELLED' || signal?.aborted || error?.code === 'INVALID_INPUT') throw error;
+              if (request.path && error?.code === 'NOT_FOUND') {
+                fileNotFound = error;
+                continue;
+              }
               diffs.push({ storyId: story.id, storyTitle: story.title, workspaceId: workspace.id, error: error?.message || String(error) });
             }
           }
+          if (request.path && diffs.length === 0) throw fileNotFound || new KeystoneError('NOT_FOUND', '目标文件不在当前变更列表中。', { path: request.path });
           result = { ok: true, requirementId: requirement.id, revision: requirement.revision,
-            result: { view: 'diff', storyId: request.storyId ?? null, diffs } };
+            result: { view: 'diff', storyId: request.storyId ?? null, ...(request.path ? { path: request.path } : {}), diffs } };
         } else result = entry.engine.query(request);
       } else if (type === 'mutate') {
         if (binding) this.assertChildWrite(binding, requirementOf(entry, binding.requirementId), request);

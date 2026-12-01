@@ -133,12 +133,13 @@ export async function canonicalDirectory(directory) {
   }
 }
 
-async function git(directory, args, { signal, allowExitOne = false, preserveLeading = false } = {}) {
+async function git(directory, args, { signal, allowExitOne = false, preserveLeading = false, raw = false } = {}) {
   try {
     const { stdout } = await exec('git', ['--no-optional-locks', '-C', directory, ...args], {
       encoding: 'utf8', timeout: 10_000, maxBuffer: 1024 * 1024, signal,
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     });
+    if (raw) return stdout;
     return preserveLeading ? stdout.replace(/[\r\n]+$/, '') : stdout.trim();
   } catch (cause) {
     if (allowExitOne && cause.code === 1) return null;
@@ -359,57 +360,110 @@ export function storyDiffBaseHead(requirement, story, workspace) {
   return firstSnapshot?.gitSnapshot?.baseHead ?? null;
 }
 
-export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024 } = {}) {
+function parseDiffNumstat(raw) {
+  if (!raw) return [];
+  const entries = [];
+  if (raw.includes('\0')) {
+    const tokens = raw.split('\0');
+    let i = 0;
+    while (i < tokens.length && entries.length < 200) {
+      const record = tokens[i++];
+      if (!record) continue;
+      const match = /^(\d+|-)\t(\d+|-)\t(.*)$/.exec(record);
+      if (!match) continue;
+      let filePath = match[3];
+      if (filePath === '') {
+        const oldPath = tokens[i++] ?? '';
+        const newPath = tokens[i++] ?? '';
+        filePath = newPath || oldPath;
+      }
+      if (!filePath) continue;
+      const binary = match[1] === '-' || match[2] === '-';
+      entries.push({
+        path: filePath,
+        additions: binary ? 0 : Number.parseInt(match[1], 10) || 0,
+        deletions: binary ? 0 : Number.parseInt(match[2], 10) || 0,
+        binary,
+      });
+    }
+    return entries;
+  }
+  for (const line of String(raw).split(/\r?\n/)) {
+    if (!line) continue;
+    const match = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(line);
+    if (!match) continue;
+    const binary = match[1] === '-' || match[2] === '-';
+    entries.push({
+      path: match[3],
+      additions: binary ? 0 : Number.parseInt(match[1], 10) || 0,
+      deletions: binary ? 0 : Number.parseInt(match[2], 10) || 0,
+      binary,
+    });
+    if (entries.length >= 200) break;
+  }
+  return entries;
+}
+
+async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
   const current = await inspectWorkspace(directory, { signal });
-  const statusRaw = await git(current.path, ['status', '--porcelain'], { signal, preserveLeading: true });
-  const statusLines = statusRaw ? statusRaw.split(/\r?\n/).filter(Boolean) : [];
-  const dirty = statusLines.length > 0;
-  const untracked = statusLines
-    .filter(line => line.startsWith('?? '))
-    .map(line => line.slice(3).trim())
-    .filter(Boolean);
-  const workingChanged = statusLines
-    .filter(line => !line.startsWith('?? '))
-    .map(line => {
-      const rest = line.length >= 3 && line[2] === ' ' ? line.slice(3) : line.slice(2);
-      const renamed = rest.includes(' -> ') ? rest.split(' -> ').at(-1) : rest;
-      return renamed.trim();
-    })
-    .filter(Boolean);
+  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z'], { signal, raw: true });
+  const untracked = [];
+  const workingChanged = [];
+  let dirty = false;
+  if (statusRaw) {
+    const tokens = statusRaw.split('\0');
+    for (let i = 0; i < tokens.length; i++) {
+      const entry = tokens[i];
+      if (!entry) continue;
+      dirty = true;
+      const x = entry[0];
+      const y = entry[1];
+      const filePath = entry.length >= 3 && entry[2] === ' ' ? entry.slice(3) : entry.slice(2);
+      if (x === '?' && y === '?') {
+        if (filePath) untracked.push(filePath);
+      } else {
+        if (filePath) workingChanged.push(filePath);
+        if (x === 'R' || x === 'C' || y === 'R' || y === 'C') i++;
+      }
+    }
+  }
 
   const rethrowCancelled = cause => {
     if (cause?.code === 'CANCELLED' || signal?.aborted) throw cause;
   };
 
-  let commitsAhead = 0;
-  let diffNames = [];
-  let statClipped = { text: '', truncated: false };
-  let diffClipped = { text: '', truncated: false };
   const hasBase = typeof baseHead === 'string' && COMMIT.test(baseHead);
+  const baseRef = hasBase ? baseHead : 'HEAD';
+  let diffNames = [];
+  try {
+    const namesRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '-z', '--name-only', baseRef], { signal, raw: true });
+    diffNames = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
+  } catch (cause) { rethrowCancelled(cause); diffNames = []; }
+
+  const changedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])].slice(0, 200);
+  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, rethrowCancelled };
+}
+
+export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024 } = {}) {
+  const { current, dirty, hasBase, baseRef, changedFiles, rethrowCancelled } = await collectWorkspaceChanges(directory, baseHead, { signal });
+
+  let commitsAhead = 0;
+  let statClipped = { text: '', truncated: false };
+  let numstatClipped = { text: '', truncated: false };
+  let diffClipped = { text: '', truncated: false };
   if (hasBase) {
     try {
       const countRaw = await git(current.path, ['rev-list', '--count', `${baseHead}..HEAD`], { signal });
       commitsAhead = Math.max(0, Number.parseInt(countRaw, 10) || 0);
     } catch (cause) { rethrowCancelled(cause); commitsAhead = 0; }
-    try {
-      const namesRaw = await git(current.path, ['diff', '--name-only', baseHead], { signal });
-      diffNames = namesRaw ? namesRaw.split(/\r?\n/).filter(Boolean) : [];
-    } catch (cause) { rethrowCancelled(cause); diffNames = []; }
-    try { statClipped = await gitBounded(current.path, ['diff', '--stat', baseHead], { signal, maxBytes: 8 * 1024 }); }
-    catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
-    try { diffClipped = await gitBounded(current.path, ['diff', baseHead], { signal, maxBytes }); }
-    catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
-  } else {
-    try {
-      const namesRaw = await git(current.path, ['diff', '--name-only', 'HEAD'], { signal });
-      diffNames = namesRaw ? namesRaw.split(/\r?\n/).filter(Boolean) : [];
-    } catch (cause) { rethrowCancelled(cause); diffNames = []; }
-    try { statClipped = await gitBounded(current.path, ['diff', '--stat', 'HEAD'], { signal, maxBytes: 8 * 1024 }); }
-    catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
-    try { diffClipped = await gitBounded(current.path, ['diff', 'HEAD'], { signal, maxBytes }); }
-    catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
   }
-  const changedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])].slice(0, 200);
+  try { statClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', '--stat', baseRef], { signal, maxBytes: 8 * 1024 }); }
+  catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
+  try { numstatClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', '-z', '--numstat', baseRef], { signal, maxBytes: 16 * 1024 }); }
+  catch (cause) { rethrowCancelled(cause); numstatClipped = { text: '', truncated: false }; }
+  try { diffClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', baseRef], { signal, maxBytes }); }
+  catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
+
   return {
     baseHead: hasBase ? baseHead : current.head,
     currentHead: current.head,
@@ -417,9 +471,33 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
     dirty,
     commitsAhead,
     changedFiles,
+    fileStats: parseDiffNumstat(numstatClipped.text),
     stat: statClipped.text.trim(),
     diff: diffClipped.text,
     diffTruncated: diffClipped.truncated,
     capturedAt: new Date().toISOString(),
+  };
+}
+
+/** Capture a bounded diff for a single file strictly present in changedFiles. */
+export async function captureWorkspaceFileDiff(directory, baseHead, filePath, { signal, maxBytes = 128 * 1024 } = {}) {
+  if (typeof filePath !== 'string' || !filePath.length || filePath.includes('\0')) {
+    throw new KeystoneError('INVALID_INPUT', '文件路径无效。', { field: 'path' });
+  }
+  const { current, baseRef, diffNames, workingChanged, untracked, changedFiles } = await collectWorkspaceChanges(directory, baseHead, { signal });
+  if (!changedFiles.includes(filePath)) {
+    throw new KeystoneError('NOT_FOUND', '目标文件不在当前变更列表中。', { path: filePath });
+  }
+  const capturedAt = new Date().toISOString();
+  if (!diffNames.includes(filePath) && !workingChanged.includes(filePath) && untracked.includes(filePath)) {
+    return { path: filePath, untracked: true, diff: '', diffTruncated: false, capturedAt };
+  }
+  const clipped = await gitBounded(current.repository, ['--literal-pathspecs', '-c', 'core.quotePath=false', 'diff', baseRef, '--', filePath], { signal, maxBytes });
+  return {
+    path: filePath,
+    untracked: false,
+    diff: clipped.text,
+    diffTruncated: clipped.truncated,
+    capturedAt,
   };
 }

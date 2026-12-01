@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, getRunContract, validateRunRequest, validateExecute, validateActor, validateQuery } from '../src/contracts.js';
+import { QUERY_PARAMETERS } from '../src/tools.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate, getTemplates } from '../src/templates.js';
 import { KeystoneError } from '../src/errors.js';
 
@@ -198,4 +199,13 @@ test('run validation retains envelope-before-data refusal order and exact errors
     { action: 'wait', requirementId: 'req', data: { afterRevision: 0, timeoutMs: 30000 } }]) {
     assert.equal(validateRunRequest(value), value);
   }
+});
+
+test('diff query accepts optional path and workspaceId and rejects them on other views', () => {
+  validateQuery({ view: 'diff', requirementId: 'req', storyId: 's1', workspaceId: 'ws1', path: 'src/app.js' });
+  assert.ok(QUERY_PARAMETERS.properties.path);
+  assert.ok(QUERY_PARAMETERS.properties.workspaceId);
+  assert.throws(() => validateQuery({ view: 'overview', path: 'src/app.js' }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'insight', requirementId: 'req', workspaceId: 'ws1' }), code('INVALID_INPUT'));
+  assert.throws(() => validateQuery({ view: 'diff', requirementId: 'req', path: '' }), code('INVALID_INPUT'));
 });
