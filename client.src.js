@@ -1672,6 +1672,7 @@ window.__ModuleLoader__.load({
 .ks-diff-file-card{border:1px solid var(--ks-line);border-radius:8px;background:var(--ks-surface-1);overflow:hidden}
 .ks-diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--ks-surface-2);border-bottom:1px solid var(--ks-line);font-size:12px}
 .ks-diff-file-head button.ks-diff-file-toggle{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:600;color:var(--ks-text);cursor:pointer;min-width:0;text-align:left;overflow-wrap:anywhere}
+.ks-diff-meta{margin:0;padding:6px 10px;background:var(--ks-surface-2);border-bottom:1px solid var(--ks-line-faint);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5;color:var(--ks-text-muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .ks-diff-scroll{overflow:auto;max-height:420px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5}
 .ks-diff-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:520px}
 .ks-diff-gutter{width:44px;padding:1px 6px;text-align:right;color:var(--ks-text-quiet);background:var(--ks-surface-2);border-right:1px solid var(--ks-line-faint);font-variant-numeric:tabular-nums;user-select:none;vertical-align:top}
@@ -2248,7 +2249,7 @@ window.__ModuleLoader__.load({
           ensureFile(p === '/dev/null' ? '' : p);
         }
         const file = ensureFile();
-        if (!hunk && /^(index |--- |\+\+\+ |new file mode|deleted file mode|rename from |rename to |old mode|new mode|similarity index|dissimilarity index)/.test(line)) {
+        if (!hunk && /^(index |--- |\+\+\+ |new file mode|deleted file mode|rename from |rename to |copy from |copy to |old mode|new mode|similarity index|dissimilarity index)/.test(line)) {
           file.headerLines.push(line);
           if (line.startsWith('--- ')) {
             const up = parseUnifiedHeaderPath(line.slice(4));
@@ -2256,8 +2257,10 @@ window.__ModuleLoader__.load({
           } else if (line.startsWith('+++ ')) {
             const np = parseUnifiedHeaderPath(line.slice(4));
             if (np !== '/dev/null') { file.newPath = np.replace(/^b\//, ''); file.path = file.newPath; }
-          } else if (line.startsWith('rename to ')) {
-            file.newPath = unquoteGitPath(line.slice(10));
+          } else if (line.startsWith('rename from ') || line.startsWith('copy from ')) {
+            file.oldPath = unquoteGitPath(line.slice(line.indexOf('from ') + 5));
+          } else if (line.startsWith('rename to ') || line.startsWith('copy to ')) {
+            file.newPath = unquoteGitPath(line.slice(line.indexOf('to ') + 3));
             file.path = file.newPath;
           }
           continue;
@@ -4793,6 +4796,10 @@ window.__ModuleLoader__.load({
       const limit = showAll ? allRows.length : 200;
       const visibleRows = allRows.slice(0, limit);
       const remaining = Math.max(0, allRows.length - visibleRows.length);
+      const metaLines = arr(fileDiff?.headerLines).filter(line => /^(new file mode|deleted file mode|old mode|new mode|rename from |rename to |copy from |copy to |similarity index|dissimilarity index)/.test(line));
+      if (!metaLines.length && fileDiff?.oldPath && fileDiff?.newPath && fileDiff.oldPath !== fileDiff.newPath) {
+        metaLines.push(`rename from ${fileDiff.oldPath}`, `rename to ${fileDiff.newPath}`);
+      }
       const adds = stat ? stat.additions : (fileDiff?.additions ?? 0);
       const dels = stat ? stat.deletions : (fileDiff?.deletions ?? 0);
       return h('article', { className: 'ks-diff-file-card', id: domId },
@@ -4806,42 +4813,46 @@ window.__ModuleLoader__.load({
               dels > 0 && h('span', { className: 'ks-diff-stat-del' }, '-' + dels)))),
         expanded && (loading ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.loadingFile'))
           : error ? h('div', { style: { padding: '8px 10px' } }, h(ErrorBox, { error, t }))
-          : fileDiff?.binary || stat?.binary ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.binaryFile'))
+          : fileDiff?.binary || stat?.binary ? h(React.Fragment, null,
+              metaLines.length > 0 && h('pre', { className: 'ks-diff-meta' }, metaLines.join('\n')),
+              h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.binaryFile')))
           : untracked ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.untrackedFile'))
-          : !allRows.length ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.noDiffContent'))
-          : h('div', { className: 'ks-diff-scroll', role: 'region', 'aria-label': filePath },
-            splitMode ? h('table', { className: 'ks-diff-table ks-diff-split' },
-              h('colgroup', null,
-                h('col', { style: { width: '44px' } }), h('col', null),
-                h('col', { style: { width: '44px' } }), h('col', null)),
-              h('tbody', null, visibleRows.map((entry, idx) => {
-                if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
-                const { type, left, right, wordDiff } = entry.pair;
-                return h('tr', { key: idx, className: 'ks-diff-row' },
-                  h('td', { className: 'ks-diff-gutter' }, left?.oldLine ?? ''),
-                  h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (left ? 'is-del' : 'is-empty') : '') },
-                    left ? h(DiffCodeSpans, { text: left.text, spans: wordDiff?.oldSpans, kind: 'del', syntaxOn, filePath }) : ''),
-                  h('td', { className: 'ks-diff-gutter' }, right?.newLine ?? ''),
-                  h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (right ? 'is-add' : 'is-empty') : '') },
-                    right ? h(DiffCodeSpans, { text: right.text, spans: wordDiff?.newSpans, kind: 'add', syntaxOn, filePath }) : ''));
-              })))
-              : h('table', { className: 'ks-diff-table' },
-                h('colgroup', null,
-                  h('col', { style: { width: '44px' } }), h('col', { style: { width: '44px' } }),
-                  h('col', { style: { width: '18px' } }), h('col', null)),
-                h('tbody', null, visibleRows.map((entry, idx) => {
-                  if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
-                  const row = entry.row;
-                  const sign = row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' ';
-                  return h('tr', { key: idx, className: 'ks-diff-row is-' + row.kind },
-                    h('td', { className: 'ks-diff-gutter' }, row.oldLine ?? ''),
-                    h('td', { className: 'ks-diff-gutter' }, row.newLine ?? ''),
-                    h('td', { className: 'ks-diff-sign' }, sign),
-                    h('td', { className: 'ks-diff-code' }, h(DiffCodeSpans, { text: row.text, kind: row.kind, syntaxOn, filePath })));
-                }))),
-            (remaining > 0 || truncated) && h('div', { className: 'ks-toolbar', style: { padding: '6px 10px' } },
-              remaining > 0 && h(Button, { small: true, onClick: () => setShowAll(true) }, t('diff.showMoreLines', { count: remaining })),
-              truncated && h('span', { className: 'ks-help' }, t('diff.truncated', { shown: visibleRows.length, total: allRows.length }))))));
+          : !allRows.length && !metaLines.length ? h('p', { className: 'ks-help', style: { padding: '8px 10px' } }, t('diff.noDiffContent'))
+          : h(React.Fragment, null,
+              metaLines.length > 0 && h('pre', { className: 'ks-diff-meta' }, metaLines.join('\n')),
+              allRows.length > 0 && h('div', { className: 'ks-diff-scroll', role: 'region', 'aria-label': filePath },
+                splitMode ? h('table', { className: 'ks-diff-table ks-diff-split' },
+                  h('colgroup', null,
+                    h('col', { style: { width: '44px' } }), h('col', null),
+                    h('col', { style: { width: '44px' } }), h('col', null)),
+                  h('tbody', null, visibleRows.map((entry, idx) => {
+                    if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
+                    const { type, left, right, wordDiff } = entry.pair;
+                    return h('tr', { key: idx, className: 'ks-diff-row' },
+                      h('td', { className: 'ks-diff-gutter' }, left?.oldLine ?? ''),
+                      h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (left ? 'is-del' : 'is-empty') : '') },
+                        left ? h(DiffCodeSpans, { text: left.text, spans: wordDiff?.oldSpans, kind: 'del', syntaxOn, filePath }) : ''),
+                      h('td', { className: 'ks-diff-gutter' }, right?.newLine ?? ''),
+                      h('td', { className: 'ks-diff-code ks-diff-cell ' + (type === 'change' ? (right ? 'is-add' : 'is-empty') : '') },
+                        right ? h(DiffCodeSpans, { text: right.text, spans: wordDiff?.newSpans, kind: 'add', syntaxOn, filePath }) : ''));
+                  })))
+                  : h('table', { className: 'ks-diff-table' },
+                    h('colgroup', null,
+                      h('col', { style: { width: '44px' } }), h('col', { style: { width: '44px' } }),
+                      h('col', { style: { width: '18px' } }), h('col', null)),
+                    h('tbody', null, visibleRows.map((entry, idx) => {
+                      if (entry.type === 'hunk') return h('tr', { key: idx, className: 'ks-diff-row is-hunk' }, h('td', { colSpan: 4 }, entry.header));
+                      const row = entry.row;
+                      const sign = row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' ';
+                      return h('tr', { key: idx, className: 'ks-diff-row is-' + row.kind },
+                        h('td', { className: 'ks-diff-gutter' }, row.oldLine ?? ''),
+                        h('td', { className: 'ks-diff-gutter' }, row.newLine ?? ''),
+                        h('td', { className: 'ks-diff-sign' }, sign),
+                        h('td', { className: 'ks-diff-code' }, h(DiffCodeSpans, { text: row.text, kind: row.kind, syntaxOn, filePath })));
+                    }))),
+                (remaining > 0 || truncated) && h('div', { className: 'ks-toolbar', style: { padding: '6px 10px' } },
+                  remaining > 0 && h(Button, { small: true, onClick: () => setShowAll(true) }, t('diff.showMoreLines', { count: remaining })),
+                  truncated && h('span', { className: 'ks-help' }, t('diff.truncated', { shown: visibleRows.length, total: allRows.length })))))));
     }
 
     function CheckpointEvidencePacket({ ctx, sessionId, req, stage, t, inDrawer = false }) {

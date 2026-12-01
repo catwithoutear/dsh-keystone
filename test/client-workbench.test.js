@@ -1530,3 +1530,99 @@ mountTest('CheckpointEvidencePacket surfaces per-workspace single-file diff erro
   assert.doesNotMatch(cardText(), /workspace directory missing/);
   assert.match(cardText(), /new/);
 });
+
+mountTest('CheckpointEvidencePacket renders mode-only, pure rename, and rename+edit metadata in DiffFileCard', async t => {
+  const { React, createRoot, parseHTML } = domTools;
+  const { window } = parseHTML('<html><body><div id="root"></div></body></html>');
+  const previous = Object.fromEntries(['window', 'document', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window, document: window.document, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+
+  const combinedDiff = [
+    'diff --git a/bin/run.sh b/bin/run.sh',
+    'old mode 100644',
+    'new mode 100755',
+    'diff --git a/old.js b/new.js',
+    'similarity index 100%',
+    'rename from old.js',
+    'rename to new.js',
+    'diff --git a/src/a.js b/src/b.js',
+    'similarity index 80%',
+    'rename from src/a.js',
+    'rename to src/b.js',
+    '--- a/src/a.js',
+    '+++ b/src/b.js',
+    '@@ -1 +1 @@',
+    '-const a = 1;',
+    '+const a = 2;',
+  ].join('\n');
+
+  const cockpitHelpers = part('    /* KEYSTONE_COCKPIT_HELPERS_START */', '    /* KEYSTONE_COCKPIT_HELPERS_END */');
+  const packetSource = part('    function DiffCodeSpans(', '    function storyScopeOfReport(');
+  const { CheckpointEvidencePacket } = runInNewContext(
+    `${basic}\n${cockpitHelpers}\n${packetSource}\n({CheckpointEvidencePacket})`,
+    {
+      React,
+      h: React.createElement,
+      window,
+      document: window.document,
+      AbortController,
+      uiError: (layer, code, message, details) => Object.assign(new Error(message || code), { layer, code, details }),
+      Status: ({ value }) => React.createElement('span', null, value),
+      ErrorBox: ({ error }) => error ? React.createElement('div', { className: 'ks-error', role: 'alert' }, error.message) : null,
+      Button: ({ children, small: _s, ghost: _g, ...rest }) => React.createElement('button', { type: 'button', ...rest }, children),
+      IconButton: ({ label, children, ...rest }) => React.createElement('button', { type: 'button', 'aria-label': label, ...rest }, children),
+      Glyph: ({ name }) => React.createElement('span', { 'data-glyph': name }),
+      SlideOverDrawer: ({ open, children }) => open ? React.createElement('div', null, children) : null,
+      rpc: async () => ({
+        ok: true,
+        result: {
+          diffs: [{
+            workspaceId: 'ws-1',
+            storyId: 's-1',
+            storyTitle: 'Story 1',
+            branch: 'feat/meta',
+            changedFiles: ['bin/run.sh', 'new.js', 'src/b.js'],
+            diff: combinedDiff,
+          }],
+        },
+      }),
+      assertOK: envelope => envelope.result,
+    },
+  );
+
+  const root = createRoot(window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, descriptor] of Object.entries(previous)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
+    }
+  });
+
+  await React.act(async () => {
+    root.render(React.createElement(CheckpointEvidencePacket, {
+      ctx: {},
+      sessionId: 's1',
+      req: { id: 'r1', version: 1, revision: 2, stories: [], stages: [], tasks: [], verifications: [] },
+      stage: { id: 'st1', storyId: 's-1', contentVersion: 1 },
+      t: key => key,
+    }));
+  });
+
+  const cards = [...window.document.querySelectorAll('.ks-diff-file-card')];
+  assert.equal(cards.length, 3);
+
+  const modeMeta = cards[0].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(modeMeta, /old mode 100644/);
+  assert.match(modeMeta, /new mode 100755/);
+  assert.doesNotMatch(cards[0].textContent, /diff\.noDiffContent/);
+
+  const renameMeta = cards[1].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(renameMeta, /similarity index 100%/);
+  assert.match(renameMeta, /rename from old\.js/);
+  assert.match(renameMeta, /rename to new\.js/);
+  assert.doesNotMatch(cards[1].textContent, /diff\.noDiffContent/);
+
+  const editedMeta = cards[2].querySelector('.ks-diff-meta')?.textContent || '';
+  assert.match(editedMeta, /rename from src\/a\.js/);
+  assert.match(cards[2].textContent, /const a = 2;/);
+});
