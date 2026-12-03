@@ -6,6 +6,7 @@ import { KeystoneError, ensure } from './errors.js';
 import { canonicalDirectory, captureWorkingFingerprints, captureWorkspaceDiff, collectTaskCommitAttribution, inspectWorkspace, isStrictOrEqualAncestor, validateWorkspace } from './git.js';
 import { DelegationCoordinator } from './delegation.js';
 import { effectiveTaskScopes, computeScopeViolations, matchesAnyScope } from './scopes.js';
+import { SPECIALIST_INHERIT_BASE } from './config.js';
 
 const ACTIVE = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
 // Stable across plugin reloads, different after an actual in-process Host restart.
@@ -91,6 +92,73 @@ async function saveOutputFile(entry, requirementId, filenamePrefix, contentText)
     ensure((await readFile(file, 'utf8')) === contentText, 'OUTPUT_CONFLICT', '产物文件内容冲突。');
   }
   return pathToFileURL(file).href;
+}
+
+const TASK_ROLE_TO_ROSTER = Object.freeze({
+  domain_analyst: 'domainAnalyst',
+  architect: 'architect',
+  implementer: 'implementer',
+  qa_challenger: 'qaChallenger',
+  critic: 'reviewer',
+  release_steward: 'releaseSteward',
+});
+const STAGE_KEY_TO_ROSTER = Object.freeze({
+  scope: 'domainAnalyst',
+  design: 'architect',
+  implementation: 'implementer',
+  validation: 'qaChallenger',
+  delivery: 'releaseSteward',
+});
+
+export function resolveSpecialistKey(task, stage) {
+  if (task?.role && TASK_ROLE_TO_ROSTER[task.role]) return TASK_ROLE_TO_ROSTER[task.role];
+  if (stage?.stageKey && STAGE_KEY_TO_ROSTER[stage.stageKey]) return STAGE_KEY_TO_ROSTER[stage.stageKey];
+  return 'worker';
+}
+
+export function semanticAgentName(roleKey, uniqueHint = '') {
+  const prefixMap = {
+    domainAnalyst: 'domain-analyst',
+    architect: 'architect',
+    implementer: 'impl',
+    qaChallenger: 'qa-challenger',
+    releaseSteward: 'release-steward',
+    reviewer: 'diff-critic',
+    worker: 'worker',
+  };
+  const base = prefixMap[roleKey] || 'specialist';
+  const maxSuffix = Math.max(6, Math.min(12, 31 - base.length));
+  const suffix = String(uniqueHint || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(-maxSuffix);
+  const raw = suffix ? `${base}-${suffix}` : base;
+  const clean = raw.replace(/[^a-z0-9-]/g, '').replace(/^-+/, '').slice(0, 32);
+  if (!clean || clean === 'lead' || !/^[a-z]/.test(clean)) return `ks-${suffix || 'agent'}`.slice(0, 32);
+  return clean;
+}
+
+async function startNamedActivation(subagents, params) {
+  try {
+    return await subagents.startActivation(params);
+  } catch (cause) {
+    if (params.name && (cause?.code === 'DUPLICATE_AGENT_NAME' || cause?.code === 'UNSUPPORTED_CAPABILITY')) {
+      const { name: _ignored, ...withoutName } = params;
+      return await subagents.startActivation(withoutName);
+    }
+    throw cause;
+  }
+}
+
+function rolePromptDirectives(task, stage) {
+  const role = task?.role || (stage?.stageKey === 'design' ? 'architect' : stage?.stageKey === 'scope' ? 'domain_analyst' : null);
+  if (role === 'architect') {
+    return '【角色契约：系统架构师（只读）】聚焦模块边界、接口契约、Story 互不重叠的 ownedPaths 划分与阶段直观图解（visualBrief）；禁止越俎代庖替开发专家写死底层实现补丁。';
+  }
+  if (role === 'domain_analyst') {
+    return '【角色契约：领域专家（只读）】只读探查现状与领域约束，产出可验证的验收标准、非目标边界与高风险假设，所有结论附带 path:line 证据。';
+  }
+  if (role === 'qa_challenger') {
+    return '【角色契约：对抗测试专家（Challenger）】采用 Default-FAIL 严苛视角编写边界、异常与回归测试；严禁修改 src/**、lib/**、app/** 生产源码，任何越界改动都将被宿主零 Token 直接拦截打回。';
+  }
+  return '';
 }
 
 function resolveSeatActivationFields(spawnProvider, seat) {
@@ -247,7 +315,16 @@ export class KeystoneRuntime {
   }
 
   effectiveSeat(role, overrideSeat = null) {
-    const defaults = this.getSeats?.()?.[role] ?? {};
+    const policy = this.getSeats?.() ?? {};
+    const baseRole = SPECIALIST_INHERIT_BASE[role] ?? (role === 'reviewer' ? 'reviewer' : 'worker');
+    const baseDefaults = policy[baseRole] ?? {};
+    const rosterOverride = policy.roster?.[role] ?? {};
+    const rosterModelChanged = Boolean(rosterOverride.model && rosterOverride.model !== baseDefaults.model);
+    const defaults = {
+      ...baseDefaults,
+      ...(rosterModelChanged && !rosterOverride.provider ? { provider: '' } : {}),
+      ...rosterOverride,
+    };
     const ov = overrideSeat && typeof overrideSeat === 'object' ? overrideSeat : {};
     const modelOverridden = typeof ov.model === 'string' && ov.model.trim() && ov.model.trim() !== defaults.model;
     const merged = {
@@ -322,7 +399,9 @@ export class KeystoneRuntime {
     }
     ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 已停止接纳执行。');
     ensure(!signal.aborted, 'CANCELLED', '执行前置核对已取消，尚未预约运行。');
-    const workerSeat = await this.hydrateSeatProvider(this.effectiveSeat('worker', request.data?.seat), agent);
+    const taskStage = requirement.stages.find(st => st.id === task.stageId) ?? null;
+    const specialistKey = resolveSpecialistKey(task, taskStage);
+    const workerSeat = await this.hydrateSeatProvider(this.effectiveSeat(specialistKey, request.data?.seat), agent);
     const route = this.delegation.route(agent, location.cwd, workerSeat);
     const childSessionId = route.executionMode === 'spawn' ? randomUUID() : undefined;
     let reserved;
@@ -357,7 +436,7 @@ export class KeystoneRuntime {
       } catch { preFingerprints = null; }
     }
     const record = { entry, requirementId: requirement.id, attempt, controller, invoked: false,
-      workerSeat, preFingerprints, observedHead, observedBranch, spawnProvider: this.ctx.subagents.getProvider('spawn') };
+      specialistKey, workerSeat, preFingerprints, observedHead, observedBranch, spawnProvider: this.ctx.subagents.getProvider('spawn') };
     this.records.set(attempt.id, record);
     if (attempt.childSessionId) this.bindChild(attempt.childSessionId, entry, requirement.id, task.id, attempt.id);
     this.notify(entry, requirement.id);
@@ -378,7 +457,10 @@ export class KeystoneRuntime {
       await this.delegation.prepareTeam(record, parent, taskScopes.ownedPaths);
       ensure(!record.controller.signal.aborted, 'CANCELLED', '协作准备后、执行启动前已取消。');
       const retryFeedback = buildRetryFeedback(currentReq, task, attempt.id);
+      const taskStage = currentReq.stages.find(st => st.id === task?.stageId) ?? null;
+      const roleDirective = rolePromptDirectives(task, taskStage);
       const scopeContractLine = [
+        roleDirective,
         taskScopes.ownedPaths.length ? `允许修改的路径范围（ownedPaths）：${taskScopes.ownedPaths.join(', ')}（严禁改动范围外文件，否则宿主将自动拦截打回）。` : '',
         taskScopes.forbiddenPaths.length ? `禁止触碰的路径（forbiddenPaths）：${taskScopes.forbiddenPaths.join(', ')}。` : '',
         '证据纪律：汇报中的关键结论请附带仓库相对路径与 1-based 行号（path:line）；任何未经命令或文件实测的量化数字必须显式标注 "not measured"。',
@@ -410,8 +492,9 @@ export class KeystoneRuntime {
         const seatFields = resolveSeatActivationFields(record.spawnProvider, record.workerSeat);
         const request = { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd, ...seatFields };
         // One invocation supports both published parameter shapes; never retry a start.
-        record.activation = await this.ctx.subagents.startActivation({
-          provider: 'spawn', label: `Keystone ${attempt.taskId}`, childId: attempt.childSessionId,
+        const agentName = semanticAgentName(record.specialistKey || 'worker', attempt.id);
+        record.activation = await startNamedActivation(this.ctx.subagents, {
+          provider: 'spawn', name: agentName, label: `Keystone ${attempt.taskId}`, childId: attempt.childSessionId,
           ...request, request, signal: record.controller.signal, delivery: 'caller',
         });
         record.validation = this.verifyChild(attempt).then(async actualCwd => {
@@ -904,8 +987,10 @@ export class KeystoneRuntime {
     const runTask = (async () => {
       try {
         ensure(!controller.signal.aborted, 'CANCELLED', '只读评审已取消。');
-        activation = await this.ctx.subagents.startActivation({
+        const reviewerName = semanticAgentName('reviewer', childId);
+        activation = await startNamedActivation(this.ctx.subagents, {
           provider: 'spawn',
+          name: reviewerName,
           label,
           childId,
           ...request,

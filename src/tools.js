@@ -5,7 +5,7 @@ export { clipBytes } from './insight.js';
 export const QUERY_PARAMETERS = {
   type: 'object', additionalProperties: false,
   properties: {
-    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），readiness 在可信调用上下文中返回当前有效计数及有限动作的首阻塞（可用 storyId/stageId/taskId 定位，查询不推进状态），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过），conductor 查看自动推进状态与审阅包，diff 查看绑定工作区真实 Git diff；contract 按 action 获取写入 schema。' },
+    view: { type: 'string', enum: ['overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff', 'learning_proposal'], description: 'overview 获取工程摘要与计数（默认当前工作区、排除归档）；requirement 获取完整工程，context 获取责任边界，history 获取审计历史，events 获取领域事件，relations 分页查看语义关系（可按 kind/fromType/toType 过滤），insight 返回只读投影（graph/coverage/status/timeline），readiness 在可信调用上下文中返回当前有效计数及有限动作的首阻塞（可用 storyId/stageId/taskId 定位，查询不推进状态），workspaces 列出可筛选的工作区，trace 查看验收覆盖（行带 criterionId/criterionRevision；current 只表示检查记录当前，不等于验收通过），conductor 查看自动推进状态与审阅包，diff 查看绑定工作区真实 Git diff；contract 按 action 获取写入 schema。' },
     requirementId: { type: 'string' }, storyId: { type: 'string' }, stageId: { type: 'string', description: 'view=readiness 的精确阶段；与 taskId 互斥。' }, taskId: { type: 'string' },
     artifactId: { type: 'string' }, attemptId: { type: 'string' }, reportId: { type: 'string' },
     kind: { type: 'string', enum: ['depends_on', 'implements', 'references', 'contract_with', 'blocks', 'supersedes'] },
@@ -72,6 +72,7 @@ export const RUN_PARAMETERS = {
         autoReview: { type: 'boolean', description: 'autopilot 是否自动拉起独立只读 Diff Reviewer 验收（默认 true）。' },
         verifyCommand: { type: 'string', description: 'autopilot 在任务未声明 verifyCommands 时的兜底验证命令。' },
         verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000, description: 'autopilot 兜底验证命令超时。' },
+        complexityTier: { type: 'string', enum: ['fast', 'standard', 'teamwork'], description: 'autopilot 复杂度档位：fast（跳过自动 Diff 审查，实跑验证通过后停在 needs_review 待验收）/ standard（默认双席位）/ teamwork（全阶段专家团）。' },
         seat: {
           type: 'object', additionalProperties: false, description: 'dispatch 可选异构执行席位覆盖（按宿主 spawn 能力生效）。',
           properties: { agentPreset: { type: 'string' }, provider: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string' }, reasoningEffort: { type: 'string' } },

@@ -7,7 +7,7 @@ import { clipUtf8, captureWorkspaceDiff, storyDiffBaseHead } from './git.js';
 import { activeCriteria } from './criteria.js';
 import { storyDependencies, taskDependencies } from './relations.js';
 import { runHostVerification } from './verifier.js';
-import { canCoWriteSameCwd, effectiveTaskScopes } from './scopes.js';
+import { canCoWriteSameCwd, effectiveTaskScopes, findOverlappingOwnedPaths } from './scopes.js';
 import { synthesizeStageVisualBrief } from './visual-brief.js';
 
 const REVIEW_OUTPUT_SCHEMA = Object.freeze({
@@ -467,20 +467,22 @@ export class KeystoneConductor {
       stepsCompleted: 0,
       maxSteps: options.maxSteps ?? 20,
       maxRetries: options.maxRetries ?? 2,
+      complexityTier: options.complexityTier ?? 'standard',
       autoProvisionWorktree: options.autoProvisionWorktree ?? true,
-      autoReview: options.autoReview ?? true,
+      autoReview: options.autoReview ?? ((options.complexityTier ?? 'standard') !== 'fast'),
       verifyCommand: options.verifyCommand ?? null,
       verifyTimeoutMs: options.verifyTimeoutMs ?? 120_000,
       workerSeat: options.workerSeat ?? null,
       reviewerSeat: options.reviewerSeat ?? null,
       stopReason: null,
       message: '正在自动推进工程…',
-      trace: [{ at: now(), kind: 'started', detail: `启动自动推进（mode=${options.mode ?? 'until_checkpoint'}）` }],
+      trace: [{ at: now(), kind: 'started', detail: `启动自动推进（mode=${options.mode ?? 'until_checkpoint'}, tier=${options.complexityTier ?? 'standard'}）` }],
       checkpointPacket: null,
       controller,
       cancelRequested: false,
       verifiedAttempts: new Set(),
       verifiedStages: new Set(),
+      failureSignatures: new Map(),
       promise: null,
     };
     this.runs.set(requirementId, record);
@@ -644,6 +646,15 @@ export class KeystoneConductor {
                 finish('provider_unavailable', '当前宿主未挂载原生专家执行后端（spawn）。');
                 break;
               }
+              if (readyTasks.length >= 2) {
+                const storyMap = new Map(currentReq.stories.map(st => [st.id, st]));
+                const overlaps = findOverlappingOwnedPaths(readyTasks, storyMap);
+                if (overlaps.length > 0) {
+                  this.recordTrace(entry, record, 'ownership_overlap_serialized',
+                    `检测到 ${overlaps.length} 组并行任务存在重叠 ownedPaths，已自动串行化防写冲突`,
+                    { overlaps: overlaps.slice(0, 4) });
+                }
+              }
               let dispatchedCount = 0;
               for (const task of readyTasks) {
                 if (controller.signal.aborted || record.stepsCompleted >= record.maxSteps) break;
@@ -731,7 +742,17 @@ export class KeystoneConductor {
               const scopeViolations = latestAttempt?.gitSnapshot?.scopeViolations ?? [];
               if (scopeViolations.length > 0) {
                 const violationText = clipUtf8(scopeViolations.join(', '), 1024).text;
+                const failSig = `scope:${[...scopeViolations].sort().join('|')}`;
+                const prevStreak = record.failureSignatures.get(task.id);
+                const nextCount = prevStreak?.sig === failSig ? prevStreak.count + 1 : 1;
+                record.failureSignatures.set(task.id, { sig: failSig, count: nextCount });
                 const attemptsUsed = Math.max(1, task.attemptIds.length);
+                if (nextCount >= 3 && attemptsUsed <= record.maxRetries) {
+                  this.recordTrace(entry, record, 'monitor_stalled_loop',
+                    `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发相同路径越界（${violationText}），已中止重复重试`, { taskId: task.id });
+                  finish('stalled_loop', `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发相同路径越界（${violationText}），已停止空转并交由人工处理。`);
+                  return this.status(requirementId);
+                }
                 if (attemptsUsed <= record.maxRetries) {
                   const criteria = activeCriteria(latestReq, 'task', task.id);
                   const checks = criteria.map(c => ({
@@ -777,14 +798,26 @@ export class KeystoneConductor {
                 this.recordTrace(entry, record, verifyRes.allPassed ? 'host_verify_passed' : 'host_verify_failed',
                   `宿主实跑验证任务「${task.title}」：${verifyRes.allPassed ? '全部通过' : '存在失败'}`, { taskId: task.id });
 
-                if (!verifyRes.allPassed) {
+                if (verifyRes.allPassed) {
+                  record.failureSignatures.delete(task.id);
+                } else {
                   const rawFailedSummary = verifyRes.results
                     .filter(item => !item.passed)
                     .map(item => `${item.check} (exit=${item.exitCode})`)
                     .join('; ');
                   const failedClip = clipUtf8(rawFailedSummary, 2048);
                   const failedSummary = failedClip.truncated ? `${failedClip.text}…` : failedClip.text;
+                  const verifySig = `verify:${rawFailedSummary}`;
+                  const prevStreak = record.failureSignatures.get(task.id);
+                  const nextCount = prevStreak?.sig === verifySig ? prevStreak.count + 1 : 1;
+                  record.failureSignatures.set(task.id, { sig: verifySig, count: nextCount });
                   const attemptsUsed = Math.max(1, task.attemptIds.length);
+                  if (nextCount >= 3 && attemptsUsed <= record.maxRetries) {
+                    this.recordTrace(entry, record, 'monitor_stalled_loop',
+                      `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发完全相同的实跑失败（${failedSummary}），已中止死循环重试`, { taskId: task.id });
+                    finish('stalled_loop', `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发完全相同的实跑门禁失败（${failedSummary}），已停止空转等待人工介入。`);
+                    return this.status(requirementId);
+                  }
                   if (attemptsUsed <= record.maxRetries) {
                     latestReq = this.service.store.get(requirementId);
                     const criteria = activeCriteria(latestReq, 'task', task.id);
@@ -916,9 +949,29 @@ export class KeystoneConductor {
               this.recordTrace(entry, record, parsed.decision === 'accepted' ? 'task_accepted' : 'task_changes_requested',
                 `独立 Diff Review 判定任务「${task.title}」为 ${parsed.decision}`, { taskId: task.id });
 
-              if (parsed.decision === 'changes_requested' && Math.max(1, task.attemptIds.length) > record.maxRetries) {
-                finish('review_changes_requested', `任务「${task.title}」独立评审要求修改且已达重试上限：${parsed.summary}`);
-                return this.status(requirementId);
+              if (parsed.decision === 'accepted') {
+                record.failureSignatures.delete(task.id);
+              } else if (parsed.decision === 'changes_requested') {
+                const failedCriticKey = (parsed.checks ?? [])
+                  .filter(c => c.result !== 'passed')
+                  .map(c => `${c.criterionId || c.criterion}:${c.result}`)
+                  .sort()
+                  .join('|') || parsed.summary;
+                const criticSig = `critic:${failedCriticKey}`;
+                const prevStreak = record.failureSignatures.get(task.id);
+                const nextCount = prevStreak?.sig === criticSig ? prevStreak.count + 1 : 1;
+                record.failureSignatures.set(task.id, { sig: criticSig, count: nextCount });
+                const attemptsUsed = Math.max(1, task.attemptIds.length);
+                if (nextCount >= 3 && attemptsUsed <= record.maxRetries) {
+                  this.recordTrace(entry, record, 'monitor_stalled_loop',
+                    `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发相同独立审查打回，已中止重复重试`, { taskId: task.id });
+                  finish('stalled_loop', `@monitor 检测到任务「${task.title}」连续 ${nextCount} 次触发相同独立审查打回，已停止空转等待人工介入。`);
+                  return this.status(requirementId);
+                }
+                if (attemptsUsed > record.maxRetries) {
+                  finish('review_changes_requested', `任务「${task.title}」独立评审要求修改且已达重试上限：${parsed.summary}`);
+                  return this.status(requirementId);
+                }
               }
               if (record.mode === 'step') {
                 finish('step_complete', `已完成单步推进：评审任务「${task.title}」（${parsed.decision}）。`);

@@ -130,8 +130,15 @@ const template = object({ id, version: { oneOf: [id, integer] }, title: text,
   stages: array(object({ stageKey: id, scope: enumeration('requirement', 'story'), title: text,
     optional: boolean, requiresStoriesCompleted: boolean, dependsOn: ids, requiredArtifacts: texts, checks: texts }, ['stageKey', 'scope', 'title']), 1) }, ['id', 'version', 'stages']);
 const skill = object({ name: id, version: id }, ['name', 'version']);
+const taskRole = enumeration('domain_analyst', 'architect', 'implementer', 'qa_challenger', 'critic', 'release_steward');
+const checkpointAnnotation = object({
+  targetType: enumeration('node', 'causal', 'spine', 'file', 'general'),
+  targetId: { type: 'string', minLength: 1, maxLength: 160 },
+  targetLabel: { type: 'string', maxLength: 160 },
+  comment: { type: 'string', minLength: 1, maxLength: 1000 },
+}, ['targetType', 'targetId', 'comment']);
 const taskFieldsCore = { ...scopeCore, ...scopePaths, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
-  dependencies: ids, skills: array(skill) };
+  role: taskRole, dependencies: ids, skills: array(skill) };
 const taskFields = { ...scope, ...taskFieldsCore };
 const gitFacts = { path: text, commonDir: text, repository: text, branch: text, head: text, verifiedAt: text };
 const workspace = object(gitFacts, Object.keys(gitFacts));
@@ -211,9 +218,10 @@ define('conclude_stage', 'Atomically register optional stage artifact, freeze re
   }, ['kind', 'title', 'uri']),
 }, ['stageId', 'summary']);
 define('advance_stage', 'Run shared exit guards and apply the frozen human acceptance policy.', { stageId: id }, ['stageId']);
-define('checkpoint_decide', 'Record a real user decision for the exact current report.', {
+define('checkpoint_decide', 'Record a real user decision for the exact current report, with optional inline artifact annotations.', {
   checkpointId: id, reportId: id, reportVersion: integer,
   decision: enumeration('approved', 'changes_requested', 'deferred'), reason: text,
+  annotations: { type: 'array', items: checkpointAnnotation, minItems: 0, maxItems: 20 },
 }, ['checkpointId', 'reportId', 'reportVersion', 'decision', 'reason']);
 define('record_issue', 'Record a scoped review problem or responsibility conflict.', {
   storyId: id, stageId: id, taskId: id, title: text, detail: text,
@@ -446,6 +454,7 @@ export function getRunContract(action) {
           maxRetries: { type: 'integer', minimum: 0, maximum: 5 },
           autoProvisionWorktree: boolean, autoReview: boolean,
           verifyCommand: text, verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+          complexityTier: enumeration('fast', 'standard', 'teamwork'),
           workerSeat: seatSpecSchema, reviewerSeat: seatSpecSchema,
         }, [])
           : action === 'autopilot_stop' ? object({ runId: id }, [])
@@ -464,7 +473,7 @@ export function validateRunRequest(request) {
 }
 
 export function validateQuery(request) {
-  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff'),
+  validate(request, object({ view: enumeration('overview', 'requirement', 'context', 'history', 'events', 'relations', 'insight', 'readiness', 'workspaces', 'contract', 'templates', 'trace', 'artifact', 'attempt', 'report', 'conductor', 'diff', 'learning_proposal'),
     requirementId: id, storyId: id, stageId: id, taskId: id, artifactId: id, attemptId: id, reportId: id, action: id,
     workspaceId: id, path: text,
     kind: relationQueryKinds, fromType: relationTypes, toType: relationTypes,

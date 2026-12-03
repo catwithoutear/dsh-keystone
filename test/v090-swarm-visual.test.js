@@ -927,7 +927,7 @@ test('v0.9.1 UI Regression: actionPermitted non-leader pause/cancel & SettingsPa
   const allNodes = collect(tree);
   const selects = allNodes.filter(n => n.type === 'select');
   // 2 appearance selects + 6 seat selects (worker preset/model/thinking + reviewer preset/model/thinking) = 8 selects!
-  assert.equal(selects.length, 8, 'All Swarm seat inputs are now <select> dropdowns');
+  assert.equal(selects.length, 23, 'All Swarm top + 5-role roster seat inputs are <select> dropdowns');
   const workerModelSelect = selects.find(s => s.props.id === 'ks-test-worker-model');
   assert.equal(workerModelSelect.props.value, 'deepseek\ndeepseek-reasoner');
   const optgroups = collect(workerModelSelect).filter(n => n.type === 'optgroup');

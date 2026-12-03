@@ -8,6 +8,7 @@ import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, getRunCont
 import { normalizeTemplate, getTemplates } from './templates.js';
 import { normalizeScopeList, effectiveTaskScopes, canCoWriteSameCwd, computeScopeViolations } from './scopes.js';
 import { resolveReportVisualBrief, synthesizeStageVisualBrief } from './visual-brief.js';
+import { synthesizeLearningProposal } from './learning.js';
 
 const id = type => `${type}-${randomUUID()}`;
 const now = () => new Date().toISOString();
@@ -18,7 +19,7 @@ const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt:
   verification: 'verifications', report: 'reports', checkpoint: 'checkpoints', issue: 'issues', decision: 'decisions',
   workspace: 'workspaces', integration: 'integrations' };
 const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'verifyCommands', 'ownedPaths', 'forbiddenPaths'];
-const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'skills'];
+const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'role', 'skills'];
 
 function assertVisualBriefAnchors(r, brief) {
   if (!brief) return;
@@ -877,7 +878,8 @@ export class KeystoneEngine {
     ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId });
     let result;
     ensure(!['readiness', 'conductor', 'diff'].includes(view), 'FORBIDDEN', `${view} requires the trusted Service observation context.`);
-    if (view === 'history') result = this.store.history(requirementId, { offset, limit });
+    if (view === 'learning_proposal') result = { proposal: synthesizeLearningProposal(r) };
+    else if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
     else if (view === 'insight') {
@@ -1370,7 +1372,9 @@ export class KeystoneEngine {
     const task = { ...structuredClone(data), id: id('task'), storyId: s.storyId, version: 1, status: 'planned',
       ownedPaths: normalizeScopeList(data.ownedPaths, '$.data.ownedPaths'),
       forbiddenPaths: normalizeScopeList(data.forbiddenPaths, '$.data.forbiddenPaths'),
-      readOnly: data.readOnly ?? false, skills: data.skills ?? [], dependencies: data.dependencies ?? [],
+      readOnly: data.readOnly ?? ['domain_analyst', 'architect', 'critic'].includes(data.role),
+      ...(data.role ? { role: data.role } : {}),
+      skills: data.skills ?? [], dependencies: data.dependencies ?? [],
       needsReassessment: false, attemptIds: [], artifactIds: [], review: null, submittedInputVersion: null, createdAt: now() };
     ensure(new Set(task.dependencies).size === task.dependencies.length, 'INVALID_INPUT', 'Task dependencies must be unique.');
     for (const key of task.dependencies) entity(r, 'task', key);
@@ -1851,11 +1855,17 @@ export class KeystoneEngine {
       && checkpoint.contentVersion === s.contentVersion && checkpoint.evidenceVersion === s.evidenceVersion,
     'STALE_REPORT', 'User decision must name the exact current report and evidence versions.');
     if (data.decision === 'approved') this.assertStageExit(r, s);
+    const annotations = Array.isArray(data.annotations) && data.annotations.length > 0 ? structuredClone(data.annotations) : undefined;
     checkpoint.decision = data.decision;
     checkpoint.reason = data.reason;
+    if (annotations) checkpoint.annotations = annotations;
     checkpoint.source = { sessionId: actor.sessionId, commandId: actor.commandId };
     checkpoint.decidedAt = now();
-    checkpoint.decisionHistory.push({ decision: data.decision, reason: data.reason, source: checkpoint.source, decidedAt: checkpoint.decidedAt });
+    checkpoint.decisionHistory.push({
+      decision: data.decision, reason: data.reason,
+      ...(annotations ? { annotations } : {}),
+      source: checkpoint.source, decidedAt: checkpoint.decidedAt,
+    });
     if (data.decision === 'approved') {
       s.status = s.skipRequested ? 'skipped' : 'completed';
       s.completionBasis = { kind: 'user', checkpointId: checkpoint.id, source: checkpoint.source };

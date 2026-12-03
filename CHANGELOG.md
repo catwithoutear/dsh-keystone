@@ -1,3 +1,11 @@
+## 0.10.0
+
+- **Two-Layer Progressive Stage Specialist Roster (`domainAnalyst`, `architect`, `implementer`, `qaChallenger`, `releaseSteward`)**: Preserves simple top-level Worker / Reviewer defaults while adding collapsible per-stage specialist overrides synced with DSH's live model/preset catalog, passing DSH-compliant semantic `name` identifiers to `ctx.subagents.startActivation`.
+- **Adversarial QA Challenger Anti-Cheat Fence**: Adds `role` support on tasks (`qa_challenger` automatically enforces `forbiddenPaths: ['src/**', 'lib/**', 'app/**']` with zero-token host bounce; `domain_analyst` / `architect` / `critic` default to `readOnly: true`).
+- **Disjoint Ownership Overlap Detection, `complexityTier` & Silent `@monitor` Stall Watchdog**: Adds `fast / standard / teamwork` complexity tiers, detects overlapping `ownedPaths` across parallel tasks, and stops repeated identical failure loops (`stopReason: 'stalled_loop'`).
+- **Antigravity-Style Batch Inline Comment Chips on `Stage Visual Brief`**: Queue targeted comments on topology nodes or causal rationale cards and submit them atomically in `checkpoint_decide.annotations`.
+- **Proposal-Gated Reflection (`view=learning_proposal`)**: Read-only `/learn` synthesizer distilling repeated scope bounces, host verification failures, and human annotations into a reviewable `learning_proposal.md` draft without silent memory mutation.
+
 ## 0.9.1
 
 - **Project Lifecycle Controls Across Sessions**: Enabled `暂停工程 / 恢复推进` (`set_paused`) for real user commands from any session (even without transferring leader), and added `cancel_requirement` (`终止并归档工程` / `终止工程`) so unfinished active or paused projects can be stopped and archived in one atomic step.

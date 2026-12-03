@@ -181,15 +181,44 @@ export function scopeSetsOverlap(listA = [], listB = []) {
   return false;
 }
 
+export const QA_CHALLENGER_FORBIDDEN_PATHS = Object.freeze(['src/**', 'lib/**', 'app/**', '**/src/**', '**/lib/**', '**/app/**']);
+
 export function effectiveTaskScopes(task, story = null) {
   const ownedPaths = Array.isArray(task?.ownedPaths) && task.ownedPaths.length > 0
     ? task.ownedPaths
     : (Array.isArray(story?.ownedPaths) ? story.ownedPaths : []);
+  const roleForbidden = task?.role === 'qa_challenger' ? QA_CHALLENGER_FORBIDDEN_PATHS : [];
   const forbiddenPaths = [...new Set([
     ...(Array.isArray(story?.forbiddenPaths) ? story.forbiddenPaths : []),
     ...(Array.isArray(task?.forbiddenPaths) ? task.forbiddenPaths : []),
+    ...roleForbidden,
   ])];
   return { ownedPaths, forbiddenPaths };
+}
+
+export function findOverlappingOwnedPaths(tasks = [], storiesById = new Map()) {
+  const overlaps = [];
+  const writable = tasks.filter(t => t && !t.readOnly && t.status !== 'cancelled');
+  for (let i = 0; i < writable.length; i++) {
+    for (let j = i + 1; j < writable.length; j++) {
+      const a = writable[i];
+      const b = writable[j];
+      const storyA = a.storyId ? storiesById.get(a.storyId) ?? null : null;
+      const storyB = b.storyId ? storiesById.get(b.storyId) ?? null : null;
+      const scopeA = effectiveTaskScopes(a, storyA);
+      const scopeB = effectiveTaskScopes(b, storyB);
+      if (scopeA.ownedPaths.length > 0 && scopeB.ownedPaths.length > 0
+        && scopeSetsOverlap(scopeA.ownedPaths, scopeB.ownedPaths)) {
+        overlaps.push({
+          taskA: a.id,
+          taskB: b.id,
+          pathsA: scopeA.ownedPaths,
+          pathsB: scopeB.ownedPaths,
+        });
+      }
+    }
+  }
+  return overlaps;
 }
 
 export function canCoWriteSameCwd(taskA, taskB, storyA = null, storyB = null) {

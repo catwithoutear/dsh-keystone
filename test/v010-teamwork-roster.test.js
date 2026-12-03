@@ -1,0 +1,382 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
+import { fixture, scopeData } from './host-fixtures.js';
+import { seatPolicy } from '../src/config.js';
+import { effectiveTaskScopes, findOverlappingOwnedPaths, QA_CHALLENGER_FORBIDDEN_PATHS } from '../src/scopes.js';
+import { resolveSpecialistKey, semanticAgentName } from '../src/runtime.js';
+import { synthesizeLearningProposal } from '../src/learning.js';
+
+function git(cwd, args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+test('v0.10.0 P0: two-layer progressive Specialist Roster inheritance & DSH-compliant semantic agent names', async t => {
+  const policy = seatPolicy({
+    seats: {
+      worker: { provider: 'deepseek', model: 'deepseek-chat', thinkingLevel: 'low' },
+      reviewer: { provider: 'deepseek', model: 'deepseek-reasoner', thinkingLevel: 'high' },
+      roster: {
+        architect: { model: 'claude-opus-4-5', thinkingLevel: 'max' },
+        qaChallenger: { agentPreset: 'standard' },
+      },
+    },
+  });
+  assert.equal(policy.worker.model, 'deepseek-chat');
+  assert.equal(policy.reviewer.model, 'deepseek-reasoner');
+  assert.equal(policy.roster.architect.model, 'claude-opus-4-5');
+  assert.equal(policy.roster.qaChallenger.agentPreset, 'standard');
+
+  // Verify semanticAgentName DSH contract: 1..32 lowercase [a-z0-9-], starts with letter, never 'lead'
+  for (const roleKey of ['domainAnalyst', 'architect', 'implementer', 'qaChallenger', 'releaseSteward', 'reviewer', 'worker', '']) {
+    const name = semanticAgentName(roleKey, 'attempt-9F2A_33B');
+    assert.match(name, /^[a-z][a-z0-9-]{0,31}$/, `valid DSH name for ${roleKey}: ${name}`);
+    assert.notEqual(name, 'lead');
+  }
+  assert.equal(resolveSpecialistKey({ role: 'qa_challenger' }, { stageKey: 'implementation' }), 'qaChallenger');
+  assert.equal(resolveSpecialistKey({}, { stageKey: 'design' }), 'architect');
+  assert.equal(resolveSpecialistKey({}, { stageKey: 'validation' }), 'qaChallenger');
+
+  // Exercise live runtime dispatch inheriting top-level reviewer for domainAnalyst & using roster override for architect
+  const activationSpecs = [];
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => {
+      activationSpecs.push(control.spec);
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'ok' }] });
+    },
+  });
+  f.service.config.seats = {
+    worker: { provider: 'deepseek', model: 'deepseek-chat', thinkingLevel: 'medium' },
+    reviewer: { provider: 'deepseek', model: 'deepseek-reasoner', thinkingLevel: 'high' },
+    roster: {
+      architect: { provider: 'anthropic', model: 'claude-opus-4-5', thinkingLevel: 'max' },
+    },
+  };
+
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] } });
+  const req0 = await f.read();
+  const scopeStg = req0.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+
+  const archTask = (await f.mutate('add_task', {
+    ...scopeData('架构边界梳理'),
+    stageId: scopeStg.id,
+    role: 'architect',
+    inputs: 'README.md',
+    outputs: 'docs/arch.md',
+    assignee: 'lead',
+  })).result.entity;
+  assert.equal(archTask.readOnly, true, 'architect role defaults to readOnly=true');
+
+  const domainTask = (await f.mutate('add_task', {
+    ...scopeData('领域风险探查'),
+    stageId: scopeStg.id,
+    role: 'domain_analyst',
+    inputs: 'README.md',
+    outputs: 'docs/domain.md',
+    assignee: 'lead',
+  })).result.entity;
+  assert.equal(domainTask.readOnly, true, 'domain_analyst role defaults to readOnly=true');
+
+  let req = await f.read();
+  const d1 = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'disp-arch', data: { taskId: archTask.id } }, 'agent');
+  assert.equal(d1.ok, true, JSON.stringify(d1));
+  await new Promise(r => setTimeout(r, 40));
+  req = await f.read();
+  const d2 = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'disp-dom', data: { taskId: domainTask.id } }, 'agent');
+  assert.equal(d2.ok, true, JSON.stringify(d2));
+  await new Promise(r => setTimeout(r, 40));
+
+  assert.equal(activationSpecs.length, 2);
+  const archSpec = activationSpecs.find(s => s.label.includes(archTask.id));
+  const domSpec = activationSpecs.find(s => s.label.includes(domainTask.id));
+  assert.match(archSpec.name, /^architect-/);
+  assert.equal(archSpec.agentOptions.provider, 'anthropic');
+  assert.equal(archSpec.agentOptions.model, 'claude-opus-4-5');
+  assert.equal(archSpec.agentOptions.reasoningEffort, 'max');
+
+  assert.match(domSpec.name, /^domain-analyst-/);
+  assert.equal(domSpec.agentOptions.provider, 'deepseek', 'domainAnalyst inherits top-level reviewer tier');
+  assert.equal(domSpec.agentOptions.model, 'deepseek-reasoner');
+  assert.equal(domSpec.agentOptions.reasoningEffort, 'high');
+});
+
+test('v0.10.0 P0 & P1: QA Challenger anti-cheat src/** write fence, overlapping ownedPaths detection, and @monitor stalled_loop', async t => {
+  // 1. Unit check QA_CHALLENGER_FORBIDDEN_PATHS & findOverlappingOwnedPaths
+  const qaScopes = effectiveTaskScopes({ role: 'qa_challenger', ownedPaths: ['test/**'] });
+  for (const forbidden of QA_CHALLENGER_FORBIDDEN_PATHS) {
+    assert.ok(qaScopes.forbiddenPaths.includes(forbidden), `qa_challenger forbids ${forbidden}`);
+  }
+  const overlaps = findOverlappingOwnedPaths([
+    { id: 't1', readOnly: false, status: 'planned', ownedPaths: ['src/core/**'] },
+    { id: 't2', readOnly: false, status: 'planned', ownedPaths: ['src/core/auth.js'] },
+    { id: 't3', readOnly: false, status: 'planned', ownedPaths: ['test/**'] },
+  ]);
+  assert.equal(overlaps.length, 1);
+  assert.equal(overlaps[0].taskA, 't1');
+  assert.equal(overlaps[0].taskB, 't2');
+
+  // 2. Real Git worktree test: qa_challenger cheats by editing src/app.js -> bounced with zero reviewer tokens;
+  //    then fails 3x identically on host_run verify with maxRetries=4 -> @monitor stops with stalled_loop!
+  let qaAttempt = 0;
+  let reviewCalls = 0;
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: control => {
+      void (async () => {
+        if (control.spec.label.startsWith('Keystone Review')) {
+          reviewCalls++;
+          control.finish({ stopReason: 'completed', output: [{ type: 'text', text: '{}' }] });
+          return;
+        }
+        qaAttempt++;
+        const cwd = control.spec.cwd;
+        if (qaAttempt === 1) {
+          // Attempt 1: QA Challenger tries to cheat by weakening src/app.js!
+          await mkdir(path.join(cwd, 'src'), { recursive: true });
+          await writeFile(path.join(cwd, 'src/app.js'), 'export const answer = 999;\n');
+        } else {
+          // Attempt 2..4: Only edits test/edge.test.js (legal), but failing command keeps failing identically!
+          await mkdir(path.join(cwd, 'test'), { recursive: true });
+          await writeFile(path.join(cwd, 'test/edge.test.js'), `// attempt ${qaAttempt}\n`);
+        }
+        control.finish({ stopReason: 'completed', output: [{ type: 'text', text: `qa run ${qaAttempt}` }] });
+      })();
+    },
+  });
+
+  // Init git repo in f.root
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  await mkdir(path.join(f.root, 'src'), { recursive: true });
+  await writeFile(path.join(f.root, 'src/app.js'), 'export const answer = 42;\n');
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({
+    policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'review_branch', target: 'feat/qa-fence' },
+  });
+  const story = (await f.mutate('add_story', { ...scopeData('对抗测试 Story'), required: true })).result.entity;
+  const req0 = await f.read();
+  const scopeStg = req0.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  const designStg = req0.stages.find(s => s.stageKey === 'design' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  await f.mutate('conclude_stage', {
+    stageId: scopeStg.id, summary: 'scope done',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:scope', content: 'ok' },
+  });
+  await f.mutate('skip_stage', { stageId: designStg.id, reason: 'skip design' });
+
+  const implStg = (await f.read()).stages.find(s => s.stageKey === 'implementation' && s.storyId === story.id);
+  await f.mutate('provision_workspace', { storyId: story.id });
+  await f.mutate('start_stage', { stageId: implStg.id });
+
+  await f.mutate('add_task', {
+    ...scopeData('编写破坏性边界测试'),
+    stageId: implStg.id,
+    role: 'qa_challenger',
+    ownedPaths: ['test/**'],
+    inputs: 'src/app.js',
+    outputs: 'test/edge.test.js',
+    assignee: 'qa-challenger',
+    readOnly: false,
+    verifyCommands: [{ label: 'Edge check', command: process.execPath, args: ['-e', 'process.exit(1)'] }],
+  });
+
+  const runRes = await f.raw({
+    type: 'run',
+    action: 'autopilot',
+    requirementId: f.requirementId,
+    data: { storyId: story.id, maxRetries: 5, complexityTier: 'fast' },
+  }, 'agent');
+
+  assert.equal(runRes.ok, true, JSON.stringify(runRes));
+  assert.equal(reviewCalls, 0, 'Both scope bounce and complexityTier=fast spend zero Diff Reviewer tokens');
+  assert.ok(runRes.result.conductor.trace.some(tr => tr.kind === 'task_scope_violation_rejected'), 'QA Challenger src/app.js edit bounced automatically');
+  assert.equal(runRes.result.conductor.stopReason, 'stalled_loop', '@monitor stops after 3 consecutive identical verify failures before burning maxRetries=5');
+  assert.equal(qaAttempt, 4, 'Attempt 1 bounced on scope violation, Attempts 2-4 triggered @monitor stalled_loop on 3rd identical verify failure');
+});
+
+test('v0.10.0 P1 & P2: checkpoint inline annotations persistence & read-only learning_proposal synthesis', async t => {
+  const f = await fixture(t);
+  await f.create({ policy: { mode: 'selected_stages', checkpoints: ['scope'] } });
+  const req0 = await f.read();
+  const scopeStg = req0.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  await f.mutate('conclude_stage', {
+    stageId: scopeStg.id, summary: '立项方案完成',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:scope', content: 'ok' },
+  });
+
+  const reqWait = await f.read();
+  const cp = reqWait.checkpoints.find(c => c.stageId === scopeStg.id);
+  assert.ok(cp);
+
+  const decRes = await f.raw({
+    type: 'mutate',
+    action: 'checkpoint_decide',
+    requirementId: f.requirementId,
+    expectedRevision: reqWait.revision,
+    requestId: 'cp-ann-1',
+    data: {
+      checkpointId: cp.id,
+      reportId: cp.reportId,
+      reportVersion: cp.reportVersion,
+      decision: 'changes_requested',
+      reason: '请按行内批注补充边界约束',
+      annotations: [
+        { targetType: 'node', targetId: 'node-auth', targetLabel: '认证网关', comment: '需要显式声明限流阈值' },
+        { targetType: 'causal', targetId: 'causal-1', targetLabel: '使用本地缓存', comment: '需补充多实例一致性权衡' },
+      ],
+    },
+  }, 'user');
+  assert.equal(decRes.ok, true, JSON.stringify(decRes));
+  const afterDec = await f.read();
+  const savedCp = afterDec.checkpoints.find(c => c.id === cp.id);
+  assert.equal(savedCp.annotations.length, 2);
+  assert.equal(savedCp.decisionHistory[0].annotations.length, 2);
+
+  // Query view=learning_proposal (read-only: must not change revision!)
+  const revBefore = afterDec.revision;
+  const learnRes = await f.raw({ type: 'query', view: 'learning_proposal', requirementId: f.requirementId }, 'agent');
+  assert.equal(learnRes.ok, true, JSON.stringify(learnRes));
+  assert.equal((await f.read()).revision, revBefore, 'learning_proposal is strictly read-only');
+  assert.ok(learnRes.result.proposal.findingsCount >= 1);
+  assert.match(learnRes.result.proposal.markdown, /认证网关/);
+  assert.match(learnRes.result.proposal.markdown, /需要显式声明限流阈值/);
+
+  // Pure synthesizer empty state
+  const emptyProp = synthesizeLearningProposal({ id: 'empty', title: 'Clean' });
+  assert.equal(emptyProp.findingsCount, 0);
+  assert.match(emptyProp.markdown, /暂无需新增约束规则/);
+});
+
+test('v0.10.0 UI Regression: SettingsPage two-layer progressive roster selects & StageVisualBriefCard inline annotation trigger', async () => {
+  const clientSrc = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
+  const h = (type, props, ...children) => ({
+    type, props: props || {},
+    children: children.flat(Infinity).filter(v => v !== false && v !== null && v !== undefined),
+  });
+  const collect = (node, out = []) => {
+    if (!node || typeof node !== 'object') return out;
+    out.push(node);
+    for (const c of node.children || []) collect(c, out);
+    return out;
+  };
+
+  // 1. SettingsPage renders 2 appearance + 2 top seats * 3 + 5 specialist roster * 3 = 23 <select> elements
+  const seatStart = clientSrc.indexOf('    function seatEntryOf(');
+  const seatEnd = clientSrc.indexOf('    function LegacyImport(', seatStart);
+  let stateIdx = 0;
+  const fakeStates = [
+    { status: 'ready', providers: [{ id: 'deepseek', name: 'DeepSeek', models: [{ id: 'deepseek-chat', name: 'DeepSeek V3' }] }], presets: [{ id: 'standard', name: 'Standard', isDefault: true }], defaultModel: null },
+    0,
+    {
+      appearance: { defaultView: 'board', density: 'comfortable' },
+      archive: { cleanup: false, retentionDays: 30 },
+      seats: {
+        worker: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+        reviewer: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+        roster: {
+          domainAnalyst: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+          architect: { agentPreset: '', provider: 'deepseek', model: 'deepseek-chat', thinkingLevel: 'high' },
+          implementer: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+          qaChallenger: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+          releaseSteward: { agentPreset: '', provider: '', model: '', thinkingLevel: '' },
+        },
+      },
+    },
+    1, false, false, null, null,
+  ];
+  const fakeReact = {
+    useState: init => {
+      const i = stateIdx++;
+      if (i < fakeStates.length) return [fakeStates[i], () => {}];
+      return [typeof init === 'function' ? init() : init, () => {}];
+    },
+    useEffect: () => {},
+    useCallback: fn => fn,
+    useId: () => 'ks-v010',
+  };
+  const { SettingsPage, serializeSeats } = runInNewContext(
+    `const arr = v => Array.isArray(v) ? v : [];
+     const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+     const appearanceOf = v => v || { defaultView: 'board', density: 'comfortable' };
+     const archiveOf = v => v || { cleanup: false, retentionDays: 30 };
+     const useT = () => (k) => k;
+     const usePreferences = () => ({ status: 'ready', writable: true, revision: 1, value: {} });
+     const IconButton = 'IconButton', Button = 'Button', Glyph = 'Glyph', Note = 'Note', ErrorBox = 'ErrorBox', CSS = '', WORKBENCH_CSS = '';
+     ${clientSrc.slice(seatStart, seatEnd)}
+     ({ SettingsPage, serializeSeats })`,
+    { React: fakeReact, h }
+  );
+  const tree = SettingsPage({ ctx: {}, preferences: {}, onClose: () => {} });
+  const selects = collect(tree).filter(n => n.type === 'select');
+  assert.equal(selects.length, 23, '2 appearance + 2 top seats (6) + 5 roster seats (15) = 23 selects');
+  const serialized = serializeSeats(fakeStates[2].seats);
+  assert.equal(serialized.roster.architect.model, 'deepseek-chat');
+});
+
+test('v0.10.0 Iteration 2 Adversarial Closure: update_task role, monorepo src/** fence, DUPLICATE_AGENT_NAME fallback, and roster inherit labels', async t => {
+  const { matchesAnyScope } = await import('../src/scopes.js');
+  // 1. Monorepo src/lib/app paths are blocked for qa_challenger
+  const qaScope = effectiveTaskScopes({ role: 'qa_challenger' });
+  for (const blocked of ['src/a.js', 'packages/core/src/index.js', 'apps/web/app/page.tsx', 'services/auth/lib/token.js']) {
+    assert.equal(matchesAnyScope(blocked, qaScope.forbiddenPaths), true, `monorepo path ${blocked} must be forbidden`);
+  }
+  assert.equal(matchesAnyScope('packages/core/test/index.test.js', qaScope.forbiddenPaths), false, 'monorepo test path allowed');
+
+  // 2. update_task accepts and persists role changes without silently dropping them
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => {
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'ok' }] });
+    },
+  });
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] } });
+  const scopeStg = (await f.read()).stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  const task = (await f.mutate('add_task', {
+    ...scopeData('角色切换验证'),
+    stageId: scopeStg.id,
+    inputs: 'README.md',
+    outputs: 'test/x.test.js',
+    assignee: 'lead',
+  })).result.entity;
+  await f.mutate('update_task', { taskId: task.id, role: 'qa_challenger', reason: 'Upgrade to adversarial QA' });
+  const updatedTask = (await f.read()).tasks.find(x => x.id === task.id);
+  assert.equal(updatedTask.role, 'qa_challenger');
+
+  // 3. DUPLICATE_AGENT_NAME pre-materialization fallback omits name and succeeds on retry
+  let startCalls = 0;
+  const origStart = f.ctx.subagents.startActivation.bind(f.ctx.subagents);
+  f.ctx.subagents.startActivation = async params => {
+    startCalls++;
+    if (startCalls === 1 && params.name) {
+      const err = new Error('Duplicate name');
+      err.code = 'DUPLICATE_AGENT_NAME';
+      throw err;
+    }
+    return origStart(params);
+  };
+  const req = await f.read();
+  const disp = await f.raw({
+    type: 'run', action: 'dispatch', requirementId: f.requirementId,
+    expectedRevision: req.revision, requestId: 'disp-dup-fallback',
+    data: { taskId: task.id },
+  }, 'agent');
+  assert.equal(disp.ok, true, JSON.stringify(disp));
+  assert.equal(startCalls, 2, 'Retried once without name on DUPLICATE_AGENT_NAME');
+
+  // 4. Verify ActionForm skips annotations from FormFields and SettingsPage shows parent inherit labels
+  const clientSrc = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
+  assert.ok(clientSrc.includes("'visualBrief', 'tracks', 'annotations'"), 'ActionForm skips annotations from FormFields');
+  assert.ok(clientSrc.includes("patchSeat(role, { provider: '', model: '', thinkingLevel: '' }, isRoster)"), 'Clearing model also clears orphaned thinkingLevel');
+  assert.ok(clientSrc.includes("settings.inheritFromReviewer"), 'Roster rows display parent Worker/Reviewer inherit label');
+});
