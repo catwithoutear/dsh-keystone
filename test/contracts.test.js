@@ -156,8 +156,10 @@ test('run contracts expose the exact isolated data schemas used by validation', 
     required: [],
     properties: {
       agentPreset: { type: 'string', minLength: 0, maxLength: 128 },
+      provider: { type: 'string', minLength: 0, maxLength: 128 },
       model: { type: 'string', minLength: 0, maxLength: 128 },
-      thinkingLevel: { type: 'string', enum: ['', 'low', 'medium', 'high', 'xhigh'] },
+      thinkingLevel: { type: 'string', minLength: 0, maxLength: 64 },
+      reasoningEffort: { type: 'string', minLength: 0, maxLength: 64 },
     },
   };
   const expected = {

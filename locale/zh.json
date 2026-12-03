@@ -1202,6 +1202,18 @@
   "settings.reviewerSeat": "独立审查席位（Diff Reviewer）",
   "settings.seatPreset": "专家预设（agentPreset）",
   "settings.seatModel": "模型（model）",
-  "settings.seatThinking": "思考档位（thinkingLevel）",
-  "settings.seatInherit": "继承宿主默认"
+  "settings.seatThinking": "思考档位（reasoningEffort）",
+  "settings.seatInherit": "继承宿主默认",
+  "action.cancel_requirement": "终止或归档工程",
+  "formIntro.cancel_requirement": "终止当前未完成的工程推进且不删除任何历史记录；保持勾选「同时归档工程」可一步将其移入已归档目录。",
+  "field.archive": "同时归档工程",
+  "archive.cancelAndArchive": "终止并归档工程",
+  "cancelProject": "终止工程",
+  "settings.refreshCatalog": "刷新可用模型",
+  "settings.catalogLoading": "正在读取 DSH 可用模型与专家预设…",
+  "settings.catalogSummary": "已同步 DSH 目录：{providers} 个提供商 · {models} 个可用模型 · {presets} 个专家预设",
+  "settings.catalogEmpty": "暂未检测到 DSH 可用模型；请先在 DSH 宿主设置中配置模型提供商，再点击刷新。",
+  "settings.seatDefaultSuffix": "（DSH 默认）",
+  "settings.seatSavedCustom": "已保存配置：{value}",
+  "settings.seatThinkingModelDefault": "跟随模型默认（{effort}）"
 }

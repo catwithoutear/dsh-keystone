@@ -118,8 +118,10 @@ export const visualBriefSchema = object({
 
 export const seatSpecSchema = object({
   agentPreset: { type: 'string', minLength: 0, maxLength: 128 },
+  provider: { type: 'string', minLength: 0, maxLength: 128 },
   model: { type: 'string', minLength: 0, maxLength: 128 },
-  thinkingLevel: enumeration('', 'low', 'medium', 'high', 'xhigh'),
+  thinkingLevel: { type: 'string', minLength: 0, maxLength: 64 },
+  reasoningEffort: { type: 'string', minLength: 0, maxLength: 64 },
 }, []);
 
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
@@ -233,6 +235,7 @@ define('deliver_requirement', 'Deliver the configured result, not an implicit re
 }, ['summary', 'artifactIds', 'verificationIds']);
 define('set_paused', 'Pause/resume planning without releasing active execution responsibility.', { paused: boolean, reason: text }, ['paused', 'reason']);
 define('set_archived', 'Archive a delivered or cancelled project so the default catalog hides it; unarchive restores visibility. Archiving never deletes facts.', { archived: boolean, reason: text }, ['archived', 'reason']);
+define('cancel_requirement', 'Cancel an active or paused project without deleting facts, optionally archiving it immediately.', { reason: text, archive: boolean }, ['reason']);
 define('cancel_task', 'Cancel a non-running task; an unknown execution must first be reconciled.', { taskId: id, reason: text }, ['taskId', 'reason']);
 define('transfer_leader', 'User-only transfer of the effective leader; old execution facts remain recordable.', { newSessionId: id, reason: text }, ['newSessionId', 'reason']);
 

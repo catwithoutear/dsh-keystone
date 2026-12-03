@@ -4785,40 +4785,88 @@ window.__ModuleLoader__.load({
             "文档与方案主导阶段 · 请优先结合上方直观图解审阅"
       ],
       "settings.seats": [
-        "Swarm seats (Worker & Reviewer)",
-        "Swarm 异构席位（Worker 与独立审查）"
+            "Swarm seats (Worker & Reviewer)",
+            "Swarm 异构席位（Worker 与独立审查）"
       ],
       "settings.seatsHelp": [
-        "Configure independent model, preset, and thinking level for execution workers vs. fresh-context diff reviewers. Leave blank to inherit host defaults.",
-        "为高频执行 Worker 与独立上下文 Diff Reviewer 分别配置预设、模型与思考档位；留空则继承宿主默认路由。"
+            "Configure independent model, preset, and thinking level for execution workers vs. fresh-context diff reviewers. Leave blank to inherit host defaults.",
+            "为高频执行 Worker 与独立上下文 Diff Reviewer 分别配置预设、模型与思考档位；留空则继承宿主默认路由。"
       ],
       "settings.workerSeat": [
-        "Worker seat",
-        "执行席位（Worker）"
+            "Worker seat",
+            "执行席位（Worker）"
       ],
       "settings.reviewerSeat": [
-        "Diff Reviewer seat",
-        "独立审查席位（Diff Reviewer）"
+            "Diff Reviewer seat",
+            "独立审查席位（Diff Reviewer）"
       ],
       "settings.seatPreset": [
-        "Agent preset",
-        "专家预设（agentPreset）"
+            "Agent preset",
+            "专家预设（agentPreset）"
       ],
       "settings.seatModel": [
-        "Model override",
-        "模型（model）"
+            "Model override",
+            "模型（model）"
       ],
       "settings.seatThinking": [
-        "Thinking level",
-        "思考档位（thinkingLevel）"
+            "Reasoning effort",
+            "思考档位（reasoningEffort）"
       ],
       "settings.seatInherit": [
-        "Inherit host default",
-        "继承宿主默认"
+            "Inherit host default",
+            "继承宿主默认"
       ],
       "visualBrief.chainHint": [
             "Click any node to highlight upstream causes and downstream impact.",
             "点击任一节点可高亮上下游因果链路并联动主干锚点。"
+      ],
+      "action.cancel_requirement": [
+            "Cancel or archive project",
+            "终止或归档工程"
+      ],
+      "formIntro.cancel_requirement": [
+            "Stops this unfinished project without deleting historical facts. Keep 'Archive immediately' checked to move it straight into the archived catalog.",
+            "终止当前未完成的工程推进且不删除任何历史记录；保持勾选「同时归档工程」可一步将其移入已归档目录。"
+      ],
+      "field.archive": [
+            "Archive immediately",
+            "同时归档工程"
+      ],
+      "archive.cancelAndArchive": [
+            "Cancel & archive project",
+            "终止并归档工程"
+      ],
+      "cancelProject": [
+            "Cancel project",
+            "终止工程"
+      ],
+      "settings.refreshCatalog": [
+            "Refresh DSH models",
+            "刷新可用模型"
+      ],
+      "settings.catalogLoading": [
+            "Loading DSH models & presets…",
+            "正在读取 DSH 可用模型与专家预设…"
+      ],
+      "settings.catalogSummary": [
+            "DSH catalog: {providers} providers · {models} models · {presets} presets",
+            "已同步 DSH 目录：{providers} 个提供商 · {models} 个可用模型 · {presets} 个专家预设"
+      ],
+      "settings.catalogEmpty": [
+            "No configured DSH models detected yet. Configure a model provider in DSH Settings first, then click Refresh.",
+            "暂未检测到 DSH 可用模型；请先在 DSH 宿主设置中配置模型提供商，再点击刷新。"
+      ],
+      "settings.seatDefaultSuffix": [
+            " (DSH default)",
+            "（DSH 默认）"
+      ],
+      "settings.seatSavedCustom": [
+            "Saved custom: {value}",
+            "已保存配置：{value}"
+      ],
+      "settings.seatThinkingModelDefault": [
+            "Follow model default ({effort})",
+            "跟随模型默认（{effort}）"
       ]
 } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
@@ -6753,7 +6801,7 @@ window.__ModuleLoader__.load({
     }
     async function rpc(ctx, sessionId, payload, signal, channel = null) {
       let remote;
-      const userOnly = channel === 'user' || payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived'].includes(payload.action);
+      const userOnly = channel === 'user' || payload.type === 'quickstart' || ['checkpoint_decide', 'transfer_leader', 'set_archived', 'set_paused', 'cancel_requirement'].includes(payload.action);
       let usedCommand = userOnly;
       if (!userOnly) {
         try {
@@ -6957,9 +7005,13 @@ window.__ModuleLoader__.load({
       return { cleanup: value?.cleanup === true, retentionDays: Math.max(0, Math.min(3650, days)) };
     }
     function seatEntryOf(v) {
-      const th = typeof v?.thinkingLevel === 'string' && ['low', 'medium', 'high', 'xhigh'].includes(v.thinkingLevel) ? v.thinkingLevel : '';
+      const rawEffort = typeof v?.reasoningEffort === 'string' && v.reasoningEffort.trim()
+        ? v.reasoningEffort.trim()
+        : typeof v?.thinkingLevel === 'string' ? v.thinkingLevel.trim() : '';
+      const th = rawEffort && rawEffort.length <= 64 && !/\s/.test(rawEffort) ? rawEffort : '';
       return {
         agentPreset: typeof v?.agentPreset === 'string' ? v.agentPreset.trim() : '',
+        provider: typeof v?.provider === 'string' ? v.provider.trim() : '',
         model: typeof v?.model === 'string' ? v.model.trim() : '',
         thinkingLevel: th,
       };
@@ -6970,13 +7022,70 @@ window.__ModuleLoader__.load({
     function serializeSeatEntry(entry) {
       const out = {};
       if (entry?.agentPreset?.trim()) out.agentPreset = entry.agentPreset.trim();
+      if (entry?.provider?.trim() && entry?.model?.trim()) out.provider = entry.provider.trim();
       if (entry?.model?.trim()) out.model = entry.model.trim();
-      if (entry?.thinkingLevel && ['low', 'medium', 'high', 'xhigh'].includes(entry.thinkingLevel)) out.thinkingLevel = entry.thinkingLevel;
+      const th = typeof entry?.thinkingLevel === 'string' ? entry.thinkingLevel.trim() : '';
+      if (th && th.length <= 64 && !/\s/.test(th)) out.thinkingLevel = th;
       return out;
+    }
+    function useHostCatalog(ctx) {
+      const [catalog, setCatalog] = React.useState({ status: 'loading', providers: [], presets: [], defaultModel: null });
+      const [reloadSeq, setReloadSeq] = React.useState(0);
+      const refresh = React.useCallback(() => setReloadSeq(n => n + 1), []);
+      React.useEffect(() => {
+        const ac = new AbortController();
+        setCatalog(prev => ({ ...prev, status: 'loading' }));
+        void (async () => {
+          let providers = [];
+          let presets = [];
+          let defaultModel = null;
+          if (typeof fetch === 'function') {
+            try {
+              const res = await fetch('/api/keystone/action', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ payload: { type: 'host_catalog' } }),
+                signal: ac.signal,
+              });
+              if (res.ok) {
+                const body = await res.json();
+                if (body?.ok && isObject(body.result)) {
+                  if (Array.isArray(body.result.providers)) providers = body.result.providers;
+                  if (Array.isArray(body.result.presets)) presets = body.result.presets;
+                  if (isObject(body.result.defaultModel)) defaultModel = body.result.defaultModel;
+                }
+              }
+            } catch { /* Fall back to remote RPC services if available. */ }
+          }
+          if (providers.length === 0 && typeof ctx?.remote?.session?.modelCatalog === 'function') {
+            try {
+              const remoteModels = await ctx.remote.session.modelCatalog({}, ac.signal);
+              if (remoteModels?.ok && isObject(remoteModels.value)) {
+                if (Array.isArray(remoteModels.value.groups)) providers = remoteModels.value.groups;
+                if (!defaultModel && isObject(remoteModels.value.default)) defaultModel = remoteModels.value.default;
+              }
+            } catch { /* Optional remote fallback. */ }
+          }
+          if (presets.length === 0 && typeof ctx?.remote?.agentPresets?.list === 'function') {
+            try {
+              const remotePresets = await ctx.remote.agentPresets.list({}, ac.signal);
+              if (remotePresets?.ok && Array.isArray(remotePresets.value?.presets)) {
+                presets = remotePresets.value.presets.filter(item => item && !item.broken);
+              }
+            } catch { /* Optional remote fallback. */ }
+          }
+          if (!ac.signal.aborted) {
+            setCatalog({ status: 'ready', providers, presets, defaultModel });
+          }
+        })();
+        return () => ac.abort();
+      }, [ctx, reloadSeq]);
+      return { ...catalog, refresh };
     }
     function SettingsPage({ ctx, preferences, onClose, closeLabel }) {
       const t = useT(ctx);
       const snapshot = usePreferences(preferences);
+      const catalog = useHostCatalog(ctx);
       const [draft, setDraft] = React.useState(() => ({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive), seats: seatsOf(snapshot.value?.seats) }));
       const [baseRevision, setBaseRevision] = React.useState(snapshot.revision);
       const [dirty, setDirty] = React.useState(false);
@@ -7060,31 +7169,100 @@ window.__ModuleLoader__.load({
         h('h3', null, t('settings.archive')),
         h('p', { className: 'ks-help' }, t('settings.archiveHelp')),
         h('div', { className: 'ks-settings-grid' }, cleanupField, retentionField));
-      const changeSeat = (role, key, value) => {
-        setDraft(prev => ({ ...prev, seats: { ...prev.seats, [role]: { ...prev.seats[role], [key]: value } } }));
+      const patchSeat = (role, updates) => {
+        setDraft(prev => ({ ...prev, seats: { ...prev.seats, [role]: { ...prev.seats[role], ...updates } } }));
         setDirty(true); setNotice(null);
       };
-      const renderSeatRole = (role, titleKey) => h('div', { key: role, className: 'ks-settings-grid' },
-        h('div', { className: 'ks-field' },
-          h('label', { htmlFor: id + '-' + role + '-preset' }, t(titleKey) + ' · ' + t('settings.seatPreset')),
-          h('input', { id: id + '-' + role + '-preset', type: 'text', maxLength: 128, value: draft.seats[role].agentPreset, disabled,
-            placeholder: t('settings.seatInherit'), onChange: ev => changeSeat(role, 'agentPreset', ev.target.value) })),
-        h('div', { className: 'ks-field' },
-          h('label', { htmlFor: id + '-' + role + '-model' }, t(titleKey) + ' · ' + t('settings.seatModel')),
-          h('input', { id: id + '-' + role + '-model', type: 'text', maxLength: 128, value: draft.seats[role].model, disabled,
-            placeholder: t('settings.seatInherit'), onChange: ev => changeSeat(role, 'model', ev.target.value) })),
-        h('div', { className: 'ks-field' },
-          h('label', { htmlFor: id + '-' + role + '-thinking' }, t(titleKey) + ' · ' + t('settings.seatThinking')),
-          h('select', { id: id + '-' + role + '-thinking', value: draft.seats[role].thinkingLevel, disabled,
-            onChange: ev => changeSeat(role, 'thinkingLevel', ev.target.value) },
-            h('option', { value: '' }, t('settings.seatInherit')),
-            h('option', { value: 'low' }, 'low'),
-            h('option', { value: 'medium' }, 'medium'),
-            h('option', { value: 'high' }, 'high'),
-            h('option', { value: 'xhigh' }, 'xhigh'))));
+      const nonEmptyProviders = arr(catalog.providers).filter(p => p && Array.isArray(p.models) && p.models.length > 0);
+      const totalCatalogModels = nonEmptyProviders.reduce((sum, p) => sum + p.models.length, 0);
+      const resolveSeatSelection = entry => {
+        if (!entry?.model) return { selectValue: '', modelInfo: null, customLabel: null };
+        if (entry.provider) {
+          const prov = nonEmptyProviders.find(p => p.id === entry.provider);
+          const mod = prov?.models.find(m => m.id === entry.model) || null;
+          if (mod) return { selectValue: prov.id + '\n' + mod.id, modelInfo: mod, customLabel: null };
+          return { selectValue: entry.provider + '\n' + entry.model, modelInfo: null, customLabel: entry.provider + ' / ' + entry.model };
+        }
+        const preferred = catalog.defaultModel?.provider
+          ? [nonEmptyProviders.find(p => p.id === catalog.defaultModel.provider), ...nonEmptyProviders.filter(p => p.id !== catalog.defaultModel.provider)].filter(Boolean)
+          : nonEmptyProviders;
+        for (const prov of preferred) {
+          const mod = prov.models.find(m => m.id === entry.model);
+          if (mod) return { selectValue: prov.id + '\n' + mod.id, modelInfo: mod, customLabel: null };
+        }
+        return { selectValue: '\n' + entry.model, modelInfo: null, customLabel: entry.model };
+      };
+      const defaultInheritModelLabel = (() => {
+        if (!catalog.defaultModel?.model) return t('settings.seatInherit');
+        const prov = nonEmptyProviders.find(p => p.id === catalog.defaultModel.provider);
+        const mod = prov?.models.find(m => m.id === catalog.defaultModel.model);
+        const modName = mod ? (mod.name && mod.name !== mod.id ? mod.name : mod.id) : catalog.defaultModel.model;
+        const provName = prov?.name || catalog.defaultModel.provider;
+        return t('settings.seatInherit') + ' · ' + (provName ? provName + ' / ' + modName : modName);
+      })();
+      const renderSeatRole = (role, titleKey) => {
+        const entry = draft.seats[role];
+        const resolved = resolveSeatSelection(entry);
+        const presetKnown = !entry.agentPreset || arr(catalog.presets).some(p => p.id === entry.agentPreset);
+        const modelEfforts = Array.isArray(resolved.modelInfo?.reasoning?.efforts) && resolved.modelInfo.reasoning.efforts.length > 0
+          ? resolved.modelInfo.reasoning.efforts
+          : ['off', 'low', 'medium', 'high', 'xhigh', 'max'].map(eid => ({ id: eid, name: eid }));
+        const effortKnown = !entry.thinkingLevel || modelEfforts.some(e => e.id === entry.thinkingLevel);
+        const defaultEffortId = resolved.modelInfo?.reasoning?.defaultEffort || '';
+        return h('div', { key: role, className: 'ks-settings-grid', style: { marginTop: 8 } },
+          h('div', { className: 'ks-field' },
+            h('label', { htmlFor: id + '-' + role + '-preset' }, t(titleKey) + ' · ' + t('settings.seatPreset')),
+            h('select', { id: id + '-' + role + '-preset', value: entry.agentPreset, disabled,
+              onChange: ev => patchSeat(role, { agentPreset: ev.target.value }) },
+              h('option', { value: '' }, t('settings.seatInherit')),
+              !presetKnown && h('option', { value: entry.agentPreset }, t('settings.seatSavedCustom', { value: entry.agentPreset })),
+              arr(catalog.presets).map(preset => h('option', { key: preset.id, value: preset.id },
+                (preset.name && preset.name !== preset.id ? preset.name + ' (' + preset.id + ')' : preset.id)
+                + (preset.isDefault ? t('settings.seatDefaultSuffix') : ''))))),
+          h('div', { className: 'ks-field' },
+            h('label', { htmlFor: id + '-' + role + '-model' }, t(titleKey) + ' · ' + t('settings.seatModel')),
+            h('select', { id: id + '-' + role + '-model', value: resolved.selectValue, disabled,
+              onChange: ev => {
+                const raw = ev.target.value;
+                if (!raw) { patchSeat(role, { provider: '', model: '' }); return; }
+                const sep = raw.indexOf('\n');
+                const nextProvider = sep >= 0 ? raw.slice(0, sep) : '';
+                const nextModel = sep >= 0 ? raw.slice(sep + 1) : raw;
+                const nextProvObj = nonEmptyProviders.find(p => p.id === nextProvider);
+                const nextModObj = nextProvObj?.models.find(m => m.id === nextModel);
+                const nextEfforts = Array.isArray(nextModObj?.reasoning?.efforts) ? nextModObj.reasoning.efforts : null;
+                const keepEffort = !entry.thinkingLevel || !nextEfforts || nextEfforts.length === 0 || nextEfforts.some(e => e.id === entry.thinkingLevel);
+                patchSeat(role, { provider: nextProvider, model: nextModel, ...(keepEffort ? {} : { thinkingLevel: '' }) });
+              } },
+              h('option', { value: '' }, defaultInheritModelLabel),
+              resolved.customLabel && h('option', { value: resolved.selectValue }, t('settings.seatSavedCustom', { value: resolved.customLabel })),
+              nonEmptyProviders.map(prov => h('optgroup', { key: prov.id, label: prov.name || prov.id },
+                prov.models.map(mod => {
+                  const isDef = catalog.defaultModel?.provider === prov.id && catalog.defaultModel?.model === mod.id;
+                  const label = (mod.name && mod.name !== mod.id ? mod.name + ' (' + mod.id + ')' : mod.id)
+                    + (isDef ? t('settings.seatDefaultSuffix') : '');
+                  return h('option', { key: prov.id + '\n' + mod.id, value: prov.id + '\n' + mod.id }, label);
+                }))))),
+          h('div', { className: 'ks-field' },
+            h('label', { htmlFor: id + '-' + role + '-thinking' }, t(titleKey) + ' · ' + t('settings.seatThinking')),
+            h('select', { id: id + '-' + role + '-thinking', value: entry.thinkingLevel, disabled,
+              onChange: ev => patchSeat(role, { thinkingLevel: ev.target.value }) },
+              h('option', { value: '' }, defaultEffortId ? t('settings.seatThinkingModelDefault', { effort: defaultEffortId }) : t('settings.seatInherit')),
+              !effortKnown && h('option', { value: entry.thinkingLevel }, t('settings.seatSavedCustom', { value: entry.thinkingLevel })),
+              modelEfforts.map(eff => h('option', { key: eff.id, value: eff.id }, eff.name && eff.name !== eff.id ? eff.name + ' (' + eff.id + ')' : eff.id)))));
+      };
       const seatsCard = h('section', { className: 'ks-settings-card' },
-        h('h3', null, t('settings.seats')),
+        h('div', { className: 'ks-toolbar' },
+          h('h3', { style: { margin: 0 } }, t('settings.seats')),
+          h('span', { className: 'ks-spacer' }),
+          h(Button, { small: true, ghost: true, disabled: busy || catalog.status === 'loading', onClick: catalog.refresh },
+            h(Glyph, { name: 'refresh' }), t('settings.refreshCatalog'))),
         h('p', { className: 'ks-help' }, t('settings.seatsHelp')),
+        h('p', { className: 'ks-help', role: 'status' }, catalog.status === 'loading'
+          ? t('settings.catalogLoading')
+          : totalCatalogModels > 0 || arr(catalog.presets).length > 0
+            ? t('settings.catalogSummary', { providers: nonEmptyProviders.length, models: totalCatalogModels, presets: arr(catalog.presets).length })
+            : t('settings.catalogEmpty')),
         renderSeatRole('worker', 'settings.workerSeat'),
         renderSeatRole('reviewer', 'settings.reviewerSeat'));
       return h('div', { className: 'ks-root' },
@@ -7386,6 +7564,10 @@ window.__ModuleLoader__.load({
       if (requirement?.archive?.archivedAt) return false;
       if (type === 'run' && ['cancel', 'reconcile'].includes(action)) return capabilities?.canMutate === true;
       if (requirement?.status === 'cancelled') return false;
+      if (action === 'set_paused') return !['delivered', 'cancelled'].includes(requirement?.status)
+        && (capabilities?.canPause === true || capabilities?.canMutate === true);
+      if (action === 'cancel_requirement') return !['delivered', 'cancelled'].includes(requirement?.status)
+        && (capabilities?.canCancel === true || capabilities?.canMutate === true);
       if (requirement?.status === 'delivered' && !['update_requirement', 'reopen_stage', 'record_verification', 'record_issue'].includes(action)) return false;
       return capabilities?.canMutate === true;
     }
@@ -9423,7 +9605,9 @@ window.__ModuleLoader__.load({
         return () => ac.abort();
       }, [ctx, sessionId, req?.id, expanded]);
       const seedFor = action => action === 'set_archived' ? { archived: !req?.archive?.archivedAt, reason: '' }
-        : action === 'transfer_leader' ? { newSessionId: sessionId, reason: '' } : {};
+        : action === 'set_paused' ? { paused: req?.status !== 'paused', reason: '' }
+          : action === 'cancel_requirement' ? { archive: false, reason: '' }
+            : action === 'transfer_leader' ? { newSessionId: sessionId, reason: '' } : {};
       const permitted = action => actionPermitted(capabilities, action, seedFor(action), req);
       const picker = h('div', { className: 'ks-field' },
         h('label', { htmlFor: identity, className: 'ks-label' }, t('action')),
@@ -10959,6 +11143,19 @@ window.__ModuleLoader__.load({
             if (actionPermitted(cap, action, {}, req)) items.push({ group: 'actions', id: 'act:' + action, label: t('action.' + action), meta: t('action'), run: () => onOpenAction(action) });
           }
         }
+        if (!req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status)) {
+          if (actionPermitted(cap, 'set_paused', { paused: req.status !== 'paused' }, req)) {
+            items.push({ group: 'actions', id: 'act:set_paused', label: t(req.status === 'paused' ? 'resumeProject' : 'pauseProject'), meta: t('action'),
+              run: () => onOpenAction('set_paused', { paused: req.status !== 'paused', reason: '' }, { locked: ['paused'] }) });
+          }
+          if (actionPermitted(cap, 'cancel_requirement', { archive: true }, req)) {
+            items.push({ group: 'actions', id: 'act:cancel_and_archive', label: t('archive.cancelAndArchive'), meta: t('action'),
+              run: () => onOpenAction('cancel_requirement', { archive: true, reason: '' }) });
+          }
+        } else if (['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && actionPermitted(cap, 'set_archived', { archived: true }, req)) {
+          items.push({ group: 'actions', id: 'act:set_archived', label: t('archive.project'), meta: t('action'),
+            run: () => onOpenAction('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) });
+        }
       }
       for (const proj of arr(projects)) {
         if (proj.id === req?.id) continue;
@@ -11435,7 +11632,15 @@ window.__ModuleLoader__.load({
             req && h('details', { className: 'ks-menu' }, h('summary', { className: 'ks-button small' }, t('projectActions')),
               h('div', null,
                 !req.archive?.archivedAt && req.status !== 'cancelled' && h(ActionButton, { action: 'update_requirement', seed: { ...req, shared: typeof req.shared === 'object' ? req.shared.content : req.shared }, open, disabled, t }),
-                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true, disabled, onClick: () => open('set_paused', { paused: req.status !== 'paused' }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
+                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true,
+                  disabled: locked || !actionPermitted(cap, 'set_paused', { paused: req.status !== 'paused' }, req),
+                  onClick: () => open('set_paused', { paused: req.status !== 'paused', reason: '' }, { locked: ['paused'] }) }, t(req.status === 'paused' ? 'resumeProject' : 'pauseProject')),
+                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true,
+                  disabled: locked || !actionPermitted(cap, 'cancel_requirement', { archive: true }, req),
+                  onClick: () => open('cancel_requirement', { archive: true, reason: '' }) }, t('archive.cancelAndArchive')),
+                !req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status) && h(Button, { small: true, ghost: true,
+                  disabled: locked || !actionPermitted(cap, 'cancel_requirement', { archive: false }, req),
+                  onClick: () => open('cancel_requirement', { archive: false, reason: '' }) }, t('cancelProject')),
                 ['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && h(Button, { small: true, ghost: true,
                   disabled: locked || !actionPermitted(cap, 'set_archived', { archived: true }, req),
                   onClick: () => open('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) }, t('archive.project')),
@@ -11465,7 +11670,7 @@ window.__ModuleLoader__.load({
               req, projects: data.overview.requirements, cap, disabled,
               onSelectTab: nextTab => { clearNavigation(); setTab(nextTab); if (nextTab === 'tasks') setFocus('*'); },
               onNavigate,
-              onOpenAction: action => open(action),
+              onOpenAction: (action, seed, opts) => open(action, seed, opts),
               onChooseProject: id => choose(id),
               t,
             }),

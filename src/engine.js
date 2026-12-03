@@ -1113,7 +1113,7 @@ export class KeystoneEngine {
       return;
     }
     admission('readiness.runtime_not_actor', actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
-    if (action === 'set_archived' && actor.kind === 'user' && actor.commandId) return;
+    if (['set_archived', 'set_paused', 'cancel_requirement'].includes(action) && actor.kind === 'user' && actor.commandId) return;
     if (USER_ACTIONS.includes(action)) {
       admission('readiness.user_command_required', actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
       return; // The host verifies this real user's canonical project, including explicit recovery takeover.
@@ -2166,6 +2166,19 @@ export class KeystoneEngine {
     ensure(archived(r) !== data.archived, 'INVALID_INPUT', data.archived ? 'Project is already archived.' : 'Project is not archived.');
     if (data.archived) r.archive = { archivedAt: now(), archivedBy: actor.sessionId, reason: data.reason, purgedAt: null };
     else r.archive = { ...(r.archive ?? {}), archivedAt: null, archivedBy: null, reason: null };
+    return outcome(r);
+  }
+
+  cancel_requirement(r, data, actor) {
+    ensure(['active', 'paused'].includes(r.status), 'STAGE_BLOCKED', 'Only active or paused projects can be cancelled.', { status: r.status });
+    const active = r.attempts.filter(activeAttempt);
+    ensure(active.length === 0, 'WORKSPACE_BUSY', 'An execution still owns this project; reconcile or stop it before cancelling.', { attemptIds: active.map(attempt => attempt.id) });
+    r.status = 'cancelled';
+    r.cancelReason = data.reason;
+    r.cancelledAt = now();
+    if (data.archive === true) {
+      r.archive = { archivedAt: now(), archivedBy: actor.sessionId, reason: data.reason, purgedAt: null };
+    }
     return outcome(r);
   }
 

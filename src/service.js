@@ -265,6 +265,8 @@ export class KeystoneService {
       // UI affordances for real user commands, independent of the querying actor's kind.
       // They do not grant agents authority; command and child-write gates still apply.
       canDecide: !archived && !binding && !terminal,
+      canPause: !archived && !binding && !terminal && Boolean(requirement),
+      canCancel: !archived && !binding && !terminal && Boolean(requirement) && !busy,
       canTransfer: !binding && Boolean(requirement),
       canArchive: !binding && terminal && !archived && !busy,
       canUnarchive: !binding && terminal && archived && !busy,
@@ -651,6 +653,81 @@ export class KeystoneService {
     await controller.prompt({ requestId: randomUUID(), sessionId, mode: 'queue',
       content: [{ type: 'text', text: prompt }] }, new AbortController().signal);
     return { ok: true, result: { sessionId, workspace }, capabilities: { projectOpen: false } };
+  }
+
+  async hostCatalog() {
+    const getService = name => (typeof this.ctx?.get === 'function' ? this.ctx.get(name) : undefined) ?? this.ctx?.[name];
+    const llm = getService('llm');
+    const providers = [];
+    if (llm && typeof llm.listProviders === 'function' && typeof llm.listModels === 'function') {
+      let rawProviders = [];
+      try { rawProviders = llm.listProviders() ?? []; } catch { rawProviders = []; }
+      for (const p of rawProviders) {
+        if (!p || typeof p.id !== 'string' || !p.id) continue;
+        let rawModels = [];
+        try { rawModels = await llm.listModels(p.id) ?? []; } catch { rawModels = []; }
+        const models = [];
+        for (const m of rawModels) {
+          if (!m || typeof m.id !== 'string' || !m.id) continue;
+          let reasoning = null;
+          if (typeof llm.resolveModelInfo === 'function') {
+            try {
+              const info = await llm.resolveModelInfo(p.id, m.id);
+              if (Array.isArray(info?.reasoning?.efforts) && info.reasoning.efforts.length > 0) {
+                reasoning = {
+                  efforts: info.reasoning.efforts
+                    .filter(e => e && typeof e.id === 'string' && e.id)
+                    .map(e => ({ id: e.id, name: String(e.name || e.id), ...(e.description ? { description: String(e.description) } : {}) })),
+                  ...(typeof info.reasoning.defaultEffort === 'string' && info.reasoning.defaultEffort
+                    ? { defaultEffort: info.reasoning.defaultEffort } : {}),
+                };
+              }
+            } catch { /* Optional model metadata resolution. */ }
+          } else if (Array.isArray(m.reasoning?.efforts) && m.reasoning.efforts.length > 0) {
+            reasoning = m.reasoning;
+          }
+          models.push({
+            id: m.id,
+            name: String(m.name || m.id),
+            ...(m.description ? { description: String(m.description) } : {}),
+            ...(m.badge ? { badge: String(m.badge) } : {}),
+            ...(reasoning ? { reasoning } : {}),
+          });
+        }
+        providers.push({ id: p.id, name: String(p.name || p.id), models });
+      }
+    }
+    const presetSvc = getService('agentPresets');
+    const presets = [];
+    if (presetSvc && typeof presetSvc.list === 'function') {
+      let rawPresets = [];
+      try { rawPresets = await presetSvc.list() ?? []; } catch { rawPresets = []; }
+      const defaultId = typeof presetSvc.defaultId === 'string' ? presetSvc.defaultId : null;
+      for (const item of rawPresets) {
+        if (!item || typeof item.id !== 'string' || !item.id || item.broken === true) continue;
+        presets.push({
+          id: item.id,
+          name: String(item.name || item.id),
+          ...(item.description ? { description: String(item.description) } : {}),
+          isDefault: item.isDefault === true || (defaultId !== null && item.id === defaultId),
+        });
+      }
+    }
+    const defaultModelSvc = getService('agentDefaultModel');
+    let defaultModel = null;
+    if (defaultModelSvc && typeof defaultModelSvc.currentSelection === 'function') {
+      try {
+        const sel = defaultModelSvc.currentSelection();
+        if (sel && typeof sel.provider === 'string' && typeof sel.model === 'string' && sel.provider && sel.model) {
+          defaultModel = {
+            provider: sel.provider,
+            model: sel.model,
+            ...(typeof sel.reasoningEffort === 'string' && sel.reasoningEffort ? { reasoningEffort: sel.reasoningEffort } : {}),
+          };
+        }
+      } catch { defaultModel = null; }
+    }
+    return { providers, presets, defaultModel };
   }
 
   async command(invocation) {

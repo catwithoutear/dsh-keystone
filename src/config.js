@@ -5,8 +5,8 @@ import path from 'node:path';
 export const DEFAULT_APPEARANCE = Object.freeze({ defaultView: 'board', density: 'comfortable' });
 export const DEFAULT_ARCHIVE = Object.freeze({ cleanup: false, retentionDays: 30 });
 export const DEFAULT_SEATS = Object.freeze({
-  worker: Object.freeze({ agentPreset: '', model: '', thinkingLevel: '' }),
-  reviewer: Object.freeze({ agentPreset: '', model: '', thinkingLevel: '' }),
+  worker: Object.freeze({ agentPreset: '', provider: '', model: '', thinkingLevel: '' }),
+  reviewer: Object.freeze({ agentPreset: '', provider: '', model: '', thinkingLevel: '' }),
 });
 
 export function seatPolicy(config) {
@@ -15,9 +15,13 @@ export function seatPolicy(config) {
     const v = raw?.[role] ?? {};
     const out = {};
     if (typeof v.agentPreset === 'string' && v.agentPreset.trim()) out.agentPreset = v.agentPreset.trim();
+    if (typeof v.provider === 'string' && v.provider.trim()) out.provider = v.provider.trim();
     if (typeof v.model === 'string' && v.model.trim()) out.model = v.model.trim();
-    if (typeof v.thinkingLevel === 'string' && ['low', 'medium', 'high', 'xhigh'].includes(v.thinkingLevel)) {
-      out.thinkingLevel = v.thinkingLevel;
+    const effort = typeof v.reasoningEffort === 'string' && v.reasoningEffort.trim()
+      ? v.reasoningEffort.trim()
+      : typeof v.thinkingLevel === 'string' ? v.thinkingLevel.trim() : '';
+    if (effort && effort.length <= 64 && !/\s/.test(effort)) {
+      out.thinkingLevel = effort;
     }
     return out;
   };
@@ -70,13 +74,15 @@ export function createKeystoneConfig() {
     seats: Schema.object({
       worker: Schema.object({
         agentPreset: Schema.string().default(''),
+        provider: Schema.string().default(''),
         model: Schema.string().default(''),
-        thinkingLevel: Schema.union([Schema.const(''), Schema.const('low'), Schema.const('medium'), Schema.const('high'), Schema.const('xhigh')]).default(''),
+        thinkingLevel: Schema.string().default(''),
       }).default({ ...DEFAULT_SEATS.worker }),
       reviewer: Schema.object({
         agentPreset: Schema.string().default(''),
+        provider: Schema.string().default(''),
         model: Schema.string().default(''),
-        thinkingLevel: Schema.union([Schema.const(''), Schema.const('low'), Schema.const('medium'), Schema.const('high'), Schema.const('xhigh')]).default(''),
+        thinkingLevel: Schema.string().default(''),
       }).default({ ...DEFAULT_SEATS.reviewer }),
     }).default({ worker: { ...DEFAULT_SEATS.worker }, reviewer: { ...DEFAULT_SEATS.reviewer } }).volatile(),
   }).default({});

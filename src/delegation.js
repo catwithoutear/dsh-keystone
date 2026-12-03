@@ -39,7 +39,7 @@ export class DelegationCoordinator {
   }
 
   route(parent, cwd, seatOverride = null) {
-    const hasSeatOverride = Boolean(seatOverride && (seatOverride.agentPreset || seatOverride.model || seatOverride.thinkingLevel));
+    const hasSeatOverride = Boolean(seatOverride && (seatOverride.agentPreset || seatOverride.provider || seatOverride.model || seatOverride.thinkingLevel || seatOverride.reasoningEffort));
     if (hasSeatOverride) return { executionMode: 'spawn', delegationReason: 'workflow-seat-override' };
     if (!this.capabilities(parent).workflow) return { executionMode: 'spawn', delegationReason: 'workflow-unavailable' };
     if (typeof this.ctx.subagents.registerProvider !== 'function'

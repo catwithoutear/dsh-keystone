@@ -74,15 +74,15 @@ export const RUN_PARAMETERS = {
         verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000, description: 'autopilot 兜底验证命令超时。' },
         seat: {
           type: 'object', additionalProperties: false, description: 'dispatch 可选异构执行席位覆盖（按宿主 spawn 能力生效）。',
-          properties: { agentPreset: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string', enum: ['low', 'medium', 'high', 'xhigh'] } },
+          properties: { agentPreset: { type: 'string' }, provider: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string' }, reasoningEffort: { type: 'string' } },
         },
         workerSeat: {
           type: 'object', additionalProperties: false, description: 'autopilot 可选执行专家席位覆盖。',
-          properties: { agentPreset: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string', enum: ['low', 'medium', 'high', 'xhigh'] } },
+          properties: { agentPreset: { type: 'string' }, provider: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string' }, reasoningEffort: { type: 'string' } },
         },
         reviewerSeat: {
           type: 'object', additionalProperties: false, description: 'autopilot 可选独立评审员异构席位覆盖（避免同模型盲区）。',
-          properties: { agentPreset: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string', enum: ['low', 'medium', 'high', 'xhigh'] } },
+          properties: { agentPreset: { type: 'string' }, provider: { type: 'string' }, model: { type: 'string' }, thinkingLevel: { type: 'string' }, reasoningEffort: { type: 'string' } },
         },
         runId: { type: 'string', description: 'autopilot_stop 可选运行 ID。' },
       },

@@ -102,8 +102,15 @@ function resolveSeatActivationFields(spawnProvider, seat) {
   }
   if (caps.agentOptions) {
     const agentOptions = {};
+    if (typeof seat.provider === 'string' && seat.provider.trim()) agentOptions.provider = seat.provider.trim();
     if (typeof seat.model === 'string' && seat.model.trim()) agentOptions.model = seat.model.trim();
-    if (typeof seat.thinkingLevel === 'string' && seat.thinkingLevel.trim()) agentOptions.thinkingLevel = seat.thinkingLevel.trim();
+    const effort = typeof seat.reasoningEffort === 'string' && seat.reasoningEffort.trim()
+      ? seat.reasoningEffort.trim()
+      : typeof seat.thinkingLevel === 'string' ? seat.thinkingLevel.trim() : '';
+    if (effort) {
+      agentOptions.reasoningEffort = effort;
+      agentOptions.thinkingLevel = effort;
+    }
     if (Object.keys(agentOptions).length > 0) fields.agentOptions = agentOptions;
   }
   return fields;
@@ -241,17 +248,44 @@ export class KeystoneRuntime {
 
   effectiveSeat(role, overrideSeat = null) {
     const defaults = this.getSeats?.()?.[role] ?? {};
+    const ov = overrideSeat && typeof overrideSeat === 'object' ? overrideSeat : {};
+    const modelOverridden = typeof ov.model === 'string' && ov.model.trim() && ov.model.trim() !== defaults.model;
     const merged = {
       ...defaults,
-      ...(overrideSeat && typeof overrideSeat === 'object' ? overrideSeat : {}),
+      ...(modelOverridden && !ov.provider ? { provider: '' } : {}),
+      ...ov,
     };
     const cleaned = {};
     if (typeof merged.agentPreset === 'string' && merged.agentPreset.trim()) cleaned.agentPreset = merged.agentPreset.trim();
+    if (typeof merged.provider === 'string' && merged.provider.trim()) cleaned.provider = merged.provider.trim();
     if (typeof merged.model === 'string' && merged.model.trim()) cleaned.model = merged.model.trim();
-    if (typeof merged.thinkingLevel === 'string' && ['low', 'medium', 'high', 'xhigh'].includes(merged.thinkingLevel.trim())) {
-      cleaned.thinkingLevel = merged.thinkingLevel.trim();
+    const effort = typeof merged.reasoningEffort === 'string' && merged.reasoningEffort.trim()
+      ? merged.reasoningEffort.trim()
+      : typeof merged.thinkingLevel === 'string' ? merged.thinkingLevel.trim() : '';
+    if (effort && effort.length <= 64 && !/\s/.test(effort)) {
+      cleaned.thinkingLevel = effort;
     }
     return cleaned;
+  }
+
+  async hydrateSeatProvider(seat, parent) {
+    if (!seat || !seat.model || seat.provider) return seat;
+    const llm = (typeof this.ctx?.get === 'function' ? this.ctx.get('llm') : undefined) ?? this.ctx?.llm;
+    if (!llm || typeof llm.listProviders !== 'function' || typeof llm.listModels !== 'function') return seat;
+    let providers = [];
+    try { providers = llm.listProviders() ?? []; } catch { return seat; }
+    const preferredProvider = parent?.model?.current?.()?.provider ?? parent?.options?.provider ?? null;
+    const ordered = preferredProvider
+      ? [...providers.filter(p => p?.id === preferredProvider), ...providers.filter(p => p?.id !== preferredProvider)]
+      : providers;
+    for (const p of ordered) {
+      if (!p?.id) continue;
+      try {
+        const models = await llm.listModels(p.id) ?? [];
+        if (models.some(m => m?.id === seat.model)) return { ...seat, provider: p.id };
+      } catch { /* Ignore unreachable provider while probing. */ }
+    }
+    return seat;
   }
 
   dispatch(entry, request, actor, agent, signal) {
@@ -288,7 +322,7 @@ export class KeystoneRuntime {
     }
     ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 已停止接纳执行。');
     ensure(!signal.aborted, 'CANCELLED', '执行前置核对已取消，尚未预约运行。');
-    const workerSeat = this.effectiveSeat('worker', request.data?.seat);
+    const workerSeat = await this.hydrateSeatProvider(this.effectiveSeat('worker', request.data?.seat), agent);
     const route = this.delegation.route(agent, location.cwd, workerSeat);
     const childSessionId = route.executionMode === 'spawn' ? randomUUID() : undefined;
     let reserved;
@@ -857,7 +891,7 @@ export class KeystoneRuntime {
     else signal?.addEventListener('abort', abort, { once: true });
     this.admissions.add(controller);
     const childId = randomUUID();
-    const resolvedSeat = this.effectiveSeat('reviewer', seat);
+    const resolvedSeat = await this.hydrateSeatProvider(this.effectiveSeat('reviewer', seat), parent);
     const seatFields = resolveSeatActivationFields(spawnProvider, resolvedSeat);
     const schemaField = (outputSchema && spawnProvider?.capabilities?.outputSchema) ? { outputSchema } : {};
     const promptBlocks = [{ type: 'text', text: String(prompt ?? '') }];

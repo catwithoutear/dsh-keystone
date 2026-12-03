@@ -1,3 +1,8 @@
+## 0.9.1
+
+- **Project Lifecycle Controls Across Sessions**: Enabled `暂停工程 / 恢复推进` (`set_paused`) for real user commands from any session (even without transferring leader), and added `cancel_requirement` (`终止并归档工程` / `终止工程`) so unfinished active or paused projects can be stopped and archived in one atomic step.
+- **DSH Host Model, Provider & Preset Selectors**: Replaced raw text inputs in `Settings → Keystone` (`Swarm 异构席位`) with live dropdowns synced from DSH's `llm` providers/models (`reasoning.efforts`), `agentDefaultModel`, and `agentPresets`, passing exact `{ provider, model, reasoningEffort }` `AgentOptions` to DSH subagent spawns.
+
 # Changelog
 
 All notable changes to `dsh-keystone` are recorded here. The format follows

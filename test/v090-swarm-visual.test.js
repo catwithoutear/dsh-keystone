@@ -535,9 +535,9 @@ test('P2 & P3: heterogeneous workerSeat/reviewerSeat + native outputSchema + sca
 
   // Verify heterogeneous seats & outputSchema were passed cleanly!
   assert.equal(workerSpecs[0].agentPreset, 'fast-worker');
-  assert.deepEqual(workerSpecs[0].agentOptions, { model: 'hydrogen-fast', thinkingLevel: 'medium' });
+  assert.deepEqual(workerSpecs[0].agentOptions, { model: 'hydrogen-fast', reasoningEffort: 'medium', thinkingLevel: 'medium' });
   assert.equal(reviewerSpecs[0].agentPreset, 'strict-verifier');
-  assert.deepEqual(reviewerSpecs[0].agentOptions, { model: 'neon-verifier', thinkingLevel: 'high' });
+  assert.deepEqual(reviewerSpecs[0].agentOptions, { model: 'neon-verifier', reasoningEffort: 'high', thinkingLevel: 'high' });
   assert.ok(reviewerSpecs[0].outputSchema);
   // First task had a design-render artifact -> verify multimodal resource_link block was forwarded!
   const firstTaskReview = reviewerSpecs.find(s => s.label === `Keystone Review ${firstTask.id}`);
@@ -698,4 +698,241 @@ test('Iteration 2 Adversarial Regression: git mv rename, committed violation ret
   req = await f.read();
   assert.equal(req.tasks.find(x => x.id === mvTask.id).status, 'accepted');
   assert.equal(req.workspaces[0].head, req.attempts.at(-1).gitSnapshot.currentHead);
+});
+
+test('v0.9.1 Regression: non-leader user pause, atomic cancel_requirement + archive, and DSH hostCatalog + cross-provider seat hydration', async t => {
+  assert.equal(eventType('cancel_requirement', { archive: false }), 'requirement.cancelled');
+  assert.equal(eventType('cancel_requirement', { archive: true }), 'requirement.cancelled_and_archived');
+
+  const activationSpecs = [];
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => {
+      activationSpecs.push(control.spec);
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done' }] });
+    },
+  });
+
+  // Mount mock DSH llm, agentPresets, and agentDefaultModel onto service.ctx
+  const mockLlm = {
+    listProviders: () => [
+      { id: 'deepseek', name: 'DeepSeek' },
+      { id: 'anthropic', name: 'Anthropic' },
+    ],
+    listModels: async providerId => providerId === 'deepseek'
+      ? [{ id: 'deepseek-chat', name: 'DeepSeek V3' }, { id: 'deepseek-reasoner', name: 'DeepSeek R1' }]
+      : [{ id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5' }],
+    resolveModelInfo: async (providerId, modelId) => modelId === 'deepseek-reasoner'
+      ? { reasoning: { defaultEffort: 'high', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }, { id: 'max', name: 'Max' }] } }
+      : { reasoning: null },
+  };
+  const mockPresets = {
+    defaultId: 'coder',
+    list: async () => [
+      { id: 'coder', name: 'Default Coder', description: 'Main coding preset' },
+      { id: 'auditor', name: 'Diff Auditor', description: 'Strict verifier' },
+      { id: 'broken-preset', name: 'Broken', broken: true },
+    ],
+  };
+  const mockDefaultModel = {
+    currentSelection: () => ({ provider: 'deepseek', model: 'deepseek-chat' }),
+  };
+  const prevGet = f.service.ctx.get?.bind(f.service.ctx);
+  f.service.ctx.get = name => {
+    if (name === 'llm') return mockLlm;
+    if (name === 'agentPresets') return mockPresets;
+    if (name === 'agentDefaultModel') return mockDefaultModel;
+    return prevGet ? prevGet(name) : undefined;
+  };
+
+  // 1. Verify hostCatalog() enumerates providers, models, reasoning efforts, defaultModel, and non-broken presets
+  const catalog = await f.service.hostCatalog();
+  assert.equal(catalog.providers.length, 2);
+  assert.equal(catalog.providers[0].models.length, 2);
+  assert.deepEqual(catalog.providers[0].models[1].reasoning, {
+    defaultEffort: 'high',
+    efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }, { id: 'max', name: 'Max' }],
+  });
+  assert.equal(catalog.presets.length, 2, 'Broken presets are filtered out');
+  assert.equal(catalog.presets[0].isDefault, true);
+  assert.deepEqual(catalog.defaultModel, { provider: 'deepseek', model: 'deepseek-chat' });
+
+  // 2. Verify hydrateSeatProvider resolves cross-provider model ('claude-sonnet-4-5' -> provider 'anthropic') & custom effort 'max'
+  const { task } = await f.readyTask();
+  let req = await f.read();
+  const dispatchRes = await f.raw({
+    type: 'run', action: 'dispatch', requirementId: f.requirementId,
+    expectedRevision: req.revision, requestId: 'dispatch-cross-provider',
+    data: { taskId: task.id, seat: { agentPreset: 'auditor', model: 'claude-sonnet-4-5', thinkingLevel: 'max' } },
+  }, 'agent');
+  assert.equal(dispatchRes.ok, true, JSON.stringify(dispatchRes));
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(activationSpecs.length, 1);
+  assert.equal(activationSpecs[0].agentPreset, 'auditor');
+  assert.deepEqual(activationSpecs[0].agentOptions, {
+    provider: 'anthropic',
+    model: 'claude-sonnet-4-5',
+    reasoningEffort: 'max',
+    thinkingLevel: 'max',
+  });
+
+  // 3. Verify non-leader session capabilities & user commands for set_paused and cancel_requirement (with archive: true)
+  const bystander = {
+    id: 'bystander-root-session',
+    status: 'idle',
+    session: { header: { id: 'bystander-root-session', cwd: f.root }, cwd: f.root },
+  };
+  f.agents.set(bystander.id, bystander);
+
+  const viewFromBystander = await f.raw({ type: 'query', view: 'requirement', requirementId: f.requirementId }, 'agent', bystander);
+  assert.equal(viewFromBystander.capabilities.canMutate, false);
+  assert.equal(viewFromBystander.capabilities.canPause, true, 'Non-leader session can pause active project via user command');
+  assert.equal(viewFromBystander.capabilities.canCancel, true, 'Non-leader session can cancel/archive idle active project via user command');
+
+  // Agent channel from bystander must still be rejected with NOT_LEADER
+  const forgedPause = await f.raw({
+    type: 'mutate', action: 'set_paused', requirementId: f.requirementId,
+    expectedRevision: viewFromBystander.revision, requestId: 'forged-pause',
+    data: { paused: true, reason: 'Agent spoof' },
+  }, 'agent', bystander);
+  assert.equal(forgedPause.ok, false);
+  assert.equal(forgedPause.error.code, 'NOT_LEADER');
+
+  // Real user command from bystander succeeds in pausing AND resuming!
+  const pauseCmd = await f.service.command({
+    agent: bystander, commandId: 'cmd-pause-1', signal: new AbortController().signal,
+    rawInput: JSON.stringify({
+      type: 'mutate', action: 'set_paused', requirementId: f.requirementId,
+      expectedRevision: viewFromBystander.revision, requestId: 'user-pause-1',
+      data: { paused: true, reason: '等待外部依赖确认' },
+    }),
+  });
+  const pausedEnv = JSON.parse(pauseCmd.text);
+  assert.equal(pausedEnv.ok, true, pauseCmd.text);
+  assert.equal(pausedEnv.result.requirement.status, 'paused');
+
+  // One-step cancel & archive from bystander session on the paused project!
+  const cancelArchiveCmd = await f.service.command({
+    agent: bystander, commandId: 'cmd-cancel-archive-1', signal: new AbortController().signal,
+    rawInput: JSON.stringify({
+      type: 'mutate', action: 'cancel_requirement', requirementId: f.requirementId,
+      expectedRevision: pausedEnv.revision, requestId: 'user-cancel-archive-1',
+      data: { archive: true, reason: '测试工程验证完毕，直接归档' },
+    }),
+  });
+  const archivedEnv = JSON.parse(cancelArchiveCmd.text);
+  assert.equal(archivedEnv.ok, true, cancelArchiveCmd.text);
+  assert.equal(archivedEnv.result.requirement.status, 'cancelled');
+  assert.equal(typeof archivedEnv.result.requirement.archive?.archivedAt, 'string');
+  assert.equal(archivedEnv.result.requirement.archive?.archivedBy, bystander.id);
+  assert.equal(archivedEnv.capabilities.archived, true);
+  assert.equal(archivedEnv.capabilities.canUnarchive, true);
+});
+
+test('v0.9.1 UI Regression: actionPermitted non-leader pause/cancel & SettingsPage selectable DSH model/preset dropdowns', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const clientSrc = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
+
+  // 1. Verify actionPermitted and rpc userOnly routing for set_paused and cancel_requirement
+  assert.ok(clientSrc.includes("['checkpoint_decide', 'transfer_leader', 'set_archived', 'set_paused', 'cancel_requirement'].includes(payload.action)"));
+  const permStart = clientSrc.indexOf('    function actionPermitted(');
+  const permEnd = clientSrc.indexOf('    function useWorkbench(', permStart);
+  const { actionPermitted } = runInNewContext(clientSrc.slice(permStart, permEnd) + '\n({ actionPermitted })');
+
+  const nonLeaderCap = { canMutate: false, canPause: true, canCancel: true, canDecide: true, canTransfer: true };
+  assert.equal(actionPermitted(nonLeaderCap, 'set_paused', { paused: true }, { status: 'active' }), true);
+  assert.equal(actionPermitted(nonLeaderCap, 'set_paused', { paused: false }, { status: 'paused' }), true);
+  assert.equal(actionPermitted(nonLeaderCap, 'cancel_requirement', { archive: true }, { status: 'active' }), true);
+  assert.equal(actionPermitted(nonLeaderCap, 'cancel_requirement', { archive: false }, { status: 'paused' }), true);
+  assert.equal(actionPermitted(nonLeaderCap, 'cancel_requirement', { archive: true }, { status: 'delivered' }), false);
+  assert.equal(actionPermitted({ ...nonLeaderCap, canCancel: false }, 'cancel_requirement', { archive: true }, { status: 'active' }), false, 'Busy attempts disable cancel_requirement');
+
+  // 2. Verify SettingsPage renders <select> + <optgroup> for DSH providers, models, presets, and dynamic reasoning efforts
+  const seatStart = clientSrc.indexOf('    function seatEntryOf(');
+  const seatEnd = clientSrc.indexOf('    function LegacyImport(', seatStart);
+  const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(v => v !== false && v !== null && v !== undefined) });
+  const mockCatalogState = {
+    status: 'ready',
+    providers: [
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        models: [
+          { id: 'deepseek-chat', name: 'DeepSeek V3' },
+          { id: 'deepseek-reasoner', name: 'DeepSeek R1', reasoning: { defaultEffort: 'high', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }, { id: 'max', name: 'Max' }] } },
+        ],
+      },
+      {
+        id: 'anthropic',
+        name: 'Anthropic',
+        models: [{ id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5' }],
+      },
+    ],
+    presets: [
+      { id: 'coder', name: 'Default Coder', isDefault: true },
+      { id: 'reviewer-pro', name: 'Strict Reviewer', isDefault: false },
+    ],
+    defaultModel: { provider: 'deepseek', model: 'deepseek-chat' },
+  };
+  let stateCall = 0;
+  const fakeStates = [
+    // useHostCatalog runs first: catalog, reloadSeq
+    mockCatalogState, 0,
+    // SettingsPage: draft, baseRevision, dirty, busy, notice, error
+    {
+      appearance: { defaultView: 'board', density: 'comfortable' },
+      archive: { cleanup: false, retentionDays: 30 },
+      seats: {
+        worker: { agentPreset: 'coder', provider: 'deepseek', model: 'deepseek-reasoner', thinkingLevel: 'max' },
+        reviewer: { agentPreset: 'reviewer-pro', provider: 'anthropic', model: 'claude-sonnet-4-5', thinkingLevel: 'high' },
+      },
+    },
+    1, false, false, null, null,
+  ];
+  const fakeReact = {
+    useState: init => {
+      const i = stateCall++;
+      if (i < fakeStates.length) return [fakeStates[i], () => {}];
+      return [typeof init === 'function' ? init() : init, () => {}];
+    },
+    useEffect: () => {},
+    useCallback: fn => fn,
+    useId: () => 'ks-test',
+  };
+  const { SettingsPage, serializeSeatEntry } = runInNewContext(
+    `const arr = v => Array.isArray(v) ? v : [];
+     const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+     const appearanceOf = v => v || { defaultView: 'board', density: 'comfortable' };
+     const archiveOf = v => v || { cleanup: false, retentionDays: 30 };
+     const useT = () => (k, p) => k + (p ? JSON.stringify(p) : '');
+     const usePreferences = () => ({ status: 'ready', writable: true, revision: 1, value: {} });
+     const IconButton = 'IconButton', Button = 'Button', Glyph = 'Glyph', Note = 'Note', ErrorBox = 'ErrorBox', CSS = '', WORKBENCH_CSS = '';
+     ${clientSrc.slice(seatStart, seatEnd)}
+     ({ SettingsPage, serializeSeatEntry })`,
+    { React: fakeReact, h }
+  );
+
+  assert.deepEqual(
+    { ...serializeSeatEntry({ agentPreset: 'coder', provider: 'deepseek', model: 'deepseek-reasoner', thinkingLevel: 'max' }) },
+    { agentPreset: 'coder', provider: 'deepseek', model: 'deepseek-reasoner', thinkingLevel: 'max' }
+  );
+
+  const tree = SettingsPage({ ctx: {}, preferences: {}, onClose: () => {} });
+  const collect = (node, out = []) => {
+    if (!node || typeof node !== 'object') return out;
+    out.push(node);
+    for (const c of node.children || []) collect(c, out);
+    return out;
+  };
+  const allNodes = collect(tree);
+  const selects = allNodes.filter(n => n.type === 'select');
+  // 2 appearance selects + 6 seat selects (worker preset/model/thinking + reviewer preset/model/thinking) = 8 selects!
+  assert.equal(selects.length, 8, 'All Swarm seat inputs are now <select> dropdowns');
+  const workerModelSelect = selects.find(s => s.props.id === 'ks-test-worker-model');
+  assert.equal(workerModelSelect.props.value, 'deepseek\ndeepseek-reasoner');
+  const optgroups = collect(workerModelSelect).filter(n => n.type === 'optgroup');
+  assert.deepEqual(optgroups.map(g => g.props.label), ['DeepSeek', 'Anthropic']);
+  const workerThinkingSelect = selects.find(s => s.props.id === 'ks-test-worker-thinking');
+  const workerEffortValues = collect(workerThinkingSelect).filter(n => n.type === 'option').map(o => o.props.value);
+  assert.deepEqual(workerEffortValues, ['', 'low', 'high', 'max'], 'Dynamic reasoning efforts from resolveModelInfo are rendered');
 });

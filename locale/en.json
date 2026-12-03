@@ -1202,6 +1202,18 @@
   "settings.reviewerSeat": "Diff Reviewer seat",
   "settings.seatPreset": "Agent preset",
   "settings.seatModel": "Model override",
-  "settings.seatThinking": "Thinking level",
-  "settings.seatInherit": "Inherit host default"
+  "settings.seatThinking": "Reasoning effort",
+  "settings.seatInherit": "Inherit host default",
+  "action.cancel_requirement": "Cancel or archive project",
+  "formIntro.cancel_requirement": "Stops this unfinished project without deleting historical facts. Keep 'Archive immediately' checked to move it straight into the archived catalog.",
+  "field.archive": "Archive immediately",
+  "archive.cancelAndArchive": "Cancel & archive project",
+  "cancelProject": "Cancel project",
+  "settings.refreshCatalog": "Refresh DSH models",
+  "settings.catalogLoading": "Loading DSH models & presets…",
+  "settings.catalogSummary": "DSH catalog: {providers} providers · {models} models · {presets} presets",
+  "settings.catalogEmpty": "No configured DSH models detected yet. Configure a model provider in DSH Settings first, then click Refresh.",
+  "settings.seatDefaultSuffix": " (DSH default)",
+  "settings.seatSavedCustom": "Saved custom: {value}",
+  "settings.seatThinkingModelDefault": "Follow model default ({effort})"
 }

@@ -35,6 +35,7 @@ const TYPES = Object.freeze({
   record_integration: 'integration.recorded',
   complete_story: 'story.completed',
   deliver_requirement: 'requirement.delivered',
+  cancel_requirement: 'requirement.cancelled',
   cancel_task: 'task.cancelled',
   transfer_leader: 'leader.transferred',
   cancel: 'attempt.cancellation_requested',
@@ -51,6 +52,7 @@ const TYPES = Object.freeze({
 export function eventType(action, data = {}) {
   if (action === 'set_paused') return data.paused ? 'requirement.paused' : 'requirement.resumed';
   if (action === 'set_archived') return data.archived ? 'requirement.archived' : 'requirement.unarchived';
+  if (action === 'cancel_requirement') return data.archive ? 'requirement.cancelled_and_archived' : 'requirement.cancelled';
   return TYPES[action] ?? `action.${action}`;
 }
 
