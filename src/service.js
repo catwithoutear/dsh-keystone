@@ -3,7 +3,7 @@ import { realpath } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import { SqliteStore } from './store.js';
 import { ProjectStorage } from './storage.js';
-import { configValue, defaultStorageRoot, archivePolicy } from './config.js';
+import { configValue, defaultStorageRoot, archivePolicy, seatPolicy } from './config.js';
 import { KeystoneEngine } from './engine.js';
 import { KeystoneError, ensure } from './errors.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, LIMITS, validateRunRequest, validateQuery, validateExecute } from './contracts.js';
@@ -91,6 +91,7 @@ export class KeystoneService {
       bindChild: (childId, entry, requirementId, taskId, attemptId) => {
         if (childId) this.children.set(childId, { entry, requirementId, taskId, attemptId });
       },
+      getSeats: () => seatPolicy(this.config),
     });
     this.conductor = new KeystoneConductor(this);
   }

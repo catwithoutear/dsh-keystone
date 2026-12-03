@@ -5,6 +5,14 @@ All notable changes to `dsh-keystone` are recorded here. The format follows
 Semantic Versioning. The package is private and distributed as a local archive;
 there is no npm publication.
 
+## [0.9.0] - 2026-12-02
+
+### Added
+- **阶段直观图解导读台（`Stage Visual Brief`）**：`register_artifact`、`report_stage` 与 `conclude_stage` 支持受 Schema 与实体锚点校验的结构化 `visualBrief`（心智模型 `headline`、分层 `architecture`/`causal`/`flow` 图谱、因果权衡三元组 `causalLinks`、逻辑主干 `spine`）；缺省时由 `src/visual-brief.js` 基于已登记记录零幻觉自动合成，并在人工确认点、阶段汇报与成果卡以纯原生 SVG 分层引擎渲染。
+- **文件级写边界与同仓分片并发（`ownedPaths` / `forbiddenPaths`）**：新增 `src/scopes.js` 段级乘积自动机重叠检测；允许同一 Story worktree 内路径不相交的写任务并发派发，结算时自动记录 `gitSnapshot.scopeViolations` 并由 `KeystoneConductor` 零 Token 自动打回，同时同步映射 `agentTeams` `writeScopes`。
+- **异构模型席位路由与反证式评审**：`config.seats` 与 `keystone_run`（`dispatch`/`autopilot`）支持 `worker` 与 `reviewer` 异构 `agentPreset` / `model` / `thinkingLevel` 及原生 `outputSchema` 能力探测降级；升级 `path:line` 行号反证、`not measured` 未测声明与截断/只读原文回读规则。
+- **多轨只读摸底（`scaffold_audit`）与多模态证据透传**：新增 `scaffold_audit` 动作一键编排多轨并行只读摸底任务；`runtime` 保留 `outputMeta.mediaBlocks` 并按宿主能力向只读评审透传视觉产物块。
+
 ## [Unreleased]
 
 ## [0.8.1] - 2026-12-01

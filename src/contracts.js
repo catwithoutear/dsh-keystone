@@ -1,4 +1,5 @@
 import { ensure, KeystoneError } from './errors.js';
+import { normalizeScopeList } from './scopes.js';
 
 export const LIMITS = Object.freeze({ requestBytes: 1024 * 1024, textBytes: 64 * 1024,
   aggregateBytes: 16 * 1024 * 1024, contextBytes: 1024 * 1024, outputBytes: 32 * 1024 });
@@ -58,11 +59,68 @@ const verifyCommand = object({
   timeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
 }, ['command']);
 const verifyCommands = array(verifyCommand);
+const scopePaths = { ownedPaths: { ...array(text), maxItems: 64 }, forbiddenPaths: { ...array(text), maxItems: 64 } };
 const scopeCore = { title: text, goal: text, scope: text, nonGoals: texts, acceptance: array(text, 1), qualityChecks: texts, verifyCommands };
 const scope = { ...scopeCore, acceptanceIds: ids, qualityCheckIds: ids };
 const scopeRequired = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks'];
-const initialStory = object({ clientKey: id, ...scopeCore, required: boolean, dependsOnKeys: ids },
+const initialStory = object({ clientKey: id, ...scopeCore, ...scopePaths, required: boolean, dependsOnKeys: ids },
   ['clientKey', ...scopeRequired]);
+
+const briefMode = enumeration('architecture', 'causal', 'flow');
+const briefNodeKind = enumeration('entry', 'module', 'store', 'gate', 'risk', 'outcome');
+const briefEdgeKind = enumeration('flow', 'causes', 'guards', 'depends');
+const briefNodeStatus = enumeration('planned', 'active', 'passed', 'warning', 'blocked', 'done');
+const briefAnchorType = enumeration(
+  'requirement', 'story', 'stage', 'task', 'artifact',
+  'criterion', 'verification', 'issue', 'decision', 'integration', 'file',
+);
+const visualBriefAnchor = object({
+  type: briefAnchorType,
+  id: { type: 'string', minLength: 1, maxLength: 256 },
+  label: { type: 'string', minLength: 1, maxLength: 120 },
+}, ['type', 'id']);
+const visualBriefNode = object({
+  id,
+  label: { type: 'string', minLength: 1, maxLength: 80 },
+  subtitle: { type: 'string', maxLength: 140 },
+  lane: { type: 'string', minLength: 1, maxLength: 64 },
+  layer: { type: 'integer', minimum: 0, maximum: 12 },
+  kind: briefNodeKind,
+  status: briefNodeStatus,
+  ref: visualBriefAnchor,
+}, ['id', 'label', 'kind']);
+const visualBriefEdge = object({
+  from: id,
+  to: id,
+  label: { type: 'string', maxLength: 64 },
+  kind: briefEdgeKind,
+}, ['from', 'to', 'kind']);
+const visualBriefCausalLink = object({
+  why: { type: 'string', minLength: 1, maxLength: 600 },
+  decision: { type: 'string', minLength: 1, maxLength: 600 },
+  tradeoff: { type: 'string', minLength: 1, maxLength: 600 },
+  nodeIds: { ...array(id), maxItems: 8, uniqueItems: true },
+}, ['why', 'decision', 'tradeoff']);
+const visualBriefSpineStep = object({
+  step: { type: 'string', minLength: 1, maxLength: 120 },
+  detail: { type: 'string', maxLength: 320 },
+  nodeId: id,
+  anchors: { type: 'array', items: visualBriefAnchor, minItems: 0, maxItems: 6 },
+}, ['step']);
+export const visualBriefSchema = object({
+  headline: { type: 'string', minLength: 1, maxLength: 280 },
+  mode: briefMode,
+  nodes: { type: 'array', items: visualBriefNode, minItems: 1, maxItems: 24 },
+  edges: { type: 'array', items: visualBriefEdge, minItems: 0, maxItems: 48 },
+  causalLinks: { type: 'array', items: visualBriefCausalLink, minItems: 0, maxItems: 8 },
+  spine: { type: 'array', items: visualBriefSpineStep, minItems: 0, maxItems: 10 },
+}, ['headline', 'mode', 'nodes']);
+
+export const seatSpecSchema = object({
+  agentPreset: { type: 'string', minLength: 0, maxLength: 128 },
+  model: { type: 'string', minLength: 0, maxLength: 128 },
+  thinkingLevel: enumeration('', 'low', 'medium', 'high', 'xhigh'),
+}, []);
 
 const policy = object({ mode: enumeration('every_stage', 'selected_stages', 'autonomous'), checkpoints: ids }, ['mode', 'checkpoints']);
 const delivery = object({ kind: enumeration('documents', 'review_branch', 'pull_request', 'integrated_branch', 'release'), target: text }, ['kind', 'target']);
@@ -70,7 +128,7 @@ const template = object({ id, version: { oneOf: [id, integer] }, title: text,
   stages: array(object({ stageKey: id, scope: enumeration('requirement', 'story'), title: text,
     optional: boolean, requiresStoriesCompleted: boolean, dependsOn: ids, requiredArtifacts: texts, checks: texts }, ['stageKey', 'scope', 'title']), 1) }, ['id', 'version', 'stages']);
 const skill = object({ name: id, version: id }, ['name', 'version']);
-const taskFieldsCore = { ...scopeCore, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
+const taskFieldsCore = { ...scopeCore, ...scopePaths, inputs: optionalText, outputs: text, assignee: id, readOnly: boolean,
   dependencies: ids, skills: array(skill) };
 const taskFields = { ...scope, ...taskFieldsCore };
 const gitFacts = { path: text, commonDir: text, repository: text, branch: text, head: text, verifiedAt: text };
@@ -89,9 +147,9 @@ define('update_requirement', 'Version the requirement baseline; started Stories 
   ...scope, shared: optionalText, reason: text,
   unaffected: array(object({ storyId: id, reason: text }, ['storyId', 'reason'])),
 }, ['reason']);
-define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scopeCore, required: boolean }, scopeRequired);
+define('add_story', 'Add an independently scoped Story and instantiate its workflow activities.', { ...scopeCore, ...scopePaths, required: boolean }, scopeRequired);
 define('update_story', 'Change a Story baseline with a reason; actual dependents are reassessed.', {
-  ...scope, storyId: id, required: boolean, reason: text, impactStoryIds: ids,
+  ...scope, ...scopePaths, storyId: id, required: boolean, reason: text, impactStoryIds: ids,
 }, ['storyId', 'reason']);
 define('add_dependency', 'Add an acyclic Story milestone or accepted-task prerequisite.', {
   kind: enumeration('story', 'task'), fromId: id, toId: id, stageKey: id,
@@ -106,6 +164,16 @@ define('add_task', 'Plan a single-owner task with explicit inputs, outputs and b
 define('update_task', 'Change non-running task inputs without overwriting previous attempts; a reason may be recorded alone without bumping the task (an event is still recorded); otherwise at least one field must be present.', {
   ...taskFields, taskId: id, reason: text,
 }, ['taskId', 'reason']);
+const auditTrackSpec = object({
+  title: text,
+  focus: text,
+  targetPaths: { ...array(text), maxItems: 32 },
+}, ['title', 'focus']);
+define('scaffold_audit', 'Populate an editable activity with 2 to 4 parallel read-only repository discovery tracks (topology, risk hotspots, verification & path ownership) for zero-write onboarding.', {
+  stageId: id,
+  assignee: id,
+  tracks: { type: 'array', items: auditTrackSpec, minItems: 2, maxItems: 4 },
+}, ['stageId']);
 define('acknowledge_task', 'Reassess stale task inputs against the current baseline, not its old result.', { taskId: id, reason: text }, ['taskId', 'reason']);
 define('start_stage', 'Start an activity only after its real prerequisites are satisfied. Code-delivery Story activities require a verified bound workspace; the remedy is bind_workspace.', { stageId: id }, ['stageId']);
 define('skip_stage', 'Request N/A for an optional activity; selected human checkpoints still apply.', { stageId: id, reason: text }, ['stageId', 'reason']);
@@ -114,7 +182,7 @@ define('refresh_stage', 'Refreeze a completed activity report against its curren
 define('register_artifact', 'Register an immutable artifact version in an open activity; design sources/renders use the design fields.', {
   stageId: id, taskId: id, kind: id, title: text, uri: text, content: optionalText, supersedes: id,
   designFormat: enumeration('mermaid', 'plantuml', 'c4', 'uml', 'bpmn', 'svg', 'png', 'image', 'other'),
-  designSource: optionalText, designRenderOf: id,
+  designSource: optionalText, designRenderOf: id, visualBrief: visualBriefSchema,
 }, ['stageId', 'kind', 'title', 'uri']);
 define('review_design', 'Record a review of a current design artifact.', {
   artifactId: id, decision: enumeration('approved', 'changes_requested'), notes: text,
@@ -130,14 +198,14 @@ define('review_task', 'Accept or request changes with explicit acceptance and qu
   taskId: id, decision: enumeration('accepted', 'changes_requested'), summary: text, checks,
 }, ['taskId', 'decision', 'summary', 'checks']);
 define('report_stage', 'Freeze a report of the current content and evidence versions. verificationIds defaults to every current verification of the stage when omitted.', {
-  stageId: id, summary: text, results: text, artifactIds: ids, verificationIds: ids, risks: texts, nextSteps: text,
+  stageId: id, summary: text, results: text, artifactIds: ids, verificationIds: ids, risks: texts, nextSteps: text, visualBrief: visualBriefSchema,
 }, ['stageId', 'summary', 'results']);
 define('conclude_stage', 'Atomically register optional stage artifact, freeze report with auto-collected current artifacts/verifications, and advance stage.', {
-  stageId: id, summary: text, results: optionalText, risks: texts, nextSteps: optionalText,
+  stageId: id, summary: text, results: optionalText, risks: texts, nextSteps: optionalText, visualBrief: visualBriefSchema,
   artifact: object({
     kind: id, title: text, uri: text, content: optionalText,
     designFormat: enumeration('mermaid', 'plantuml', 'c4', 'uml', 'bpmn', 'svg', 'png', 'image', 'other'),
-    designSource: optionalText, designRenderOf: id,
+    designSource: optionalText, designRenderOf: id, visualBrief: visualBriefSchema,
   }, ['kind', 'title', 'uri']),
 }, ['stageId', 'summary']);
 define('advance_stage', 'Run shared exit guards and apply the frozen human acceptance policy.', { stageId: id }, ['stageId']);
@@ -179,15 +247,23 @@ define('_link_delegation', 'Record immutable native delegation identities and co
 define('_attempt_status', 'Record a particular runtime observation without releasing responsibility.', {
   attemptId: id, status: enumeration('running', 'cancelling', 'unknown'), reason: text, actualCwd: text, messageId: id,
 }, ['attemptId', 'status']);
+const mediaBlockMeta = object({
+  type: text,
+  mimeType: optionalText,
+  uri: optionalText,
+  bytes: { type: 'integer', minimum: 0 },
+}, ['type']);
 const gitSnapshot = object({
   baseHead: text, currentHead: text, branch: optionalText, dirty: boolean,
-  commitsAhead: { type: 'integer', minimum: 0 }, changedFiles: texts,
-  stat: optionalText, diffUri: text, diffTruncated: boolean, fastForward: boolean, capturedAt: text,
+  commitsAhead: { type: 'integer', minimum: 0 }, changedFiles: texts, commitShas: texts,
+  scopeViolations: texts, verifiedFromHead: optionalText,
+  stat: optionalText, diffUri: text, diffTruncated: boolean, fastForward: boolean, reconciledReset: boolean, capturedAt: text,
 }, ['baseHead', 'currentHead', 'dirty', 'changedFiles', 'capturedAt']);
 define('_settle_attempt', 'Record a trusted terminal event on its original attempt, never a newer result.', {
   attemptId: id, stopReason: id, output: optionalText, outputUri: text, diagnostic: optionalText,
   outputMeta: object({ sha256: { type: 'string', pattern: '^[a-fA-F0-9]{64}$' },
-    originalBytes: { type: 'integer', minimum: 0 }, truncated: boolean }, ['sha256', 'originalBytes', 'truncated']),
+    originalBytes: { type: 'integer', minimum: 0 }, truncated: boolean,
+    mediaBlocks: { type: 'array', items: mediaBlockMeta, minItems: 0, maxItems: 32 } }, ['sha256', 'originalBytes', 'truncated']),
   gitSnapshot,
 }, ['attemptId', 'stopReason', 'output']);
 define('_record_host_verification', 'Trusted host-executed command verification anchored to actual workspace Git state and output digest.', {
@@ -246,6 +322,7 @@ function validate(value, schema, path) {
     ensure(value >= (schema.minimum ?? -Infinity) && value <= (schema.maximum ?? Infinity), 'INVALID_INPUT', 'Integer is out of range.', { path });
   } else if (schema.type === 'array') {
     ensure(value.length >= (schema.minItems ?? 0), 'INVALID_INPUT', 'Array has too few items.', { path });
+    ensure(value.length <= (schema.maxItems ?? Infinity), 'INVALID_INPUT', 'Array exceeds the item limit.', { path });
     if (schema.uniqueItems) ensure(new Set(value.map(v => JSON.stringify(v))).size === value.length, 'INVALID_INPUT', 'Array items must be unique.', { path });
     for (const [i, item] of value.entries()) validate(item, schema.items, `${path}[${i}]`);
   } else if (schema.type === 'object') {
@@ -289,7 +366,60 @@ export function validateExecute(request) {
   if (request.action === 'record_verification' && request.data.result === 'not_applicable') ensure(request.data.reason?.trim(), 'INVALID_INPUT', 'N/A verification needs a reason.');
   if (request.action === '_reserve_attempt' && request.data.executionMode !== 'workflow') ensure(request.data.childSessionId, 'INVALID_INPUT', 'Spawn reservations require a native child id.');
   if (request.action === '_settle_attempt') ensure(Buffer.byteLength(request.data.output) <= LIMITS.outputBytes, 'INPUT_TOO_LARGE', 'Inline execution output exceeds 32 KiB; save the full output first.');
+  if (request.data.ownedPaths !== undefined) normalizeScopeList(request.data.ownedPaths, '$.data.ownedPaths');
+  if (request.data.forbiddenPaths !== undefined) normalizeScopeList(request.data.forbiddenPaths, '$.data.forbiddenPaths');
+  if (Array.isArray(request.data.initialStories)) {
+    request.data.initialStories.forEach((st, idx) => {
+      if (st.ownedPaths !== undefined) normalizeScopeList(st.ownedPaths, `$.data.initialStories[${idx}].ownedPaths`);
+      if (st.forbiddenPaths !== undefined) normalizeScopeList(st.forbiddenPaths, `$.data.initialStories[${idx}].forbiddenPaths`);
+    });
+  }
+  if (Array.isArray(request.data.tracks)) {
+    request.data.tracks.forEach((tr, idx) => {
+      if (tr.targetPaths !== undefined) normalizeScopeList(tr.targetPaths, `$.data.tracks[${idx}].targetPaths`);
+    });
+  }
+  validateVisualBriefSemantics(request.data.visualBrief, '$.data.visualBrief');
+  if (request.data.artifact?.visualBrief) validateVisualBriefSemantics(request.data.artifact.visualBrief, '$.data.artifact.visualBrief');
   return request;
+}
+
+export function validateVisualBriefSemantics(brief, pathPrefix = '$.data.visualBrief') {
+  if (!brief) return;
+  const nodeIds = new Set();
+  for (const [idx, node] of brief.nodes.entries()) {
+    ensure(!nodeIds.has(node.id), 'INVALID_INPUT', 'Visual brief node ids must be unique.', { path: `${pathPrefix}.nodes[${idx}].id`, id: node.id });
+    nodeIds.add(node.id);
+    if (node.ref?.type === 'file') {
+      ensure(!node.ref.id.includes('\0') && !node.ref.id.includes('\\') && !node.ref.id.startsWith('/') && !node.ref.id.startsWith('~') && !/^[a-zA-Z]:/.test(node.ref.id) && !node.ref.id.split('/').includes('..'),
+        'INVALID_INPUT', 'Visual brief file anchor must be a safe workspace-relative path.', { path: `${pathPrefix}.nodes[${idx}].ref.id` });
+    }
+  }
+  const seenEdges = new Set();
+  for (const [idx, edge] of (brief.edges ?? []).entries()) {
+    ensure(nodeIds.has(edge.from), 'INVALID_INPUT', 'Visual brief edge.from does not match any node id.', { path: `${pathPrefix}.edges[${idx}].from`, from: edge.from });
+    ensure(nodeIds.has(edge.to), 'INVALID_INPUT', 'Visual brief edge.to does not match any node id.', { path: `${pathPrefix}.edges[${idx}].to`, to: edge.to });
+    ensure(edge.from !== edge.to, 'INVALID_INPUT', 'Visual brief edge cannot point to itself.', { path: `${pathPrefix}.edges[${idx}]`, id: edge.from });
+    const edgeKey = `${edge.from}->${edge.to}:${edge.kind}`;
+    ensure(!seenEdges.has(edgeKey), 'INVALID_INPUT', 'Duplicate visual brief edge.', { path: `${pathPrefix}.edges[${idx}]` });
+    seenEdges.add(edgeKey);
+  }
+  for (const [idx, link] of (brief.causalLinks ?? []).entries()) {
+    for (const refId of link.nodeIds ?? []) {
+      ensure(nodeIds.has(refId), 'INVALID_INPUT', 'Causal link nodeId does not match any node id.', { path: `${pathPrefix}.causalLinks[${idx}].nodeIds`, id: refId });
+    }
+  }
+  for (const [idx, item] of (brief.spine ?? []).entries()) {
+    if (item.nodeId !== undefined) {
+      ensure(nodeIds.has(item.nodeId), 'INVALID_INPUT', 'Spine step nodeId does not match any node id.', { path: `${pathPrefix}.spine[${idx}].nodeId`, id: item.nodeId });
+    }
+    for (const [aIdx, anchor] of (item.anchors ?? []).entries()) {
+      if (anchor.type === 'file') {
+        ensure(!anchor.id.includes('\0') && !anchor.id.includes('\\') && !anchor.id.startsWith('/') && !anchor.id.startsWith('~') && !/^[a-zA-Z]:/.test(anchor.id) && !anchor.id.split('/').includes('..'),
+          'INVALID_INPUT', 'Visual brief file anchor must be a safe workspace-relative path.', { path: `${pathPrefix}.spine[${idx}].anchors[${aIdx}].id` });
+      }
+    }
+  }
 }
 
 export function validateActor(actor) {
@@ -301,7 +431,7 @@ export function getRunContract(action) {
   ensure(['dispatch', 'cancel', 'reconcile', 'wait', 'verify', 'autopilot', 'autopilot_stop'].includes(action), 'UNKNOWN_ACTION', 'Unknown Keystone run action.');
   const schema = action === 'wait' ? object({ afterRevision: { type: 'integer', minimum: 0 },
     timeoutMs: { type: 'integer', minimum: 0, maximum: 30000 } }, ['afterRevision'])
-    : action === 'dispatch' ? object({ taskId: id }, ['taskId'])
+    : action === 'dispatch' ? object({ taskId: id, seat: seatSpecSchema }, ['taskId'])
       : action === 'verify' ? object({
         targetType: enumeration('task', 'stage', 'story', 'requirement', 'integration'),
         targetId: id, check: text, criterionId: id, command: text, args: texts,
@@ -313,6 +443,7 @@ export function getRunContract(action) {
           maxRetries: { type: 'integer', minimum: 0, maximum: 5 },
           autoProvisionWorktree: boolean, autoReview: boolean,
           verifyCommand: text, verifyTimeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+          workerSeat: seatSpecSchema, reviewerSeat: seatSpecSchema,
         }, [])
           : action === 'autopilot_stop' ? object({ runId: id }, [])
             : object({ attemptId: id }, action === 'cancel' ? ['attemptId'] : []);

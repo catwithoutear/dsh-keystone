@@ -11,6 +11,7 @@ const TYPES = Object.freeze({
   remove_relation: 'relation.removed',
   add_task: 'task.added',
   update_task: 'task.updated',
+  scaffold_audit: 'stage.audit_scaffolded',
   acknowledge_task: 'task.reassessed',
   start_stage: 'stage.started',
   skip_stage: 'stage.skipped',

@@ -1,9 +1,38 @@
+import { realpath, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { KeystoneError, ensure } from './errors.js';
 import { clipUtf8, captureWorkspaceDiff, storyDiffBaseHead } from './git.js';
 import { activeCriteria } from './criteria.js';
 import { storyDependencies, taskDependencies } from './relations.js';
 import { runHostVerification } from './verifier.js';
+import { canCoWriteSameCwd, effectiveTaskScopes } from './scopes.js';
+import { synthesizeStageVisualBrief } from './visual-brief.js';
+
+const REVIEW_OUTPUT_SCHEMA = Object.freeze({
+  type: 'object',
+  additionalProperties: false,
+  required: ['decision', 'summary', 'checks'],
+  properties: {
+    decision: { type: 'string', enum: ['accepted', 'changes_requested'] },
+    summary: { type: 'string' },
+    checks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['criterionId', 'result', 'evidence', 'reason'],
+        properties: {
+          criterionId: { type: 'string' },
+          result: { type: 'string', enum: ['passed', 'failed', 'not_run'] },
+          evidence: { type: 'string' },
+          reason: { type: 'string' },
+        },
+      },
+    },
+  },
+});
 
 const ACTIVE_ATTEMPTS = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
 const TRACE_LIMIT = 30;
@@ -77,16 +106,29 @@ function buildReviewPrompt(requirement, story, task, attempt, hostVerifications,
     evidence: v.evidence,
     hostProof: v.hostProof ?? null,
   }));
+  const taskScopes = effectiveTaskScopes(task, story);
+  const needsFileReadback = Boolean(diffInfo?.diffTruncated || task.readOnly || !diffInfo?.diff);
+  const designArtifacts = (requirement.artifacts ?? [])
+    .filter(a => a.taskId === task.id && a.applicable !== false && ['design', 'design-render'].includes(a.kind))
+    .map(a => ({ id: a.id, kind: a.kind, title: a.title, uri: a.uri, designFormat: a.designFormat ?? null }));
   return [
     '你是一个独立、隔离、只读的代码与交付验收评审员（Diff Reviewer）。你没有参与开发过程，只根据客观证据逐项核对任务是否真正达到验收标准。',
-    '严禁放水：任何未达到要求、测试未通过或偏离 scope/nonGoals 的情况，必须返回 changes_requested 并写明具体证据。',
+    '严禁放水：任何未达到要求、测试未通过或偏离 scope/nonGoals/ownedPaths/forbiddenPaths 的情况，必须返回 changes_requested 并写明具体文件与行号证据（绝不可空泛写 looks good）。',
+    '反证核查纪律：(1) 逐一核实专家输出中引用的仓库相对路径与 1-based 行号（path:line），路径或行号失真即打回；(2) 任何没有真实命令输出或文件依据的量化数字（且未声明 not measured）一律打回；'
+      + (needsFileReadback ? '(3) 当前 Diff 已截断或属于只读/无 Diff 任务，请务必在工作区直接读取 changedFiles 与被引用源文件核对真实内容，切勿仅凭摘要放行。' : '(3) 对照真实 Git Diff 核对每处改动是否落入允许边界。'),
     '',
     '工程与 Story 边界：',
     JSON.stringify({
       requirementTitle: requirement.title,
       requirementGoal: requirement.goal,
       story: story ? { id: story.id, title: story.title, goal: story.goal, scope: story.scope, nonGoals: story.nonGoals } : null,
-      task: { id: task.id, title: task.title, goal: task.goal, scope: task.scope, nonGoals: task.nonGoals, inputs: task.inputs, outputs: task.outputs },
+      task: {
+        id: task.id, title: task.title, goal: task.goal, scope: task.scope, nonGoals: task.nonGoals,
+        inputs: task.inputs, outputs: task.outputs, readOnly: Boolean(task.readOnly),
+        ...(taskScopes.ownedPaths.length ? { ownedPaths: taskScopes.ownedPaths } : {}),
+        ...(taskScopes.forbiddenPaths.length ? { forbiddenPaths: taskScopes.forbiddenPaths } : {}),
+      },
+      ...(designArtifacts.length ? { visualArtifacts: designArtifacts } : {}),
     }, null, 2),
     '',
     '必须逐条检查的验收与质量条件（请保留精确 criterionId）：',
@@ -150,6 +192,34 @@ function validateReviewPayload(parsed, criteria) {
   };
 }
 
+async function resolveSafeDesignRenderBlock(artifact, allowedDirs) {
+  const rawUri = typeof artifact?.uri === 'string' ? artifact.uri.trim() : '';
+  if (!rawUri || rawUri.includes('\0')) return null;
+  let candidatePath = null;
+  if (rawUri.startsWith('file://')) {
+    try { candidatePath = fileURLToPath(rawUri); } catch { return null; }
+  } else if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUri) && !path.isAbsolute(rawUri) && !rawUri.startsWith('~')) {
+    candidatePath = path.resolve(allowedDirs[0], rawUri);
+  } else {
+    return null;
+  }
+  try {
+    const canonicalFile = await realpath(candidatePath);
+    const info = await stat(canonicalFile);
+    if (!info.isFile() || info.size > 4 * 1024 * 1024) return null;
+    const insideAllowed = allowedDirs.some(dir => dir && (canonicalFile === dir || canonicalFile.startsWith(dir + path.sep)));
+    if (!insideAllowed) return null;
+    return {
+      type: 'resource_link',
+      mimeType: artifact.designFormat === 'svg' ? 'image/svg+xml' : 'image/png',
+      uri: pathToFileURL(canonicalFile).href,
+      title: artifact.title,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export class KeystoneConductor {
   constructor(service) {
     this.service = service;
@@ -177,6 +247,27 @@ export class KeystoneConductor {
         checkpointPacket: null,
       };
     }
+    let packet = record.checkpointPacket;
+    if (packet) {
+      const liveReq = this.service.store?.get(requirementId);
+      const liveStage = liveReq?.stages?.find(st => st.id === packet.stageId);
+      if (liveReq && (!liveStage || liveStage.status !== 'waiting_confirmation')) {
+        packet = null;
+      } else if (liveReq && liveStage?.reportId && liveStage.reportId !== packet.reportId) {
+        const liveReport = liveReq.reports.find(r => r.id === liveStage.reportId);
+        const liveCp = liveReq.checkpoints.findLast(cp => cp.stageId === liveStage.id && ['pending', 'deferred'].includes(cp.decision));
+        if (liveReport) {
+          packet = {
+            ...packet,
+            checkpointId: liveCp?.id ?? packet.checkpointId,
+            reportId: liveReport.id,
+            reportVersion: liveReport.version,
+            reportSummary: liveReport.summary ?? null,
+            visualBrief: liveReport.visualBrief ?? synthesizeStageVisualBrief(liveReq, liveStage, liveReport),
+          };
+        }
+      }
+    }
     return structuredClone({
       requirementId: record.requirementId,
       runId: record.runId,
@@ -191,7 +282,7 @@ export class KeystoneConductor {
       stopReason: record.stopReason,
       message: record.message,
       trace: record.trace.slice(-TRACE_LIMIT),
-      checkpointPacket: record.checkpointPacket,
+      checkpointPacket: packet,
     });
   }
 
@@ -291,6 +382,13 @@ export class KeystoneConductor {
         summary: t.review.summary,
       }));
 
+    const visualBrief = report?.visualBrief ?? synthesizeStageVisualBrief(requirement, stage, {
+      artifactIds: report?.artifactIds ?? [],
+      verificationIds: report?.verificationIds ?? [],
+      summary: report?.summary ?? '',
+      risks: report?.risks ?? [],
+    });
+
     return {
       stageId: stage.id,
       stageKey: stage.stageKey,
@@ -300,6 +398,7 @@ export class KeystoneConductor {
       reportId: checkpoint?.reportId ?? report?.id ?? null,
       reportVersion: checkpoint?.reportVersion ?? report?.version ?? null,
       reportSummary: report?.summary ?? null,
+      visualBrief,
       diffs,
       hostVerifications,
       taskReviews,
@@ -372,6 +471,8 @@ export class KeystoneConductor {
       autoReview: options.autoReview ?? true,
       verifyCommand: options.verifyCommand ?? null,
       verifyTimeoutMs: options.verifyTimeoutMs ?? 120_000,
+      workerSeat: options.workerSeat ?? null,
+      reviewerSeat: options.reviewerSeat ?? null,
       stopReason: null,
       message: '正在自动推进工程…',
       trace: [{ at: now(), kind: 'started', detail: `启动自动推进（mode=${options.mode ?? 'until_checkpoint'}）` }],
@@ -547,14 +648,17 @@ export class KeystoneConductor {
               for (const task of readyTasks) {
                 if (controller.signal.aborted || record.stepsCompleted >= record.maxSteps) break;
                 const fresh = this.service.store.get(requirementId);
+                const taskStory = task.storyId ? fresh.stories.find(st => st.id === task.storyId) : null;
                 const writerBusy = !task.readOnly && fresh.attempts.some(a => {
                   if (!ACTIVE_ATTEMPTS.has(a.status)) return false;
                   const owner = fresh.tasks.find(t => t.id === a.taskId);
                   if (!owner || owner.readOnly) return false;
-                  if (task.storyId && owner.storyId === task.storyId) return true;
-                  const taskStory = task.storyId ? fresh.stories.find(st => st.id === task.storyId) : null;
                   const ownerStory = owner.storyId ? fresh.stories.find(st => st.id === owner.storyId) : null;
-                  return !taskStory?.workspaceId && !ownerStory?.workspaceId;
+                  const sameBoundWorktree = Boolean(taskStory?.workspaceId) && taskStory.workspaceId === ownerStory?.workspaceId;
+                  const bothUnboundRoot = !taskStory?.workspaceId && !ownerStory?.workspaceId;
+                  if (!sameBoundWorktree && !bothUnboundRoot) return false;
+                  if (bothUnboundRoot || a.status === 'unknown') return true;
+                  return !canCoWriteSameCwd(task, owner, taskStory, ownerStory);
                 });
                 if (writerBusy) continue;
                 try {
@@ -563,7 +667,7 @@ export class KeystoneConductor {
                     requirementId,
                     expectedRevision: fresh.revision,
                     requestId: `cond-disp:${runId}:${task.id}:${fresh.revision}`,
-                    data: { taskId: task.id },
+                    data: { taskId: task.id, ...(record.workerSeat ? { seat: record.workerSeat } : {}) },
                   }, actor, agent, controller.signal);
                   dispatchedCount++;
                   this.recordTrace(entry, record, 'task_dispatched', `派发任务「${task.title}」`, { taskId: task.id });
@@ -623,6 +727,41 @@ export class KeystoneConductor {
               let latestReq = this.service.store.get(requirementId);
               const latestAttempt = latestReq.attempts.findLast(a => a.taskId === task.id);
               const attemptTag = `${latestAttempt?.id ?? 'manual'}:${task.id}:v${task.version}`;
+
+              const scopeViolations = latestAttempt?.gitSnapshot?.scopeViolations ?? [];
+              if (scopeViolations.length > 0) {
+                const violationText = clipUtf8(scopeViolations.join(', '), 1024).text;
+                const attemptsUsed = Math.max(1, task.attemptIds.length);
+                if (attemptsUsed <= record.maxRetries) {
+                  const criteria = activeCriteria(latestReq, 'task', task.id);
+                  const checks = criteria.map(c => ({
+                    criterionId: c.id,
+                    result: 'failed',
+                    evidence: `路径所有权越界（scopeViolations）：${violationText}`,
+                    reason: '修改了 ownedPaths 范围外或 forbiddenPaths 禁止的文件，宿主零 Token 自动打回重做',
+                  }));
+                  await this.service.mutate(entry, {
+                    action: 'review_task',
+                    requirementId,
+                    expectedRevision: latestReq.revision,
+                    requestId: `cond-reject-scope:${runId}:${task.id}:${latestReq.revision}`,
+                    data: {
+                      taskId: task.id,
+                      decision: 'changes_requested',
+                      summary: `路径边界越界（${violationText}），请回退越界修改并严格限制在声明路径内。`,
+                      checks,
+                    },
+                  }, actor, controller.signal);
+                  record.stepsCompleted++;
+                  didProgress = true;
+                  staleRetries = 0;
+                  this.recordTrace(entry, record, 'task_scope_violation_rejected',
+                    `任务「${task.title}」触碰越界文件（${violationText}），已自动打回`, { taskId: task.id });
+                  break;
+                }
+                finish('scope_violation', `任务「${task.title}」触碰越界路径且已达重试上限（${violationText}）。`);
+                return this.status(requirementId);
+              }
 
               const hasTaskVerify = (task.verifyCommands?.length ?? 0) > 0 || Boolean(record.verifyCommand);
               if (hasTaskVerify && !record.verifiedAttempts.has(attemptTag)) {
@@ -690,9 +829,14 @@ export class KeystoneConductor {
               let diffInfo = null;
               if (ws) {
                 try {
+                  const effOwned = effectiveTaskScopes(task, story).ownedPaths;
+                  const scopedFiles = Array.isArray(latestAttempt?.gitSnapshot?.changedFiles) && effOwned.length > 0
+                    ? latestAttempt.gitSnapshot.changedFiles
+                    : null;
                   diffInfo = await captureWorkspaceDiff(ws.path, latestAttempt?.gitSnapshot?.baseHead ?? storyDiffBaseHead(latestReq, story, ws), {
                     signal: controller.signal,
                     maxBytes: 16 * 1024,
+                    ...(scopedFiles ? { onlyPaths: scopedFiles } : {}),
                   });
                 } catch (cause) {
                   if (cause?.code === 'CANCELLED' || controller.signal.aborted) throw cause;
@@ -704,13 +848,42 @@ export class KeystoneConductor {
               const criteria = activeCriteria(latestReq, 'task', task.id);
               const reviewPrompt = buildReviewPrompt(latestReq, story, task, latestAttempt, hostVerifications, diffInfo);
 
+              const taskStage = latestReq.stages.find(st => st.id === task.stageId);
+              const supersededArtifactIds = new Set((latestReq.artifacts ?? []).map(a => a.supersedes).filter(Boolean));
+              const candidateRenderArtifacts = (latestReq.artifacts ?? []).filter(a =>
+                a.taskId === task.id
+                && a.applicable !== false
+                && a.kind === 'design-render'
+                && !supersededArtifactIds.has(a.id)
+                && (a.taskVersion == null || a.taskVersion === task.version)
+                && (a.iteration == null || a.iteration === taskStage?.iteration));
+              const mediaBlocks = [];
+              if (candidateRenderArtifacts.length > 0) {
+                const canonicalReviewRoot = await realpath(reviewCwd).catch(() => null);
+                const canonicalEntryRoot = await realpath(entry.root).catch(() => null);
+                const projMeta = await entry.storage.prepareProject(entry.store, requirementId).catch(() => null);
+                const canonicalOutputsDir = projMeta ? await realpath(path.join(projMeta.dataPath, 'outputs')).catch(() => null) : null;
+                const allowedDirs = [canonicalReviewRoot, canonicalEntryRoot, canonicalOutputsDir].filter(Boolean);
+                for (const art of candidateRenderArtifacts.slice(0, 8)) {
+                  const safeBlock = await resolveSafeDesignRenderBlock(art, allowedDirs);
+                  if (safeBlock) mediaBlocks.push(safeBlock);
+                }
+              }
               const reviewRun = await this.service.runtime.runReadOnlyPrompt(entry, requirementId, agent, {
                 cwd: reviewCwd,
                 label: `Keystone Review ${task.id}`,
                 prompt: reviewPrompt,
+                mediaBlocks,
+                outputSchema: REVIEW_OUTPUT_SCHEMA,
+                seat: record.reviewerSeat,
                 signal: controller.signal,
               });
-              const parsed = reviewRun.stopReason === 'completed' ? validateReviewPayload(parseReviewerJson(reviewRun.text), criteria) : null;
+              const structuredParsed = reviewRun.structured && typeof reviewRun.structured === 'object'
+                ? validateReviewPayload(reviewRun.structured, criteria)
+                : null;
+              const parsed = reviewRun.stopReason === 'completed'
+                ? (structuredParsed ?? validateReviewPayload(parseReviewerJson(reviewRun.text), criteria))
+                : null;
               if (!parsed) {
                 finish('needs_review', `独立 Diff Reviewer 未返回合法结构化评审结果，任务「${task.title}」保持待验收。`);
                 return this.status(requirementId);

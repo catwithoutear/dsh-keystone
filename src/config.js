@@ -4,6 +4,25 @@ import path from 'node:path';
 
 export const DEFAULT_APPEARANCE = Object.freeze({ defaultView: 'board', density: 'comfortable' });
 export const DEFAULT_ARCHIVE = Object.freeze({ cleanup: false, retentionDays: 30 });
+export const DEFAULT_SEATS = Object.freeze({
+  worker: Object.freeze({ agentPreset: '', model: '', thinkingLevel: '' }),
+  reviewer: Object.freeze({ agentPreset: '', model: '', thinkingLevel: '' }),
+});
+
+export function seatPolicy(config) {
+  const raw = configValue(config?.seats, DEFAULT_SEATS);
+  const norm = role => {
+    const v = raw?.[role] ?? {};
+    const out = {};
+    if (typeof v.agentPreset === 'string' && v.agentPreset.trim()) out.agentPreset = v.agentPreset.trim();
+    if (typeof v.model === 'string' && v.model.trim()) out.model = v.model.trim();
+    if (typeof v.thinkingLevel === 'string' && ['low', 'medium', 'high', 'xhigh'].includes(v.thinkingLevel)) {
+      out.thinkingLevel = v.thinkingLevel;
+    }
+    return out;
+  };
+  return { worker: norm('worker'), reviewer: norm('reviewer') };
+}
 
 export function defaultStorageRoot(env = process.env, userHome = homedir()) {
   return path.resolve(env.DSH_HOME?.trim() || path.join(userHome, '.dsh'), 'keystone');
@@ -48,5 +67,17 @@ export function createKeystoneConfig() {
       cleanup: Schema.boolean().default(DEFAULT_ARCHIVE.cleanup),
       retentionDays: Schema.number().min(0).max(3650).step(1).default(DEFAULT_ARCHIVE.retentionDays),
     }).default({ ...DEFAULT_ARCHIVE }).volatile(),
+    seats: Schema.object({
+      worker: Schema.object({
+        agentPreset: Schema.string().default(''),
+        model: Schema.string().default(''),
+        thinkingLevel: Schema.union([Schema.const(''), Schema.const('low'), Schema.const('medium'), Schema.const('high'), Schema.const('xhigh')]).default(''),
+      }).default({ ...DEFAULT_SEATS.worker }),
+      reviewer: Schema.object({
+        agentPreset: Schema.string().default(''),
+        model: Schema.string().default(''),
+        thinkingLevel: Schema.union([Schema.const(''), Schema.const('low'), Schema.const('medium'), Schema.const('high'), Schema.const('xhigh')]).default(''),
+      }).default({ ...DEFAULT_SEATS.reviewer }),
+    }).default({ worker: { ...DEFAULT_SEATS.worker }, reviewer: { ...DEFAULT_SEATS.reviewer } }).volatile(),
   }).default({});
 }

@@ -8,1165 +8,4819 @@ window.__ModuleLoader__.load({
 
     // This JSON-only table also owns the exported locale resources. No runtime fetch is needed.
     const MESSAGES = /* KEYSTONE_MESSAGES_START */ {
-      "meta.title": ["DSH Keystone","DSH Keystone"],
-      "meta.description": ["Engineering collaboration and delivery workbench.","拱心石·工程协作与交付工作台"],
-      "title": ["Keystone","拱心石"],
-      "subtitle": ["Engineering records, evidence and checkpoints","工程有记录，推进有依据"],
-      "back": ["Back to conversation","返回会话"],
-      "refresh": ["Refresh","刷新"],
-      "loading": ["Loading saved records…","正在读取工程记录…"],
-      "busy": ["An operation is in progress","操作进行中"],
-      "disabledRebase": ["The captured revision changed; review the new snapshot first.","捕获版本已变化，请先核对新快照。"],
-      "disabledContext": ["This action lacks a complete context and cannot be submitted.","当前上下文不完整，无法提交。"],
-      "disabledStale": ["The captured revision is stale; refresh or rebind before submitting.","捕获版本已过期，请刷新或重新绑定后再提交。"],
-      "saving": ["Submitting…","正在提交…"],
-      "saved": ["Operation recorded. Completion still depends on the applicable checks.","操作已记录；是否完成仍以适用检查为准。"],
-      "dispatched": ["Execution has been arranged. Its result will still require acceptance.","已安排执行，成果返回后仍需验收。"],
-      "cancelRequested": ["Stop intent recorded. Delivery and termination still require current evidence.","停止意图已保存；请求送达及实际结束仍须以最新事实为准。"],
-      "observationRequested": ["Execution check requested; inspect its current status.","已请求核对执行，请查看最新状态。"],
-      "overview": ["All projects","全部工程"],
-      "newRequirement": ["New project","新建工程"],
-      "emptyProject": ["Start your first project","创建第一个工程"],
-      "noSession": ["Open a workspace conversation to begin","先打开目标工作区的会话"],
-      "sessionHelp": ["Return to the conversation and open or create one in the workspace you want to use. Then reopen Keystone.","返回会话，在目标工作区打开或新建一个会话，再进入拱心石即可管理工程。"],
-      "projectRoot": ["Conversation workspace","当前会话目录"],
-      "session": ["Calling session","调用会话"],
-      "revision": ["Revision","事务版本"],
-      "contentVersion": ["Content version","成果版本"],
-      "evidenceVersion": ["Evidence version","证据版本"],
-      "watching": ["Changes sync automatically","工程变化会自动同步"],
-      "watchUnavailable": ["Live revision wait stopped. Refresh to reconnect; this does not mean execution finished.","版本等待已停止；可刷新重连，这不表示执行已结束。"],
-      "watchTooFast": ["The revision wait returned without a change too quickly; automatic waiting has paused.","版本等待过早返回且没有变化，已暂停自动等待。"],
-      "readOnly": ["Browse mode","浏览模式"],
-      "unavailable": ["Unavailable","不可用"],
-      "notAvailable": ["Not available","不可用"],
-      "notRecorded": ["Not recorded","未记录"],
-      "none": ["None","无"],
-      "close": ["Close","关闭"],
-      "cancel": ["Cancel editing","取消编辑"],
-      "submit": ["Submit operation","提交操作"],
-      "choose": ["Choose explicitly…","请明确选择…"],
-      "allStories": ["All work","全部工作"],
-      "sharedStages": ["Shared project work","工程公共工作"],
-      "loadMore": ["Load more","加载更多"],
-      "loaded": ["Loaded {loaded} / {total}","已加载 {loaded} / {total}"],
-      "acceptedCount": ["Accepted {accepted} / {total} tasks","任务已验收 {accepted} / {total}"],
-      "storyCount": ["{count} planned deliverables","计划交付 {count} 项"],
-      "required": ["Required","必需"],
-      "optional": ["Optional","可选"],
-      "version": ["Version","版本"],
-      "status": ["Status","状态"],
-      "stories": ["Planned deliverables","计划交付"],
-      "stages": ["Stages","推进阶段"],
-      "tasks": ["Tasks","任务"],
-      "evidence": ["Existing results","已有成果"],
-      "reports": ["Reports","汇报"],
-      "integration": ["Workspaces and integration","工作区与集成"],
-      "history": ["Activity","活动记录"],
-      "effectivePolicy": ["Effective acceptance policy","生效的验收策略"],
-      "policyFrozen": ["The confirmation mode is fixed at creation; autonomous is not user approval.","确认方式在创建时确定；自主推进不等于用户批准。"],
-      "flow": ["Flow template","流程模板"],
-      "builtinFlow": ["Built-in flow (current version)","内置流程（当前版本）"],
-      "customFlow": ["Replace with a data template","替换为数据型模板"],
-      "flowHint": ["A custom template replaces the flow definition, not the runtime. Enter its complete data definition below.","自定义模板只替换流程定义，不替换执行机制；请填写完整数据定义。"],
-      "templateDefinition": ["Template JSON definition","模板 JSON 定义"],
-      "checkpointsHint": ["Choose stage keys. Each deliverable instance of a chosen key requires its own decision.","按阶段 key 选择；同名交付项的阶段分别要求决定。"],
-      "everyStageHint": ["Every applicable stage waits for the user to decide on its current report.","每个适用阶段都等待用户针对当前汇报作出决定。"],
-      "selectedStagesHint": ["Only explicitly selected stage keys require a user decision; choose them below.","仅明确选中的阶段 key 要求用户决定；请在下方勾选阶段。"],
-      "autonomousHint": ["Stages still require reports and checks; automatic progression is not user approval.","阶段仍须汇报和检查；自动推进不是用户批准。"],
-      "deliveryHint": ["Delivery never implies publish, push or merge.","交付不隐含发布、推送或合并。"],
-      "linesHint": ["One item per line","每行一项"],
-      "edit": ["Edit","编辑"],
-      "details": ["Details","详情"],
-      "advanced": ["Advanced operation","高级操作"],
-      "advancedHint": ["Low-frequency operations use the live data schema. Review the action, captured revision, and JSON before submitting.","低频操作使用当前数据 schema；提交前请检查动作、绑定版本与 JSON。"],
-      "friendlyMode": ["Use form","使用表单"],
-      "jsonMode": ["Use schema-prefilled JSON","使用 schema 预填 JSON"],
-      "schema": ["Action data schema","动作数据 schema"],
-      "contractLoading": ["Loading the exact action contract…","正在读取精确动作契约…"],
-      "contractUnavailable": ["The action contract is unavailable. Submission is disabled; no schema has been invented.","动作契约不可用；已禁用提交，不会猜测 schema。"],
-      "resetDraft": ["Reset to captured data","恢复为打开时的数据"],
-      "staleDraft": ["Saved facts changed while editing (draft revision {draft}, current {current}). Your unsent fields have been preserved.","编辑期间事实已变化（草稿版本 {draft}，当前 {current}）；未提交字段已保留。"],
-      "rebase": ["I reviewed the new snapshot; use its revision","我已核对新快照，改用当前版本"],
-      "rebaseRefreshed": ["Using revision {revision} and its current target directory; your entered fields are preserved.","已采用事务版本 {revision} 及其当前目标目录；手写草稿已保留。"],
-      "rebaseCheckpointUnchanged": ["Using revision {revision}; the exact reviewed report binding remains unchanged.","已采用事务版本 {revision}；仍绑定原先核对的确切汇报。"],
-      "rebaseTargetVersionChanged": ["Target content version changed from {before} to {after}. Check the evidence before submitting.","目标成果版本已从 {before} 更新为 {after}；请核对证据后再提交。"],
-      "rebaseTargetMissing": ["The selected target no longer exists. Choose a current target before submitting.","原目标已不存在；请先选择当前有效目标再提交。"],
-      "rebaseTargetVersionConflict": ["The draft contains a manually edited target version. Review it in advanced mode or reopen the form against the current target.","草稿中的目标版本经过手动修改；请在高级模式核对该值，或按当前目标重新打开表单。"],
-      "checkpointReopenRequired": ["The reviewed report is no longer current. Close this form and review the new report before deciding.","原先核对的汇报已失效；请关闭此表单，查看新汇报后再决定。"],
-      "capturedRevision": ["Captured revision","绑定的事务版本"],
-      "explicitPolicy": ["Choose an acceptance policy explicitly.","请明确选择验收策略。"],
-      "explicitCheckpoints": ["Choose at least one checkpoint stage key.","请至少选择一个确认阶段 key。"],
-      "invalidJson": ["JSON could not be parsed","无法解析 JSON"],
-      "invalidObject": ["Action data must be a JSON object.","动作数据必须是 JSON 对象。"],
-      "requiredField": ["Required field: {field}","必填字段：{field}"],
-      "unknownContract": ["Unsupported schema shape; inspect the schema and use advanced JSON for this field.","该 schema 结构暂不支持表单；请检查 schema，并在高级 JSON 中填写此字段。"],
-      "errorRpc": ["Remote transport failure","远程传输失败"],
-      "errorCommand": ["Command failure","命令执行失败"],
-      "errorBusiness": ["Operation refused","业务操作被拒绝"],
-      "errorProtocol": ["Unexpected response format","响应格式异常"],
-      "errorLocal": ["Check the form","请检查表单"],
-      "errorDetails": ["Error details","错误详情"],
-      "uncertain": ["The operation outcome is unconfirmed. Refresh saved facts before deciding what to do. An explicit retry reuses the exact request and request ID; it does not create a new intent.","操作结果尚未确认；请先刷新事实再决定后续处理。显式重试会复用原请求和 requestId，不创建新意图。"],
-      "retrySame": ["Retry the exact request","重试原请求"],
-      "requestId": ["Request ID","请求 ID"],
-      "pendingDecision": ["Stage report awaiting your confirmation","阶段汇报待你确认"],
-      "decisionBinding": ["This decision is bound to the displayed checkpoint, report ID, and report version. The server rechecks content and evidence freshness.","决定绑定当前显示的 checkpoint、汇报 ID 与汇报版本；服务端会重新检查成果与证据的新鲜度。"],
-      "reportsRequired": ["Reports, results and checks are separate facts; a finished run is not acceptance.","汇报、成果与检查分别记录；运行结束不等于验收通过。"],
-      "noRows": ["No records in this scope","此范围暂无记录"],
-      "stageScope": ["Stage scope","阶段范围"],
-      "taskBoundary": ["Task boundary and inputs","任务边界与输入"],
-      "adjacentDependencies": ["Adjacent responsibilities and dependencies","相邻职责与依赖"],
-      "needsReassessment": ["Inputs changed; review them before continuing.","输入已变化，请先重新核对。"],
-      "attempts": ["Execution history","执行历史"],
-      "run": ["Start execution","开始执行"],
-      "stop": ["Request stop","请求停止"],
-      "reconcile": ["Check execution status","核对运行状态"],
-      "executionUnavailable": ["Native execution is unavailable in this profile.","当前 profile 的原生执行不可用。"],
-      "ownershipHeld": ["An active or unconfirmed attempt still owns this task. Do not dispatch another attempt.","活跃或未确认结束的 执行记录 仍持有该任务责任，不得再次派发。"],
-      "fullOutput": ["Saved output and diagnostics","已保存输出与诊断"],
-      "outputTruncated": ["The inline summary is truncated. The URI and digest identify the complete saved output.","内联摘要已截断；完整输出见对应 URI 与摘要校验值。"],
-      "uriOnly": ["Registered local files can be read through the official file service using the current conversation’s permissions.","已登记本地文件可通过正式文件服务读取，使用当前会话的原有文件权限。"],
-      "integrationHint": ["Existing workspaces only; Git checks are read-only.","仅绑定已有工作区；Git 核对只读。"],
-      "addRow": ["Add row","添加一项"],
-      "removeRow": ["Remove row","移除此项"],
-      "action": ["Action","动作"],
-      "scopeFilter": ["Visible scope","显示范围"],
-      "policy.every_stage": ["User decision at every stage","每个阶段由用户决定"],
-      "policy.selected_stages": ["User decision at selected stages","选定阶段由用户决定"],
-      "policy.autonomous": ["Autonomous progression with checks","通过检查后自主推进"],
-      "enum.documents": ["Documents or files","文档或文件"],
-      "enum.review_branch": ["Reviewable branch","可审查分支"],
-      "enum.pull_request": ["Pull request reference","PR 引用"],
-      "enum.integrated_branch": ["Integrated branch","已集成分支"],
-      "enum.release": ["Release record","发布记录"],
-      "enum.approved": ["Approve the current report","批准当前汇报"],
-      "enum.changes_requested": ["Request changes","要求修改"],
-      "enum.deferred": ["Defer the decision","暂缓决定"],
-      "enum.accepted": ["Accept","验收通过"],
-      "enum.passed": ["Passed","已通过"],
-      "enum.failed": ["Failed","失败"],
-      "enum.not_run": ["Not run","未运行"],
-      "enum.not_applicable": ["Not applicable (reason required)","不适用（必须说明理由）"],
-      "enum.agent_report": ["Agent report","Agent 自述"],
-      "enum.tool_run": ["Tool run","工具执行"],
-      "enum.ci_run": ["CI run","CI 运行"],
-      "enum.review": ["Review","评审"],
-      "enum.user_acceptance": ["User acceptance","用户验收"],
-      "enum.external_record": ["External record","外部记录"],
-      "enum.host_run": ["Host verified","宿主实跑验真"],
-      "enum.blocking": ["Blocking","阻塞"],
-      "enum.advisory": ["Advisory","建议"],
-      "enum.story": ["Planned deliverable","计划交付"],
-      "enum.task": ["Task","任务"],
-      "enum.stage": ["Stage","阶段"],
-      "enum.requirement": ["Project","工程"],
-      "enum.integration": ["Integration","集成"],
-      "status.active": ["Active","进行中"],
-      "status.paused": ["Paused","已暂停"],
-      "status.delivered": ["Delivered","已交付"],
-      "status.cancelled": ["Cancelled","已取消"],
-      "status.planned": ["Planned","待执行"],
-      "status.ready_for_integration": ["Ready for integration","待集成"],
-      "status.completed": ["Completed","已完成"],
-      "status.pending": ["Pending","待开始"],
-      "status.waiting_confirmation": ["Waiting for confirmation","待用户确认"],
-      "status.skipped": ["Skipped with an N/A report","已按 N/A 汇报跳过"],
-      "status.running": ["Running","运行中"],
-      "status.submitted": ["Submitted, not accepted","已提交，尚未验收"],
-      "status.accepted": ["Accepted","已验收"],
-      "status.dispatching": ["Dispatching","正在派发"],
-      "status.cancelling": ["Stop requested","已请求停止"],
-      "status.failed": ["Failed","失败"],
-      "status.interrupted": ["Interrupted","已中断"],
-      "status.unknown": ["Unknown; ownership retained","未知；仍保留责任"],
-      "status.approved": ["Approved by user","用户已批准"],
-      "status.changes_requested": ["Changes requested","已要求修改"],
-      "status.deferred": ["Deferred","已暂缓"],
-      "status.passed": ["Passed","通过"],
-      "status.not_run": ["Not run","未运行"],
-      "status.not_applicable": ["Not applicable","不适用"],
-      "status.stale": ["Stale evidence","证据已过期"],
-      "status.queued": ["Queued","已入队"],
-      "status.integrated": ["Integration recorded","已记录集成"],
-      "action.create_requirement": ["Create project","新建工程"],
-      "action.update_requirement": ["Edit project information","编辑工程信息"],
-      "action.add_story": ["Add deliverable","添加交付项"],
-      "action.update_story": ["Edit deliverable scope","编辑交付项范围"],
-      "action.add_dependency": ["Add dependency","添加依赖"],
-      "action.add_relation": ["Add relation","添加关系"],
-      "action.remove_relation": ["Remove relation","移除关系"],
-      "action.add_task": ["New task","新建任务"],
-      "action.update_task": ["Edit task","编辑任务"],
-      "action.acknowledge_task": ["Review changed inputs","核对新输入"],
-      "action.start_stage": ["Start stage","开始阶段"],
-      "action.skip_stage": ["Request optional-stage skip","申请跳过可选阶段"],
-      "action.reopen_stage": ["Reopen stage","重新打开阶段"],
-      "action.refresh_stage": ["Refreeze stage report","重新固化阶段汇报"],
-      "action.register_artifact": ["Register result","登记成果"],
-      "action.record_verification": ["Record verification","登记验证"],
-      "action.submit_task": ["Submit existing results","提交已有成果"],
-      "action.review_task": ["Review and accept results","任务验收"],
-      "action.report_stage": ["Submit stage report","提交阶段汇报"],
-      "action.conclude_stage": ["Report and advance stage","汇总并推进阶段"],
-      "action.advance_stage": ["Check and advance stage","检查并推进阶段"],
-      "action.checkpoint_decide": ["Review report and confirm","查看汇报并确认"],
-      "action.record_issue": ["Record issue","登记问题"],
-      "action.resolve_issue": ["Resolve issue","解决问题"],
-      "action.record_decision": ["Record coordination decision","记录协调决定"],
-      "action.bind_workspace": ["Bind existing workspace","绑定已有工作区"],
-      "action.provision_workspace": ["Create and bind worktree","自动创建并绑定工作区"],
-      "action.queue_integration": ["Queue integration","加入集成队列"],
-      "action.record_integration": ["Verify and record integration","核对并记录集成"],
-      "action.complete_story": ["Record deliverable completion","登记交付项完成"],
-      "action.deliver_requirement": ["Record delivery","登记交付"],
-      "action.set_paused": ["Change project progress","调整工程推进状态"],
-      "action.set_archived": ["Archive or unarchive project","归档或取消归档工程"],
-      "action.cancel_task": ["Cancel task","取消任务"],
-      "action.transfer_leader": ["Transfer leader session","移交主会话"],
-      "field.title": ["Title","标题"],
-      "field.goal": ["Goal","目标"],
-      "field.scope": ["Scope","范围"],
-      "field.nonGoals": ["Non-goals","非目标"],
-      "field.acceptance": ["Acceptance criteria","验收条件"],
-      "field.qualityChecks": ["Quality checks","质量检查"],
-      "field.policy": ["Acceptance policy","验收策略"],
-      "field.mode": ["Policy","策略"],
-      "field.checkpoints": ["Stages requiring confirmation","需用户确认的阶段"],
-      "field.delivery": ["Delivery target","交付目标"],
-      "field.kind": ["Kind","类型"],
-      "field.target": ["Target or reference","目标或引用"],
-      "field.shared": ["Shared agreements","共同约定"],
-      "field.content": ["Content","内容"],
-      "field.template": ["Flow template","流程模板"],
-      "field.reason": ["Reason","原因"],
-      "field.impactStoryIds": ["Affected deliverables","受影响的交付项"],
-      "field.unaffected": ["Unaffected deliverables with reasons","不受影响的交付项及理由"],
-      "field.storyId": ["Planned deliverable","所属计划交付"],
-      "field.stageId": ["Stage","阶段"],
-      "field.taskId": ["Task","任务"],
-      "field.required": ["Required for delivery","交付必需"],
-      "field.dependencies": ["Dependencies","依赖"],
-      "field.fromId": ["Blocked object","被阻塞对象"],
-      "field.toId": ["Prerequisite object","前置对象"],
-      "field.stageKey": ["Stage key","阶段 key"],
-      "field.inputs": ["Inputs","输入"],
-      "field.outputs": ["Expected output","计划输出"],
-      "field.assignee": ["Responsible session","负责人会话"],
-      "field.readOnly": ["Read-only task","只读任务"],
-      "field.uri": ["Result URI or path","成果 URI 或路径"],
-      "field.supersedes": ["Replaces result","替代的成果"],
-      "field.targetType": ["Verification target type","验证对象类型"],
-      "field.targetId": ["Verification target","验证对象"],
-      "field.targetVersion": ["Verified content version","被验证的成果版本"],
-      "field.check": ["Check or criterion","检查或条件"],
-      "field.result": ["Result","结果"],
-      "field.evidence": ["Evidence","证据"],
-      "field.basis": ["Evidence basis","证据来源"],
-      "field.summary": ["Summary","摘要"],
-      "field.artifactIds": ["Results","成果"],
-      "field.attemptId": ["Attempt","执行记录"],
-      "field.decision": ["Decision","决定"],
-      "field.checks": ["Criterion-by-criterion review","逐项检查结论"],
-      "field.criterion": ["Criterion","条件"],
-      "field.results": ["Results","成果说明"],
-      "field.verificationIds": ["Verification records","验证记录"],
-      "field.risks": ["Risks","风险"],
-      "field.nextSteps": ["Next steps","下一步"],
-      "field.checkpointId": ["Checkpoint ID","确认点 ID"],
-      "field.reportId": ["Report ID","汇报 ID"],
-      "field.reportVersion": ["Report version","汇报版本"],
-      "field.refreshedFrom": ["Refrozen from","重新固化自"],
-      "field.detail": ["Issue details","问题详情"],
-      "field.severity": ["Severity","严重程度"],
-      "field.owner": ["Owner","负责人"],
-      "field.issueId": ["Issue","问题"],
-      "field.resolution": ["Resolution","解决依据"],
-      "field.storyIds": ["Related deliverables","关联交付项"],
-      "field.taskIds": ["Related tasks","关联任务"],
-      "field.path": ["Existing directory","已有目录"],
-      "field.expectedBranch": ["Expected branch","预期分支"],
-      "field.sourceCommit": ["Source commit","来源提交"],
-      "field.targetBranch": ["Target branch","目标分支"],
-      "field.targetCommit": ["Target commit","目标提交"],
-      "field.integrationId": ["Integration","集成记录"],
-      "field.paused": ["Pause this project","暂停此工程"],
-      "field.newSessionId": ["New leader session ID","新的主会话 ID"],
-      "field.workspaceId": ["Workspace","工作区"],
-      "field.leaderSessionId": ["Leader session","主会话"],
-      "field.createdAt": ["Created","创建时间"],
-      "field.updatedAt": ["Updated","更新时间"],
-      "field.startedAt": ["Started","开始时间"],
-      "field.endedAt": ["Ended","结束时间"],
-      "field.childSessionId": ["Child session","子会话"],
-      "field.parentSessionId": ["Parent session","父会话"],
-      "field.cwd": ["Actual working directory","实际工作目录"],
-      "field.baseline": ["Execution baseline","执行基线"],
-      "field.inputVersion": ["Input version","输入版本"],
-      "field.provider": ["Provider","执行提供方"],
-      "field.stopReason": ["Stop reason","停止原因"],
-      "field.diagnostic": ["Diagnostics","诊断"],
-      "field.outputMeta": ["Complete output metadata","完整输出元数据"],
-      "field.actor": ["Trusted actor","可信操作者"],
-      "field.action": ["Action","动作"],
-      "field.pauseReason": ["Pause reason","暂停原因"],
-      "field.completionBasis": ["Completion basis","完成依据"],
-      "field.dependsOn": ["Stage prerequisites","阶段前置"],
-      "field.requiredArtifacts": ["Required result types","必需成果类型"],
-      "field.author": ["Author","作者"],
-      "field.source": ["Trusted source","可信来源"],
-      "field.branch": ["Branch","分支"],
-      "field.head": ["HEAD","HEAD"],
-      "field.repository": ["Repository","仓库"],
-      "field.verifiedAt": ["Verified","核对时间"],
-      "field.targetTree": ["Target tree","目标 tree"],
-      "field.output": ["Output","输出"],
-      "contextChanged": ["The calling workspace or selected project changed. This draft is preserved but cannot be submitted in the new context; return to its original context or close it explicitly.","调用工作区或所选工程已变化。草稿已保留，但不能提交到新上下文；请返回原上下文或明确关闭草稿。"],
-      "confirmStop": ["Request this attempt to stop? The request is not proof of termination.","确定请求停止此 执行记录 吗？停止请求不代表已实际结束。"],
-      "issues": ["Issues and conflicts","问题与冲突"],
-      "decisions": ["Coordination decisions","协调决定"],
-      "workspaces": ["Bound workspaces","已绑定工作区"],
-      "discardDraft": ["Leave and discard the unsent form? Saved project facts will not be changed.","确定离开并放弃未提交表单吗？已保存的工程事实不会改变。"],
-      "yes": ["Yes","是"],
-      "no": ["No","否"],
-      "field.skills": ["Required skill versions","要求的技能版本"],
-      "field.name": ["Name","名称"],
-      "status.open": ["Open","待解决"],
-      "status.resolved": ["Resolved","已解决"],
-      "allowEmpty": ["The field is included, but its text may be empty.","该字段会提交，但文本可以留空。"],
-      "err.remoteUnavailable": ["The remote command is unavailable.","远程命令不可用。"],
-      "err.commandUnavailable": ["The Keystone command did not resolve. Verify that its Host plugin is active.","未找到拱心石命令，请核对 Host 插件是否已激活。"],
-      "err.commandKind": ["The command did not return a successful result.","命令未返回成功结果。"],
-      "err.noEnvelope": ["The command returned no JSON envelope.","命令未返回 JSON 业务回执。"],
-      "err.businessOutcome": ["The business outcome is missing from the response.","响应中缺少业务结果。"],
-      "err.operationRefused": ["The operation was refused.","业务操作被拒绝。"],
-      "err.resultObject": ["The response has no result object.","响应缺少 result 对象。"],
-      "err.overviewPagination": ["The overview has incomplete pagination metadata.","工程总览缺少完整分页信息。"],
-      "err.selectedRequirement": ["The response does not identify the selected project.","响应未对应当前所选工程。"],
-      "err.waitResult": ["The saved-revision wait returned an incomplete result.","已保存版本等待返回了不完整结果。"],
-      "err.waitRevision": ["The wait claimed a change without a newer saved revision.","版本等待声称有变化，但没有更新的已保存版本。"],
-      "err.writeSnapshot": ["The operation returned no project snapshot; its outcome is unconfirmed.","操作未返回工程快照，结果尚未确认。"],
-      "err.contract": ["The exact action data contract is missing.","缺少精确的动作数据契约。"],
-      "err.historyPagination": ["History has incomplete pagination metadata.","历史查询缺少完整分页信息。"],
-      "err.actionDirectory": ["The action contract directory is unavailable.","动作契约目录不可用。"],
-      "field.version": ["Version","版本"],
-      "field.stages": ["Template stages","模板阶段"],
-      "field.optional": ["Optional stage","可选阶段"],
-      "field.requiresStoriesCompleted": ["Wait for completed Stories","等待必需 交付项 完成"],
-      "recordedElsewhere": ["The Host recorded this operation outside the current project context. The receipt is shown below; the preserved draft has not been resubmitted. Reopen that project to inspect its saved facts.","Host 已在当前工程上下文之外记录此操作，回执见下方；保留的草稿没有被再次提交。请重新打开对应工程核对已保存事实。"],
-      "field.id": ["ID","ID"],
-      "emptyProjectHelp": ["Keep the intended result, work arrangements, and checks in one project. Describe what you want to achieve first, then add tasks as needed.","把要交的结果、工作安排和检查依据放在一个工程里。先说清希望做成什么，再按需要拆成任务。"],
-      "noSessionSettings": ["You can change display preferences in Settings without opening a conversation.","显示偏好和默认数据位置仍可在“设置”中查看。"],
-      "openConversation": ["Go to conversation","前往会话"],
-      "allProjects": ["All projects","全部工程"],
-      "projectId": ["Project ID","工程 ID"],
-      "workspaceRoot": ["Execution workspace","执行工作目录"],
-      "dataPath": ["Project data directory","工程数据目录"],
-      "databasePath": ["Shared database","统一数据库"],
-      "storyHelp": ["A deliverable is a scope of work that can be accepted independently; tasks are assignments inside it.","交付项是一块可独立验收的工作范围，任务是其中的具体分工。"],
-      "updating": ["Updating records…","正在更新，已有记录仍可查看…"],
-      "stageDecisions": ["{count} stages await confirmation","{count} 个阶段待确认"],
-      "needsAttention": ["Needs attention","需处理"],
-      "pendingTasks": ["{count} awaiting acceptance","{count} 项待验收"],
-      "pendingStages": ["{count} awaiting confirmation","{count} 个阶段待确认"],
-      "uncertainRuns": ["{count} executions to check","{count} 次执行待核对"],
-      "countsUnavailable": ["Counts are not available for this project.","此工程暂无可用计数。"],
-      "needsYouCount": ["{count} need your decision","{count} 项待你处理"],
-      "nothingNeedsYou": ["No decision is waiting on you","暂无待你处理"],
-      "deliveryPlanned": ["Planned delivery","计划交付"],
-      "deliveryRecorded": ["Delivery record on file","已登记交付记录"],
-      "deliveryNextStep": ["After the delivery stage reports, the receipt appears here.","交付阶段汇报后，回执会显示在这里。"],
-      "existingResults": ["Existing results","已有成果"],
-      "searchProjects": ["Search projects…","搜索工程标题或目标…"],
-      "catalog.workspace": ["Workspace","工作区"],
-      "catalog.currentWorkspace": ["Current workspace","当前工作区"],
-      "catalog.allWorkspaces": ["All workspaces","全部工作区"],
-      "catalog.archiveFilter": ["Archive","归档"],
-      "catalog.archiveExclude": ["Active projects","未归档"],
-      "catalog.archiveOnly": ["Archived projects","已归档"],
-      "catalog.archiveInclude": ["All projects","全部"],
-      "catalog.currentWorkspaceEmpty": ["No projects in this workspace yet.","当前工作区还没有工程。"],
-      "catalog.archivedHidden": ["This workspace has archived projects only; include archived projects to see them.","此工作区只有已归档工程；纳入归档工程后即可查看。"],
-      "catalog.noMatchScope": ["No projects match this workspace and filter.","当前工作区与筛选条件下没有工程。"],
-      "catalog.viewAllWorkspaces": ["View all workspaces","查看全部工作区"],
-      "catalog.archived": ["Archived","已归档"],
-      "catalog.archivedAt": ["Archived {date}","归档于 {date}"],
-      "catalog.expiresAt": ["Cleanup after {date}","{date} 后清理"],
-      "catalog.purged": ["Outputs cleaned","输出文件已清理"],
-      "catalog.workspaceCount": ["{loaded} / {total} in this scope","此范围 {loaded} / {total}"],
-      "archive.banner": ["This project is archived and read-only. Unarchive it to continue.","此工程已归档，当前只读；取消归档后可继续。"],
-      "archive.unarchive": ["Unarchive project","取消归档"],
-      "archive.project": ["Archive project","归档工程"],
-      "archive.reason": ["Archive reason","归档原因"],
-      "archive.retention": ["Archived project retention","已归档工程保留"],
-      "archive.cleanup": ["Automatically clean expired archived projects","自动清理到期的已归档工程"],
-      "archive.cleanupHelp": ["Cleanup removes the project outputs directory (projects/<id>/outputs) and marks the project cleaned; records, events and evidence stay queryable.","清理删除工程输出目录（projects/<id>/outputs）并标记已清理；工程记录、事件与证据仍可查询。"],
-      "archive.retentionDays": ["Retention days (0: never)","保留天数（0 表示不清理）"],
-      "archive.purgedAt": ["Outputs cleaned at {date}","输出文件清理于 {date}"],
-      "archive.archivedAt": ["Archived at {date}","归档于 {date}"],
-      "archive.reasonLabel": ["Archive reason","归档原因"],
-      "searchTasks": ["Search tasks…","搜索任务标题或摘要…"],
-      "filterStatus": ["Filter by status","按状态筛选"],
-      "allStatuses": ["All statuses","全部状态"],
-      "allTasks": ["All statuses","全部状态"],
-      "noMatch": ["No matching records","没有匹配的记录"],
-      "clearFilters": ["Clear filters","清除筛选"],
-      "openProject": ["Open","打开"],
-      "technicalDetails": ["Technical details","技术信息"],
-      "projectActions": ["Actions","操作"],
-      "pauseProject": ["Pause project","暂停工程"],
-      "resumeProject": ["Resume progress","恢复推进"],
-      "viewExecution": ["View execution","查看执行"],
-      "viewAcceptance": ["View acceptance record","查看验收记录"],
-      "confirmOutcome": ["Refresh to check outcome","刷新确认结果"],
-      "view.board": ["Board","看板"],
-      "view.list": ["List","列表"],
-      "density.comfortable": ["Comfortable","舒适"],
-      "density.compact": ["Compact","紧凑"],
-      "lane.planned": ["To execute","待执行"],
-      "lane.running": ["Executing","执行中"],
-      "lane.submitted": ["Awaiting acceptance","待验收"],
-      "lane.accepted": ["Accepted","任务已验收"],
-      "lane.attention": ["Needs attention","需处理"],
-      "laneEmpty": ["No tasks here","此列暂无任务"],
-      "cancelledTasks": ["Cancelled tasks ({count})","已取消任务（{count}）"],
-      "tasksEmpty": ["No tasks in this scope","这个范围还没有任务"],
-      "tasksEmptyHelp": ["Start the stage first, then add a task with an owner and expected result.","先开始所属阶段，再添加负责人和预期成果清楚的任务。"],
-      "noSummary": ["No summary yet","尚未填写摘要"],
-      "reason.unknown": ["Execution is unconfirmed and still owns its directory. Check its status before continuing.","执行状态待核对，仍占用执行目录。核对结束前请勿重新执行。"],
-      "reason.cancelling": ["Stop requested; termination is not confirmed and ownership is retained.","已请求停止，尚未确认结束，仍占用执行目录。"],
-      "reason.submittedHeld": ["Results were submitted, but execution still holds responsibility. Acceptance is unavailable until it ends.","成果已提交，但执行尚未结束；确认结束后才能验收。"],
-      "reason.changes": ["Changes were requested. Update the work before submitting again.","验收要求修改，请处理后重新提交成果。"],
-      "reason.failed": ["The current execution failed or was interrupted. Review its diagnostics before starting again.","本轮执行失败或中断，请先查看诊断，再决定是否重新执行。"],
-      "reason.stage": ["Start or reassess the task’s stage before execution. Paused projects must resume first.","执行前须开始或重新核对所属阶段；已暂停的工程需先恢复推进。"],
-      "requirementStatus.active": ["In progress","推进中"],
-      "requirementStatus.paused": ["Paused","已暂停"],
-      "requirementStatus.delivered": ["Delivery recorded","已登记交付"],
-      "requirementStatus.cancelled": ["Cancelled","已取消"],
-      "storyStatus.planned": ["Not started","待开展"],
-      "storyStatus.active": ["In progress","推进中"],
-      "storyStatus.ready_for_integration": ["Awaiting integration","待集成"],
-      "storyStatus.completed": ["Deliverable completed","交付项已完成"],
-      "stageStatus.pending": ["Not started","未开始"],
-      "stageStatus.active": ["In progress","进行中"],
-      "stageStatus.waiting_confirmation": ["Awaiting your confirmation","阶段汇报待你确认"],
-      "stageStatus.completed": ["Stage completed","阶段已完成"],
-      "stageStatus.skipped": ["Not applicable, recorded","已说明不适用"],
-      "taskStatus.planned": ["To execute","待执行"],
-      "taskStatus.running": ["Executing","执行中"],
-      "taskStatus.submitted": ["Awaiting acceptance","待验收"],
-      "taskStatus.accepted": ["Accepted","任务已验收"],
-      "attemptStatus.dispatching": ["Arranging execution","正在安排执行"],
-      "attemptStatus.running": ["Executing","正在执行"],
-      "attemptStatus.completed": ["Execution ended","本次执行已结束"],
-      "attemptStatus.failed": ["Execution failed","本次执行失败"],
-      "attemptStatus.interrupted": ["Execution interrupted","本次执行已中断"],
-      "attemptStatus.unknown": ["Execution needs checking","执行待核对"],
-      "attemptStatus.cancelling": ["Stop requested; awaiting confirmation","已请求停止，等待确认结束"],
-      "completion.policy": ["Continued under the selected policy","按既定策略推进"],
-      "completion.user": ["Confirmed by the user","用户已确认"],
-      "settings.open": ["Settings","设置"],
-      "settings.back": ["Back to workbench","返回工作台"],
-      "settings.title": ["Keystone settings","拱心石设置"],
-      "settings.intro": ["Display preferences are saved to this profile.","显示偏好保存到当前配置档案。"],
-      "settings.storage": ["Data storage","数据存储"],
-      "settings.home": ["Dedicated DSH directory (default)","DSH 专属目录（默认）"],
-      "settings.storageHelp": ["Project records share one database; changing display preferences never moves data.","工程记录保存在统一数据库；修改显示偏好不会移动数据。"],
-      "settings.appearance": ["Display preferences","显示偏好"],
-      "settings.archive": ["Archive and cleanup","归档与清理"],
-      "settings.archiveHelp": ["Archived projects are hidden from the default catalog. Cleanup keeps all records and evidence and removes only the project outputs directory.","已归档工程默认从目录隐藏；清理保留全部记录与证据，只删除工程输出目录。"],
-      "settings.defaultView": ["Default task view","默认任务视图"],
-      "settings.density": ["Card density","卡片密度"],
-      "settings.save": ["Save settings","保存设置"],
-      "settings.saved": ["Settings saved.","设置已保存。"],
-      "settings.failed": ["Settings were not saved. Your draft is preserved.","设置未保存，已保留草稿。"],
-      "settings.loading": ["Loading settings…","正在读取设置…"],
-      "settings.unavailable": ["Settings are unavailable. Verify that the Keystone Host configuration and DSH settings service are active.","设置暂不可用，请核对拱心石 Host 配置与 DSH 设置服务是否已启用。"],
-      "settings.readOnly": ["This configuration is read-only.","当前配置只读。"],
-      "settings.stale": ["Settings changed elsewhere. Your draft is preserved; reload current values before saving.","设置已在其他位置变化，草稿已保留；请先采用当前设置再编辑。"],
-      "settings.reload": ["Use current settings","采用当前设置"],
-      "import.title": ["Import legacy workspace data","导入旧工作区数据"],
-      "import.help": ["Inspect the old .keystone database in this conversation’s workspace, then explicitly import its snapshot. Source files remain unchanged.","先检查当前会话工作区内的旧版 .keystone 数据，再明确导入该快照。原库与原文件保持不变。"],
-      "import.cutover": ["Stop writes from the old version before importing. This creates a snapshot copy; later old-version changes will not sync.","导入前请停止旧版写入并切换使用新版。导入是快照副本，旧版后续修改不会同步。"],
-      "import.inspect": ["Inspect old data","检查旧数据"],
-      "import.start": ["Import this snapshot","导入此快照"],
-      "import.retry": ["Retry the same snapshot","重试同一快照"],
-      "import.confirm": ["Import this inspected snapshot? Existing HOME data will not be overwritten, and source data will remain unchanged.","导入已检查的这份快照？不会覆盖 HOME 内已有工程，原数据保持不变。"],
-      "import.done": ["Import recorded. Refresh the project directory to see the imported projects.","导入已记录，工程目录已刷新。"],
-      "import.cleanupWarning": ["Projects were imported successfully. Temporary staging cleanup did not finish; keep the path below for follow-up inspection.","工程已成功导入。暂存目录未能清理，请保留以下路径供后续核对。"],
-      "import.stagePath": ["Staging path to inspect","待核对的暂存路径"],
-      "import.none": ["No legacy database in this conversation’s workspace.","当前会话工作区没有旧版数据库。"],
-      "import.blocked": ["Import is blocked by active or unconfirmed executions, or conflicting data. Resolve them before inspecting again.","存在仍活动或待核对的执行，或数据冲突；请先处理，再重新检查。"],
-      "import.already": ["Data from this source was imported before. An unchanged fingerprint replays the original result; changed source data needs separate handling.","此来源曾导入；指纹未变时重试返回原记录，源已变化时需另行处理。"],
-      "import.uncertain": ["Import outcome is unconfirmed. Retry this exact fingerprint to check its saved receipt; do not select another snapshot.","导入结果尚未确认；请用同一快照指纹重试以核对回执，不要改选其他快照。"],
-      "import.invalid": ["The legacy inspection response was incomplete.","旧数据检查响应不完整。"],
-      "import.source": ["Legacy database","旧数据库"],
-      "import.count": ["Projects in snapshot","快照内工程数"],
-      "import.active": ["Executions holding responsibility","仍持有责任的执行数"],
-      "import.conflicts": ["Conflicts","冲突数"],
-      "currentResponsible": ["Current responsible conversation","当前负责会话"],
-      "viewTarget": ["Open","查看"],
-      "technicalId": ["Technical identifier","技术标识"],
-      "viewStoryTasks": ["View tasks","查看任务"],
-      "viewStoryStages": ["View stages","查看阶段"],
-      "viewStage": ["View stage","查看阶段"],
-      "stageHostChecks": ["Starting and advancing are still checked against current reports and evidence.","启动和推进仍由服务端核对最新汇报与证据。"],
-      "stageBlocked": ["Address these prerequisite stages first.","请先处理这些前置阶段。"],
-      "stagePrerequisites": ["Prerequisite stage records","前置阶段记录"],
-      "stageUnknown": ["Could not match prerequisite keys: {keys}. Starting still requires the normal checks.","暂未关联前置键：{keys}。提交启动时仍需通过实际检查。"],
-      "taskStageGuidance": ["The task’s stage, {stage}, is {status}. Review the stage and its prerequisites; paused projects must resume first.","所属阶段 {stage} 当前为{status}。请查看阶段及前置条件；暂停的工程需先恢复推进。"],
-      "openNextStage": ["View next step: {stage}","查看下一步：{stage}"],
-      "scopeShort": ["Scope","范围"],
-      "savedBrief": ["Operation recorded.","操作已记录。"],
-      "advancedTools": ["Advanced: JSON, workflow and schema","高级：JSON、工作流与结构"],
-      "group.purpose": ["Goal and boundaries","目标与边界"],
-      "group.acceptance": ["Acceptance and quality","验收与质量"],
-      "group.relations": ["Related work and execution","对象与执行安排"],
-      "group.policy": ["Decisions and delivery","确认策略与交付"],
-      "group.other": ["Other fields","其他字段"],
-      "hint.goal": ["Describe the change you want to achieve.","说明希望达成的变化。"],
-      "hint.scope": ["Identify the work included and its boundaries.","列出本次包含的工作与边界。"],
-      "hint.acceptance": ["List observable conditions that must hold at handover.","逐项写下交付时必须满足、可验收的条件。"],
-      "hint.qualityChecks": ["Explain how correctness, reliability or maintainability will be checked.","说明如何检查正确性、可靠性或可维护性。"],
-      "example.goal": ["Example: Prepare a question list for tomorrow’s meeting.","示例：整理明天开会要逐项确认的问题清单。"],
-      "example.scope": ["Example: Group the questions by topic and note who should answer them.","示例：按主题整理问题，并列出需要回答的负责人。"],
-      "example.acceptance": ["Example: Each question has a topic, a person to confirm it, and a place to record the answer.","示例：每个问题都有主题、待确认人和记录答案的位置。"],
-      "example.qualityChecks": ["Example: Check the list against the agenda and verify that no question is duplicated.","示例：对照会议议程核查遗漏，并检查问题是否重复。"],
-      "projectOverview": ["Overview","工程近况"],
-      "stageName.scope": ["Define the work","明确需求"],
-      "stageName.design": ["Plan the approach","制定方案"],
-      "stageName.implementation": ["Do the work","开展工作"],
-      "stageName.validation": ["Check the outcome","检查成果"],
-      "stageName.delivery": ["Deliver the results","交付成果"],
-      "stageNotRecorded": ["Stage not recorded here","当前未登记关联阶段"],
-      "overview.currentWork": ["In progress","正在做"],
-      "overview.facts": ["Key facts","关键事实"],
-      "stageState.pending": ["Not started","未开始"],
-      "stageState.current": ["Current","当前"],
-      "stageState.confirm": ["Awaiting decision","待确认"],
-      "stageState.blocked": ["Blocked","阻塞"],
-      "stageState.done": ["Done","已完成"],
-      "overview.noActiveStage": ["No stage is active in this scope.","此范围没有正在推进的阶段。"],
-      "overview.heldCount": ["{count} tasks still hold execution responsibility.","{count} 个任务仍有执行责任占用。"],
-      "overview.viewTasks": ["All tasks","全部任务"],
-      "overview.needsAction": ["Needs you","需要你处理"],
-      "overview.noRecordedActions": ["Nothing is waiting for you here.","当前没有登记的待处理事项。"],
-      "overview.attentionCount": ["{count} tasks need attention","{count} 个任务需要处理"],
-      "overview.checkAttention": ["Fix tasks","去处理"],
-      "overview.reviewCount": ["{count} results to review","{count} 项结果待验收"],
-      "overview.reviewTasks": ["Review results","去验收"],
-      "overview.yourConfirmation": ["A stage needs your confirmation","有阶段需要你确认"],
-      "overview.waitingConfirmation": ["A stage is waiting for confirmation","有阶段等待确认"],
-      "overview.viewConfirmation": ["Review and confirm","查看并确认"],
-      "overview.viewIssue": ["View issue","查看问题"],
-      "overview.noStages": ["No stage records yet.","尚无阶段记录。"],
-      "overview.viewStages": ["Stage details","阶段详情"],
-      "overview.recentResults": ["Recent results","最近成果"],
-      "overview.noResults": ["No results registered yet.","尚未登记成果。"],
-      "overview.viewResults": ["All results","全部成果"],
-      "overview.activeRuns": ["{count} executions active","{count} 个执行正在进行"],
-      "overview.heldExecution": ["Execution responsibility is still held","执行责任仍在占用"],
-      "overview.storyReading": ["Story tracking","Story 追踪"],
-      "overview.storyReadingHelp": ["Current stage, latest result, pending reason, and result entry for each Story.","每个 Story 的当前阶段、最近结果、待处理原因与成果入口。"],
-      "overview.storyStageLabel": ["Current stage","当前阶段"],
-      "overview.storyResultLabel": ["Latest result","最近结果"],
-      "overview.storyPendingLabel": ["Pending","待处理原因"],
-      "overview.storyNoActiveStage": ["No active stage","尚无进行中阶段"],
-      "overview.storyNoTasks": ["No execution tasks yet","尚无执行任务"],
-      "overview.storyNoResults": ["No registered results yet","尚无登记成果"],
-      "overview.storyNoPending": ["Nothing pending","无待处理原因"],
-      "overview.storyAcceptedCount": ["Accepted {accepted} / {total}","已验收 {accepted} / {total}"],
-      "overview.stageAcceptedCount": ["Accepted {accepted} / {total}","已验收 {accepted} / {total}"],
-      "overview.storyCountsUnavailable": ["Current acceptance unavailable","当前验收不可用"],
-      "overview.storyPendingConfirm": ["{count} waiting for confirmation","{count} 项等待确认"],
-      "overview.storyPendingReview": ["{count} results to review","{count} 项结果待审阅"],
-      "overview.storyPendingAttention": ["{count} tasks need attention","{count} 个任务需处理"],
-      "overview.storyPendingUnknown": ["{count} executions unconfirmed","{count} 项执行未确认"],
-      "overview.storyPendingReassessment": ["{count} stages need reassessment","{count} 个阶段需重评"],
-      "overview.storyPendingStaleReport": ["{count} stage reports are stale","{count} 个阶段汇报已过期"],
-      "overview.storyPendingIssues": ["{count} open issues","{count} 个未解决问题"],
-      "overview.storyStages": ["Stages","阶段"],
-      "overview.storyTasks": ["Tasks","任务"],
-      "overview.storyResults": ["Results","成果"],
-      "overview.storyNoStages": ["This Story has no stage records yet.","该 Story 尚无阶段记录。"],
-      "overview.storyNoTaskRows": ["This Story has no execution tasks.","该 Story 尚无执行任务。"],
-      "overview.storyOpenStage": ["Locate stage","定位阶段"],
-      "overview.storyOpenTask": ["Locate task","定位任务"],
-      "overview.storyResultEntry": ["Open latest result","打开最近成果"],
-      "overview.storyAllResults": ["All results","全部成果"],
-      "overview.storyReadingLoading": ["Reading this Story's complete readiness pages…","正在读取该 Story 的完整准入分页…"],
-      "overview.storyReadingFailed": ["The detailed read for this Story failed; saved records remain available.","该 Story 的详情读取失败；已保存记录仍可查看。"],
-      "overview.storyReadingUnavailable": ["Detailed readiness is unavailable on this Host; saved records remain available.","当前宿主不提供该 Story 的详细准入事实；已保存记录仍可查看。"],
-      "overview.storyReadingStale": ["These Story details came from an older revision. Refresh before relying on them.","该 Story 详情来自旧 revision；请刷新后再判断。"],
-      "overview.storyReadingRetry": ["Read this Story again","重新读取该 Story"],
-      "overview.storyNeedsConfirm": ["Needs confirmation","等待确认"],
-      "overview.sharedStagesOnce": ["Shared project work (shown once)","共享工程工作（只显示一次）"],
-      "overview.storyFocusFallback": ["The original control is gone; focus returned to its Story.","原控件已不在，焦点已回到对应 Story。"],
-      "overview.noStories": ["No Story records in this scope.","此范围没有 Story 记录。"],
-      "result.notApplicable": ["Marked as not applicable","已标记不适用"],
-      "result.superseded": ["Replaced by another record","已被其他成果记录替代"],
-      "result.previousIteration": ["From an earlier stage iteration","属于此前的阶段轮次"],
-      "result.cancelledWork": ["From cancelled work","关联工作已取消"],
-      "result.previousVersion": ["From an earlier task version","属于此前的任务版本"],
-      "result.previousAttempt": ["From an earlier execution","属于此前的执行尝试"],
-      "result.registered": ["Registered","已登记"],
-      "result.relatedWork": ["Related: {title}","关联：{title}"],
-      "result.execution": ["Execution output","执行结果"],
-      "result.recordedContent": ["Recorded content","已登记的内容"],
-      "result.noDescription": ["No readable content was registered.","没有可展示的内容说明。"],
-      "result.inlineTruncated": ["Text is an excerpt; use the file actions for the original.","已登记文字为节选，原文件用下方操作获取。"],
-      "result.taskState": ["Related task status","关联任务状态"],
-      "result.relatedStage": ["Recorded under: {title}","登记所属阶段：{title}"],
-      "result.executionState": ["Execution status","执行状态"],
-      "result.heading": ["Results","已有成果"],
-      "result.intro": ["Registered content and files. Checks are listed below.","已登记的内容与文件；检查依据另列。"],
-      "result.history": ["Earlier records ({count})","历史记录（{count}）"],
-      "result.verifications": ["Checks and evidence","检查依据"],
-      "result.basisBy": ["Basis: {basis} — {author}","来源：{basis} — {author}"],
-      "result.oldVerification": ["This check targets another version.","此检查对应其他版本。"],
-      "result.referenceUnavailable": ["Related record is not in this snapshot.","关联记录不在当前快照中。"],
-      "browse.heading": ["Viewing this project","你正在查看这个工程"],
-      "browse.sameSession": ["Changes are unavailable in this context.","当前上下文暂不可修改。"],
-      "browse.explanation": ["For editing and progression, open the responsible conversation. When available, use project actions to explicitly transfer the leader session.","编辑和推进请前往负责会话；也可通过可用的工程操作显式移交主会话。"],
-      "browse.finishDraft": ["Finish or cancel the current draft first.","请先完成或取消当前草稿。"],
-      "browse.openLeader": ["Open the responsible conversation","打开负责会话"],
-      "file.actions": ["Result file actions","成果文件操作"],
-      "file.openExternal": ["Open the registered external result","打开已登记的外部成果"],
-      "file.inlineOnly": ["This record does not provide a separate local file location for download.","此记录未登记可单独下载的本地文件位置。"],
-      "file.preview": ["Preview file text","预览文件内容"],
-      "file.download": ["Download original file","下载原文件"],
-      "file.cancel": ["Cancel file reading","取消读取"],
-      "file.reading": ["Reading the registered file…","正在读取已登记文件…"],
-      "file.cancelled": ["File reading was cancelled. The result record has not changed.","本次文件读取已取消，成果记录保持原样。"],
-      "file.downloadRequested": ["Download requested ({bytes} bytes). Check your browser downloads.","已请求下载原文件（{bytes} 字节），请查看浏览器下载列表。"],
-      "file.nativeText": ["Text from the saved execution output","已保存执行输出中的文字"],
-      "file.originalText": ["Original file text","文件原文预览"],
-      "file.partial": ["Partial preview: first {bytes} bytes. Use Download original file for the complete file.","部分预览：前 {bytes} 字节。完整内容请使用“下载原文件”。"],
-      "file.previewComplete": ["The complete original file was read ({bytes} bytes). Download preserves its original contents.","已完整读取原文件，共 {bytes} 字节。下载会保留原始内容。"],
-      "file.emptyText": ["There is no displayable text in this file or output.","此文件或输出中没有可展示的文字。"],
-      "file.error.location": ["This record does not name a supported local file or external link. Inspect its original location in technical details.","此记录的位置不支持在这里获取，请在技术信息中核对原始位置。"],
-      "file.error.protocol": ["The file service returned incomplete metadata. Please retry; no file was prepared for download.","文件服务返回的信息不完整，请重试。本次未准备下载文件。"],
-      "file.error.read": ["The file could not be read or prepared. Check the current conversation’s file permissions or retry; the original error is in technical details.","未能读取或准备该文件。请核对当前会话的文件读取权限或重试；原始原因见技术信息。"],
-      "file.error.unknownSize": ["The complete file size is unknown, so reading stopped. Retry or inspect technical details.","无法确认文件的完整大小，本次读取已停止。请重试或查看技术信息。"],
-      "file.error.changed": ["The file changed while it was being read. Read it again to get one consistent recorded version.","读取期间文件发生变化，请重新读取以取得一致版本。"],
-      "file.error.incomplete": ["The returned bytes did not form the expected complete file or bounded preview. Retry; no partial file was downloaded.","返回字节未满足完整文件或有界预览要求，请重试。本次未把部分文件作为下载。"],
-      "file.error.tooLarge": ["This read exceeds the interface or service limit. The original limit and error remain in technical details.","本次读取超过界面或服务允许的上限，具体限制与原始原因见技术信息。"],
-      "file.error.notText": ["This file cannot be safely previewed as UTF-8 text. Use the original-file download action.","此文件无法安全按 UTF-8 文本预览，请使用下载原文件操作。"],
-      "file.error.unavailable": ["The official file-reading capability is currently unavailable.","当前正式文件读取能力暂不可用。"],
-      "file.error.missing": ["The registered file could not be found at its recorded location.","在已登记位置未找到该文件。"],
-      "file.error.type": ["The registered location is not a readable regular file.","已登记位置不是可读取的普通文件。"],
-      "file.error.request": ["The file service refused this read request. Inspect its recorded reason before retrying.","文件服务拒绝了本次读取请求，请核对技术信息中的原始原因后重试。"],
-      "file.error.session": ["The current conversation could not be used for this read. Retry from an available conversation.","当前会话暂不能用于此次读取，请在可用会话中重试。"],
-      "question.title": ["What is this work called?","这件事叫什么？"],
-      "question.goal": ["What result do you want?","希望得到什么结果？"],
-      "question.scope": ["What does this work include?","这次包括哪些事？"],
-      "question.nonGoals": ["What will you leave out for now?","哪些事先不做？"],
-      "question.acceptance": ["What will let you confirm completion?","完成时要看到什么？"],
-      "question.qualityChecks": ["How will you check the result?","打算怎样检查结果？"],
-      "question.policy": ["When should a stage ask for your confirmation?","希望在哪些阶段请你确认？"],
-      "question.delivery": ["How will the result be delivered?","最后怎样交出结果？"],
-      "question.assignee": ["Which conversation is responsible?","由哪个会话负责？"],
-      "question.inputs": ["What information is available?","已有哪方面资料？"],
-      "question.outputs": ["What should this task produce?","这个任务计划交出什么？"],
-      "formIntro.create_requirement": ["Write down the outcome and boundaries first, then choose how to confirm and deliver.","先写清想做成什么、这次包括哪些事，再选择如何确认和交付。"],
-      "formIntro.add_task": ["A task is one piece of work that can be arranged and reviewed separately.","任务是一件可单独安排、检查和验收的工作。"],
-      "formIntro.add_story": ["Describe the planned deliverable and its boundaries.","写清计划交付的内容和边界。"],
-      "hideDetails": ["Hide details","收起详情"],
-      "closeDetails": ["Close task details","关闭任务详情"],
-      "showEmptyLanes": ["Show empty states ({count})","查看空状态分组（{count}）"],
-      "hideEmptyLanes": ["Hide empty states","收起空状态分组"],
-      "taskResponsible": ["Responsible conversation","负责处理的会话"],
-      "notAssigned": ["No responsible conversation recorded","尚未登记负责会话"],
-      "enum.every_stage": ["Ask me at every stage","每个推进阶段都请我确认"],
-      "enum.selected_stages": ["Ask me at the selected stages","在选中的推进阶段请我确认"],
-      "enum.autonomous": ["Proceed by the agreed rules without per-stage confirmation","按既定规则推进，无需逐阶段确认"],
-      "example.nonGoals": ["Example: Do not schedule the meeting or change existing documents.","示例：本次不安排会议，也不修改现有文件。"],
-      "example.inputs": ["Example: The meeting agenda and the background notes.","示例：会议议程和已有背景资料。"],
-      "example.outputs": ["Example: A question list grouped by topic.","示例：一份按主题整理的问题清单。"],
-      "example.target": ["Example: The question list shared with the meeting participants.","示例：提供给参会人的会议问题清单。"],
-      "overview.stageReassessment": ["Related records changed; reassess this stage, including its earlier conclusion.","相关工作记录已变化，这一步需要重新核对。"],
-      "overview.stageReportStale": ["The report no longer matches current work and evidence. Update it before confirming.","现有说明未对应最新工作与证据，请先更新说明。"],
-      "overview.updateReport": ["Update report","更新说明"],
-      "candidate.goal": ["Related goal: {goal}","相关目标：{goal}"],
-      "candidate.stageKey": ["Stage key: {key}","阶段标识：{key}"],
-      "file.error.relative": ["This relative location has no reliable origin. Register an absolute local file location before reading it.","此相对位置未锚定可靠的来源，无法确认是原成果文件。请重新登记绝对本地文件位置后获取。"],
-      "tab.overview": ["Overview","概览"],
-      "tab.work": ["Work","工作"],
-      "tab.delivery": ["Delivery","交付"],
-      "tab.records": ["Records","记录"],
-      "sub.tasks": ["Tasks","任务"],
-      "sub.stages": ["Stages","阶段"],
-      "sub.stories": ["Planned deliverables","计划交付"],
-      "sub.evidence": ["Results","已有成果"],
-      "sub.reports": ["Updates","汇报确认"],
-      "sub.integration": ["Integration","集成"],
-      "sub.history": ["Activity","活动"],
-      "stageCount": ["{count} stages","{count} 个阶段"],
-      "checkpointHistory": ["Earlier confirmations ({count})","此前确认记录（{count}）"],
-      "resultCount": ["{count} results","{count} 项成果"],
-      "projectInfo": ["Project details","工程信息"],
-      "stepStatus.pending": ["Not started","未开始"],
-      "stepStatus.active": ["In progress","进行中"],
-      "stepStatus.waiting_confirmation": ["Awaiting confirmation","待确认"],
-      "stepStatus.completed": ["Done","已完成"],
-      "stepStatus.skipped": ["Skipped","已跳过"],
-      "tabs.label": ["Project navigation","工程导航"],
-      "subtabs.label": ["Sections","分段视图"],
-      "pipelineHelp": ["Stages, task acceptance and project delivery are separate records.","阶段推进、任务验收与工程交付分别记录。"],
-      "checkpointBindingLine": ["Decision binds report v{report} · content v{content} · evidence v{evidence}","决定绑定汇报 v{report} · 内容 v{content} · 证据 v{evidence}"],
-      "checkpointEffect": ["Confirming passes this checkpoint and lets dependent work proceed.","确认后通过当前验收节点，后续工作可继续推进。"],
-      "viewTaskResults": ["View this task's results","查看本任务成果"],
-      "pendingCount": ["{count} awaiting decision","{count} 项待确认"],
-      "attempt.failureReason": ["Failure reason","失败原因"],
-      "attempt.recovery": ["Check the model and inputs, then retry; if it persists, open the responsible conversation.","请核对模型与输入后重试；若问题仍在，前往负责会话处理。"],
-      "attempt.noReason": ["No failure reason was recorded; expand technical details or check the responsible conversation.","未记录失败原因；请展开技术信息或前往负责会话核对。"],
-      "file.downloadRequestedNamed": ["Download requested: {name} ({bytes} bytes). Check your browser downloads.","已请求下载原文件：{name}（{bytes} 字节）。请查看浏览器下载列表。"],
-      "history.object": ["Object","记录对象"],
-      "history.actorUser": ["User","用户"],
-      "history.actorAgent": ["Session","会话"],
-      "history.actorRuntime": ["Runtime","运行时"],
-      "history.type.requirement": ["Project","工程"],
-      "history.type.story": ["Deliverable","交付项"],
-      "history.type.stage": ["Stage","阶段"],
-      "history.type.task": ["Task","任务"],
-      "history.type.attempt": ["Execution","执行"],
-      "history.type.artifact": ["Result","成果"],
-      "history.type.verification": ["Check","检查"],
-      "history.type.report": ["Report","汇报"],
-      "history.type.checkpoint": ["Confirmation","确认点"],
-      "history.type.issue": ["Issue","问题"],
-      "history.type.relation": ["Relation","关系"],
-      "history.type.decision": ["Decision","决定"],
-      "history.type.workspace": ["Workspace","工作区"],
-      "history.type.integration": ["Integration","集成"],
-      "history.type.archive": ["Archive","归档"],
-      "history.type.gate": ["Confirmation","确认点"],
-      "history.type.dependency": ["Dependency","依赖"],
-      "history.type.leader": ["Responsible session","负责会话"],
-      "deliveryRecord": ["Project delivery record","工程交付记录"],
-      "deliveryVersion": ["Delivery version {version}","交付版本 v{version}"],
-      "deliveryArtifacts": ["{count} results","{count} 项成果"],
-      "deliveryVerifications": ["{count} checks","{count} 项检查"],
-      "deliveryRecordMissing": ["The project is marked delivered but no readable delivery receipt is stored; check Activity or the responsible conversation.","工程状态已登记交付，但没有可读的交付回执；请查看活动记录或负责会话。"],
-      "browse.decisionException": ["You can decide pending confirmations here. Edit and advance in the responsible conversation, or explicitly transfer the leader session through project actions when available.","你可在此处理待确认的人工决定。编辑和推进请前往负责会话，也可通过可用的工程操作显式移交主会话。"],
-      "browse.openFailed": ["Could not open the responsible conversation. Return to the conversation list and open it manually, or check that it still exists.","无法打开负责会话；请返回会话列表手动进入，或确认该会话仍然存在。"],
-      "errmsg.taskArtifactRequired": ["Task submission needs an applicable result that belongs to the current task.","提交任务需要一项适用且属于当前任务的成果。"],
-      "errmsg.artifactNotCurrent": ["The selected result does not belong to the current task version or is superseded; choose another.","所选成果不属于当前任务版本或已被替代，请重新选择。"],
-      "errmsg.reportEvidence": ["The report omits current applicable check evidence; update it before advancing.","汇报缺少当前适用的检查依据，请补齐后再推进。"],
-      "errmsg.storiesNotDelivered": ["Required deliverables are not delivered yet.","必需交付项尚未完成交付。"],
-      "errmsg.storyIncomplete": ["This deliverable's stage activities or confirmations are incomplete or stale.","该交付项的阶段活动或确认仍不完整/已失效。"],
-      "errmsg.stageReportArtifact": ["A stage report needs a locatable result.","阶段汇报需要一项可定位的成果。"],
-      "errmsg.reportArtifactNotCurrent": ["The selected result is not a current submitted result of this activity.","所选成果不是本阶段当前已提交的成果。"],
-      "errmsg.obsoleteAttempt": ["This submission belongs to an obsolete execution; refresh and retry.","提交对应的是过期执行，请刷新后重试。"],
-      "errmsg.taskCannotSubmit": ["This task cannot be submitted because it is cancelled, accepted, or its inputs changed.","已取消、已验收或输入已变化的任务不能提交。"],
-      "errmsg.requirementInactive": ["The project is not active; resume it first.","工程当前未在推进，请先恢复。"],
-      "errmsg.stageNotActive": ["The activity has not started or is closed; review the stage first.","所属阶段尚未开始或已结束，请先查看阶段。"],
-      "errmsg.blockingIssues": ["Unresolved blocking issues remain; resolve them first.","仍有未解决的阻塞问题，请先处理。"],
-      "errmsg.notLeader": ["Only the current responsible conversation can advance this operation.","只有当前负责主会话可以推进这一操作。"],
-      "errmsg.notExecutor": ["You cannot submit another execution's result.","不能提交其他执行会话的结果。"],
-      "errmsg.issueScope": ["The issue's task/deliverable/stage do not match; choose again.","问题关联的任务/交付项/阶段不一致，请重新选择。"],
-      "errmsg.idempotency": ["The request id already names another operation; reopen the form.","请求标识已被其他操作使用，请重新打开表单。"],
-      "errmsg.staleRevision": ["The project changed elsewhere; refresh and submit again.","工程已在别处更新，请刷新后重新提交。"],
-      "errmsg.artifactSuperseded": ["This result has been superseded.","该成果已被新版本替代。"],
-      "errmsg.dependencyRequired": ["A dependency needs at least one prerequisite.","添加依赖需要至少一个前置对象。"],
-      "errmsg.workspacePath": ["The workspace path must be a canonical absolute directory.","工作区路径必须是真实、绝对的目录。"],
-      "actionLabel.bindWorkspace": ["Bind workspace check","绑定工作区核对"],
-      "actionLabel.reserveAttempt": ["Reserve execution","准备执行"],
-      "actionLabel.attemptStatus": ["Record execution status","记录执行状态"],
-      "actionLabel.settleAttempt": ["Settle execution record","完成执行记录"],
-      "actionLabel.queueIntegration": ["Queue integration","排队集成"],
-      "actionLabel.recordIntegration": ["Record integration","记录集成"],
-      "actionLabel.staleIntegration": ["Check stale integration","核对集成失效"],
-      "actionLabel.purgeArchive": ["Clean archived outputs","清理归档输出"],
-      "actionLabel.recordHostVerification": ["Record host verification","登记宿主实跑验证"],
-      "stopReason.completed": ["Completed","正常结束"],
-      "stopReason.failed": ["Failed","执行失败"],
-      "stopReason.error": ["Error","执行错误"],
-      "stopReason.interrupted": ["Interrupted","执行中断"],
-      "stopReason.cancelled": ["Cancelled","已取消"],
-      "stopReason.aborted": ["Aborted","已中止"],
-      "stopReason.maxTokens": ["Max tokens","达到长度上限"],
-      "stopReason.refusal": ["Refusal","模型拒绝"],
-      "stopReason.unknown": ["Unknown","结果未知"],
-      "labelSeparator": [" : ","："],
-      "errmsg.invalidEnum": ["This choice is no longer valid; pick one of the offered values.","当前选择无效，请从提供的选项中选择。"],
-      "errmsg.requiredMissing": ["A required field is missing; fill it before submitting.","必填字段尚未填写，请补齐后再提交。"],
-      "errmsg.expectedInteger": ["This field needs a whole number.","此字段需要整数。"],
-      "errmsg.emptyText": ["This text cannot be empty.","此字段不能为空。"],
-      "errmsg.deliveryVerification": ["Delivery omits applicable overall verification.","交付缺少适用的整体验证。"],
-      "errmsg.acceptedNoResult": ["Accepted task has no applicable submitted result artifact.","已验收任务没有适用的已提交成果。"],
-      "errmsg.archived": ["This project is archived and read-only; unarchive it first.","工程已归档且只读，请先取消归档。"],
-      "hint.artifactKind": ["Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.","示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。"],
-      "example.artifactKind": ["e.g. document","例如 document"],
-      "tab.insight": ["Insight","洞察"],
-      "sub.dependencies": ["Dependencies","依赖"],
-      "sub.traceability": ["Traceability","追踪"],
-      "sub.timeline": ["Timeline","时间线"],
-      "insight.loading": ["Loading the read-only insight projection…","正在读取只读洞察投影…"],
-      "insight.error": ["The insight projection could not be loaded. Refresh and try again.","洞察投影读取失败，请刷新后重试。"],
-      "insight.empty": ["No graph objects in this project yet.","此工程尚无图谱对象。"],
-      "insight.emptyTimeline": ["No events in this timeline page.","当前时间线页没有事件。"],
-      "insight.dependenciesHelp": ["{nodes} visible nodes / {edges} edges. Click a node to select and expand it; drag to pan, scroll to zoom.","当前显示 {nodes} 个节点 / {edges} 条边。点击节点可选中并展开；拖动平移，滚轮缩放。"],
-      "insight.graphFallback": ["The graph renderer is unavailable; the edge table below remains accessible.","图形渲染器不可用；仍可查看下方边表。"],
-      "insight.graphTable": ["Edge list","边列表"],
-      "insight.expandAll": ["Expand all","展开全部"],
-      "insight.collapseAll": ["Collapse all","收起全部"],
-      "insight.center": ["Center on node","居中显示"],
-      "insight.details": ["Node details","节点详情"],
-      "insight.children": ["{count} children","{count} 个子节点"],
-      "insight.expandChildren": ["Expand children","展开子节点"],
-      "insight.collapseChildren": ["Collapse children","收起子节点"],
-      "insight.openObject": ["Open related view","查看对应页面"],
-      "insight.selected": ["Selected: {title}","已选中：{title}"],
-      "insight.shape.requirement": ["Rounded box","圆角框"],
-      "insight.shape.story": ["Box","方框"],
-      "insight.shape.stage": ["Diamond","菱形"],
-      "insight.shape.task": ["Circle","圆形"],
-      "insight.shape.criterion": ["Ellipse","椭圆"],
-      "insight.timelineDay": ["{count} events","{count} 个事件"],
-      "event.relationFrom": ["From object","来源对象"],
-      "event.relationTo": ["To object","目标对象"],
-      "event.relationCondition": ["Condition","条件"],
-      "event.state.removed": ["Removed","已移除"],
-      "event.recorded": ["Recorded at the time","事件当时的记录"],
-      "event.legacy": ["Legacy record; missing facts were not recorded","旧版记录；缺少的事实未记录"],
-      "event.unknown": ["Unrecognized event; original identifiers are retained below","未识别的事件；下方保留原始标识"],
-      "event.heading": ["{object} · {action}","{object} · {action}"],
-      "event.objectUnknown": ["Object not recorded","对象未记录"],
-      "event.actionUnknown": ["Action not recognized; see event details","动作未识别，详见事件详情"],
-      "event.statusChange": ["Status at the time: {before} → {after}","当时状态：{before} → {after}"],
-      "event.versionChange": ["Version at the time: {before} → {after}","当时版本：{before} → {after}"],
-      "event.decision": ["Decision recorded at the time: {value}","当时记录的决定：{value}"],
-      "event.result": ["Check result recorded at the time: {value}","当时记录的检查结果：{value}"],
-      "event.basis": ["Evidence basis recorded at the time: {value}","当时记录的证据来源：{value}"],
-      "event.historyHint": ["This page describes past events. Open a current object to inspect its present state.","本页说明过去发生的事件；打开当前对象可查看其现在的状态。"],
-      "event.currentHint": ["Current locations only; availability does not establish acceptance, valid evidence or file access.","以下仅为当前定位；可定位不代表已验收、证据有效或文件可读。"],
-      "event.currentName": ["Current location: {name}","当前定位：{name}"],
-      "event.factsNotRecorded": ["No state or result was recorded in this description.","此说明未记录状态或结果。"],
-      "event.refUnavailable": ["Current object unavailable; retain this ID and open the original record.","当前对象不可用；可保留此 ID 并打开原记录追查。"],
-      "event.refsTruncated": ["Showing {shown} of {total} references. Open the original record for the saved links.","显示 {shown} / {total} 个引用；原记录可追查已保存的关联。"],
-      "event.textTruncated": ["Text shortened from {bytes} UTF-8 bytes. Open the original record for the saved text.","文字由原 {bytes} UTF-8 字节截短；原记录可追查保存的文字。"],
-      "event.openOriginal": ["Open original event record","打开事件原记录"],
-      "event.originalUnavailable": ["The original event could not be confirmed at this position. The event identifiers above remain available.","无法确认此位置的事件原记录；仍可使用上方事件标识追查。"],
-      "event.relationRecord": ["Located relation record","定位的关系记录"],
-      "event.relationHint": ["This exact relation is shown independently of the visible graph page. Its status is not an acceptance result.","此处展示精确关系记录，与图谱当前页分开；关系状态不代表验收结论。"],
-      "insight.timelineDetails": ["Event details","事件详情"],
-      "insight.timelineActor": ["Actor","操作者"],
-      "insight.timelineEntity": ["Entity","对象"],
-      "insight.timelineRevision": ["Revision","事务版本"],
-      "insight.timelineReason": ["Reason","原因"],
-      "insight.timelineAction": ["Action","动作"],
-      "insight.timelineType": ["Event type","事件类型"],
-      "insight.traceabilityHelp": ["Each row is a criterion with its current evidence and explicit coverage.","每行一个验收项，显示当前证据与显式覆盖关系。"],
-      "insight.coverage": ["Coverage","覆盖"],
-      "insight.noCoverage": ["No explicit coverage","暂无显式覆盖"],
-      "insight.check": ["Check","检查"],
-      "insight.scope": ["Scope","范围"],
-      "insight.coveredBy": ["Covered by","覆盖来源"],
-      "insight.result": ["Result","结果"],
-      "insight.current": ["Current","当前"],
-      "insight.stale": ["Not current","非当前"],
-      "insight.timelineHelp": ["A day-by-day axis for the current event page; before/after snapshots are not expanded.","按天排布当前页事件的时间轴；不展开 before/after 快照。"],
-      "insight.search": ["Find a node","查找节点"],
-      "insight.reset": ["Reset view","重置视图"],
-      "insight.type.requirement": ["Requirement","需求"],
-      "insight.type.story": ["Story","Story"],
-      "insight.type.stage": ["Stage","阶段"],
-      "insight.type.task": ["Task","任务"],
-      "insight.type.criterion": ["Criterion","验收项"],
-      "insight.edgeKinds": ["Edges: depends_on / implements / references / contract_with / blocks / supersedes / contains","边：depends_on / implements / references / contract_with / blocks / supersedes / contains"],
-      "insight.dense": ["The graph is dense ({count} nodes); showing the node list instead.","图形过密（{count} 个节点），已切换为节点列表。"],
-      "insight.showGraph": ["Show the graph anyway","仍要查看图形"],
-      "insight.picked": ["Located: {id}","已定位：{id}"],
-      "trace.state.covered": ["Covered","已覆盖"],
-      "trace.state.stale": ["Stale evidence","证据过期"],
-      "trace.state.missing": ["Missing evidence","缺少证据"],
-      "trace.state.unknown": ["Unknown","未知"],
-      "insight.loadingShort": ["Loading…","加载中…"],
-      "insight.result.passed": ["Passed","已通过"],
-      "insight.result.failed": ["Failed","未通过"],
-      "insight.result.not_run": ["Not run","未执行"],
-      "insight.result.not_applicable": ["Not applicable","不适用"],
-      "insight.result.missing": ["No evidence","无证据"],
-      "insight.range": ["Events {start}–{end} of {total}","事件 {start}–{end} / {total}"],
-      "insight.newer": ["Newer","较新"],
-      "insight.older": ["Older","较早"],
-      "insight.latest": ["Latest","最新"],
-      "sub.design": ["Design","设计"],
-      "design.intro": ["Keep design sources and their pre-rendered outputs as versioned artifacts; no live diagram runtime is required.","把设计源文件与预渲染成品作为版本化成果保存；不要求客户端实时渲染图。"],
-      "design.none": ["No design artifacts yet.","尚无设计成果。"],
-      "design.source": ["Design source","设计源文件"],
-      "design.render": ["Pre-rendered output","预渲染成品"],
-      "design.format": ["Format","格式"],
-      "design.review.approved": ["Approved","已通过"],
-      "design.review.changes_requested": ["Changes requested","要求修改"],
-      "field.designFormat": ["Design format","设计格式"],
-      "field.designSource": ["Design source text","设计源文本"],
-      "field.designRenderOf": ["Render of source artifact","对应源成果"],
-      "action.review_design": ["Review design","评审设计"],
-      "quickstart.title": ["Start from a requirement","从需求开始"],
-      "quickstart.intro": ["Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.","告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。"],
-      "quickstart.label": ["What should this project accomplish?","这次要解决什么？"],
-      "quickstart.placeholder": ["Describe what you want to accomplish, the boundaries, and what done means. You do not need to know Keystone's fields.","描述你想完成的事情、范围和什么算完成；不需要先了解 Keystone 的字段。"],
-      "quickstart.workspace": ["Workspace","工作区"],
-      "quickstart.note": ["The Agent will not create Tasks or record user acceptance. Review the draft before starting the project.","Agent 不会创建 Task，也不会代替你验收。请先检查草案，再启动工程。"],
-      "quickstart.analyze": ["Analyze in a new session","在新会话中分析"],
-      "quickstart.busy": ["Opening session…","正在打开会话…"],
-      "quickstart.manual": ["Fill manually","手动填写"],
-      "quickstart.failed": ["The quickstart session could not be started. Your requirement text is still here; try again.","无法启动 quickstart 会话。原始需求还在，请重试。"],
-      "quickstart.openFailed": ["The draft session was created but could not be opened. Find it in the session list.","草稿会话已创建，但无法自动打开；请在会话列表中查找。"],
-      "quickstart.workspaceHint": ["The selected directory becomes the execution workspace; candidates come from recent sessions.","选中的目录会成为执行工作区；候选来自最近会话。"],
-      "quickstart.pickWorkspace": ["Choose directory…","选择目录…"],
-      "quickstart.pickFailed": ["Could not open the directory chooser. Enter an absolute path instead.","无法打开目录选择器，请直接输入绝对路径。"],
-      "readiness.invalid": ["Readiness returned an inconsistent observation; refresh before acting.","准入观察的信息不一致，请刷新后再操作。"],
-      "readiness.unavailable": ["Next steps are unavailable on this Host. Existing records and original forms remain available.","当前 Host 暂不提供下一步建议；已有记录和原表单仍可查看。"],
-      "readiness.stale": ["This observation is old. Read current facts before acting.","此观察已过时，请重新读取当前事实后再操作。"],
-      "readiness.reasonUnknown": ["The Host reported a condition that this client cannot translate. Inspect its original code and references.","Host 返回了暂不认识的条件，请查看原始代码和对象引用。"],
-      "readiness.refsTruncated": ["Showing only the first references out of {total}; recheck this exact object for details.","仅显示 {total} 项引用中的前一部分；请重新检查此对象并查看详情。"],
-      "readiness.acceptedCurrent": ["Accepted on the observed current inputs and evidence.","在本次观察的当前输入与证据上已有效验收。"],
-      "readiness.acceptanceNotCurrent": ["Current acceptance is not established; the saved status remains a separate record.","尚不满足当前有效验收；已保存状态作为独立记录保留。"],
-      "readiness.observed": ["Host observation: {time}","Host 观察时间：{time}"],
-      "readiness.observationHint": ["An observation is a point-in-time result. The original guards recheck every write.","观察仅代表读取时点；每次写入仍由原守卫重新检查。"],
-      "readiness.actorAllowed": ["Observed caller is permitted","本次观察的调用者有权限"],
-      "readiness.actorDenied": ["Observed caller cannot perform this action","本次观察的调用者不可代办此操作"],
-      "readiness.userCommand": ["A separate real-user command entry is available","另有真实用户命令入口"],
-      "readiness.inputs": ["Fields still requiring input","仍需填写"],
-      "readiness.hostChecks": ["Host checks still required","仍需宿主核对"],
-      "readiness.hostUnknown": ["Unrecognized Host check; inspect technical details","未知宿主检查，请查看技术详情"],
-      "readiness.actionsStale": ["Recheck this exact object for a fresh action observation. Earlier pages do not grant current authority.","请重新检查此对象以获取新动作观察；此前分页不代表当前权限。"],
-      "readiness.checkAction": ["Check: {action}","检查：{action}"],
-      "readiness.originalForm": ["Open original form (Host checks apply)","打开原表单（由宿主检查）"],
-      "readiness.originalAction": ["Try original action (Host checks apply)","尝试原操作（由宿主检查）"],
-      "readiness.openTask": ["View task and next steps","查看任务与下一步"],
-      "readiness.refresh": ["Refresh read-only facts","刷新只读事实"],
-      "readiness.acceptedCount": ["Currently accepted {accepted} / {total} tasks","当前有效验收 {accepted} / {total} 项任务"],
-      "readiness.countsUnavailable": ["Current acceptance count is unavailable","当前有效验收数暂不可用"],
-      "readiness.return": ["Return to reading position","返回原阅读位置"],
-      "readiness.detailOnly": ["This separately read detail is not part of the current readiness observation.","此详情单独读取，不属于当前准入观察。"],
-      "readiness.targetMissing": ["The exact target is unavailable. Its type and ID are retained below.","无法定位该确切对象，下方保留其类型与 ID。"],
-      "readiness.targetNotVisible": ["The exact target has no visible row in this view. Use the recorded ID to inspect it in project details.","当前视图没有该对象的可见条目，请使用保留的 ID 在工程详情核对。"],
-      "readiness.focusFallback": ["The original control is no longer present; focus returned to the view.","原控件已不在页面，焦点已返回当前视图。"],
-      "readiness.state.idle": ["No action observation yet","尚未读取动作观察"],
-      "readiness.state.loading": ["Reading readiness; prior actions are disabled","正在读取准入，旧动作已禁用"],
-      "readiness.state.ready": ["Read-only Host facts loaded","已读取 Host 只读事实"],
-      "readiness.state.stale": ["Readiness is stale; refresh it","准入观察已过时，请刷新"],
-      "readiness.state.unavailable": ["Next steps are temporarily unavailable","下一步建议暂不可用"],
-      "readiness.state.error": ["Readiness failed; existing records remain readable","准入读取失败，已有记录仍可查看"],
-      "readiness.business.blocked": ["Address the first business condition","请先处理首项业务条件"],
-      "readiness.business.needs_input": ["Provide the required input in the original form","请在原表单补齐输入"],
-      "readiness.business.needs_host_check": ["Business prefix checked; Host checks remain","业务前置已检查，仍需宿主核对"],
-      "readiness.business.eligible": ["Observed business prefix passed; execution is not guaranteed","本次观察的业务前置通过，执行仍须实际检查"],
-      "readiness.host.delivery_git_baseline": ["Delivery Git baseline","交付 Git 基线"],
-      "readiness.host.source_and_target_git": ["Source and target Git facts","来源与目标 Git 事实"],
-      "readiness.host.integration_ancestry_and_frozen_target": ["Integration ancestry and frozen target","集成祖先关系与冻结目标"],
-      "readiness.host.execution_directory_and_git": ["Execution directory and Git","执行目录与 Git"],
-      "readiness.host.cross_project_writer_lock": ["Writer ownership across projects","跨工程写入责任"],
-      "readiness.host.native_route": ["Native execution route","原生执行路由"],
-      "readiness.host.native_availability_unconfirmed": ["Native availability has not been confirmed","原生执行可用性尚未确认"],
-      "readiness.host.native_stop_delivery_and_release": ["Stop delivery and actual ownership release","停止请求送达与责任实际释放"],
-      "readiness.host.native_execution_observation": ["Actual native execution state","原生执行实际状态"],
-      "readiness.requirement_inactive": ["Resume the project before continuing this action.","请先恢复工程推进，再继续此操作。"],
-      "readiness.story_workspace_missing": ["Bind the Story workspace, then recheck its activity.","请先绑定此交付项的工作区，再重新检查阶段。"],
-      "readiness.stage_not_applicable": ["Reopen the N/A stage before adding applicable work.","此阶段已标记不适用；添加适用工作前请重新打开。"],
-      "readiness.stage_terminal": ["Reopen the closed stage before changing its content.","修改内容前请重新打开已结束阶段。"],
-      "readiness.stage_not_started": ["Start the referenced stage first.","请先开始所引用的阶段。"],
-      "readiness.task_execution_active": ["Execution still holds this task. Inspect its exact attempt before retrying.","执行仍持有本任务责任；重试前请查看对应执行记录。"],
-      "readiness.required_artifact_missing": ["Register and include the required result type in the stage report.","请登记必需类型的成果，并在阶段汇报中选入。"],
-      "readiness.criterion_not_passed": ["Record passing evidence for the referenced current criterion.","请为所引用的当前验收项登记通过依据。"],
-      "readiness.current_checks_not_passed": ["Current failed or unrun checks still prevent completion.","当前仍有失败或未运行的检查，暂不能完成。"],
-      "readiness.check_not_passed": ["The current required check has not passed.","当前必需检查尚未通过。"],
-      "readiness.blocking_issues": ["Resolve the referenced blocking issue and recheck.","请处理所引用的阻塞问题，再重新检查。"],
-      "readiness.task_acceptance_not_current": ["This task has not been accepted on current inputs.","此任务尚未在当前输入上有效验收。"],
-      "readiness.task_submitted_artifact_missing": ["The accepted task needs a current applicable submitted result.","已验收任务仍需当前适用且已提交的成果。"],
-      "readiness.story_activities_incomplete": ["The referenced Story stage or confirmation is incomplete or stale.","所引用的交付项阶段或确认尚未完成，或已失效。"],
-      "readiness.story_dependency_unmet": ["Complete the referenced Story prerequisite, then recheck.","请先满足所引用的交付项依赖，再重新检查。"],
-      "readiness.stage_dependency_unmet": ["The referenced prerequisite stage is incomplete or stale.","所引用的前置阶段尚未完成，或已失效。"],
-      "readiness.stage_required_stories_incomplete": ["This shared stage waits for its required Stories.","此公共阶段需等待必需交付项完成。"],
-      "readiness.task_stage_inactive": ["Start or reassess the task stage before execution.","执行前请开始或重新核对此任务的阶段。"],
-      "readiness.task_not_planned": ["This task is not ready for a new execution on its current baseline.","此任务当前状态或基线尚不允许开始新执行。"],
-      "readiness.requirement_archived": ["Unarchive the project before modifying it.","修改前请先取消工程归档。"],
-      "readiness.requirement_cancelled": ["The cancelled project cannot perform this action.","已取消工程不能执行此操作。"],
-      "readiness.requirement_delivered": ["Review or reopen the delivered baseline before adding work.","继续添加工作前，请核对或重新打开已交付基线。"],
-      "readiness.task_reassessment_not_needed": ["This task does not currently require reassessment.","此任务当前不需要重新核对输入。"],
-      "readiness.task_cancelled": ["The cancelled task cannot be reassessed.","已取消任务不能重新核对输入。"],
-      "readiness.stage_not_fresh_pending": ["The stage is not a current pending stage; inspect its recorded state.","此阶段不是当前有效的待开始状态，请查看已登记事实。"],
-      "readiness.stage_not_reopenable": ["This stage cannot currently be reopened.","此阶段当前不满足重新打开的条件。"],
-      "readiness.stage_not_refreshable": ["Only a completed, applicable stage can be refrozen.","只有已完成且非不适用的阶段可以重新固化汇报。"],
-      "readiness.stage_report_fresh": ["The completed activity report already matches its current content and evidence.","该已完成阶段的汇报已与当前内容与证据一致，无需重新固化。"],
-      "readiness.refresh_task_not_accepted": ["A task in this stage is not accepted on current inputs, so the report cannot be refrozen.","阶段内仍有未按当前输入验收的任务，无法重新固化汇报。"],
-      "readiness.task_not_submittable": ["Cancelled, accepted or reassessment-needed inputs cannot be submitted here.","已取消、已验收或需要重评的任务暂不能提交。"],
-      "readiness.task_submission_not_current": ["Only a result submitted on current inputs can be reviewed.","只有基于当前输入提交的成果才能验收。"],
-      "readiness.stage_not_advanceable": ["The stage must be active or awaiting confirmation on a reassessed baseline.","阶段须在已核对基线上处于进行中或待确认状态。"],
-      "readiness.checkpoint_not_pending": ["This checkpoint is not awaiting a decision.","此确认点当前未等待决定。"],
-      "readiness.integration_workspace_missing": ["Bind a verified source workspace before integration.","集成前请绑定已核对的来源工作区。"],
-      "readiness.integration_queue_stale": ["The integration queue entry is stale or superseded.","此集成队列记录已失效或被替代。"],
-      "readiness.story_cancelled": ["A cancelled Story cannot be completed.","已取消交付项不能登记完成。"],
-      "readiness.story_integration_missing": ["Record integration evidence for this Story's current version.","请登记此交付项当前版本的集成依据。"],
-      "readiness.required_stories_incomplete": ["Required Stories have not all completed delivery.","必需交付项尚未全部完成交付。"],
-      "readiness.requirement_activities_incomplete": ["A shared stage or confirmation is incomplete or stale.","工程公共阶段或确认尚未完成，或已失效。"],
-      "readiness.run_not_leader": ["Open the current leader conversation to organize execution.","请前往当前负责主会话组织执行。"],
-      "readiness.cancel_not_parent_or_managed": ["The current Agent cannot stop this unmanaged attempt; use the real-user entry when offered.","当前 Agent 无权停止此未受管执行；有真实用户入口时可明确使用。"],
-      "readiness.user_source_required": ["This operation requires an explicit real-user command.","此操作需要真实用户显式命令。"],
-      "readiness.child_run_forbidden": ["A bound expert cannot change the execution plan.","受绑定专家无权改写执行安排。"],
-      "readiness.cancel_authority_unconfirmed": ["Stop authority has not been confirmed; recheck the attempt.","停止权限尚未核对，请重新检查此执行记录。"],
-      "readiness.provider_unavailable": ["Native execution is unavailable on this Host.","此 Host 当前不提供原生执行。"],
-      "readiness.runtime_not_actor": ["Runtime facts do not grant planning or user authority.","运行时事实不授予计划或用户权限。"],
-      "readiness.user_command_required": ["A trusted real-user command is required.","此操作需要可信的真实用户命令。"],
-      "readiness.child_artifact_stage": ["An expert result must remain in its bound task stage.","专家成果必须属于其绑定任务的阶段。"],
-      "readiness.child_issue_scope": ["An expert issue must remain in its assigned responsibility.","专家问题必须属于其分配的责任范围。"],
-      "readiness.not_leader": ["Use the current leader or the bound task executor for this action.","请使用当前负责主会话或本任务绑定执行者办理此操作。"],
-      "readiness.stage_report_stale": ["Create a report matching the current content and evidence versions.","请提交与当前内容版本和证据版本一致的汇报。"],
-      "readiness.stage_not_applicable_stale": ["The N/A stage no longer satisfies its recorded constraints.","此阶段已不满足原先不适用的条件。"],
-      "readiness.report_task_result_missing": ["Include the referenced current submitted task result in the report.","请在汇报中选入所引用的当前已提交任务成果。"],
-      "readiness.report_artifact_stale": ["The report references a replaced result; submit a current report.","汇报引用了被替代的成果，请重新提交当前汇报。"],
-      "readiness.stage_verification_not_passed": ["The referenced current check failed or has not run.","所引用的当前检查失败或尚未运行。"],
-      "readiness.report_verification_missing": ["Include all referenced applicable verification records in the report.","请把所引用的适用验证记录全部选入汇报。"],
-      "readiness.dispatch_workspace_missing": ["The required execution workspace is not available; review its binding.","所需执行工作区不可用，请核对工作区绑定。"],
-      "readiness.child_requirement": ["The expert is bound to another project.","该专家绑定的是其他工程。"],
-      "readiness.child_action": ["A bound expert cannot perform overall planning or acceptance.","受绑定专家无权办理整体计划或验收。"],
-      "readiness.child_binding_stale": ["A newer attempt replaced this expert binding.","该专家绑定已被新的执行尝试替代。"],
-      "readiness.child_verification_type": ["An expert can only verify its own task.","专家只能验证自己的任务。"],
-      "readiness.child_verification_target": ["An expert can only verify its exact bound task.","专家只能验证自己绑定的确切任务。"],
-      "readiness.child_task": ["The result must belong to the expert's bound task.","成果必须属于专家绑定的任务。"],
-      "readiness.child_stage": ["The result stage does not match the bound task.","成果阶段与绑定任务不符。"],
-      "readiness.child_story": ["The result Story does not match the bound task.","成果交付项与绑定任务不符。"],
-      "readiness.child_submit_attempt": ["An expert cannot submit as a different attempt.","专家不能以其他执行尝试的身份提交。"],
-      "readiness.criterionNoCoverage": ["This exact criterion is recorded in the project; it has no row on the loaded coverage page.","工程中保存了此确切验收项；已加载的覆盖页没有其条目。"],
-      "readiness.reportCurrent": ["Report matches the observed current content and evidence.","汇报与本次观察的当前内容和证据一致。"],
-      "readiness.reportNotCurrent": ["A matching current report has not been established.","尚无与当前内容和证据一致的汇报。"],
-      "readiness.requiresConfirmation": ["The stage policy requires real-user confirmation.","此阶段策略要求真实用户确认。"],
-      "field.verifyCommands": ["Host verification commands","宿主验证命令"],
-      "field.label": ["Label","显示名称"],
-      "field.command": ["Command","命令"],
-      "field.args": ["Arguments","命令参数"],
-      "field.timeoutMs": ["Timeout (ms)","超时时间（毫秒）"],
-      "field.baseRef": ["Base commit or branch","基线提交或分支"],
-      "field.artifact": ["Stage artifact","阶段成果"],
-      "autopilot.title": ["Autopilot conductor","自动推进引擎"],
-      "autopilot.run": ["Run to checkpoint","自动推进到确认点"],
-      "autopilot.stop": ["Stop autopilot","停止推进"],
-      "autopilot.running": ["Autopilot running…","正在自动推进…"],
-      "autopilot.stopping": ["Stopping…","正在停止…"],
-      "autopilot.steps": ["Steps: {count}","步数：{count}"],
-      "autopilot.trace": ["Conductor trace","推进记录"],
-      "autopilot.idle": ["Ready to run ready stages, host checks, and diff reviews up to the next checkpoint.","就绪阶段、宿主实跑门禁与独立 Diff 评审将自动推进至下一人工确认点。"],
-      "autopilot.stopReason.waiting_checkpoint": ["Paused at human checkpoint","已停在人工确认点"],
-      "autopilot.stopReason.step_complete": ["Step completed","单步推进完成"],
-      "autopilot.stopReason.verification_failed": ["Host verification failed","宿主实跑门禁失败"],
-      "autopilot.stopReason.needs_review": ["Needs manual review","等待人工或主会话验收"],
-      "autopilot.stopReason.review_changes_requested": ["Review requested changes","评审要求修改"],
-      "autopilot.stopReason.blocked": ["Blocked by issue or check","被阻塞项拦截"],
-      "autopilot.stopReason.needs_reconcile": ["Needs execution reconciliation","需先核对未确认执行"],
-      "autopilot.stopReason.needs_workspace": ["Needs workspace binding","需先绑定工作区"],
-      "autopilot.stopReason.provider_unavailable": ["Execution provider unavailable","执行后端不可用"],
-      "autopilot.stopReason.cancelled": ["Stopped","已停止"],
-      "autopilot.stopReason.max_steps": ["Step limit reached","已达步数上限"],
-      "autopilot.stopReason.idle": ["No ready work","暂无可推进工作"],
-      "autopilot.stopReason.delivered": ["Project delivered","工程已交付"],
-      "autopilot.stopReason.inactive": ["Project inactive","工程未处于推进状态"],
-      "autopilot.stopReason.failed": ["Conductor failed","推进异常结束"],
-      "autopilot.stopReason.not_leader": ["Leader changed","主会话负责人已变更"],
-      "verify.hostProof": ["Host proof","宿主实跑凭据"],
-      "verify.command": ["Command","执行命令"],
-      "verify.exitCode": ["Exit code","退出码"],
-      "verify.gitHead": ["Git HEAD","Git HEAD"],
-      "verify.clean": ["Clean","干净"],
-      "verify.dirty": ["Uncommitted changes","存在未提交改动"],
-      "verify.duration": ["Duration","耗时"],
-      "verify.timedOut": ["Timed out","已超时"],
-      "diff.packetTitle": ["Checkpoint review packet","确认点审阅包"],
-      "diff.loading": ["Loading Git diff and host checks…","正在读取 Git diff 与宿主验真记录…"],
-      "diff.none": ["No bound Git workspace diff in this scope.","当前范围没有已绑定 Git 工作区的代码改动。"],
-      "diff.changedFiles": ["{count} changed files","{count} 个变更文件"],
-      "diff.commitsAhead": ["{count} commits ahead","领先 {count} 个提交"],
-      "diff.uncommitted": ["Uncommitted changes","有未提交改动"],
-      "diff.clean": ["Clean tree","工作区干净"],
-      "diff.showDiff": ["View unified diff","查看完整 Diff"],
-      "diff.hostChecksSummary": ["Host-verified checks: {passed}/{total} passed","宿主实跑门禁：{passed}/{total} 通过"],
-      "readiness.about": ["About readiness","关于状态说明"],
-      "autopilot.pipeline": ["Autopilot pipeline","自动推进流程"],
-      "autopilot.phase.provision": ["Provision","准备"],
-      "autopilot.phase.dispatch": ["Execute","执行"],
-      "autopilot.phase.verify": ["Host verify","宿主验证"],
-      "autopilot.phase.review": ["Review","评审"],
-      "autopilot.phase.checkpoint": ["Checkpoint","检查点"],
-      "autopilot.state.done": ["Done","已完成"],
-      "autopilot.state.active": ["In progress","进行中"],
-      "autopilot.state.waiting": ["Waiting","等待确认"],
-      "autopilot.state.failed": ["Needs attention","需处理"],
-      "autopilot.state.idle": ["Not started","未开始"],
-      "diff.noHostChecks": ["No host verification commands recorded for this stage yet.","当前阶段尚未记录宿主验证命令。"],
-      "diff.hostChecksTitle": ["Host verification proof","宿主验证实证"],
-      "diff.taskSummary": ["Stage tasks: {accepted} / {total} accepted","阶段任务：已验收 {accepted} / {total}"],
-      "diff.filesChanged": ["Changed files","变更文件"],
-      "diff.moreFiles": ["+{count} more","另有 {count} 个文件"],
-      "diff.truncated": ["Showing first {shown} of {total} diff lines.","仅展示前 {shown} / {total} 行差异。"],
-      "diff.output": ["Command output","命令输出"],
-      "checkpoint.quickApprove": ["Approve checkpoint","批准检查点"],
-      "checkpoint.quickRequestChanges": ["Request changes","退回修改"],
-      "result.hostGateBadge": ["Host verified {passed} / {total}","宿主验证通过 {passed} / {total}"],
-      "diff.unified": ["Unified","行内视图"],
-      "diff.split": ["Side-by-side","并排对比"],
-      "diff.syntaxOn": ["Syntax","语法高亮"],
-      "diff.expandAll": ["Expand all files","展开全部文件"],
-      "diff.collapseAll": ["Collapse all files","收起全部文件"],
-      "diff.showMoreLines": ["Show {count} more lines","展开剩余 {count} 行"],
-      "diff.loadingFile": ["Loading file diff…","正在读取单文件 Diff…"],
-      "diff.binaryFile": ["Binary file changed","二进制文件已变更"],
-      "diff.untrackedFile": ["New untracked file","新增未跟踪文件"],
-      "diff.noDiffContent": ["No textual diff content available for this file.","此文件暂无可展示的文本差异内容。"],
-      "diff.oldLine": ["Old","旧"],
-      "diff.newLine": ["New","新"],
-      "diff.openDrawer": ["Open review drawer","在右侧抽屉中审阅"],
-      "file.previewVisual": ["Preview diagram/image","预览图像/图表"],
-      "file.visualAsset": ["Visual preview","可视化预览"],
-      "file.error.unsafeSvg": ["This SVG could not be safely parsed for preview. Use Download original file instead.","此 SVG 无法通过安全解析校验，请改用“下载原文件”。"],
-      "design.previewCanvas": ["Open diagram canvas","打开画布预览"],
-      "design.comparePrevious": ["Compare with previous render","对比上一版渲染"],
-      "design.previousRender": ["Previous render","上一版"],
-      "design.currentRender": ["Current render","当前版"],
-      "canvas.zoomIn": ["Zoom in","放大"],
-      "canvas.zoomOut": ["Zoom out","缩小"],
-      "canvas.fit": ["Fit","适应"],
-      "canvas.actualSize": ["100%","100%"],
-      "canvas.checkerboard": ["Grid","网格底纹"],
-      "canvas.fullscreen": ["Fullscreen","全屏查看"],
-      "canvas.exitFullscreen": ["Exit fullscreen","退出全屏"],
-      "insight.minimap": ["Minimap","缩略图"],
-      "insight.fullscreen": ["Fullscreen graph","全屏图谱"],
-      "insight.fit": ["Fit view","适应画布"],
-      "insight.zoomIn": ["Zoom in","放大"],
-      "insight.zoomOut": ["Zoom out","缩小"],
-      "insight.upstream": ["Upstream prerequisites","上游前置"],
-      "insight.downstream": ["Downstream impact","下游影响"],
-      "insight.blockingPath": ["Blocking edge present","存在阻塞链"],
-      "insight.traceFilter.all": ["All ({count})","全部（{count}）"],
-      "insight.traceFilter.attention": ["Attention ({count})","需关注（{count}）"],
-      "insight.traceFilter.passed": ["Passed ({count})","已通过（{count}）"],
-      "insight.traceFilter.stale": ["Stale ({count})","已过期（{count}）"],
-      "insight.traceFilter.missing": ["Missing ({count})","缺失（{count}）"],
-      "insight.traceFilter.cancelled": ["Cancelled ({count})","已取消（{count}）"],
-      "insight.traceSearch": ["Filter criteria…","筛选验收条件…"],
-      "insight.coverageBarLabel": ["Criterion evidence distribution (counts)","验收条件证据分布（按真实计数）"],
-      "insight.coverageSummary": ["Passed {passed} · Stale {stale} · Missing {missing} · Other {other}","通过 {passed} · 过期 {stale} · 缺失 {missing} · 其他 {other}"],
-      "insight.timelineMode.events": ["Events","事件轨"],
-      "insight.timelineMode.swimlanes": ["Execution swimlanes","执行泳道"],
-      "insight.swimlanesHelp": ["Factual execution spans and checkpoint wait intervals from recorded timestamps (active/unknown runs stay open-ended).","基于已登记时间戳展示真实执行耗时与确认等待区间（运行中/未知尝试保持开放右端，不预测结束时间）。"],
-      "insight.swimlanesEmpty": ["No recorded execution attempts or checkpoint wait intervals yet.","暂无已记录的执行耗时或确认等待区间。"],
-      "insight.laneWait": ["Confirmation wait","确认等待"],
-      "insight.laneOpenEnded": ["In progress / open-ended","进行中 / 未结束"],
-      "drawer.resize": ["Resize inspector drawer","拖拽调整抽屉宽度"],
-      "drawer.close": ["Close inspector","关闭右侧面板"],
-      "cmdk.button": ["Jump","快速跳转"],
-      "cmdk.title": ["Command palette","命令与跳转面板"],
-      "cmdk.placeholder": ["Jump to Story, Stage, Task, Artifact, Tab, Action, or Project…","搜索并跳转到交付项、阶段、任务、成果、页签、允许动作或工程…"],
-      "cmdk.empty": ["No matching items in the current context.","当前上下文没有匹配项。"],
-      "cmdk.group.tabs": ["Views","视图页签"],
-      "cmdk.group.objects": ["Project objects","工程对象"],
-      "cmdk.group.actions": ["Permitted actions","当前可执行动作"],
-      "cmdk.group.projects": ["Switch project","切换工程"],
-      "cmdk.hint": ["↑↓ Navigate · Enter Open · Esc Close","↑↓ 选择 · Enter 打开 · Esc 关闭"]
-    } /* KEYSTONE_MESSAGES_END */;
+      "meta.title": [
+            "DSH Keystone",
+            "DSH Keystone"
+      ],
+      "meta.description": [
+            "Engineering collaboration and delivery workbench.",
+            "拱心石·工程协作与交付工作台"
+      ],
+      "title": [
+            "Keystone",
+            "拱心石"
+      ],
+      "subtitle": [
+            "Engineering records, evidence and checkpoints",
+            "工程有记录，推进有依据"
+      ],
+      "back": [
+            "Back to conversation",
+            "返回会话"
+      ],
+      "refresh": [
+            "Refresh",
+            "刷新"
+      ],
+      "loading": [
+            "Loading saved records…",
+            "正在读取工程记录…"
+      ],
+      "busy": [
+            "An operation is in progress",
+            "操作进行中"
+      ],
+      "disabledRebase": [
+            "The captured revision changed; review the new snapshot first.",
+            "捕获版本已变化，请先核对新快照。"
+      ],
+      "disabledContext": [
+            "This action lacks a complete context and cannot be submitted.",
+            "当前上下文不完整，无法提交。"
+      ],
+      "disabledStale": [
+            "The captured revision is stale; refresh or rebind before submitting.",
+            "捕获版本已过期，请刷新或重新绑定后再提交。"
+      ],
+      "saving": [
+            "Submitting…",
+            "正在提交…"
+      ],
+      "saved": [
+            "Operation recorded. Completion still depends on the applicable checks.",
+            "操作已记录；是否完成仍以适用检查为准。"
+      ],
+      "dispatched": [
+            "Execution has been arranged. Its result will still require acceptance.",
+            "已安排执行，成果返回后仍需验收。"
+      ],
+      "cancelRequested": [
+            "Stop intent recorded. Delivery and termination still require current evidence.",
+            "停止意图已保存；请求送达及实际结束仍须以最新事实为准。"
+      ],
+      "observationRequested": [
+            "Execution check requested; inspect its current status.",
+            "已请求核对执行，请查看最新状态。"
+      ],
+      "overview": [
+            "All projects",
+            "全部工程"
+      ],
+      "newRequirement": [
+            "New project",
+            "新建工程"
+      ],
+      "emptyProject": [
+            "Start your first project",
+            "创建第一个工程"
+      ],
+      "noSession": [
+            "Open a workspace conversation to begin",
+            "先打开目标工作区的会话"
+      ],
+      "sessionHelp": [
+            "Return to the conversation and open or create one in the workspace you want to use. Then reopen Keystone.",
+            "返回会话，在目标工作区打开或新建一个会话，再进入拱心石即可管理工程。"
+      ],
+      "projectRoot": [
+            "Conversation workspace",
+            "当前会话目录"
+      ],
+      "session": [
+            "Calling session",
+            "调用会话"
+      ],
+      "revision": [
+            "Revision",
+            "事务版本"
+      ],
+      "contentVersion": [
+            "Content version",
+            "成果版本"
+      ],
+      "evidenceVersion": [
+            "Evidence version",
+            "证据版本"
+      ],
+      "watching": [
+            "Changes sync automatically",
+            "工程变化会自动同步"
+      ],
+      "watchUnavailable": [
+            "Live revision wait stopped. Refresh to reconnect; this does not mean execution finished.",
+            "版本等待已停止；可刷新重连，这不表示执行已结束。"
+      ],
+      "watchTooFast": [
+            "The revision wait returned without a change too quickly; automatic waiting has paused.",
+            "版本等待过早返回且没有变化，已暂停自动等待。"
+      ],
+      "readOnly": [
+            "Browse mode",
+            "浏览模式"
+      ],
+      "unavailable": [
+            "Unavailable",
+            "不可用"
+      ],
+      "notAvailable": [
+            "Not available",
+            "不可用"
+      ],
+      "notRecorded": [
+            "Not recorded",
+            "未记录"
+      ],
+      "none": [
+            "None",
+            "无"
+      ],
+      "close": [
+            "Close",
+            "关闭"
+      ],
+      "cancel": [
+            "Cancel editing",
+            "取消编辑"
+      ],
+      "submit": [
+            "Submit operation",
+            "提交操作"
+      ],
+      "choose": [
+            "Choose explicitly…",
+            "请明确选择…"
+      ],
+      "allStories": [
+            "All work",
+            "全部工作"
+      ],
+      "sharedStages": [
+            "Shared project work",
+            "工程公共工作"
+      ],
+      "loadMore": [
+            "Load more",
+            "加载更多"
+      ],
+      "loaded": [
+            "Loaded {loaded} / {total}",
+            "已加载 {loaded} / {total}"
+      ],
+      "acceptedCount": [
+            "Accepted {accepted} / {total} tasks",
+            "任务已验收 {accepted} / {total}"
+      ],
+      "storyCount": [
+            "{count} planned deliverables",
+            "计划交付 {count} 项"
+      ],
+      "required": [
+            "Required",
+            "必需"
+      ],
+      "optional": [
+            "Optional",
+            "可选"
+      ],
+      "version": [
+            "Version",
+            "版本"
+      ],
+      "status": [
+            "Status",
+            "状态"
+      ],
+      "stories": [
+            "Planned deliverables",
+            "计划交付"
+      ],
+      "stages": [
+            "Stages",
+            "推进阶段"
+      ],
+      "tasks": [
+            "Tasks",
+            "任务"
+      ],
+      "evidence": [
+            "Existing results",
+            "已有成果"
+      ],
+      "reports": [
+            "Reports",
+            "汇报"
+      ],
+      "integration": [
+            "Workspaces and integration",
+            "工作区与集成"
+      ],
+      "history": [
+            "Activity",
+            "活动记录"
+      ],
+      "effectivePolicy": [
+            "Effective acceptance policy",
+            "生效的验收策略"
+      ],
+      "policyFrozen": [
+            "The confirmation mode is fixed at creation; autonomous is not user approval.",
+            "确认方式在创建时确定；自主推进不等于用户批准。"
+      ],
+      "flow": [
+            "Flow template",
+            "流程模板"
+      ],
+      "builtinFlow": [
+            "Built-in flow (current version)",
+            "内置流程（当前版本）"
+      ],
+      "customFlow": [
+            "Replace with a data template",
+            "替换为数据型模板"
+      ],
+      "flowHint": [
+            "A custom template replaces the flow definition, not the runtime. Enter its complete data definition below.",
+            "自定义模板只替换流程定义，不替换执行机制；请填写完整数据定义。"
+      ],
+      "templateDefinition": [
+            "Template JSON definition",
+            "模板 JSON 定义"
+      ],
+      "checkpointsHint": [
+            "Choose stage keys. Each deliverable instance of a chosen key requires its own decision.",
+            "按阶段 key 选择；同名交付项的阶段分别要求决定。"
+      ],
+      "everyStageHint": [
+            "Every applicable stage waits for the user to decide on its current report.",
+            "每个适用阶段都等待用户针对当前汇报作出决定。"
+      ],
+      "selectedStagesHint": [
+            "Only explicitly selected stage keys require a user decision; choose them below.",
+            "仅明确选中的阶段 key 要求用户决定；请在下方勾选阶段。"
+      ],
+      "autonomousHint": [
+            "Stages still require reports and checks; automatic progression is not user approval.",
+            "阶段仍须汇报和检查；自动推进不是用户批准。"
+      ],
+      "deliveryHint": [
+            "Delivery never implies publish, push or merge.",
+            "交付不隐含发布、推送或合并。"
+      ],
+      "linesHint": [
+            "One item per line",
+            "每行一项"
+      ],
+      "edit": [
+            "Edit",
+            "编辑"
+      ],
+      "details": [
+            "Details",
+            "详情"
+      ],
+      "advanced": [
+            "Advanced operation",
+            "高级操作"
+      ],
+      "advancedHint": [
+            "Low-frequency operations use the live data schema. Review the action, captured revision, and JSON before submitting.",
+            "低频操作使用当前数据 schema；提交前请检查动作、绑定版本与 JSON。"
+      ],
+      "friendlyMode": [
+            "Use form",
+            "使用表单"
+      ],
+      "jsonMode": [
+            "Use schema-prefilled JSON",
+            "使用 schema 预填 JSON"
+      ],
+      "schema": [
+            "Action data schema",
+            "动作数据 schema"
+      ],
+      "contractLoading": [
+            "Loading the exact action contract…",
+            "正在读取精确动作契约…"
+      ],
+      "contractUnavailable": [
+            "The action contract is unavailable. Submission is disabled; no schema has been invented.",
+            "动作契约不可用；已禁用提交，不会猜测 schema。"
+      ],
+      "resetDraft": [
+            "Reset to captured data",
+            "恢复为打开时的数据"
+      ],
+      "staleDraft": [
+            "Saved facts changed while editing (draft revision {draft}, current {current}). Your unsent fields have been preserved.",
+            "编辑期间事实已变化（草稿版本 {draft}，当前 {current}）；未提交字段已保留。"
+      ],
+      "rebase": [
+            "I reviewed the new snapshot; use its revision",
+            "我已核对新快照，改用当前版本"
+      ],
+      "rebaseRefreshed": [
+            "Using revision {revision} and its current target directory; your entered fields are preserved.",
+            "已采用事务版本 {revision} 及其当前目标目录；手写草稿已保留。"
+      ],
+      "rebaseCheckpointUnchanged": [
+            "Using revision {revision}; the exact reviewed report binding remains unchanged.",
+            "已采用事务版本 {revision}；仍绑定原先核对的确切汇报。"
+      ],
+      "rebaseTargetVersionChanged": [
+            "Target content version changed from {before} to {after}. Check the evidence before submitting.",
+            "目标成果版本已从 {before} 更新为 {after}；请核对证据后再提交。"
+      ],
+      "rebaseTargetMissing": [
+            "The selected target no longer exists. Choose a current target before submitting.",
+            "原目标已不存在；请先选择当前有效目标再提交。"
+      ],
+      "rebaseTargetVersionConflict": [
+            "The draft contains a manually edited target version. Review it in advanced mode or reopen the form against the current target.",
+            "草稿中的目标版本经过手动修改；请在高级模式核对该值，或按当前目标重新打开表单。"
+      ],
+      "checkpointReopenRequired": [
+            "The reviewed report is no longer current. Close this form and review the new report before deciding.",
+            "原先核对的汇报已失效；请关闭此表单，查看新汇报后再决定。"
+      ],
+      "capturedRevision": [
+            "Captured revision",
+            "绑定的事务版本"
+      ],
+      "explicitPolicy": [
+            "Choose an acceptance policy explicitly.",
+            "请明确选择验收策略。"
+      ],
+      "explicitCheckpoints": [
+            "Choose at least one checkpoint stage key.",
+            "请至少选择一个确认阶段 key。"
+      ],
+      "invalidJson": [
+            "JSON could not be parsed",
+            "无法解析 JSON"
+      ],
+      "invalidObject": [
+            "Action data must be a JSON object.",
+            "动作数据必须是 JSON 对象。"
+      ],
+      "requiredField": [
+            "Required field: {field}",
+            "必填字段：{field}"
+      ],
+      "unknownContract": [
+            "Unsupported schema shape; inspect the schema and use advanced JSON for this field.",
+            "该 schema 结构暂不支持表单；请检查 schema，并在高级 JSON 中填写此字段。"
+      ],
+      "errorRpc": [
+            "Remote transport failure",
+            "远程传输失败"
+      ],
+      "errorCommand": [
+            "Command failure",
+            "命令执行失败"
+      ],
+      "errorBusiness": [
+            "Operation refused",
+            "业务操作被拒绝"
+      ],
+      "errorProtocol": [
+            "Unexpected response format",
+            "响应格式异常"
+      ],
+      "errorLocal": [
+            "Check the form",
+            "请检查表单"
+      ],
+      "errorDetails": [
+            "Error details",
+            "错误详情"
+      ],
+      "uncertain": [
+            "The operation outcome is unconfirmed. Refresh saved facts before deciding what to do. An explicit retry reuses the exact request and request ID; it does not create a new intent.",
+            "操作结果尚未确认；请先刷新事实再决定后续处理。显式重试会复用原请求和 requestId，不创建新意图。"
+      ],
+      "retrySame": [
+            "Retry the exact request",
+            "重试原请求"
+      ],
+      "requestId": [
+            "Request ID",
+            "请求 ID"
+      ],
+      "pendingDecision": [
+            "Stage report awaiting your confirmation",
+            "阶段汇报待你确认"
+      ],
+      "decisionBinding": [
+            "This decision is bound to the displayed checkpoint, report ID, and report version. The server rechecks content and evidence freshness.",
+            "决定绑定当前显示的 checkpoint、汇报 ID 与汇报版本；服务端会重新检查成果与证据的新鲜度。"
+      ],
+      "reportsRequired": [
+            "Reports, results and checks are separate facts; a finished run is not acceptance.",
+            "汇报、成果与检查分别记录；运行结束不等于验收通过。"
+      ],
+      "noRows": [
+            "No records in this scope",
+            "此范围暂无记录"
+      ],
+      "stageScope": [
+            "Stage scope",
+            "阶段范围"
+      ],
+      "taskBoundary": [
+            "Task boundary and inputs",
+            "任务边界与输入"
+      ],
+      "adjacentDependencies": [
+            "Adjacent responsibilities and dependencies",
+            "相邻职责与依赖"
+      ],
+      "needsReassessment": [
+            "Inputs changed; review them before continuing.",
+            "输入已变化，请先重新核对。"
+      ],
+      "attempts": [
+            "Execution history",
+            "执行历史"
+      ],
+      "run": [
+            "Start execution",
+            "开始执行"
+      ],
+      "stop": [
+            "Request stop",
+            "请求停止"
+      ],
+      "reconcile": [
+            "Check execution status",
+            "核对运行状态"
+      ],
+      "executionUnavailable": [
+            "Native execution is unavailable in this profile.",
+            "当前 profile 的原生执行不可用。"
+      ],
+      "ownershipHeld": [
+            "An active or unconfirmed attempt still owns this task. Do not dispatch another attempt.",
+            "活跃或未确认结束的 执行记录 仍持有该任务责任，不得再次派发。"
+      ],
+      "fullOutput": [
+            "Saved output and diagnostics",
+            "已保存输出与诊断"
+      ],
+      "outputTruncated": [
+            "The inline summary is truncated. The URI and digest identify the complete saved output.",
+            "内联摘要已截断；完整输出见对应 URI 与摘要校验值。"
+      ],
+      "uriOnly": [
+            "Registered local files can be read through the official file service using the current conversation’s permissions.",
+            "已登记本地文件可通过正式文件服务读取，使用当前会话的原有文件权限。"
+      ],
+      "integrationHint": [
+            "Existing workspaces only; Git checks are read-only.",
+            "仅绑定已有工作区；Git 核对只读。"
+      ],
+      "addRow": [
+            "Add row",
+            "添加一项"
+      ],
+      "removeRow": [
+            "Remove row",
+            "移除此项"
+      ],
+      "action": [
+            "Action",
+            "动作"
+      ],
+      "scopeFilter": [
+            "Visible scope",
+            "显示范围"
+      ],
+      "policy.every_stage": [
+            "User decision at every stage",
+            "每个阶段由用户决定"
+      ],
+      "policy.selected_stages": [
+            "User decision at selected stages",
+            "选定阶段由用户决定"
+      ],
+      "policy.autonomous": [
+            "Autonomous progression with checks",
+            "通过检查后自主推进"
+      ],
+      "enum.documents": [
+            "Documents or files",
+            "文档或文件"
+      ],
+      "enum.review_branch": [
+            "Reviewable branch",
+            "可审查分支"
+      ],
+      "enum.pull_request": [
+            "Pull request reference",
+            "PR 引用"
+      ],
+      "enum.integrated_branch": [
+            "Integrated branch",
+            "已集成分支"
+      ],
+      "enum.release": [
+            "Release record",
+            "发布记录"
+      ],
+      "enum.approved": [
+            "Approve the current report",
+            "批准当前汇报"
+      ],
+      "enum.changes_requested": [
+            "Request changes",
+            "要求修改"
+      ],
+      "enum.deferred": [
+            "Defer the decision",
+            "暂缓决定"
+      ],
+      "enum.accepted": [
+            "Accept",
+            "验收通过"
+      ],
+      "enum.passed": [
+            "Passed",
+            "已通过"
+      ],
+      "enum.failed": [
+            "Failed",
+            "失败"
+      ],
+      "enum.not_run": [
+            "Not run",
+            "未运行"
+      ],
+      "enum.not_applicable": [
+            "Not applicable (reason required)",
+            "不适用（必须说明理由）"
+      ],
+      "enum.agent_report": [
+            "Agent report",
+            "Agent 自述"
+      ],
+      "enum.tool_run": [
+            "Tool run",
+            "工具执行"
+      ],
+      "enum.ci_run": [
+            "CI run",
+            "CI 运行"
+      ],
+      "enum.review": [
+            "Review",
+            "评审"
+      ],
+      "enum.user_acceptance": [
+            "User acceptance",
+            "用户验收"
+      ],
+      "enum.external_record": [
+            "External record",
+            "外部记录"
+      ],
+      "enum.host_run": [
+            "Host verified",
+            "宿主实跑验真"
+      ],
+      "enum.blocking": [
+            "Blocking",
+            "阻塞"
+      ],
+      "enum.advisory": [
+            "Advisory",
+            "建议"
+      ],
+      "enum.story": [
+            "Planned deliverable",
+            "计划交付"
+      ],
+      "enum.task": [
+            "Task",
+            "任务"
+      ],
+      "enum.stage": [
+            "Stage",
+            "阶段"
+      ],
+      "enum.requirement": [
+            "Project",
+            "工程"
+      ],
+      "enum.integration": [
+            "Integration",
+            "集成"
+      ],
+      "status.active": [
+            "Active",
+            "进行中"
+      ],
+      "status.paused": [
+            "Paused",
+            "已暂停"
+      ],
+      "status.delivered": [
+            "Delivered",
+            "已交付"
+      ],
+      "status.cancelled": [
+            "Cancelled",
+            "已取消"
+      ],
+      "status.planned": [
+            "Planned",
+            "待执行"
+      ],
+      "status.ready_for_integration": [
+            "Ready for integration",
+            "待集成"
+      ],
+      "status.completed": [
+            "Completed",
+            "已完成"
+      ],
+      "status.pending": [
+            "Pending",
+            "待开始"
+      ],
+      "status.waiting_confirmation": [
+            "Waiting for confirmation",
+            "待用户确认"
+      ],
+      "status.skipped": [
+            "Skipped with an N/A report",
+            "已按 N/A 汇报跳过"
+      ],
+      "status.running": [
+            "Running",
+            "运行中"
+      ],
+      "status.submitted": [
+            "Submitted, not accepted",
+            "已提交，尚未验收"
+      ],
+      "status.accepted": [
+            "Accepted",
+            "已验收"
+      ],
+      "status.dispatching": [
+            "Dispatching",
+            "正在派发"
+      ],
+      "status.cancelling": [
+            "Stop requested",
+            "已请求停止"
+      ],
+      "status.failed": [
+            "Failed",
+            "失败"
+      ],
+      "status.interrupted": [
+            "Interrupted",
+            "已中断"
+      ],
+      "status.unknown": [
+            "Unknown; ownership retained",
+            "未知；仍保留责任"
+      ],
+      "status.approved": [
+            "Approved by user",
+            "用户已批准"
+      ],
+      "status.changes_requested": [
+            "Changes requested",
+            "已要求修改"
+      ],
+      "status.deferred": [
+            "Deferred",
+            "已暂缓"
+      ],
+      "status.passed": [
+            "Passed",
+            "通过"
+      ],
+      "status.not_run": [
+            "Not run",
+            "未运行"
+      ],
+      "status.not_applicable": [
+            "Not applicable",
+            "不适用"
+      ],
+      "status.stale": [
+            "Stale evidence",
+            "证据已过期"
+      ],
+      "status.queued": [
+            "Queued",
+            "已入队"
+      ],
+      "status.integrated": [
+            "Integration recorded",
+            "已记录集成"
+      ],
+      "action.create_requirement": [
+            "Create project",
+            "新建工程"
+      ],
+      "action.update_requirement": [
+            "Edit project information",
+            "编辑工程信息"
+      ],
+      "action.add_story": [
+            "Add deliverable",
+            "添加交付项"
+      ],
+      "action.update_story": [
+            "Edit deliverable scope",
+            "编辑交付项范围"
+      ],
+      "action.add_dependency": [
+            "Add dependency",
+            "添加依赖"
+      ],
+      "action.add_relation": [
+            "Add relation",
+            "添加关系"
+      ],
+      "action.remove_relation": [
+            "Remove relation",
+            "移除关系"
+      ],
+      "action.add_task": [
+            "New task",
+            "新建任务"
+      ],
+      "action.update_task": [
+            "Edit task",
+            "编辑任务"
+      ],
+      "action.acknowledge_task": [
+            "Review changed inputs",
+            "核对新输入"
+      ],
+      "action.start_stage": [
+            "Start stage",
+            "开始阶段"
+      ],
+      "action.skip_stage": [
+            "Request optional-stage skip",
+            "申请跳过可选阶段"
+      ],
+      "action.reopen_stage": [
+            "Reopen stage",
+            "重新打开阶段"
+      ],
+      "action.refresh_stage": [
+            "Refreeze stage report",
+            "重新固化阶段汇报"
+      ],
+      "action.register_artifact": [
+            "Register result",
+            "登记成果"
+      ],
+      "action.record_verification": [
+            "Record verification",
+            "登记验证"
+      ],
+      "action.submit_task": [
+            "Submit existing results",
+            "提交已有成果"
+      ],
+      "action.review_task": [
+            "Review and accept results",
+            "任务验收"
+      ],
+      "action.report_stage": [
+            "Submit stage report",
+            "提交阶段汇报"
+      ],
+      "action.conclude_stage": [
+            "Report and advance stage",
+            "汇总并推进阶段"
+      ],
+      "action.advance_stage": [
+            "Check and advance stage",
+            "检查并推进阶段"
+      ],
+      "action.checkpoint_decide": [
+            "Review report and confirm",
+            "查看汇报并确认"
+      ],
+      "action.record_issue": [
+            "Record issue",
+            "登记问题"
+      ],
+      "action.resolve_issue": [
+            "Resolve issue",
+            "解决问题"
+      ],
+      "action.record_decision": [
+            "Record coordination decision",
+            "记录协调决定"
+      ],
+      "action.bind_workspace": [
+            "Bind existing workspace",
+            "绑定已有工作区"
+      ],
+      "action.provision_workspace": [
+            "Create and bind worktree",
+            "自动创建并绑定工作区"
+      ],
+      "action.queue_integration": [
+            "Queue integration",
+            "加入集成队列"
+      ],
+      "action.record_integration": [
+            "Verify and record integration",
+            "核对并记录集成"
+      ],
+      "action.complete_story": [
+            "Record deliverable completion",
+            "登记交付项完成"
+      ],
+      "action.deliver_requirement": [
+            "Record delivery",
+            "登记交付"
+      ],
+      "action.set_paused": [
+            "Change project progress",
+            "调整工程推进状态"
+      ],
+      "action.set_archived": [
+            "Archive or unarchive project",
+            "归档或取消归档工程"
+      ],
+      "action.cancel_task": [
+            "Cancel task",
+            "取消任务"
+      ],
+      "action.transfer_leader": [
+            "Transfer leader session",
+            "移交主会话"
+      ],
+      "field.title": [
+            "Title",
+            "标题"
+      ],
+      "field.goal": [
+            "Goal",
+            "目标"
+      ],
+      "field.scope": [
+            "Scope",
+            "范围"
+      ],
+      "field.nonGoals": [
+            "Non-goals",
+            "非目标"
+      ],
+      "field.acceptance": [
+            "Acceptance criteria",
+            "验收条件"
+      ],
+      "field.qualityChecks": [
+            "Quality checks",
+            "质量检查"
+      ],
+      "field.policy": [
+            "Acceptance policy",
+            "验收策略"
+      ],
+      "field.mode": [
+            "Policy",
+            "策略"
+      ],
+      "field.checkpoints": [
+            "Stages requiring confirmation",
+            "需用户确认的阶段"
+      ],
+      "field.delivery": [
+            "Delivery target",
+            "交付目标"
+      ],
+      "field.kind": [
+            "Kind",
+            "类型"
+      ],
+      "field.target": [
+            "Target or reference",
+            "目标或引用"
+      ],
+      "field.shared": [
+            "Shared agreements",
+            "共同约定"
+      ],
+      "field.content": [
+            "Content",
+            "内容"
+      ],
+      "field.template": [
+            "Flow template",
+            "流程模板"
+      ],
+      "field.reason": [
+            "Reason",
+            "原因"
+      ],
+      "field.impactStoryIds": [
+            "Affected deliverables",
+            "受影响的交付项"
+      ],
+      "field.unaffected": [
+            "Unaffected deliverables with reasons",
+            "不受影响的交付项及理由"
+      ],
+      "field.storyId": [
+            "Planned deliverable",
+            "所属计划交付"
+      ],
+      "field.stageId": [
+            "Stage",
+            "阶段"
+      ],
+      "field.taskId": [
+            "Task",
+            "任务"
+      ],
+      "field.required": [
+            "Required for delivery",
+            "交付必需"
+      ],
+      "field.dependencies": [
+            "Dependencies",
+            "依赖"
+      ],
+      "field.fromId": [
+            "Blocked object",
+            "被阻塞对象"
+      ],
+      "field.toId": [
+            "Prerequisite object",
+            "前置对象"
+      ],
+      "field.stageKey": [
+            "Stage key",
+            "阶段 key"
+      ],
+      "field.inputs": [
+            "Inputs",
+            "输入"
+      ],
+      "field.outputs": [
+            "Expected output",
+            "计划输出"
+      ],
+      "field.assignee": [
+            "Responsible session",
+            "负责人会话"
+      ],
+      "field.readOnly": [
+            "Read-only task",
+            "只读任务"
+      ],
+      "field.uri": [
+            "Result URI or path",
+            "成果 URI 或路径"
+      ],
+      "field.supersedes": [
+            "Replaces result",
+            "替代的成果"
+      ],
+      "field.targetType": [
+            "Verification target type",
+            "验证对象类型"
+      ],
+      "field.targetId": [
+            "Verification target",
+            "验证对象"
+      ],
+      "field.targetVersion": [
+            "Verified content version",
+            "被验证的成果版本"
+      ],
+      "field.check": [
+            "Check or criterion",
+            "检查或条件"
+      ],
+      "field.result": [
+            "Result",
+            "结果"
+      ],
+      "field.evidence": [
+            "Evidence",
+            "证据"
+      ],
+      "field.basis": [
+            "Evidence basis",
+            "证据来源"
+      ],
+      "field.summary": [
+            "Summary",
+            "摘要"
+      ],
+      "field.artifactIds": [
+            "Results",
+            "成果"
+      ],
+      "field.attemptId": [
+            "Attempt",
+            "执行记录"
+      ],
+      "field.decision": [
+            "Decision",
+            "决定"
+      ],
+      "field.checks": [
+            "Criterion-by-criterion review",
+            "逐项检查结论"
+      ],
+      "field.criterion": [
+            "Criterion",
+            "条件"
+      ],
+      "field.results": [
+            "Results",
+            "成果说明"
+      ],
+      "field.verificationIds": [
+            "Verification records",
+            "验证记录"
+      ],
+      "field.risks": [
+            "Risks",
+            "风险"
+      ],
+      "field.nextSteps": [
+            "Next steps",
+            "下一步"
+      ],
+      "field.checkpointId": [
+            "Checkpoint ID",
+            "确认点 ID"
+      ],
+      "field.reportId": [
+            "Report ID",
+            "汇报 ID"
+      ],
+      "field.reportVersion": [
+            "Report version",
+            "汇报版本"
+      ],
+      "field.refreshedFrom": [
+            "Refrozen from",
+            "重新固化自"
+      ],
+      "field.detail": [
+            "Issue details",
+            "问题详情"
+      ],
+      "field.severity": [
+            "Severity",
+            "严重程度"
+      ],
+      "field.owner": [
+            "Owner",
+            "负责人"
+      ],
+      "field.issueId": [
+            "Issue",
+            "问题"
+      ],
+      "field.resolution": [
+            "Resolution",
+            "解决依据"
+      ],
+      "field.storyIds": [
+            "Related deliverables",
+            "关联交付项"
+      ],
+      "field.taskIds": [
+            "Related tasks",
+            "关联任务"
+      ],
+      "field.path": [
+            "Existing directory",
+            "已有目录"
+      ],
+      "field.expectedBranch": [
+            "Expected branch",
+            "预期分支"
+      ],
+      "field.sourceCommit": [
+            "Source commit",
+            "来源提交"
+      ],
+      "field.targetBranch": [
+            "Target branch",
+            "目标分支"
+      ],
+      "field.targetCommit": [
+            "Target commit",
+            "目标提交"
+      ],
+      "field.integrationId": [
+            "Integration",
+            "集成记录"
+      ],
+      "field.paused": [
+            "Pause this project",
+            "暂停此工程"
+      ],
+      "field.newSessionId": [
+            "New leader session ID",
+            "新的主会话 ID"
+      ],
+      "field.workspaceId": [
+            "Workspace",
+            "工作区"
+      ],
+      "field.leaderSessionId": [
+            "Leader session",
+            "主会话"
+      ],
+      "field.createdAt": [
+            "Created",
+            "创建时间"
+      ],
+      "field.updatedAt": [
+            "Updated",
+            "更新时间"
+      ],
+      "field.startedAt": [
+            "Started",
+            "开始时间"
+      ],
+      "field.endedAt": [
+            "Ended",
+            "结束时间"
+      ],
+      "field.childSessionId": [
+            "Child session",
+            "子会话"
+      ],
+      "field.parentSessionId": [
+            "Parent session",
+            "父会话"
+      ],
+      "field.cwd": [
+            "Actual working directory",
+            "实际工作目录"
+      ],
+      "field.baseline": [
+            "Execution baseline",
+            "执行基线"
+      ],
+      "field.inputVersion": [
+            "Input version",
+            "输入版本"
+      ],
+      "field.provider": [
+            "Provider",
+            "执行提供方"
+      ],
+      "field.stopReason": [
+            "Stop reason",
+            "停止原因"
+      ],
+      "field.diagnostic": [
+            "Diagnostics",
+            "诊断"
+      ],
+      "field.outputMeta": [
+            "Complete output metadata",
+            "完整输出元数据"
+      ],
+      "field.actor": [
+            "Trusted actor",
+            "可信操作者"
+      ],
+      "field.action": [
+            "Action",
+            "动作"
+      ],
+      "field.pauseReason": [
+            "Pause reason",
+            "暂停原因"
+      ],
+      "field.completionBasis": [
+            "Completion basis",
+            "完成依据"
+      ],
+      "field.dependsOn": [
+            "Stage prerequisites",
+            "阶段前置"
+      ],
+      "field.requiredArtifacts": [
+            "Required result types",
+            "必需成果类型"
+      ],
+      "field.author": [
+            "Author",
+            "作者"
+      ],
+      "field.source": [
+            "Trusted source",
+            "可信来源"
+      ],
+      "field.branch": [
+            "Branch",
+            "分支"
+      ],
+      "field.head": [
+            "HEAD",
+            "HEAD"
+      ],
+      "field.repository": [
+            "Repository",
+            "仓库"
+      ],
+      "field.verifiedAt": [
+            "Verified",
+            "核对时间"
+      ],
+      "field.targetTree": [
+            "Target tree",
+            "目标 tree"
+      ],
+      "field.output": [
+            "Output",
+            "输出"
+      ],
+      "contextChanged": [
+            "The calling workspace or selected project changed. This draft is preserved but cannot be submitted in the new context; return to its original context or close it explicitly.",
+            "调用工作区或所选工程已变化。草稿已保留，但不能提交到新上下文；请返回原上下文或明确关闭草稿。"
+      ],
+      "confirmStop": [
+            "Request this attempt to stop? The request is not proof of termination.",
+            "确定请求停止此 执行记录 吗？停止请求不代表已实际结束。"
+      ],
+      "issues": [
+            "Issues and conflicts",
+            "问题与冲突"
+      ],
+      "decisions": [
+            "Coordination decisions",
+            "协调决定"
+      ],
+      "workspaces": [
+            "Bound workspaces",
+            "已绑定工作区"
+      ],
+      "discardDraft": [
+            "Leave and discard the unsent form? Saved project facts will not be changed.",
+            "确定离开并放弃未提交表单吗？已保存的工程事实不会改变。"
+      ],
+      "yes": [
+            "Yes",
+            "是"
+      ],
+      "no": [
+            "No",
+            "否"
+      ],
+      "field.skills": [
+            "Required skill versions",
+            "要求的技能版本"
+      ],
+      "field.name": [
+            "Name",
+            "名称"
+      ],
+      "status.open": [
+            "Open",
+            "待解决"
+      ],
+      "status.resolved": [
+            "Resolved",
+            "已解决"
+      ],
+      "allowEmpty": [
+            "The field is included, but its text may be empty.",
+            "该字段会提交，但文本可以留空。"
+      ],
+      "err.remoteUnavailable": [
+            "The remote command is unavailable.",
+            "远程命令不可用。"
+      ],
+      "err.commandUnavailable": [
+            "The Keystone command did not resolve. Verify that its Host plugin is active.",
+            "未找到拱心石命令，请核对 Host 插件是否已激活。"
+      ],
+      "err.commandKind": [
+            "The command did not return a successful result.",
+            "命令未返回成功结果。"
+      ],
+      "err.noEnvelope": [
+            "The command returned no JSON envelope.",
+            "命令未返回 JSON 业务回执。"
+      ],
+      "err.businessOutcome": [
+            "The business outcome is missing from the response.",
+            "响应中缺少业务结果。"
+      ],
+      "err.operationRefused": [
+            "The operation was refused.",
+            "业务操作被拒绝。"
+      ],
+      "err.resultObject": [
+            "The response has no result object.",
+            "响应缺少 result 对象。"
+      ],
+      "err.overviewPagination": [
+            "The overview has incomplete pagination metadata.",
+            "工程总览缺少完整分页信息。"
+      ],
+      "err.selectedRequirement": [
+            "The response does not identify the selected project.",
+            "响应未对应当前所选工程。"
+      ],
+      "err.waitResult": [
+            "The saved-revision wait returned an incomplete result.",
+            "已保存版本等待返回了不完整结果。"
+      ],
+      "err.waitRevision": [
+            "The wait claimed a change without a newer saved revision.",
+            "版本等待声称有变化，但没有更新的已保存版本。"
+      ],
+      "err.writeSnapshot": [
+            "The operation returned no project snapshot; its outcome is unconfirmed.",
+            "操作未返回工程快照，结果尚未确认。"
+      ],
+      "err.contract": [
+            "The exact action data contract is missing.",
+            "缺少精确的动作数据契约。"
+      ],
+      "err.historyPagination": [
+            "History has incomplete pagination metadata.",
+            "历史查询缺少完整分页信息。"
+      ],
+      "err.actionDirectory": [
+            "The action contract directory is unavailable.",
+            "动作契约目录不可用。"
+      ],
+      "field.version": [
+            "Version",
+            "版本"
+      ],
+      "field.stages": [
+            "Template stages",
+            "模板阶段"
+      ],
+      "field.optional": [
+            "Optional stage",
+            "可选阶段"
+      ],
+      "field.requiresStoriesCompleted": [
+            "Wait for completed Stories",
+            "等待必需 交付项 完成"
+      ],
+      "recordedElsewhere": [
+            "The Host recorded this operation outside the current project context. The receipt is shown below; the preserved draft has not been resubmitted. Reopen that project to inspect its saved facts.",
+            "Host 已在当前工程上下文之外记录此操作，回执见下方；保留的草稿没有被再次提交。请重新打开对应工程核对已保存事实。"
+      ],
+      "field.id": [
+            "ID",
+            "ID"
+      ],
+      "emptyProjectHelp": [
+            "Keep the intended result, work arrangements, and checks in one project. Describe what you want to achieve first, then add tasks as needed.",
+            "把要交的结果、工作安排和检查依据放在一个工程里。先说清希望做成什么，再按需要拆成任务。"
+      ],
+      "noSessionSettings": [
+            "You can change display preferences in Settings without opening a conversation.",
+            "显示偏好和默认数据位置仍可在“设置”中查看。"
+      ],
+      "openConversation": [
+            "Go to conversation",
+            "前往会话"
+      ],
+      "allProjects": [
+            "All projects",
+            "全部工程"
+      ],
+      "projectId": [
+            "Project ID",
+            "工程 ID"
+      ],
+      "workspaceRoot": [
+            "Execution workspace",
+            "执行工作目录"
+      ],
+      "dataPath": [
+            "Project data directory",
+            "工程数据目录"
+      ],
+      "databasePath": [
+            "Shared database",
+            "统一数据库"
+      ],
+      "storyHelp": [
+            "A deliverable is a scope of work that can be accepted independently; tasks are assignments inside it.",
+            "交付项是一块可独立验收的工作范围，任务是其中的具体分工。"
+      ],
+      "updating": [
+            "Updating records…",
+            "正在更新，已有记录仍可查看…"
+      ],
+      "stageDecisions": [
+            "{count} stages await confirmation",
+            "{count} 个阶段待确认"
+      ],
+      "needsAttention": [
+            "Needs attention",
+            "需处理"
+      ],
+      "pendingTasks": [
+            "{count} awaiting acceptance",
+            "{count} 项待验收"
+      ],
+      "pendingStages": [
+            "{count} awaiting confirmation",
+            "{count} 个阶段待确认"
+      ],
+      "uncertainRuns": [
+            "{count} executions to check",
+            "{count} 次执行待核对"
+      ],
+      "countsUnavailable": [
+            "Counts are not available for this project.",
+            "此工程暂无可用计数。"
+      ],
+      "needsYouCount": [
+            "{count} need your decision",
+            "{count} 项待你处理"
+      ],
+      "nothingNeedsYou": [
+            "No decision is waiting on you",
+            "暂无待你处理"
+      ],
+      "deliveryPlanned": [
+            "Planned delivery",
+            "计划交付"
+      ],
+      "deliveryRecorded": [
+            "Delivery record on file",
+            "已登记交付记录"
+      ],
+      "deliveryNextStep": [
+            "After the delivery stage reports, the receipt appears here.",
+            "交付阶段汇报后，回执会显示在这里。"
+      ],
+      "existingResults": [
+            "Existing results",
+            "已有成果"
+      ],
+      "searchProjects": [
+            "Search projects…",
+            "搜索工程标题或目标…"
+      ],
+      "catalog.workspace": [
+            "Workspace",
+            "工作区"
+      ],
+      "catalog.currentWorkspace": [
+            "Current workspace",
+            "当前工作区"
+      ],
+      "catalog.allWorkspaces": [
+            "All workspaces",
+            "全部工作区"
+      ],
+      "catalog.archiveFilter": [
+            "Archive",
+            "归档"
+      ],
+      "catalog.archiveExclude": [
+            "Active projects",
+            "未归档"
+      ],
+      "catalog.archiveOnly": [
+            "Archived projects",
+            "已归档"
+      ],
+      "catalog.archiveInclude": [
+            "All projects",
+            "全部"
+      ],
+      "catalog.currentWorkspaceEmpty": [
+            "No projects in this workspace yet.",
+            "当前工作区还没有工程。"
+      ],
+      "catalog.archivedHidden": [
+            "This workspace has archived projects only; include archived projects to see them.",
+            "此工作区只有已归档工程；纳入归档工程后即可查看。"
+      ],
+      "catalog.noMatchScope": [
+            "No projects match this workspace and filter.",
+            "当前工作区与筛选条件下没有工程。"
+      ],
+      "catalog.viewAllWorkspaces": [
+            "View all workspaces",
+            "查看全部工作区"
+      ],
+      "catalog.archived": [
+            "Archived",
+            "已归档"
+      ],
+      "catalog.archivedAt": [
+            "Archived {date}",
+            "归档于 {date}"
+      ],
+      "catalog.expiresAt": [
+            "Cleanup after {date}",
+            "{date} 后清理"
+      ],
+      "catalog.purged": [
+            "Outputs cleaned",
+            "输出文件已清理"
+      ],
+      "catalog.workspaceCount": [
+            "{loaded} / {total} in this scope",
+            "此范围 {loaded} / {total}"
+      ],
+      "archive.banner": [
+            "This project is archived and read-only. Unarchive it to continue.",
+            "此工程已归档，当前只读；取消归档后可继续。"
+      ],
+      "archive.unarchive": [
+            "Unarchive project",
+            "取消归档"
+      ],
+      "archive.project": [
+            "Archive project",
+            "归档工程"
+      ],
+      "archive.reason": [
+            "Archive reason",
+            "归档原因"
+      ],
+      "archive.retention": [
+            "Archived project retention",
+            "已归档工程保留"
+      ],
+      "archive.cleanup": [
+            "Automatically clean expired archived projects",
+            "自动清理到期的已归档工程"
+      ],
+      "archive.cleanupHelp": [
+            "Cleanup removes the project outputs directory (projects/<id>/outputs) and marks the project cleaned; records, events and evidence stay queryable.",
+            "清理删除工程输出目录（projects/<id>/outputs）并标记已清理；工程记录、事件与证据仍可查询。"
+      ],
+      "archive.retentionDays": [
+            "Retention days (0: never)",
+            "保留天数（0 表示不清理）"
+      ],
+      "archive.purgedAt": [
+            "Outputs cleaned at {date}",
+            "输出文件清理于 {date}"
+      ],
+      "archive.archivedAt": [
+            "Archived at {date}",
+            "归档于 {date}"
+      ],
+      "archive.reasonLabel": [
+            "Archive reason",
+            "归档原因"
+      ],
+      "searchTasks": [
+            "Search tasks…",
+            "搜索任务标题或摘要…"
+      ],
+      "filterStatus": [
+            "Filter by status",
+            "按状态筛选"
+      ],
+      "allStatuses": [
+            "All statuses",
+            "全部状态"
+      ],
+      "allTasks": [
+            "All statuses",
+            "全部状态"
+      ],
+      "noMatch": [
+            "No matching records",
+            "没有匹配的记录"
+      ],
+      "clearFilters": [
+            "Clear filters",
+            "清除筛选"
+      ],
+      "openProject": [
+            "Open",
+            "打开"
+      ],
+      "technicalDetails": [
+            "Technical details",
+            "技术信息"
+      ],
+      "projectActions": [
+            "Actions",
+            "操作"
+      ],
+      "pauseProject": [
+            "Pause project",
+            "暂停工程"
+      ],
+      "resumeProject": [
+            "Resume progress",
+            "恢复推进"
+      ],
+      "viewExecution": [
+            "View execution",
+            "查看执行"
+      ],
+      "viewAcceptance": [
+            "View acceptance record",
+            "查看验收记录"
+      ],
+      "confirmOutcome": [
+            "Refresh to check outcome",
+            "刷新确认结果"
+      ],
+      "view.board": [
+            "Board",
+            "看板"
+      ],
+      "view.list": [
+            "List",
+            "列表"
+      ],
+      "density.comfortable": [
+            "Comfortable",
+            "舒适"
+      ],
+      "density.compact": [
+            "Compact",
+            "紧凑"
+      ],
+      "lane.planned": [
+            "To execute",
+            "待执行"
+      ],
+      "lane.running": [
+            "Executing",
+            "执行中"
+      ],
+      "lane.submitted": [
+            "Awaiting acceptance",
+            "待验收"
+      ],
+      "lane.accepted": [
+            "Accepted",
+            "任务已验收"
+      ],
+      "lane.attention": [
+            "Needs attention",
+            "需处理"
+      ],
+      "laneEmpty": [
+            "No tasks here",
+            "此列暂无任务"
+      ],
+      "cancelledTasks": [
+            "Cancelled tasks ({count})",
+            "已取消任务（{count}）"
+      ],
+      "tasksEmpty": [
+            "No tasks in this scope",
+            "这个范围还没有任务"
+      ],
+      "tasksEmptyHelp": [
+            "Start the stage first, then add a task with an owner and expected result.",
+            "先开始所属阶段，再添加负责人和预期成果清楚的任务。"
+      ],
+      "noSummary": [
+            "No summary yet",
+            "尚未填写摘要"
+      ],
+      "reason.unknown": [
+            "Execution is unconfirmed and still owns its directory. Check its status before continuing.",
+            "执行状态待核对，仍占用执行目录。核对结束前请勿重新执行。"
+      ],
+      "reason.cancelling": [
+            "Stop requested; termination is not confirmed and ownership is retained.",
+            "已请求停止，尚未确认结束，仍占用执行目录。"
+      ],
+      "reason.submittedHeld": [
+            "Results were submitted, but execution still holds responsibility. Acceptance is unavailable until it ends.",
+            "成果已提交，但执行尚未结束；确认结束后才能验收。"
+      ],
+      "reason.changes": [
+            "Changes were requested. Update the work before submitting again.",
+            "验收要求修改，请处理后重新提交成果。"
+      ],
+      "reason.failed": [
+            "The current execution failed or was interrupted. Review its diagnostics before starting again.",
+            "本轮执行失败或中断，请先查看诊断，再决定是否重新执行。"
+      ],
+      "reason.stage": [
+            "Start or reassess the task’s stage before execution. Paused projects must resume first.",
+            "执行前须开始或重新核对所属阶段；已暂停的工程需先恢复推进。"
+      ],
+      "requirementStatus.active": [
+            "In progress",
+            "推进中"
+      ],
+      "requirementStatus.paused": [
+            "Paused",
+            "已暂停"
+      ],
+      "requirementStatus.delivered": [
+            "Delivery recorded",
+            "已登记交付"
+      ],
+      "requirementStatus.cancelled": [
+            "Cancelled",
+            "已取消"
+      ],
+      "storyStatus.planned": [
+            "Not started",
+            "待开展"
+      ],
+      "storyStatus.active": [
+            "In progress",
+            "推进中"
+      ],
+      "storyStatus.ready_for_integration": [
+            "Awaiting integration",
+            "待集成"
+      ],
+      "storyStatus.completed": [
+            "Deliverable completed",
+            "交付项已完成"
+      ],
+      "stageStatus.pending": [
+            "Not started",
+            "未开始"
+      ],
+      "stageStatus.active": [
+            "In progress",
+            "进行中"
+      ],
+      "stageStatus.waiting_confirmation": [
+            "Awaiting your confirmation",
+            "阶段汇报待你确认"
+      ],
+      "stageStatus.completed": [
+            "Stage completed",
+            "阶段已完成"
+      ],
+      "stageStatus.skipped": [
+            "Not applicable, recorded",
+            "已说明不适用"
+      ],
+      "taskStatus.planned": [
+            "To execute",
+            "待执行"
+      ],
+      "taskStatus.running": [
+            "Executing",
+            "执行中"
+      ],
+      "taskStatus.submitted": [
+            "Awaiting acceptance",
+            "待验收"
+      ],
+      "taskStatus.accepted": [
+            "Accepted",
+            "任务已验收"
+      ],
+      "attemptStatus.dispatching": [
+            "Arranging execution",
+            "正在安排执行"
+      ],
+      "attemptStatus.running": [
+            "Executing",
+            "正在执行"
+      ],
+      "attemptStatus.completed": [
+            "Execution ended",
+            "本次执行已结束"
+      ],
+      "attemptStatus.failed": [
+            "Execution failed",
+            "本次执行失败"
+      ],
+      "attemptStatus.interrupted": [
+            "Execution interrupted",
+            "本次执行已中断"
+      ],
+      "attemptStatus.unknown": [
+            "Execution needs checking",
+            "执行待核对"
+      ],
+      "attemptStatus.cancelling": [
+            "Stop requested; awaiting confirmation",
+            "已请求停止，等待确认结束"
+      ],
+      "completion.policy": [
+            "Continued under the selected policy",
+            "按既定策略推进"
+      ],
+      "completion.user": [
+            "Confirmed by the user",
+            "用户已确认"
+      ],
+      "settings.open": [
+            "Settings",
+            "设置"
+      ],
+      "settings.back": [
+            "Back to workbench",
+            "返回工作台"
+      ],
+      "settings.title": [
+            "Keystone settings",
+            "拱心石设置"
+      ],
+      "settings.intro": [
+            "Display preferences are saved to this profile.",
+            "显示偏好保存到当前配置档案。"
+      ],
+      "settings.storage": [
+            "Data storage",
+            "数据存储"
+      ],
+      "settings.home": [
+            "Dedicated DSH directory (default)",
+            "DSH 专属目录（默认）"
+      ],
+      "settings.storageHelp": [
+            "Project records share one database; changing display preferences never moves data.",
+            "工程记录保存在统一数据库；修改显示偏好不会移动数据。"
+      ],
+      "settings.appearance": [
+            "Display preferences",
+            "显示偏好"
+      ],
+      "settings.archive": [
+            "Archive and cleanup",
+            "归档与清理"
+      ],
+      "settings.archiveHelp": [
+            "Archived projects are hidden from the default catalog. Cleanup keeps all records and evidence and removes only the project outputs directory.",
+            "已归档工程默认从目录隐藏；清理保留全部记录与证据，只删除工程输出目录。"
+      ],
+      "settings.defaultView": [
+            "Default task view",
+            "默认任务视图"
+      ],
+      "settings.density": [
+            "Card density",
+            "卡片密度"
+      ],
+      "settings.save": [
+            "Save settings",
+            "保存设置"
+      ],
+      "settings.saved": [
+            "Settings saved.",
+            "设置已保存。"
+      ],
+      "settings.failed": [
+            "Settings were not saved. Your draft is preserved.",
+            "设置未保存，已保留草稿。"
+      ],
+      "settings.loading": [
+            "Loading settings…",
+            "正在读取设置…"
+      ],
+      "settings.unavailable": [
+            "Settings are unavailable. Verify that the Keystone Host configuration and DSH settings service are active.",
+            "设置暂不可用，请核对拱心石 Host 配置与 DSH 设置服务是否已启用。"
+      ],
+      "settings.readOnly": [
+            "This configuration is read-only.",
+            "当前配置只读。"
+      ],
+      "settings.stale": [
+            "Settings changed elsewhere. Your draft is preserved; reload current values before saving.",
+            "设置已在其他位置变化，草稿已保留；请先采用当前设置再编辑。"
+      ],
+      "settings.reload": [
+            "Use current settings",
+            "采用当前设置"
+      ],
+      "import.title": [
+            "Import legacy workspace data",
+            "导入旧工作区数据"
+      ],
+      "import.help": [
+            "Inspect the old .keystone database in this conversation’s workspace, then explicitly import its snapshot. Source files remain unchanged.",
+            "先检查当前会话工作区内的旧版 .keystone 数据，再明确导入该快照。原库与原文件保持不变。"
+      ],
+      "import.cutover": [
+            "Stop writes from the old version before importing. This creates a snapshot copy; later old-version changes will not sync.",
+            "导入前请停止旧版写入并切换使用新版。导入是快照副本，旧版后续修改不会同步。"
+      ],
+      "import.inspect": [
+            "Inspect old data",
+            "检查旧数据"
+      ],
+      "import.start": [
+            "Import this snapshot",
+            "导入此快照"
+      ],
+      "import.retry": [
+            "Retry the same snapshot",
+            "重试同一快照"
+      ],
+      "import.confirm": [
+            "Import this inspected snapshot? Existing HOME data will not be overwritten, and source data will remain unchanged.",
+            "导入已检查的这份快照？不会覆盖 HOME 内已有工程，原数据保持不变。"
+      ],
+      "import.done": [
+            "Import recorded. Refresh the project directory to see the imported projects.",
+            "导入已记录，工程目录已刷新。"
+      ],
+      "import.cleanupWarning": [
+            "Projects were imported successfully. Temporary staging cleanup did not finish; keep the path below for follow-up inspection.",
+            "工程已成功导入。暂存目录未能清理，请保留以下路径供后续核对。"
+      ],
+      "import.stagePath": [
+            "Staging path to inspect",
+            "待核对的暂存路径"
+      ],
+      "import.none": [
+            "No legacy database in this conversation’s workspace.",
+            "当前会话工作区没有旧版数据库。"
+      ],
+      "import.blocked": [
+            "Import is blocked by active or unconfirmed executions, or conflicting data. Resolve them before inspecting again.",
+            "存在仍活动或待核对的执行，或数据冲突；请先处理，再重新检查。"
+      ],
+      "import.already": [
+            "Data from this source was imported before. An unchanged fingerprint replays the original result; changed source data needs separate handling.",
+            "此来源曾导入；指纹未变时重试返回原记录，源已变化时需另行处理。"
+      ],
+      "import.uncertain": [
+            "Import outcome is unconfirmed. Retry this exact fingerprint to check its saved receipt; do not select another snapshot.",
+            "导入结果尚未确认；请用同一快照指纹重试以核对回执，不要改选其他快照。"
+      ],
+      "import.invalid": [
+            "The legacy inspection response was incomplete.",
+            "旧数据检查响应不完整。"
+      ],
+      "import.source": [
+            "Legacy database",
+            "旧数据库"
+      ],
+      "import.count": [
+            "Projects in snapshot",
+            "快照内工程数"
+      ],
+      "import.active": [
+            "Executions holding responsibility",
+            "仍持有责任的执行数"
+      ],
+      "import.conflicts": [
+            "Conflicts",
+            "冲突数"
+      ],
+      "currentResponsible": [
+            "Current responsible conversation",
+            "当前负责会话"
+      ],
+      "viewTarget": [
+            "Open",
+            "查看"
+      ],
+      "technicalId": [
+            "Technical identifier",
+            "技术标识"
+      ],
+      "viewStoryTasks": [
+            "View tasks",
+            "查看任务"
+      ],
+      "viewStoryStages": [
+            "View stages",
+            "查看阶段"
+      ],
+      "viewStage": [
+            "View stage",
+            "查看阶段"
+      ],
+      "stageHostChecks": [
+            "Starting and advancing are still checked against current reports and evidence.",
+            "启动和推进仍由服务端核对最新汇报与证据。"
+      ],
+      "stageBlocked": [
+            "Address these prerequisite stages first.",
+            "请先处理这些前置阶段。"
+      ],
+      "stagePrerequisites": [
+            "Prerequisite stage records",
+            "前置阶段记录"
+      ],
+      "stageUnknown": [
+            "Could not match prerequisite keys: {keys}. Starting still requires the normal checks.",
+            "暂未关联前置键：{keys}。提交启动时仍需通过实际检查。"
+      ],
+      "taskStageGuidance": [
+            "The task’s stage, {stage}, is {status}. Review the stage and its prerequisites; paused projects must resume first.",
+            "所属阶段 {stage} 当前为{status}。请查看阶段及前置条件；暂停的工程需先恢复推进。"
+      ],
+      "openNextStage": [
+            "View next step: {stage}",
+            "查看下一步：{stage}"
+      ],
+      "scopeShort": [
+            "Scope",
+            "范围"
+      ],
+      "savedBrief": [
+            "Operation recorded.",
+            "操作已记录。"
+      ],
+      "advancedTools": [
+            "Advanced: JSON, workflow and schema",
+            "高级：JSON、工作流与结构"
+      ],
+      "group.purpose": [
+            "Goal and boundaries",
+            "目标与边界"
+      ],
+      "group.acceptance": [
+            "Acceptance and quality",
+            "验收与质量"
+      ],
+      "group.relations": [
+            "Related work and execution",
+            "对象与执行安排"
+      ],
+      "group.policy": [
+            "Decisions and delivery",
+            "确认策略与交付"
+      ],
+      "group.other": [
+            "Other fields",
+            "其他字段"
+      ],
+      "hint.goal": [
+            "Describe the change you want to achieve.",
+            "说明希望达成的变化。"
+      ],
+      "hint.scope": [
+            "Identify the work included and its boundaries.",
+            "列出本次包含的工作与边界。"
+      ],
+      "hint.acceptance": [
+            "List observable conditions that must hold at handover.",
+            "逐项写下交付时必须满足、可验收的条件。"
+      ],
+      "hint.qualityChecks": [
+            "Explain how correctness, reliability or maintainability will be checked.",
+            "说明如何检查正确性、可靠性或可维护性。"
+      ],
+      "example.goal": [
+            "Example: Prepare a question list for tomorrow’s meeting.",
+            "示例：整理明天开会要逐项确认的问题清单。"
+      ],
+      "example.scope": [
+            "Example: Group the questions by topic and note who should answer them.",
+            "示例：按主题整理问题，并列出需要回答的负责人。"
+      ],
+      "example.acceptance": [
+            "Example: Each question has a topic, a person to confirm it, and a place to record the answer.",
+            "示例：每个问题都有主题、待确认人和记录答案的位置。"
+      ],
+      "example.qualityChecks": [
+            "Example: Check the list against the agenda and verify that no question is duplicated.",
+            "示例：对照会议议程核查遗漏，并检查问题是否重复。"
+      ],
+      "projectOverview": [
+            "Overview",
+            "工程近况"
+      ],
+      "stageName.scope": [
+            "Define the work",
+            "明确需求"
+      ],
+      "stageName.design": [
+            "Plan the approach",
+            "制定方案"
+      ],
+      "stageName.implementation": [
+            "Do the work",
+            "开展工作"
+      ],
+      "stageName.validation": [
+            "Check the outcome",
+            "检查成果"
+      ],
+      "stageName.delivery": [
+            "Deliver the results",
+            "交付成果"
+      ],
+      "stageNotRecorded": [
+            "Stage not recorded here",
+            "当前未登记关联阶段"
+      ],
+      "overview.currentWork": [
+            "In progress",
+            "正在做"
+      ],
+      "overview.facts": [
+            "Key facts",
+            "关键事实"
+      ],
+      "stageState.pending": [
+            "Not started",
+            "未开始"
+      ],
+      "stageState.current": [
+            "Current",
+            "当前"
+      ],
+      "stageState.confirm": [
+            "Awaiting decision",
+            "待确认"
+      ],
+      "stageState.blocked": [
+            "Blocked",
+            "阻塞"
+      ],
+      "stageState.done": [
+            "Done",
+            "已完成"
+      ],
+      "overview.noActiveStage": [
+            "No stage is active in this scope.",
+            "此范围没有正在推进的阶段。"
+      ],
+      "overview.heldCount": [
+            "{count} tasks still hold execution responsibility.",
+            "{count} 个任务仍有执行责任占用。"
+      ],
+      "overview.viewTasks": [
+            "All tasks",
+            "全部任务"
+      ],
+      "overview.needsAction": [
+            "Needs you",
+            "需要你处理"
+      ],
+      "overview.noRecordedActions": [
+            "Nothing is waiting for you here.",
+            "当前没有登记的待处理事项。"
+      ],
+      "overview.attentionCount": [
+            "{count} tasks need attention",
+            "{count} 个任务需要处理"
+      ],
+      "overview.checkAttention": [
+            "Fix tasks",
+            "去处理"
+      ],
+      "overview.reviewCount": [
+            "{count} results to review",
+            "{count} 项结果待验收"
+      ],
+      "overview.reviewTasks": [
+            "Review results",
+            "去验收"
+      ],
+      "overview.yourConfirmation": [
+            "A stage needs your confirmation",
+            "有阶段需要你确认"
+      ],
+      "overview.waitingConfirmation": [
+            "A stage is waiting for confirmation",
+            "有阶段等待确认"
+      ],
+      "overview.viewConfirmation": [
+            "Review and confirm",
+            "查看并确认"
+      ],
+      "overview.viewIssue": [
+            "View issue",
+            "查看问题"
+      ],
+      "overview.noStages": [
+            "No stage records yet.",
+            "尚无阶段记录。"
+      ],
+      "overview.viewStages": [
+            "Stage details",
+            "阶段详情"
+      ],
+      "overview.recentResults": [
+            "Recent results",
+            "最近成果"
+      ],
+      "overview.noResults": [
+            "No results registered yet.",
+            "尚未登记成果。"
+      ],
+      "overview.viewResults": [
+            "All results",
+            "全部成果"
+      ],
+      "overview.activeRuns": [
+            "{count} executions active",
+            "{count} 个执行正在进行"
+      ],
+      "overview.heldExecution": [
+            "Execution responsibility is still held",
+            "执行责任仍在占用"
+      ],
+      "overview.storyReading": [
+            "Story tracking",
+            "Story 追踪"
+      ],
+      "overview.storyReadingHelp": [
+            "Current stage, latest result, pending reason, and result entry for each Story.",
+            "每个 Story 的当前阶段、最近结果、待处理原因与成果入口。"
+      ],
+      "overview.storyStageLabel": [
+            "Current stage",
+            "当前阶段"
+      ],
+      "overview.storyResultLabel": [
+            "Latest result",
+            "最近结果"
+      ],
+      "overview.storyPendingLabel": [
+            "Pending",
+            "待处理原因"
+      ],
+      "overview.storyNoActiveStage": [
+            "No active stage",
+            "尚无进行中阶段"
+      ],
+      "overview.storyNoTasks": [
+            "No execution tasks yet",
+            "尚无执行任务"
+      ],
+      "overview.storyNoResults": [
+            "No registered results yet",
+            "尚无登记成果"
+      ],
+      "overview.storyNoPending": [
+            "Nothing pending",
+            "无待处理原因"
+      ],
+      "overview.storyAcceptedCount": [
+            "Accepted {accepted} / {total}",
+            "已验收 {accepted} / {total}"
+      ],
+      "overview.stageAcceptedCount": [
+            "Accepted {accepted} / {total}",
+            "已验收 {accepted} / {total}"
+      ],
+      "overview.storyCountsUnavailable": [
+            "Current acceptance unavailable",
+            "当前验收不可用"
+      ],
+      "overview.storyPendingConfirm": [
+            "{count} waiting for confirmation",
+            "{count} 项等待确认"
+      ],
+      "overview.storyPendingReview": [
+            "{count} results to review",
+            "{count} 项结果待审阅"
+      ],
+      "overview.storyPendingAttention": [
+            "{count} tasks need attention",
+            "{count} 个任务需处理"
+      ],
+      "overview.storyPendingUnknown": [
+            "{count} executions unconfirmed",
+            "{count} 项执行未确认"
+      ],
+      "overview.storyPendingReassessment": [
+            "{count} stages need reassessment",
+            "{count} 个阶段需重评"
+      ],
+      "overview.storyPendingStaleReport": [
+            "{count} stage reports are stale",
+            "{count} 个阶段汇报已过期"
+      ],
+      "overview.storyPendingIssues": [
+            "{count} open issues",
+            "{count} 个未解决问题"
+      ],
+      "overview.storyStages": [
+            "Stages",
+            "阶段"
+      ],
+      "overview.storyTasks": [
+            "Tasks",
+            "任务"
+      ],
+      "overview.storyResults": [
+            "Results",
+            "成果"
+      ],
+      "overview.storyNoStages": [
+            "This Story has no stage records yet.",
+            "该 Story 尚无阶段记录。"
+      ],
+      "overview.storyNoTaskRows": [
+            "This Story has no execution tasks.",
+            "该 Story 尚无执行任务。"
+      ],
+      "overview.storyOpenStage": [
+            "Locate stage",
+            "定位阶段"
+      ],
+      "overview.storyOpenTask": [
+            "Locate task",
+            "定位任务"
+      ],
+      "overview.storyResultEntry": [
+            "Open latest result",
+            "打开最近成果"
+      ],
+      "overview.storyAllResults": [
+            "All results",
+            "全部成果"
+      ],
+      "overview.storyReadingLoading": [
+            "Reading this Story's complete readiness pages…",
+            "正在读取该 Story 的完整准入分页…"
+      ],
+      "overview.storyReadingFailed": [
+            "The detailed read for this Story failed; saved records remain available.",
+            "该 Story 的详情读取失败；已保存记录仍可查看。"
+      ],
+      "overview.storyReadingUnavailable": [
+            "Detailed readiness is unavailable on this Host; saved records remain available.",
+            "当前宿主不提供该 Story 的详细准入事实；已保存记录仍可查看。"
+      ],
+      "overview.storyReadingStale": [
+            "These Story details came from an older revision. Refresh before relying on them.",
+            "该 Story 详情来自旧 revision；请刷新后再判断。"
+      ],
+      "overview.storyReadingRetry": [
+            "Read this Story again",
+            "重新读取该 Story"
+      ],
+      "overview.storyNeedsConfirm": [
+            "Needs confirmation",
+            "等待确认"
+      ],
+      "overview.sharedStagesOnce": [
+            "Shared project work (shown once)",
+            "共享工程工作（只显示一次）"
+      ],
+      "overview.storyFocusFallback": [
+            "The original control is gone; focus returned to its Story.",
+            "原控件已不在，焦点已回到对应 Story。"
+      ],
+      "overview.noStories": [
+            "No Story records in this scope.",
+            "此范围没有 Story 记录。"
+      ],
+      "result.notApplicable": [
+            "Marked as not applicable",
+            "已标记不适用"
+      ],
+      "result.superseded": [
+            "Replaced by another record",
+            "已被其他成果记录替代"
+      ],
+      "result.previousIteration": [
+            "From an earlier stage iteration",
+            "属于此前的阶段轮次"
+      ],
+      "result.cancelledWork": [
+            "From cancelled work",
+            "关联工作已取消"
+      ],
+      "result.previousVersion": [
+            "From an earlier task version",
+            "属于此前的任务版本"
+      ],
+      "result.previousAttempt": [
+            "From an earlier execution",
+            "属于此前的执行尝试"
+      ],
+      "result.registered": [
+            "Registered",
+            "已登记"
+      ],
+      "result.relatedWork": [
+            "Related: {title}",
+            "关联：{title}"
+      ],
+      "result.execution": [
+            "Execution output",
+            "执行结果"
+      ],
+      "result.recordedContent": [
+            "Recorded content",
+            "已登记的内容"
+      ],
+      "result.noDescription": [
+            "No readable content was registered.",
+            "没有可展示的内容说明。"
+      ],
+      "result.inlineTruncated": [
+            "Text is an excerpt; use the file actions for the original.",
+            "已登记文字为节选，原文件用下方操作获取。"
+      ],
+      "result.taskState": [
+            "Related task status",
+            "关联任务状态"
+      ],
+      "result.relatedStage": [
+            "Recorded under: {title}",
+            "登记所属阶段：{title}"
+      ],
+      "result.executionState": [
+            "Execution status",
+            "执行状态"
+      ],
+      "result.heading": [
+            "Results",
+            "已有成果"
+      ],
+      "result.intro": [
+            "Registered content and files. Checks are listed below.",
+            "已登记的内容与文件；检查依据另列。"
+      ],
+      "result.history": [
+            "Earlier records ({count})",
+            "历史记录（{count}）"
+      ],
+      "result.verifications": [
+            "Checks and evidence",
+            "检查依据"
+      ],
+      "result.basisBy": [
+            "Basis: {basis} — {author}",
+            "来源：{basis} — {author}"
+      ],
+      "result.oldVerification": [
+            "This check targets another version.",
+            "此检查对应其他版本。"
+      ],
+      "result.referenceUnavailable": [
+            "Related record is not in this snapshot.",
+            "关联记录不在当前快照中。"
+      ],
+      "browse.heading": [
+            "Viewing this project",
+            "你正在查看这个工程"
+      ],
+      "browse.sameSession": [
+            "Changes are unavailable in this context.",
+            "当前上下文暂不可修改。"
+      ],
+      "browse.explanation": [
+            "For editing and progression, open the responsible conversation. When available, use project actions to explicitly transfer the leader session.",
+            "编辑和推进请前往负责会话；也可通过可用的工程操作显式移交主会话。"
+      ],
+      "browse.finishDraft": [
+            "Finish or cancel the current draft first.",
+            "请先完成或取消当前草稿。"
+      ],
+      "browse.openLeader": [
+            "Open the responsible conversation",
+            "打开负责会话"
+      ],
+      "file.actions": [
+            "Result file actions",
+            "成果文件操作"
+      ],
+      "file.openExternal": [
+            "Open the registered external result",
+            "打开已登记的外部成果"
+      ],
+      "file.inlineOnly": [
+            "This record does not provide a separate local file location for download.",
+            "此记录未登记可单独下载的本地文件位置。"
+      ],
+      "file.preview": [
+            "Preview file text",
+            "预览文件内容"
+      ],
+      "file.download": [
+            "Download original file",
+            "下载原文件"
+      ],
+      "file.cancel": [
+            "Cancel file reading",
+            "取消读取"
+      ],
+      "file.reading": [
+            "Reading the registered file…",
+            "正在读取已登记文件…"
+      ],
+      "file.cancelled": [
+            "File reading was cancelled. The result record has not changed.",
+            "本次文件读取已取消，成果记录保持原样。"
+      ],
+      "file.downloadRequested": [
+            "Download requested ({bytes} bytes). Check your browser downloads.",
+            "已请求下载原文件（{bytes} 字节），请查看浏览器下载列表。"
+      ],
+      "file.nativeText": [
+            "Text from the saved execution output",
+            "已保存执行输出中的文字"
+      ],
+      "file.originalText": [
+            "Original file text",
+            "文件原文预览"
+      ],
+      "file.partial": [
+            "Partial preview: first {bytes} bytes. Use Download original file for the complete file.",
+            "部分预览：前 {bytes} 字节。完整内容请使用“下载原文件”。"
+      ],
+      "file.previewComplete": [
+            "The complete original file was read ({bytes} bytes). Download preserves its original contents.",
+            "已完整读取原文件，共 {bytes} 字节。下载会保留原始内容。"
+      ],
+      "file.emptyText": [
+            "There is no displayable text in this file or output.",
+            "此文件或输出中没有可展示的文字。"
+      ],
+      "file.error.location": [
+            "This record does not name a supported local file or external link. Inspect its original location in technical details.",
+            "此记录的位置不支持在这里获取，请在技术信息中核对原始位置。"
+      ],
+      "file.error.protocol": [
+            "The file service returned incomplete metadata. Please retry; no file was prepared for download.",
+            "文件服务返回的信息不完整，请重试。本次未准备下载文件。"
+      ],
+      "file.error.read": [
+            "The file could not be read or prepared. Check the current conversation’s file permissions or retry; the original error is in technical details.",
+            "未能读取或准备该文件。请核对当前会话的文件读取权限或重试；原始原因见技术信息。"
+      ],
+      "file.error.unknownSize": [
+            "The complete file size is unknown, so reading stopped. Retry or inspect technical details.",
+            "无法确认文件的完整大小，本次读取已停止。请重试或查看技术信息。"
+      ],
+      "file.error.changed": [
+            "The file changed while it was being read. Read it again to get one consistent recorded version.",
+            "读取期间文件发生变化，请重新读取以取得一致版本。"
+      ],
+      "file.error.incomplete": [
+            "The returned bytes did not form the expected complete file or bounded preview. Retry; no partial file was downloaded.",
+            "返回字节未满足完整文件或有界预览要求，请重试。本次未把部分文件作为下载。"
+      ],
+      "file.error.tooLarge": [
+            "This read exceeds the interface or service limit. The original limit and error remain in technical details.",
+            "本次读取超过界面或服务允许的上限，具体限制与原始原因见技术信息。"
+      ],
+      "file.error.notText": [
+            "This file cannot be safely previewed as UTF-8 text. Use the original-file download action.",
+            "此文件无法安全按 UTF-8 文本预览，请使用下载原文件操作。"
+      ],
+      "file.error.unavailable": [
+            "The official file-reading capability is currently unavailable.",
+            "当前正式文件读取能力暂不可用。"
+      ],
+      "file.error.missing": [
+            "The registered file could not be found at its recorded location.",
+            "在已登记位置未找到该文件。"
+      ],
+      "file.error.type": [
+            "The registered location is not a readable regular file.",
+            "已登记位置不是可读取的普通文件。"
+      ],
+      "file.error.request": [
+            "The file service refused this read request. Inspect its recorded reason before retrying.",
+            "文件服务拒绝了本次读取请求，请核对技术信息中的原始原因后重试。"
+      ],
+      "file.error.session": [
+            "The current conversation could not be used for this read. Retry from an available conversation.",
+            "当前会话暂不能用于此次读取，请在可用会话中重试。"
+      ],
+      "question.title": [
+            "What is this work called?",
+            "这件事叫什么？"
+      ],
+      "question.goal": [
+            "What result do you want?",
+            "希望得到什么结果？"
+      ],
+      "question.scope": [
+            "What does this work include?",
+            "这次包括哪些事？"
+      ],
+      "question.nonGoals": [
+            "What will you leave out for now?",
+            "哪些事先不做？"
+      ],
+      "question.acceptance": [
+            "What will let you confirm completion?",
+            "完成时要看到什么？"
+      ],
+      "question.qualityChecks": [
+            "How will you check the result?",
+            "打算怎样检查结果？"
+      ],
+      "question.policy": [
+            "When should a stage ask for your confirmation?",
+            "希望在哪些阶段请你确认？"
+      ],
+      "question.delivery": [
+            "How will the result be delivered?",
+            "最后怎样交出结果？"
+      ],
+      "question.assignee": [
+            "Which conversation is responsible?",
+            "由哪个会话负责？"
+      ],
+      "question.inputs": [
+            "What information is available?",
+            "已有哪方面资料？"
+      ],
+      "question.outputs": [
+            "What should this task produce?",
+            "这个任务计划交出什么？"
+      ],
+      "formIntro.create_requirement": [
+            "Write down the outcome and boundaries first, then choose how to confirm and deliver.",
+            "先写清想做成什么、这次包括哪些事，再选择如何确认和交付。"
+      ],
+      "formIntro.add_task": [
+            "A task is one piece of work that can be arranged and reviewed separately.",
+            "任务是一件可单独安排、检查和验收的工作。"
+      ],
+      "formIntro.add_story": [
+            "Describe the planned deliverable and its boundaries.",
+            "写清计划交付的内容和边界。"
+      ],
+      "hideDetails": [
+            "Hide details",
+            "收起详情"
+      ],
+      "closeDetails": [
+            "Close task details",
+            "关闭任务详情"
+      ],
+      "showEmptyLanes": [
+            "Show empty states ({count})",
+            "查看空状态分组（{count}）"
+      ],
+      "hideEmptyLanes": [
+            "Hide empty states",
+            "收起空状态分组"
+      ],
+      "taskResponsible": [
+            "Responsible conversation",
+            "负责处理的会话"
+      ],
+      "notAssigned": [
+            "No responsible conversation recorded",
+            "尚未登记负责会话"
+      ],
+      "enum.every_stage": [
+            "Ask me at every stage",
+            "每个推进阶段都请我确认"
+      ],
+      "enum.selected_stages": [
+            "Ask me at the selected stages",
+            "在选中的推进阶段请我确认"
+      ],
+      "enum.autonomous": [
+            "Proceed by the agreed rules without per-stage confirmation",
+            "按既定规则推进，无需逐阶段确认"
+      ],
+      "example.nonGoals": [
+            "Example: Do not schedule the meeting or change existing documents.",
+            "示例：本次不安排会议，也不修改现有文件。"
+      ],
+      "example.inputs": [
+            "Example: The meeting agenda and the background notes.",
+            "示例：会议议程和已有背景资料。"
+      ],
+      "example.outputs": [
+            "Example: A question list grouped by topic.",
+            "示例：一份按主题整理的问题清单。"
+      ],
+      "example.target": [
+            "Example: The question list shared with the meeting participants.",
+            "示例：提供给参会人的会议问题清单。"
+      ],
+      "overview.stageReassessment": [
+            "Related records changed; reassess this stage, including its earlier conclusion.",
+            "相关工作记录已变化，这一步需要重新核对。"
+      ],
+      "overview.stageReportStale": [
+            "The report no longer matches current work and evidence. Update it before confirming.",
+            "现有说明未对应最新工作与证据，请先更新说明。"
+      ],
+      "overview.updateReport": [
+            "Update report",
+            "更新说明"
+      ],
+      "candidate.goal": [
+            "Related goal: {goal}",
+            "相关目标：{goal}"
+      ],
+      "candidate.stageKey": [
+            "Stage key: {key}",
+            "阶段标识：{key}"
+      ],
+      "file.error.relative": [
+            "This relative location has no reliable origin. Register an absolute local file location before reading it.",
+            "此相对位置未锚定可靠的来源，无法确认是原成果文件。请重新登记绝对本地文件位置后获取。"
+      ],
+      "tab.overview": [
+            "Overview",
+            "概览"
+      ],
+      "tab.work": [
+            "Work",
+            "工作"
+      ],
+      "tab.delivery": [
+            "Delivery",
+            "交付"
+      ],
+      "tab.records": [
+            "Records",
+            "记录"
+      ],
+      "sub.tasks": [
+            "Tasks",
+            "任务"
+      ],
+      "sub.stages": [
+            "Stages",
+            "阶段"
+      ],
+      "sub.stories": [
+            "Planned deliverables",
+            "计划交付"
+      ],
+      "sub.evidence": [
+            "Results",
+            "已有成果"
+      ],
+      "sub.reports": [
+            "Updates",
+            "汇报确认"
+      ],
+      "sub.integration": [
+            "Integration",
+            "集成"
+      ],
+      "sub.history": [
+            "Activity",
+            "活动"
+      ],
+      "stageCount": [
+            "{count} stages",
+            "{count} 个阶段"
+      ],
+      "checkpointHistory": [
+            "Earlier confirmations ({count})",
+            "此前确认记录（{count}）"
+      ],
+      "resultCount": [
+            "{count} results",
+            "{count} 项成果"
+      ],
+      "projectInfo": [
+            "Project details",
+            "工程信息"
+      ],
+      "stepStatus.pending": [
+            "Not started",
+            "未开始"
+      ],
+      "stepStatus.active": [
+            "In progress",
+            "进行中"
+      ],
+      "stepStatus.waiting_confirmation": [
+            "Awaiting confirmation",
+            "待确认"
+      ],
+      "stepStatus.completed": [
+            "Done",
+            "已完成"
+      ],
+      "stepStatus.skipped": [
+            "Skipped",
+            "已跳过"
+      ],
+      "tabs.label": [
+            "Project navigation",
+            "工程导航"
+      ],
+      "subtabs.label": [
+            "Sections",
+            "分段视图"
+      ],
+      "pipelineHelp": [
+            "Stages, task acceptance and project delivery are separate records.",
+            "阶段推进、任务验收与工程交付分别记录。"
+      ],
+      "checkpointBindingLine": [
+            "Decision binds report v{report} · content v{content} · evidence v{evidence}",
+            "决定绑定汇报 v{report} · 内容 v{content} · 证据 v{evidence}"
+      ],
+      "checkpointEffect": [
+            "Confirming passes this checkpoint and lets dependent work proceed.",
+            "确认后通过当前验收节点，后续工作可继续推进。"
+      ],
+      "viewTaskResults": [
+            "View this task's results",
+            "查看本任务成果"
+      ],
+      "pendingCount": [
+            "{count} awaiting decision",
+            "{count} 项待确认"
+      ],
+      "attempt.failureReason": [
+            "Failure reason",
+            "失败原因"
+      ],
+      "attempt.recovery": [
+            "Check the model and inputs, then retry; if it persists, open the responsible conversation.",
+            "请核对模型与输入后重试；若问题仍在，前往负责会话处理。"
+      ],
+      "attempt.noReason": [
+            "No failure reason was recorded; expand technical details or check the responsible conversation.",
+            "未记录失败原因；请展开技术信息或前往负责会话核对。"
+      ],
+      "file.downloadRequestedNamed": [
+            "Download requested: {name} ({bytes} bytes). Check your browser downloads.",
+            "已请求下载原文件：{name}（{bytes} 字节）。请查看浏览器下载列表。"
+      ],
+      "history.object": [
+            "Object",
+            "记录对象"
+      ],
+      "history.actorUser": [
+            "User",
+            "用户"
+      ],
+      "history.actorAgent": [
+            "Session",
+            "会话"
+      ],
+      "history.actorRuntime": [
+            "Runtime",
+            "运行时"
+      ],
+      "history.type.requirement": [
+            "Project",
+            "工程"
+      ],
+      "history.type.story": [
+            "Deliverable",
+            "交付项"
+      ],
+      "history.type.stage": [
+            "Stage",
+            "阶段"
+      ],
+      "history.type.task": [
+            "Task",
+            "任务"
+      ],
+      "history.type.attempt": [
+            "Execution",
+            "执行"
+      ],
+      "history.type.artifact": [
+            "Result",
+            "成果"
+      ],
+      "history.type.verification": [
+            "Check",
+            "检查"
+      ],
+      "history.type.report": [
+            "Report",
+            "汇报"
+      ],
+      "history.type.checkpoint": [
+            "Confirmation",
+            "确认点"
+      ],
+      "history.type.issue": [
+            "Issue",
+            "问题"
+      ],
+      "history.type.relation": [
+            "Relation",
+            "关系"
+      ],
+      "history.type.decision": [
+            "Decision",
+            "决定"
+      ],
+      "history.type.workspace": [
+            "Workspace",
+            "工作区"
+      ],
+      "history.type.integration": [
+            "Integration",
+            "集成"
+      ],
+      "history.type.archive": [
+            "Archive",
+            "归档"
+      ],
+      "history.type.gate": [
+            "Confirmation",
+            "确认点"
+      ],
+      "history.type.dependency": [
+            "Dependency",
+            "依赖"
+      ],
+      "history.type.leader": [
+            "Responsible session",
+            "负责会话"
+      ],
+      "deliveryRecord": [
+            "Project delivery record",
+            "工程交付记录"
+      ],
+      "deliveryVersion": [
+            "Delivery version {version}",
+            "交付版本 v{version}"
+      ],
+      "deliveryArtifacts": [
+            "{count} results",
+            "{count} 项成果"
+      ],
+      "deliveryVerifications": [
+            "{count} checks",
+            "{count} 项检查"
+      ],
+      "deliveryRecordMissing": [
+            "The project is marked delivered but no readable delivery receipt is stored; check Activity or the responsible conversation.",
+            "工程状态已登记交付，但没有可读的交付回执；请查看活动记录或负责会话。"
+      ],
+      "browse.decisionException": [
+            "You can decide pending confirmations here. Edit and advance in the responsible conversation, or explicitly transfer the leader session through project actions when available.",
+            "你可在此处理待确认的人工决定。编辑和推进请前往负责会话，也可通过可用的工程操作显式移交主会话。"
+      ],
+      "browse.openFailed": [
+            "Could not open the responsible conversation. Return to the conversation list and open it manually, or check that it still exists.",
+            "无法打开负责会话；请返回会话列表手动进入，或确认该会话仍然存在。"
+      ],
+      "errmsg.taskArtifactRequired": [
+            "Task submission needs an applicable result that belongs to the current task.",
+            "提交任务需要一项适用且属于当前任务的成果。"
+      ],
+      "errmsg.artifactNotCurrent": [
+            "The selected result does not belong to the current task version or is superseded; choose another.",
+            "所选成果不属于当前任务版本或已被替代，请重新选择。"
+      ],
+      "errmsg.reportEvidence": [
+            "The report omits current applicable check evidence; update it before advancing.",
+            "汇报缺少当前适用的检查依据，请补齐后再推进。"
+      ],
+      "errmsg.storiesNotDelivered": [
+            "Required deliverables are not delivered yet.",
+            "必需交付项尚未完成交付。"
+      ],
+      "errmsg.storyIncomplete": [
+            "This deliverable's stage activities or confirmations are incomplete or stale.",
+            "该交付项的阶段活动或确认仍不完整/已失效。"
+      ],
+      "errmsg.stageReportArtifact": [
+            "A stage report needs a locatable result.",
+            "阶段汇报需要一项可定位的成果。"
+      ],
+      "errmsg.reportArtifactNotCurrent": [
+            "The selected result is not a current submitted result of this activity.",
+            "所选成果不是本阶段当前已提交的成果。"
+      ],
+      "errmsg.obsoleteAttempt": [
+            "This submission belongs to an obsolete execution; refresh and retry.",
+            "提交对应的是过期执行，请刷新后重试。"
+      ],
+      "errmsg.taskCannotSubmit": [
+            "This task cannot be submitted because it is cancelled, accepted, or its inputs changed.",
+            "已取消、已验收或输入已变化的任务不能提交。"
+      ],
+      "errmsg.requirementInactive": [
+            "The project is not active; resume it first.",
+            "工程当前未在推进，请先恢复。"
+      ],
+      "errmsg.stageNotActive": [
+            "The activity has not started or is closed; review the stage first.",
+            "所属阶段尚未开始或已结束，请先查看阶段。"
+      ],
+      "errmsg.blockingIssues": [
+            "Unresolved blocking issues remain; resolve them first.",
+            "仍有未解决的阻塞问题，请先处理。"
+      ],
+      "errmsg.notLeader": [
+            "Only the current responsible conversation can advance this operation.",
+            "只有当前负责主会话可以推进这一操作。"
+      ],
+      "errmsg.notExecutor": [
+            "You cannot submit another execution's result.",
+            "不能提交其他执行会话的结果。"
+      ],
+      "errmsg.issueScope": [
+            "The issue's task/deliverable/stage do not match; choose again.",
+            "问题关联的任务/交付项/阶段不一致，请重新选择。"
+      ],
+      "errmsg.idempotency": [
+            "The request id already names another operation; reopen the form.",
+            "请求标识已被其他操作使用，请重新打开表单。"
+      ],
+      "errmsg.staleRevision": [
+            "The project changed elsewhere; refresh and submit again.",
+            "工程已在别处更新，请刷新后重新提交。"
+      ],
+      "errmsg.artifactSuperseded": [
+            "This result has been superseded.",
+            "该成果已被新版本替代。"
+      ],
+      "errmsg.dependencyRequired": [
+            "A dependency needs at least one prerequisite.",
+            "添加依赖需要至少一个前置对象。"
+      ],
+      "errmsg.workspacePath": [
+            "The workspace path must be a canonical absolute directory.",
+            "工作区路径必须是真实、绝对的目录。"
+      ],
+      "actionLabel.bindWorkspace": [
+            "Bind workspace check",
+            "绑定工作区核对"
+      ],
+      "actionLabel.reserveAttempt": [
+            "Reserve execution",
+            "准备执行"
+      ],
+      "actionLabel.attemptStatus": [
+            "Record execution status",
+            "记录执行状态"
+      ],
+      "actionLabel.settleAttempt": [
+            "Settle execution record",
+            "完成执行记录"
+      ],
+      "actionLabel.queueIntegration": [
+            "Queue integration",
+            "排队集成"
+      ],
+      "actionLabel.recordIntegration": [
+            "Record integration",
+            "记录集成"
+      ],
+      "actionLabel.staleIntegration": [
+            "Check stale integration",
+            "核对集成失效"
+      ],
+      "actionLabel.purgeArchive": [
+            "Clean archived outputs",
+            "清理归档输出"
+      ],
+      "actionLabel.recordHostVerification": [
+            "Record host verification",
+            "登记宿主实跑验证"
+      ],
+      "stopReason.completed": [
+            "Completed",
+            "正常结束"
+      ],
+      "stopReason.failed": [
+            "Failed",
+            "执行失败"
+      ],
+      "stopReason.error": [
+            "Error",
+            "执行错误"
+      ],
+      "stopReason.interrupted": [
+            "Interrupted",
+            "执行中断"
+      ],
+      "stopReason.cancelled": [
+            "Cancelled",
+            "已取消"
+      ],
+      "stopReason.aborted": [
+            "Aborted",
+            "已中止"
+      ],
+      "stopReason.maxTokens": [
+            "Max tokens",
+            "达到长度上限"
+      ],
+      "stopReason.refusal": [
+            "Refusal",
+            "模型拒绝"
+      ],
+      "stopReason.unknown": [
+            "Unknown",
+            "结果未知"
+      ],
+      "labelSeparator": [
+            " : ",
+            "："
+      ],
+      "errmsg.invalidEnum": [
+            "This choice is no longer valid; pick one of the offered values.",
+            "当前选择无效，请从提供的选项中选择。"
+      ],
+      "errmsg.requiredMissing": [
+            "A required field is missing; fill it before submitting.",
+            "必填字段尚未填写，请补齐后再提交。"
+      ],
+      "errmsg.expectedInteger": [
+            "This field needs a whole number.",
+            "此字段需要整数。"
+      ],
+      "errmsg.emptyText": [
+            "This text cannot be empty.",
+            "此字段不能为空。"
+      ],
+      "errmsg.deliveryVerification": [
+            "Delivery omits applicable overall verification.",
+            "交付缺少适用的整体验证。"
+      ],
+      "errmsg.acceptedNoResult": [
+            "Accepted task has no applicable submitted result artifact.",
+            "已验收任务没有适用的已提交成果。"
+      ],
+      "errmsg.archived": [
+            "This project is archived and read-only; unarchive it first.",
+            "工程已归档且只读，请先取消归档。"
+      ],
+      "hint.artifactKind": [
+            "Examples: scope-brief, design, test-report, delivery-record, release-record, document, execution_result, review. Free text stays allowed.",
+            "示例：scope-brief、design、test-report、delivery-record、release-record、document、execution_result、review；仍可填写自定义值。"
+      ],
+      "example.artifactKind": [
+            "e.g. document",
+            "例如 document"
+      ],
+      "tab.insight": [
+            "Insight",
+            "洞察"
+      ],
+      "sub.dependencies": [
+            "Dependencies",
+            "依赖"
+      ],
+      "sub.traceability": [
+            "Traceability",
+            "追踪"
+      ],
+      "sub.timeline": [
+            "Timeline",
+            "时间线"
+      ],
+      "insight.loading": [
+            "Loading the read-only insight projection…",
+            "正在读取只读洞察投影…"
+      ],
+      "insight.error": [
+            "The insight projection could not be loaded. Refresh and try again.",
+            "洞察投影读取失败，请刷新后重试。"
+      ],
+      "insight.empty": [
+            "No graph objects in this project yet.",
+            "此工程尚无图谱对象。"
+      ],
+      "insight.emptyTimeline": [
+            "No events in this timeline page.",
+            "当前时间线页没有事件。"
+      ],
+      "insight.dependenciesHelp": [
+            "{nodes} visible nodes / {edges} edges. Click a node to select and expand it; drag to pan, scroll to zoom.",
+            "当前显示 {nodes} 个节点 / {edges} 条边。点击节点可选中并展开；拖动平移，滚轮缩放。"
+      ],
+      "insight.graphFallback": [
+            "The graph renderer is unavailable; the edge table below remains accessible.",
+            "图形渲染器不可用；仍可查看下方边表。"
+      ],
+      "insight.graphTable": [
+            "Edge list",
+            "边列表"
+      ],
+      "insight.expandAll": [
+            "Expand all",
+            "展开全部"
+      ],
+      "insight.collapseAll": [
+            "Collapse all",
+            "收起全部"
+      ],
+      "insight.center": [
+            "Center on node",
+            "居中显示"
+      ],
+      "insight.details": [
+            "Node details",
+            "节点详情"
+      ],
+      "insight.children": [
+            "{count} children",
+            "{count} 个子节点"
+      ],
+      "insight.expandChildren": [
+            "Expand children",
+            "展开子节点"
+      ],
+      "insight.collapseChildren": [
+            "Collapse children",
+            "收起子节点"
+      ],
+      "insight.openObject": [
+            "Open related view",
+            "查看对应页面"
+      ],
+      "insight.selected": [
+            "Selected: {title}",
+            "已选中：{title}"
+      ],
+      "insight.shape.requirement": [
+            "Rounded box",
+            "圆角框"
+      ],
+      "insight.shape.story": [
+            "Box",
+            "方框"
+      ],
+      "insight.shape.stage": [
+            "Diamond",
+            "菱形"
+      ],
+      "insight.shape.task": [
+            "Circle",
+            "圆形"
+      ],
+      "insight.shape.criterion": [
+            "Ellipse",
+            "椭圆"
+      ],
+      "insight.timelineDay": [
+            "{count} events",
+            "{count} 个事件"
+      ],
+      "event.relationFrom": [
+            "From object",
+            "来源对象"
+      ],
+      "event.relationTo": [
+            "To object",
+            "目标对象"
+      ],
+      "event.relationCondition": [
+            "Condition",
+            "条件"
+      ],
+      "event.state.removed": [
+            "Removed",
+            "已移除"
+      ],
+      "event.recorded": [
+            "Recorded at the time",
+            "事件当时的记录"
+      ],
+      "event.legacy": [
+            "Legacy record; missing facts were not recorded",
+            "旧版记录；缺少的事实未记录"
+      ],
+      "event.unknown": [
+            "Unrecognized event; original identifiers are retained below",
+            "未识别的事件；下方保留原始标识"
+      ],
+      "event.heading": [
+            "{object} · {action}",
+            "{object} · {action}"
+      ],
+      "event.objectUnknown": [
+            "Object not recorded",
+            "对象未记录"
+      ],
+      "event.actionUnknown": [
+            "Action not recognized; see event details",
+            "动作未识别，详见事件详情"
+      ],
+      "event.statusChange": [
+            "Status at the time: {before} → {after}",
+            "当时状态：{before} → {after}"
+      ],
+      "event.versionChange": [
+            "Version at the time: {before} → {after}",
+            "当时版本：{before} → {after}"
+      ],
+      "event.decision": [
+            "Decision recorded at the time: {value}",
+            "当时记录的决定：{value}"
+      ],
+      "event.result": [
+            "Check result recorded at the time: {value}",
+            "当时记录的检查结果：{value}"
+      ],
+      "event.basis": [
+            "Evidence basis recorded at the time: {value}",
+            "当时记录的证据来源：{value}"
+      ],
+      "event.historyHint": [
+            "This page describes past events. Open a current object to inspect its present state.",
+            "本页说明过去发生的事件；打开当前对象可查看其现在的状态。"
+      ],
+      "event.currentHint": [
+            "Current locations only; availability does not establish acceptance, valid evidence or file access.",
+            "以下仅为当前定位；可定位不代表已验收、证据有效或文件可读。"
+      ],
+      "event.currentName": [
+            "Current location: {name}",
+            "当前定位：{name}"
+      ],
+      "event.factsNotRecorded": [
+            "No state or result was recorded in this description.",
+            "此说明未记录状态或结果。"
+      ],
+      "event.refUnavailable": [
+            "Current object unavailable; retain this ID and open the original record.",
+            "当前对象不可用；可保留此 ID 并打开原记录追查。"
+      ],
+      "event.refsTruncated": [
+            "Showing {shown} of {total} references. Open the original record for the saved links.",
+            "显示 {shown} / {total} 个引用；原记录可追查已保存的关联。"
+      ],
+      "event.textTruncated": [
+            "Text shortened from {bytes} UTF-8 bytes. Open the original record for the saved text.",
+            "文字由原 {bytes} UTF-8 字节截短；原记录可追查保存的文字。"
+      ],
+      "event.openOriginal": [
+            "Open original event record",
+            "打开事件原记录"
+      ],
+      "event.originalUnavailable": [
+            "The original event could not be confirmed at this position. The event identifiers above remain available.",
+            "无法确认此位置的事件原记录；仍可使用上方事件标识追查。"
+      ],
+      "event.relationRecord": [
+            "Located relation record",
+            "定位的关系记录"
+      ],
+      "event.relationHint": [
+            "This exact relation is shown independently of the visible graph page. Its status is not an acceptance result.",
+            "此处展示精确关系记录，与图谱当前页分开；关系状态不代表验收结论。"
+      ],
+      "insight.timelineDetails": [
+            "Event details",
+            "事件详情"
+      ],
+      "insight.timelineActor": [
+            "Actor",
+            "操作者"
+      ],
+      "insight.timelineEntity": [
+            "Entity",
+            "对象"
+      ],
+      "insight.timelineRevision": [
+            "Revision",
+            "事务版本"
+      ],
+      "insight.timelineReason": [
+            "Reason",
+            "原因"
+      ],
+      "insight.timelineAction": [
+            "Action",
+            "动作"
+      ],
+      "insight.timelineType": [
+            "Event type",
+            "事件类型"
+      ],
+      "insight.traceabilityHelp": [
+            "Each row is a criterion with its current evidence and explicit coverage.",
+            "每行一个验收项，显示当前证据与显式覆盖关系。"
+      ],
+      "insight.coverage": [
+            "Coverage",
+            "覆盖"
+      ],
+      "insight.noCoverage": [
+            "No explicit coverage",
+            "暂无显式覆盖"
+      ],
+      "insight.check": [
+            "Check",
+            "检查"
+      ],
+      "insight.scope": [
+            "Scope",
+            "范围"
+      ],
+      "insight.coveredBy": [
+            "Covered by",
+            "覆盖来源"
+      ],
+      "insight.result": [
+            "Result",
+            "结果"
+      ],
+      "insight.current": [
+            "Current",
+            "当前"
+      ],
+      "insight.stale": [
+            "Not current",
+            "非当前"
+      ],
+      "insight.timelineHelp": [
+            "A day-by-day axis for the current event page; before/after snapshots are not expanded.",
+            "按天排布当前页事件的时间轴；不展开 before/after 快照。"
+      ],
+      "insight.search": [
+            "Find a node",
+            "查找节点"
+      ],
+      "insight.reset": [
+            "Reset view",
+            "重置视图"
+      ],
+      "insight.type.requirement": [
+            "Requirement",
+            "需求"
+      ],
+      "insight.type.story": [
+            "Story",
+            "Story"
+      ],
+      "insight.type.stage": [
+            "Stage",
+            "阶段"
+      ],
+      "insight.type.task": [
+            "Task",
+            "任务"
+      ],
+      "insight.type.criterion": [
+            "Criterion",
+            "验收项"
+      ],
+      "insight.edgeKinds": [
+            "Edges: depends_on / implements / references / contract_with / blocks / supersedes / contains",
+            "边：depends_on / implements / references / contract_with / blocks / supersedes / contains"
+      ],
+      "insight.dense": [
+            "The graph is dense ({count} nodes); showing the node list instead.",
+            "图形过密（{count} 个节点），已切换为节点列表。"
+      ],
+      "insight.showGraph": [
+            "Show the graph anyway",
+            "仍要查看图形"
+      ],
+      "insight.picked": [
+            "Located: {id}",
+            "已定位：{id}"
+      ],
+      "trace.state.covered": [
+            "Covered",
+            "已覆盖"
+      ],
+      "trace.state.stale": [
+            "Stale evidence",
+            "证据过期"
+      ],
+      "trace.state.missing": [
+            "Missing evidence",
+            "缺少证据"
+      ],
+      "trace.state.unknown": [
+            "Unknown",
+            "未知"
+      ],
+      "insight.loadingShort": [
+            "Loading…",
+            "加载中…"
+      ],
+      "insight.result.passed": [
+            "Passed",
+            "已通过"
+      ],
+      "insight.result.failed": [
+            "Failed",
+            "未通过"
+      ],
+      "insight.result.not_run": [
+            "Not run",
+            "未执行"
+      ],
+      "insight.result.not_applicable": [
+            "Not applicable",
+            "不适用"
+      ],
+      "insight.result.missing": [
+            "No evidence",
+            "无证据"
+      ],
+      "insight.range": [
+            "Events {start}–{end} of {total}",
+            "事件 {start}–{end} / {total}"
+      ],
+      "insight.newer": [
+            "Newer",
+            "较新"
+      ],
+      "insight.older": [
+            "Older",
+            "较早"
+      ],
+      "insight.latest": [
+            "Latest",
+            "最新"
+      ],
+      "sub.design": [
+            "Design",
+            "设计"
+      ],
+      "design.intro": [
+            "Keep design sources and their pre-rendered outputs as versioned artifacts; no live diagram runtime is required.",
+            "把设计源文件与预渲染成品作为版本化成果保存；不要求客户端实时渲染图。"
+      ],
+      "design.none": [
+            "No design artifacts yet.",
+            "尚无设计成果。"
+      ],
+      "design.source": [
+            "Design source",
+            "设计源文件"
+      ],
+      "design.render": [
+            "Pre-rendered output",
+            "预渲染成品"
+      ],
+      "design.format": [
+            "Format",
+            "格式"
+      ],
+      "design.review.approved": [
+            "Approved",
+            "已通过"
+      ],
+      "design.review.changes_requested": [
+            "Changes requested",
+            "要求修改"
+      ],
+      "field.designFormat": [
+            "Design format",
+            "设计格式"
+      ],
+      "field.designSource": [
+            "Design source text",
+            "设计源文本"
+      ],
+      "field.designRenderOf": [
+            "Render of source artifact",
+            "对应源成果"
+      ],
+      "action.review_design": [
+            "Review design",
+            "评审设计"
+      ],
+      "quickstart.title": [
+            "Start from a requirement",
+            "从需求开始"
+      ],
+      "quickstart.intro": [
+            "Tell the Agent what this project should accomplish. It opens a draft session, analyzes the requirement, and waits for your confirmation before creating the project.",
+            "告诉 Agent 这个工程要达成什么。它会打开一个草稿会话，分析需求，并在创建工程前等你确认。"
+      ],
+      "quickstart.label": [
+            "What should this project accomplish?",
+            "这次要解决什么？"
+      ],
+      "quickstart.placeholder": [
+            "Describe what you want to accomplish, the boundaries, and what done means. You do not need to know Keystone's fields.",
+            "描述你想完成的事情、范围和什么算完成；不需要先了解 Keystone 的字段。"
+      ],
+      "quickstart.workspace": [
+            "Workspace",
+            "工作区"
+      ],
+      "quickstart.note": [
+            "The Agent will not create Tasks or record user acceptance. Review the draft before starting the project.",
+            "Agent 不会创建 Task，也不会代替你验收。请先检查草案，再启动工程。"
+      ],
+      "quickstart.analyze": [
+            "Analyze in a new session",
+            "在新会话中分析"
+      ],
+      "quickstart.busy": [
+            "Opening session…",
+            "正在打开会话…"
+      ],
+      "quickstart.manual": [
+            "Fill manually",
+            "手动填写"
+      ],
+      "quickstart.failed": [
+            "The quickstart session could not be started. Your requirement text is still here; try again.",
+            "无法启动 quickstart 会话。原始需求还在，请重试。"
+      ],
+      "quickstart.openFailed": [
+            "The draft session was created but could not be opened. Find it in the session list.",
+            "草稿会话已创建，但无法自动打开；请在会话列表中查找。"
+      ],
+      "quickstart.workspaceHint": [
+            "The selected directory becomes the execution workspace; candidates come from recent sessions.",
+            "选中的目录会成为执行工作区；候选来自最近会话。"
+      ],
+      "quickstart.pickWorkspace": [
+            "Choose directory…",
+            "选择目录…"
+      ],
+      "quickstart.pickFailed": [
+            "Could not open the directory chooser. Enter an absolute path instead.",
+            "无法打开目录选择器，请直接输入绝对路径。"
+      ],
+      "readiness.invalid": [
+            "Readiness returned an inconsistent observation; refresh before acting.",
+            "准入观察的信息不一致，请刷新后再操作。"
+      ],
+      "readiness.unavailable": [
+            "Next steps are unavailable on this Host. Existing records and original forms remain available.",
+            "当前 Host 暂不提供下一步建议；已有记录和原表单仍可查看。"
+      ],
+      "readiness.stale": [
+            "This observation is old. Read current facts before acting.",
+            "此观察已过时，请重新读取当前事实后再操作。"
+      ],
+      "readiness.reasonUnknown": [
+            "The Host reported a condition that this client cannot translate. Inspect its original code and references.",
+            "Host 返回了暂不认识的条件，请查看原始代码和对象引用。"
+      ],
+      "readiness.refsTruncated": [
+            "Showing only the first references out of {total}; recheck this exact object for details.",
+            "仅显示 {total} 项引用中的前一部分；请重新检查此对象并查看详情。"
+      ],
+      "readiness.acceptedCurrent": [
+            "Accepted on the observed current inputs and evidence.",
+            "在本次观察的当前输入与证据上已有效验收。"
+      ],
+      "readiness.acceptanceNotCurrent": [
+            "Current acceptance is not established; the saved status remains a separate record.",
+            "尚不满足当前有效验收；已保存状态作为独立记录保留。"
+      ],
+      "readiness.observed": [
+            "Host observation: {time}",
+            "Host 观察时间：{time}"
+      ],
+      "readiness.observationHint": [
+            "An observation is a point-in-time result. The original guards recheck every write.",
+            "观察仅代表读取时点；每次写入仍由原守卫重新检查。"
+      ],
+      "readiness.actorAllowed": [
+            "Observed caller is permitted",
+            "本次观察的调用者有权限"
+      ],
+      "readiness.actorDenied": [
+            "Observed caller cannot perform this action",
+            "本次观察的调用者不可代办此操作"
+      ],
+      "readiness.userCommand": [
+            "A separate real-user command entry is available",
+            "另有真实用户命令入口"
+      ],
+      "readiness.inputs": [
+            "Fields still requiring input",
+            "仍需填写"
+      ],
+      "readiness.hostChecks": [
+            "Host checks still required",
+            "仍需宿主核对"
+      ],
+      "readiness.hostUnknown": [
+            "Unrecognized Host check; inspect technical details",
+            "未知宿主检查，请查看技术详情"
+      ],
+      "readiness.actionsStale": [
+            "Recheck this exact object for a fresh action observation. Earlier pages do not grant current authority.",
+            "请重新检查此对象以获取新动作观察；此前分页不代表当前权限。"
+      ],
+      "readiness.checkAction": [
+            "Check: {action}",
+            "检查：{action}"
+      ],
+      "readiness.originalForm": [
+            "Open original form (Host checks apply)",
+            "打开原表单（由宿主检查）"
+      ],
+      "readiness.originalAction": [
+            "Try original action (Host checks apply)",
+            "尝试原操作（由宿主检查）"
+      ],
+      "readiness.openTask": [
+            "View task and next steps",
+            "查看任务与下一步"
+      ],
+      "readiness.refresh": [
+            "Refresh read-only facts",
+            "刷新只读事实"
+      ],
+      "readiness.acceptedCount": [
+            "Currently accepted {accepted} / {total} tasks",
+            "当前有效验收 {accepted} / {total} 项任务"
+      ],
+      "readiness.countsUnavailable": [
+            "Current acceptance count is unavailable",
+            "当前有效验收数暂不可用"
+      ],
+      "readiness.return": [
+            "Return to reading position",
+            "返回原阅读位置"
+      ],
+      "readiness.detailOnly": [
+            "This separately read detail is not part of the current readiness observation.",
+            "此详情单独读取，不属于当前准入观察。"
+      ],
+      "readiness.targetMissing": [
+            "The exact target is unavailable. Its type and ID are retained below.",
+            "无法定位该确切对象，下方保留其类型与 ID。"
+      ],
+      "readiness.targetNotVisible": [
+            "The exact target has no visible row in this view. Use the recorded ID to inspect it in project details.",
+            "当前视图没有该对象的可见条目，请使用保留的 ID 在工程详情核对。"
+      ],
+      "readiness.focusFallback": [
+            "The original control is no longer present; focus returned to the view.",
+            "原控件已不在页面，焦点已返回当前视图。"
+      ],
+      "readiness.state.idle": [
+            "No action observation yet",
+            "尚未读取动作观察"
+      ],
+      "readiness.state.loading": [
+            "Reading readiness; prior actions are disabled",
+            "正在读取准入，旧动作已禁用"
+      ],
+      "readiness.state.ready": [
+            "Read-only Host facts loaded",
+            "已读取 Host 只读事实"
+      ],
+      "readiness.state.stale": [
+            "Readiness is stale; refresh it",
+            "准入观察已过时，请刷新"
+      ],
+      "readiness.state.unavailable": [
+            "Next steps are temporarily unavailable",
+            "下一步建议暂不可用"
+      ],
+      "readiness.state.error": [
+            "Readiness failed; existing records remain readable",
+            "准入读取失败，已有记录仍可查看"
+      ],
+      "readiness.business.blocked": [
+            "Address the first business condition",
+            "请先处理首项业务条件"
+      ],
+      "readiness.business.needs_input": [
+            "Provide the required input in the original form",
+            "请在原表单补齐输入"
+      ],
+      "readiness.business.needs_host_check": [
+            "Business prefix checked; Host checks remain",
+            "业务前置已检查，仍需宿主核对"
+      ],
+      "readiness.business.eligible": [
+            "Observed business prefix passed; execution is not guaranteed",
+            "本次观察的业务前置通过，执行仍须实际检查"
+      ],
+      "readiness.host.delivery_git_baseline": [
+            "Delivery Git baseline",
+            "交付 Git 基线"
+      ],
+      "readiness.host.source_and_target_git": [
+            "Source and target Git facts",
+            "来源与目标 Git 事实"
+      ],
+      "readiness.host.integration_ancestry_and_frozen_target": [
+            "Integration ancestry and frozen target",
+            "集成祖先关系与冻结目标"
+      ],
+      "readiness.host.execution_directory_and_git": [
+            "Execution directory and Git",
+            "执行目录与 Git"
+      ],
+      "readiness.host.cross_project_writer_lock": [
+            "Writer ownership across projects",
+            "跨工程写入责任"
+      ],
+      "readiness.host.native_route": [
+            "Native execution route",
+            "原生执行路由"
+      ],
+      "readiness.host.native_availability_unconfirmed": [
+            "Native availability has not been confirmed",
+            "原生执行可用性尚未确认"
+      ],
+      "readiness.host.native_stop_delivery_and_release": [
+            "Stop delivery and actual ownership release",
+            "停止请求送达与责任实际释放"
+      ],
+      "readiness.host.native_execution_observation": [
+            "Actual native execution state",
+            "原生执行实际状态"
+      ],
+      "readiness.requirement_inactive": [
+            "Resume the project before continuing this action.",
+            "请先恢复工程推进，再继续此操作。"
+      ],
+      "readiness.story_workspace_missing": [
+            "Bind the Story workspace, then recheck its activity.",
+            "请先绑定此交付项的工作区，再重新检查阶段。"
+      ],
+      "readiness.stage_not_applicable": [
+            "Reopen the N/A stage before adding applicable work.",
+            "此阶段已标记不适用；添加适用工作前请重新打开。"
+      ],
+      "readiness.stage_terminal": [
+            "Reopen the closed stage before changing its content.",
+            "修改内容前请重新打开已结束阶段。"
+      ],
+      "readiness.stage_not_started": [
+            "Start the referenced stage first.",
+            "请先开始所引用的阶段。"
+      ],
+      "readiness.task_execution_active": [
+            "Execution still holds this task. Inspect its exact attempt before retrying.",
+            "执行仍持有本任务责任；重试前请查看对应执行记录。"
+      ],
+      "readiness.required_artifact_missing": [
+            "Register and include the required result type in the stage report.",
+            "请登记必需类型的成果，并在阶段汇报中选入。"
+      ],
+      "readiness.criterion_not_passed": [
+            "Record passing evidence for the referenced current criterion.",
+            "请为所引用的当前验收项登记通过依据。"
+      ],
+      "readiness.current_checks_not_passed": [
+            "Current failed or unrun checks still prevent completion.",
+            "当前仍有失败或未运行的检查，暂不能完成。"
+      ],
+      "readiness.check_not_passed": [
+            "The current required check has not passed.",
+            "当前必需检查尚未通过。"
+      ],
+      "readiness.blocking_issues": [
+            "Resolve the referenced blocking issue and recheck.",
+            "请处理所引用的阻塞问题，再重新检查。"
+      ],
+      "readiness.task_acceptance_not_current": [
+            "This task has not been accepted on current inputs.",
+            "此任务尚未在当前输入上有效验收。"
+      ],
+      "readiness.task_submitted_artifact_missing": [
+            "The accepted task needs a current applicable submitted result.",
+            "已验收任务仍需当前适用且已提交的成果。"
+      ],
+      "readiness.story_activities_incomplete": [
+            "The referenced Story stage or confirmation is incomplete or stale.",
+            "所引用的交付项阶段或确认尚未完成，或已失效。"
+      ],
+      "readiness.story_dependency_unmet": [
+            "Complete the referenced Story prerequisite, then recheck.",
+            "请先满足所引用的交付项依赖，再重新检查。"
+      ],
+      "readiness.stage_dependency_unmet": [
+            "The referenced prerequisite stage is incomplete or stale.",
+            "所引用的前置阶段尚未完成，或已失效。"
+      ],
+      "readiness.stage_required_stories_incomplete": [
+            "This shared stage waits for its required Stories.",
+            "此公共阶段需等待必需交付项完成。"
+      ],
+      "readiness.task_stage_inactive": [
+            "Start or reassess the task stage before execution.",
+            "执行前请开始或重新核对此任务的阶段。"
+      ],
+      "readiness.task_not_planned": [
+            "This task is not ready for a new execution on its current baseline.",
+            "此任务当前状态或基线尚不允许开始新执行。"
+      ],
+      "readiness.requirement_archived": [
+            "Unarchive the project before modifying it.",
+            "修改前请先取消工程归档。"
+      ],
+      "readiness.requirement_cancelled": [
+            "The cancelled project cannot perform this action.",
+            "已取消工程不能执行此操作。"
+      ],
+      "readiness.requirement_delivered": [
+            "Review or reopen the delivered baseline before adding work.",
+            "继续添加工作前，请核对或重新打开已交付基线。"
+      ],
+      "readiness.task_reassessment_not_needed": [
+            "This task does not currently require reassessment.",
+            "此任务当前不需要重新核对输入。"
+      ],
+      "readiness.task_cancelled": [
+            "The cancelled task cannot be reassessed.",
+            "已取消任务不能重新核对输入。"
+      ],
+      "readiness.stage_not_fresh_pending": [
+            "The stage is not a current pending stage; inspect its recorded state.",
+            "此阶段不是当前有效的待开始状态，请查看已登记事实。"
+      ],
+      "readiness.stage_not_reopenable": [
+            "This stage cannot currently be reopened.",
+            "此阶段当前不满足重新打开的条件。"
+      ],
+      "readiness.stage_not_refreshable": [
+            "Only a completed, applicable stage can be refrozen.",
+            "只有已完成且非不适用的阶段可以重新固化汇报。"
+      ],
+      "readiness.stage_report_fresh": [
+            "The completed activity report already matches its current content and evidence.",
+            "该已完成阶段的汇报已与当前内容与证据一致，无需重新固化。"
+      ],
+      "readiness.refresh_task_not_accepted": [
+            "A task in this stage is not accepted on current inputs, so the report cannot be refrozen.",
+            "阶段内仍有未按当前输入验收的任务，无法重新固化汇报。"
+      ],
+      "readiness.task_not_submittable": [
+            "Cancelled, accepted or reassessment-needed inputs cannot be submitted here.",
+            "已取消、已验收或需要重评的任务暂不能提交。"
+      ],
+      "readiness.task_submission_not_current": [
+            "Only a result submitted on current inputs can be reviewed.",
+            "只有基于当前输入提交的成果才能验收。"
+      ],
+      "readiness.stage_not_advanceable": [
+            "The stage must be active or awaiting confirmation on a reassessed baseline.",
+            "阶段须在已核对基线上处于进行中或待确认状态。"
+      ],
+      "readiness.checkpoint_not_pending": [
+            "This checkpoint is not awaiting a decision.",
+            "此确认点当前未等待决定。"
+      ],
+      "readiness.integration_workspace_missing": [
+            "Bind a verified source workspace before integration.",
+            "集成前请绑定已核对的来源工作区。"
+      ],
+      "readiness.integration_queue_stale": [
+            "The integration queue entry is stale or superseded.",
+            "此集成队列记录已失效或被替代。"
+      ],
+      "readiness.story_cancelled": [
+            "A cancelled Story cannot be completed.",
+            "已取消交付项不能登记完成。"
+      ],
+      "readiness.story_integration_missing": [
+            "Record integration evidence for this Story's current version.",
+            "请登记此交付项当前版本的集成依据。"
+      ],
+      "readiness.required_stories_incomplete": [
+            "Required Stories have not all completed delivery.",
+            "必需交付项尚未全部完成交付。"
+      ],
+      "readiness.requirement_activities_incomplete": [
+            "A shared stage or confirmation is incomplete or stale.",
+            "工程公共阶段或确认尚未完成，或已失效。"
+      ],
+      "readiness.run_not_leader": [
+            "Open the current leader conversation to organize execution.",
+            "请前往当前负责主会话组织执行。"
+      ],
+      "readiness.cancel_not_parent_or_managed": [
+            "The current Agent cannot stop this unmanaged attempt; use the real-user entry when offered.",
+            "当前 Agent 无权停止此未受管执行；有真实用户入口时可明确使用。"
+      ],
+      "readiness.user_source_required": [
+            "This operation requires an explicit real-user command.",
+            "此操作需要真实用户显式命令。"
+      ],
+      "readiness.child_run_forbidden": [
+            "A bound expert cannot change the execution plan.",
+            "受绑定专家无权改写执行安排。"
+      ],
+      "readiness.cancel_authority_unconfirmed": [
+            "Stop authority has not been confirmed; recheck the attempt.",
+            "停止权限尚未核对，请重新检查此执行记录。"
+      ],
+      "readiness.provider_unavailable": [
+            "Native execution is unavailable on this Host.",
+            "此 Host 当前不提供原生执行。"
+      ],
+      "readiness.runtime_not_actor": [
+            "Runtime facts do not grant planning or user authority.",
+            "运行时事实不授予计划或用户权限。"
+      ],
+      "readiness.user_command_required": [
+            "A trusted real-user command is required.",
+            "此操作需要可信的真实用户命令。"
+      ],
+      "readiness.child_artifact_stage": [
+            "An expert result must remain in its bound task stage.",
+            "专家成果必须属于其绑定任务的阶段。"
+      ],
+      "readiness.child_issue_scope": [
+            "An expert issue must remain in its assigned responsibility.",
+            "专家问题必须属于其分配的责任范围。"
+      ],
+      "readiness.not_leader": [
+            "Use the current leader or the bound task executor for this action.",
+            "请使用当前负责主会话或本任务绑定执行者办理此操作。"
+      ],
+      "readiness.stage_report_stale": [
+            "Create a report matching the current content and evidence versions.",
+            "请提交与当前内容版本和证据版本一致的汇报。"
+      ],
+      "readiness.stage_not_applicable_stale": [
+            "The N/A stage no longer satisfies its recorded constraints.",
+            "此阶段已不满足原先不适用的条件。"
+      ],
+      "readiness.report_task_result_missing": [
+            "Include the referenced current submitted task result in the report.",
+            "请在汇报中选入所引用的当前已提交任务成果。"
+      ],
+      "readiness.report_artifact_stale": [
+            "The report references a replaced result; submit a current report.",
+            "汇报引用了被替代的成果，请重新提交当前汇报。"
+      ],
+      "readiness.stage_verification_not_passed": [
+            "The referenced current check failed or has not run.",
+            "所引用的当前检查失败或尚未运行。"
+      ],
+      "readiness.report_verification_missing": [
+            "Include all referenced applicable verification records in the report.",
+            "请把所引用的适用验证记录全部选入汇报。"
+      ],
+      "readiness.dispatch_workspace_missing": [
+            "The required execution workspace is not available; review its binding.",
+            "所需执行工作区不可用，请核对工作区绑定。"
+      ],
+      "readiness.child_requirement": [
+            "The expert is bound to another project.",
+            "该专家绑定的是其他工程。"
+      ],
+      "readiness.child_action": [
+            "A bound expert cannot perform overall planning or acceptance.",
+            "受绑定专家无权办理整体计划或验收。"
+      ],
+      "readiness.child_binding_stale": [
+            "A newer attempt replaced this expert binding.",
+            "该专家绑定已被新的执行尝试替代。"
+      ],
+      "readiness.child_verification_type": [
+            "An expert can only verify its own task.",
+            "专家只能验证自己的任务。"
+      ],
+      "readiness.child_verification_target": [
+            "An expert can only verify its exact bound task.",
+            "专家只能验证自己绑定的确切任务。"
+      ],
+      "readiness.child_task": [
+            "The result must belong to the expert's bound task.",
+            "成果必须属于专家绑定的任务。"
+      ],
+      "readiness.child_stage": [
+            "The result stage does not match the bound task.",
+            "成果阶段与绑定任务不符。"
+      ],
+      "readiness.child_story": [
+            "The result Story does not match the bound task.",
+            "成果交付项与绑定任务不符。"
+      ],
+      "readiness.child_submit_attempt": [
+            "An expert cannot submit as a different attempt.",
+            "专家不能以其他执行尝试的身份提交。"
+      ],
+      "readiness.criterionNoCoverage": [
+            "This exact criterion is recorded in the project; it has no row on the loaded coverage page.",
+            "工程中保存了此确切验收项；已加载的覆盖页没有其条目。"
+      ],
+      "readiness.reportCurrent": [
+            "Report matches the observed current content and evidence.",
+            "汇报与本次观察的当前内容和证据一致。"
+      ],
+      "readiness.reportNotCurrent": [
+            "A matching current report has not been established.",
+            "尚无与当前内容和证据一致的汇报。"
+      ],
+      "readiness.requiresConfirmation": [
+            "The stage policy requires real-user confirmation.",
+            "此阶段策略要求真实用户确认。"
+      ],
+      "field.verifyCommands": [
+            "Host verification commands",
+            "宿主验证命令"
+      ],
+      "field.label": [
+            "Label",
+            "显示名称"
+      ],
+      "field.command": [
+            "Command",
+            "命令"
+      ],
+      "field.args": [
+            "Arguments",
+            "命令参数"
+      ],
+      "field.timeoutMs": [
+            "Timeout (ms)",
+            "超时时间（毫秒）"
+      ],
+      "field.baseRef": [
+            "Base commit or branch",
+            "基线提交或分支"
+      ],
+      "field.artifact": [
+            "Stage artifact",
+            "阶段成果"
+      ],
+      "autopilot.title": [
+            "Autopilot conductor",
+            "自动推进引擎"
+      ],
+      "autopilot.run": [
+            "Run to checkpoint",
+            "自动推进到确认点"
+      ],
+      "autopilot.stop": [
+            "Stop autopilot",
+            "停止推进"
+      ],
+      "autopilot.running": [
+            "Autopilot running…",
+            "正在自动推进…"
+      ],
+      "autopilot.stopping": [
+            "Stopping…",
+            "正在停止…"
+      ],
+      "autopilot.steps": [
+            "Steps: {count}",
+            "步数：{count}"
+      ],
+      "autopilot.trace": [
+            "Conductor trace",
+            "推进记录"
+      ],
+      "autopilot.idle": [
+            "Ready to run ready stages, host checks, and diff reviews up to the next checkpoint.",
+            "就绪阶段、宿主实跑门禁与独立 Diff 评审将自动推进至下一人工确认点。"
+      ],
+      "autopilot.stopReason.waiting_checkpoint": [
+            "Paused at human checkpoint",
+            "已停在人工确认点"
+      ],
+      "autopilot.stopReason.step_complete": [
+            "Step completed",
+            "单步推进完成"
+      ],
+      "autopilot.stopReason.verification_failed": [
+            "Host verification failed",
+            "宿主实跑门禁失败"
+      ],
+      "autopilot.stopReason.needs_review": [
+            "Needs manual review",
+            "等待人工或主会话验收"
+      ],
+      "autopilot.stopReason.review_changes_requested": [
+            "Review requested changes",
+            "评审要求修改"
+      ],
+      "autopilot.stopReason.blocked": [
+            "Blocked by issue or check",
+            "被阻塞项拦截"
+      ],
+      "autopilot.stopReason.needs_reconcile": [
+            "Needs execution reconciliation",
+            "需先核对未确认执行"
+      ],
+      "autopilot.stopReason.needs_workspace": [
+            "Needs workspace binding",
+            "需先绑定工作区"
+      ],
+      "autopilot.stopReason.provider_unavailable": [
+            "Execution provider unavailable",
+            "执行后端不可用"
+      ],
+      "autopilot.stopReason.cancelled": [
+            "Stopped",
+            "已停止"
+      ],
+      "autopilot.stopReason.max_steps": [
+            "Step limit reached",
+            "已达步数上限"
+      ],
+      "autopilot.stopReason.idle": [
+            "No ready work",
+            "暂无可推进工作"
+      ],
+      "autopilot.stopReason.delivered": [
+            "Project delivered",
+            "工程已交付"
+      ],
+      "autopilot.stopReason.inactive": [
+            "Project inactive",
+            "工程未处于推进状态"
+      ],
+      "autopilot.stopReason.failed": [
+            "Conductor failed",
+            "推进异常结束"
+      ],
+      "autopilot.stopReason.not_leader": [
+            "Leader changed",
+            "主会话负责人已变更"
+      ],
+      "verify.hostProof": [
+            "Host proof",
+            "宿主实跑凭据"
+      ],
+      "verify.command": [
+            "Command",
+            "执行命令"
+      ],
+      "verify.exitCode": [
+            "Exit code",
+            "退出码"
+      ],
+      "verify.gitHead": [
+            "Git HEAD",
+            "Git HEAD"
+      ],
+      "verify.clean": [
+            "Clean",
+            "干净"
+      ],
+      "verify.dirty": [
+            "Uncommitted changes",
+            "存在未提交改动"
+      ],
+      "verify.duration": [
+            "Duration",
+            "耗时"
+      ],
+      "verify.timedOut": [
+            "Timed out",
+            "已超时"
+      ],
+      "diff.packetTitle": [
+            "Checkpoint review packet",
+            "确认点审阅包"
+      ],
+      "diff.loading": [
+            "Loading Git diff and host checks…",
+            "正在读取 Git diff 与宿主验真记录…"
+      ],
+      "diff.none": [
+            "No bound Git workspace diff in this scope.",
+            "当前范围没有已绑定 Git 工作区的代码改动。"
+      ],
+      "diff.changedFiles": [
+            "{count} changed files",
+            "{count} 个变更文件"
+      ],
+      "diff.commitsAhead": [
+            "{count} commits ahead",
+            "领先 {count} 个提交"
+      ],
+      "diff.uncommitted": [
+            "Uncommitted changes",
+            "有未提交改动"
+      ],
+      "diff.clean": [
+            "Clean tree",
+            "工作区干净"
+      ],
+      "diff.showDiff": [
+            "View unified diff",
+            "查看完整 Diff"
+      ],
+      "diff.hostChecksSummary": [
+            "Host-verified checks: {passed}/{total} passed",
+            "宿主实跑门禁：{passed}/{total} 通过"
+      ],
+      "readiness.about": [
+            "About readiness",
+            "关于状态说明"
+      ],
+      "autopilot.pipeline": [
+            "Autopilot pipeline",
+            "自动推进流程"
+      ],
+      "autopilot.phase.provision": [
+            "Provision",
+            "准备"
+      ],
+      "autopilot.phase.dispatch": [
+            "Execute",
+            "执行"
+      ],
+      "autopilot.phase.verify": [
+            "Host verify",
+            "宿主验证"
+      ],
+      "autopilot.phase.review": [
+            "Review",
+            "评审"
+      ],
+      "autopilot.phase.checkpoint": [
+            "Checkpoint",
+            "检查点"
+      ],
+      "autopilot.state.done": [
+            "Done",
+            "已完成"
+      ],
+      "autopilot.state.active": [
+            "In progress",
+            "进行中"
+      ],
+      "autopilot.state.waiting": [
+            "Waiting",
+            "等待确认"
+      ],
+      "autopilot.state.failed": [
+            "Needs attention",
+            "需处理"
+      ],
+      "autopilot.state.idle": [
+            "Not started",
+            "未开始"
+      ],
+      "diff.noHostChecks": [
+            "No host verification commands recorded for this stage yet.",
+            "当前阶段尚未记录宿主验证命令。"
+      ],
+      "diff.hostChecksTitle": [
+            "Host verification proof",
+            "宿主验证实证"
+      ],
+      "diff.taskSummary": [
+            "Stage tasks: {accepted} / {total} accepted",
+            "阶段任务：已验收 {accepted} / {total}"
+      ],
+      "diff.filesChanged": [
+            "Changed files",
+            "变更文件"
+      ],
+      "diff.moreFiles": [
+            "+{count} more",
+            "另有 {count} 个文件"
+      ],
+      "diff.truncated": [
+            "Showing first {shown} of {total} diff lines.",
+            "仅展示前 {shown} / {total} 行差异。"
+      ],
+      "diff.output": [
+            "Command output",
+            "命令输出"
+      ],
+      "checkpoint.quickApprove": [
+            "Approve checkpoint",
+            "批准检查点"
+      ],
+      "checkpoint.quickRequestChanges": [
+            "Request changes",
+            "退回修改"
+      ],
+      "result.hostGateBadge": [
+            "Host verified {passed} / {total}",
+            "宿主验证通过 {passed} / {total}"
+      ],
+      "diff.unified": [
+            "Unified",
+            "行内视图"
+      ],
+      "diff.split": [
+            "Side-by-side",
+            "并排对比"
+      ],
+      "diff.syntaxOn": [
+            "Syntax",
+            "语法高亮"
+      ],
+      "diff.expandAll": [
+            "Expand all files",
+            "展开全部文件"
+      ],
+      "diff.collapseAll": [
+            "Collapse all files",
+            "收起全部文件"
+      ],
+      "diff.showMoreLines": [
+            "Show {count} more lines",
+            "展开剩余 {count} 行"
+      ],
+      "diff.loadingFile": [
+            "Loading file diff…",
+            "正在读取单文件 Diff…"
+      ],
+      "diff.binaryFile": [
+            "Binary file changed",
+            "二进制文件已变更"
+      ],
+      "diff.untrackedFile": [
+            "New untracked file",
+            "新增未跟踪文件"
+      ],
+      "diff.noDiffContent": [
+            "No textual diff content available for this file.",
+            "此文件暂无可展示的文本差异内容。"
+      ],
+      "diff.oldLine": [
+            "Old",
+            "旧"
+      ],
+      "diff.newLine": [
+            "New",
+            "新"
+      ],
+      "diff.openDrawer": [
+            "Open review drawer",
+            "在右侧抽屉中审阅"
+      ],
+      "file.previewVisual": [
+            "Preview diagram/image",
+            "预览图像/图表"
+      ],
+      "file.visualAsset": [
+            "Visual preview",
+            "可视化预览"
+      ],
+      "file.error.unsafeSvg": [
+            "This SVG could not be safely parsed for preview. Use Download original file instead.",
+            "此 SVG 无法通过安全解析校验，请改用“下载原文件”。"
+      ],
+      "design.previewCanvas": [
+            "Open diagram canvas",
+            "打开画布预览"
+      ],
+      "design.comparePrevious": [
+            "Compare with previous render",
+            "对比上一版渲染"
+      ],
+      "design.previousRender": [
+            "Previous render",
+            "上一版"
+      ],
+      "design.currentRender": [
+            "Current render",
+            "当前版"
+      ],
+      "canvas.zoomIn": [
+            "Zoom in",
+            "放大"
+      ],
+      "canvas.zoomOut": [
+            "Zoom out",
+            "缩小"
+      ],
+      "canvas.fit": [
+            "Fit",
+            "适应"
+      ],
+      "canvas.actualSize": [
+            "100%",
+            "100%"
+      ],
+      "canvas.checkerboard": [
+            "Grid",
+            "网格底纹"
+      ],
+      "canvas.fullscreen": [
+            "Fullscreen",
+            "全屏查看"
+      ],
+      "canvas.exitFullscreen": [
+            "Exit fullscreen",
+            "退出全屏"
+      ],
+      "insight.minimap": [
+            "Minimap",
+            "缩略图"
+      ],
+      "insight.fullscreen": [
+            "Fullscreen graph",
+            "全屏图谱"
+      ],
+      "insight.fit": [
+            "Fit view",
+            "适应画布"
+      ],
+      "insight.zoomIn": [
+            "Zoom in",
+            "放大"
+      ],
+      "insight.zoomOut": [
+            "Zoom out",
+            "缩小"
+      ],
+      "insight.upstream": [
+            "Upstream prerequisites",
+            "上游前置"
+      ],
+      "insight.downstream": [
+            "Downstream impact",
+            "下游影响"
+      ],
+      "insight.blockingPath": [
+            "Blocking edge present",
+            "存在阻塞链"
+      ],
+      "insight.traceFilter.all": [
+            "All ({count})",
+            "全部（{count}）"
+      ],
+      "insight.traceFilter.attention": [
+            "Attention ({count})",
+            "需关注（{count}）"
+      ],
+      "insight.traceFilter.passed": [
+            "Passed ({count})",
+            "已通过（{count}）"
+      ],
+      "insight.traceFilter.stale": [
+            "Stale ({count})",
+            "已过期（{count}）"
+      ],
+      "insight.traceFilter.missing": [
+            "Missing ({count})",
+            "缺失（{count}）"
+      ],
+      "insight.traceFilter.cancelled": [
+            "Cancelled ({count})",
+            "已取消（{count}）"
+      ],
+      "insight.traceSearch": [
+            "Filter criteria…",
+            "筛选验收条件…"
+      ],
+      "insight.coverageBarLabel": [
+            "Criterion evidence distribution (counts)",
+            "验收条件证据分布（按真实计数）"
+      ],
+      "insight.coverageSummary": [
+            "Passed {passed} · Stale {stale} · Missing {missing} · Other {other}",
+            "通过 {passed} · 过期 {stale} · 缺失 {missing} · 其他 {other}"
+      ],
+      "insight.timelineMode.events": [
+            "Events",
+            "事件轨"
+      ],
+      "insight.timelineMode.swimlanes": [
+            "Execution swimlanes",
+            "执行泳道"
+      ],
+      "insight.swimlanesHelp": [
+            "Factual execution spans and checkpoint wait intervals from recorded timestamps (active/unknown runs stay open-ended).",
+            "基于已登记时间戳展示真实执行耗时与确认等待区间（运行中/未知尝试保持开放右端，不预测结束时间）。"
+      ],
+      "insight.swimlanesEmpty": [
+            "No recorded execution attempts or checkpoint wait intervals yet.",
+            "暂无已记录的执行耗时或确认等待区间。"
+      ],
+      "insight.laneWait": [
+            "Confirmation wait",
+            "确认等待"
+      ],
+      "insight.laneOpenEnded": [
+            "In progress / open-ended",
+            "进行中 / 未结束"
+      ],
+      "drawer.resize": [
+            "Resize inspector drawer",
+            "拖拽调整抽屉宽度"
+      ],
+      "drawer.close": [
+            "Close inspector",
+            "关闭右侧面板"
+      ],
+      "cmdk.button": [
+            "Jump",
+            "快速跳转"
+      ],
+      "cmdk.title": [
+            "Command palette",
+            "命令与跳转面板"
+      ],
+      "cmdk.placeholder": [
+            "Jump to Story, Stage, Task, Artifact, Tab, Action, or Project…",
+            "搜索并跳转到交付项、阶段、任务、成果、页签、允许动作或工程…"
+      ],
+      "cmdk.empty": [
+            "No matching items in the current context.",
+            "当前上下文没有匹配项。"
+      ],
+      "cmdk.group.tabs": [
+            "Views",
+            "视图页签"
+      ],
+      "cmdk.group.objects": [
+            "Project objects",
+            "工程对象"
+      ],
+      "cmdk.group.actions": [
+            "Permitted actions",
+            "当前可执行动作"
+      ],
+      "cmdk.group.projects": [
+            "Switch project",
+            "切换工程"
+      ],
+      "cmdk.hint": [
+            "↑↓ Navigate · Enter Open · Esc Close",
+            "↑↓ 选择 · Enter 打开 · Esc 关闭"
+      ],
+      "action.scaffold_audit": [
+            "Scaffold read-only audit tracks",
+            "生成多轨只读摸底任务"
+      ],
+      "field.ownedPaths": [
+            "Owned write paths",
+            "负责写入路径（ownedPaths）"
+      ],
+      "field.forbiddenPaths": [
+            "Forbidden paths",
+            "禁碰保护路径（forbiddenPaths）"
+      ],
+      "field.tracks": [
+            "Audit tracks",
+            "只读摸底轨道"
+      ],
+      "field.visualBrief": [
+            "Stage visual brief",
+            "阶段直观图解"
+      ],
+      "autopilot.stopReason.scope_violation": [
+            "Blocked by path scope violation",
+            "触碰越界路径已拦截"
+      ],
+      "scope.violationWarn": [
+            "Path scope violation: {files}",
+            "路径所有权越界：{files}"
+      ],
+      "visualBrief.title": [
+            "Stage visual brief",
+            "阶段直观图解"
+      ],
+      "visualBrief.mode.architecture": [
+            "Architecture topology",
+            "架构拓扑"
+      ],
+      "visualBrief.mode.causal": [
+            "Causal rationale",
+            "因果推演"
+      ],
+      "visualBrief.mode.flow": [
+            "Execution flow",
+            "逻辑流转"
+      ],
+      "visualBrief.source.agent": [
+            "Curated brief",
+            "方案提炼"
+      ],
+      "visualBrief.source.synthesized": [
+            "Synthesized from stage records",
+            "基于已登记事实合成"
+      ],
+      "visualBrief.kind.entry": [
+            "Context",
+            "输入基线"
+      ],
+      "visualBrief.kind.module": [
+            "Module",
+            "核心模块"
+      ],
+      "visualBrief.kind.store": [
+            "Workspace / Store",
+            "存储与工作区"
+      ],
+      "visualBrief.kind.gate": [
+            "Verification gate",
+            "验证门禁"
+      ],
+      "visualBrief.kind.risk": [
+            "Risk / Boundary",
+            "风险与边界"
+      ],
+      "visualBrief.kind.outcome": [
+            "Outcome",
+            "阶段产物"
+      ],
+      "visualBrief.edge.flow": [
+            "flows to",
+            "流向"
+      ],
+      "visualBrief.edge.causes": [
+            "drives",
+            "驱动"
+      ],
+      "visualBrief.edge.guards": [
+            "guards",
+            "门禁守护"
+      ],
+      "visualBrief.edge.depends": [
+            "depends on",
+            "依赖"
+      ],
+      "visualBrief.causalTitle": [
+            "Key decisions & trade-offs",
+            "核心抉择与因果权衡"
+      ],
+      "visualBrief.why": [
+            "Motivation",
+            "痛点动因"
+      ],
+      "visualBrief.decision": [
+            "Decision",
+            "方案抉择"
+      ],
+      "visualBrief.tradeoff": [
+            "Trade-off & risk",
+            "收益与代价"
+      ],
+      "visualBrief.spineTitle": [
+            "Logical spine & anchors",
+            "逻辑梳理主干"
+      ],
+      "visualBrief.clearFocus": [
+            "Clear highlight",
+            "清除高亮"
+      ],
+      "visualBrief.openAnchor": [
+            "Inspect {type}: {label}",
+            "查看{type}：{label}"
+      ],
+      "visualBrief.expand": [
+            "Show stage visual brief",
+            "展开阶段直观图解"
+      ],
+      "visualBrief.collapse": [
+            "Hide stage visual brief",
+            "收起阶段直观图解"
+      ],
+      "visualBrief.directionLR": [
+            "Horizontal",
+            "横向流向"
+      ],
+      "visualBrief.directionTB": [
+            "Vertical",
+            "纵向分层"
+      ],
+      "visualBrief.zoomReset": [
+            "Reset view",
+            "重置视图"
+      ],
+      "visualBrief.nonCodeSummary": [
+            "Document-driven stage · review visual brief above",
+            "文档与方案主导阶段 · 请优先结合上方直观图解审阅"
+      ],
+      "settings.seats": [
+        "Swarm seats (Worker & Reviewer)",
+        "Swarm 异构席位（Worker 与独立审查）"
+      ],
+      "settings.seatsHelp": [
+        "Configure independent model, preset, and thinking level for execution workers vs. fresh-context diff reviewers. Leave blank to inherit host defaults.",
+        "为高频执行 Worker 与独立上下文 Diff Reviewer 分别配置预设、模型与思考档位；留空则继承宿主默认路由。"
+      ],
+      "settings.workerSeat": [
+        "Worker seat",
+        "执行席位（Worker）"
+      ],
+      "settings.reviewerSeat": [
+        "Diff Reviewer seat",
+        "独立审查席位（Diff Reviewer）"
+      ],
+      "settings.seatPreset": [
+        "Agent preset",
+        "专家预设（agentPreset）"
+      ],
+      "settings.seatModel": [
+        "Model override",
+        "模型（model）"
+      ],
+      "settings.seatThinking": [
+        "Thinking level",
+        "思考档位（thinkingLevel）"
+      ],
+      "settings.seatInherit": [
+        "Inherit host default",
+        "继承宿主默认"
+      ],
+      "visualBrief.chainHint": [
+            "Click any node to highlight upstream causes and downstream impact.",
+            "点击任一节点可高亮上下游因果链路并联动主干锚点。"
+      ]
+} /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
       en: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[0]])),
       zh: Object.fromEntries(Object.entries(MESSAGES).map(([key, values]) => [key, values[1]])),
@@ -1573,6 +5227,52 @@ window.__ModuleLoader__.load({
 .ks-fact:hover{border-color:var(--ks-line-strong);background:var(--ks-surface-3)}
 .ks-fact:focus-visible{outline:2px solid var(--ks-focus);outline-offset:2px}
 .ks-fact-value{font-size:22px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ks-text)}
+.ks-vb-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;margin:8px 0 10px;border:1px solid var(--ks-line-strong);border-left:3px solid var(--ks-accent);border-radius:var(--ks-radius-card);background:var(--ks-surface-1);box-shadow:var(--ks-shadow-sm)}
+.ks-vb-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.ks-vb-head h4{margin:0;font-size:13px;font-weight:650}
+.ks-vb-headline{font-size:13px;font-weight:600;line-height:1.5;color:var(--ks-text);padding:8px 11px;border-radius:var(--ks-radius-control);background:var(--ks-accent-soft);border:1px solid color-mix(in srgb,var(--ks-accent) 24%,var(--ks-line))}
+.ks-vb-canvas{position:relative;min-height:190px;max-height:380px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:radial-gradient(circle,var(--ks-line-faint) 1px,transparent 1px) 0 0/16px 16px,var(--ks-surface-2);overflow:auto}
+.ks-vb-svg{display:block;min-width:100%;height:auto}
+.ks-vb-lane{fill:color-mix(in srgb,var(--ks-surface-3) 65%,transparent);stroke:var(--ks-line);stroke-dasharray:4 4}
+.ks-vb-lane-label{fill:var(--ks-text-quiet);font-size:10.5px;font-weight:600}
+.ks-vb-node{cursor:pointer;transition:opacity var(--ks-motion) ease-out}
+.ks-vb-node.is-dimmed{opacity:.26}
+.ks-vb-node-box{fill:var(--ks-surface-1);stroke:var(--ks-line-strong);stroke-width:1.2}
+.ks-vb-node:hover .ks-vb-node-box,.ks-vb-node:focus-visible .ks-vb-node-box{stroke:var(--ks-accent);stroke-width:1.8}
+.ks-vb-node.is-selected .ks-vb-node-box{stroke:var(--ks-accent);stroke-width:2.2;fill:color-mix(in srgb,var(--ks-accent) 7%,var(--ks-surface-1))}
+.ks-vb-node.is-highlighted .ks-vb-node-box{stroke:var(--ks-accent);stroke-width:1.7}
+.ks-vb-node-bar{fill:var(--ks-idle)}
+.ks-vb-node[data-kind="entry"] .ks-vb-node-bar{fill:var(--ks-info)}
+.ks-vb-node[data-kind="module"] .ks-vb-node-bar{fill:var(--ks-accent)}
+.ks-vb-node[data-kind="store"] .ks-vb-node-bar{fill:var(--dsw-alias-state-business-primary)}
+.ks-vb-node[data-kind="gate"] .ks-vb-node-bar{fill:var(--ks-success)}
+.ks-vb-node[data-kind="risk"] .ks-vb-node-bar{fill:var(--ks-warn)}
+.ks-vb-node[data-kind="outcome"] .ks-vb-node-bar{fill:var(--ks-success)}
+.ks-vb-node[data-status="blocked"] .ks-vb-node-bar{fill:var(--ks-danger)}
+.ks-vb-node-kind{fill:var(--ks-text-quiet);font-size:10px;font-weight:600}
+.ks-vb-node-title{fill:var(--ks-text);font-size:12px;font-weight:600}
+.ks-vb-node-sub{fill:var(--ks-text-muted);font-size:10.5px}
+.ks-vb-edge{fill:none;stroke:var(--ks-line-strong);stroke-width:1.5;transition:opacity var(--ks-motion) ease-out,stroke-width var(--ks-motion) ease-out}
+.ks-vb-edge[data-kind="flow"]{stroke:var(--ks-accent)}
+.ks-vb-edge[data-kind="causes"]{stroke:var(--ks-warn)}
+.ks-vb-edge[data-kind="guards"]{stroke:var(--ks-success);stroke-dasharray:5 3}
+.ks-vb-edge[data-kind="depends"]{stroke:var(--ks-info)}
+.ks-vb-edge.is-highlighted{stroke-width:2.3}
+.ks-vb-edge.is-dimmed{opacity:.18}
+.ks-vb-edge-label{fill:var(--ks-text-quiet);font-size:10px}
+.ks-vb-section-title{font-size:11.5px;font-weight:650;color:var(--ks-text-muted);margin:2px 0 0}
+.ks-vb-causal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.ks-vb-causal-card{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);font-size:12px;line-height:1.45}
+.ks-vb-causal-card.is-highlighted{border-color:var(--ks-accent);background:var(--ks-accent-soft)}
+.ks-vb-causal-row{display:flex;gap:6px;align-items:baseline}
+.ks-vb-causal-tag{font-size:10.5px;font-weight:650;color:var(--ks-text-muted);flex:none}
+.ks-vb-spine{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ks-vb-spine-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-2);font-size:12px}
+.ks-vb-spine-item.is-highlighted{border-color:var(--ks-accent);background:var(--ks-accent-soft)}
+.ks-vb-spine-idx{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:999px;background:var(--ks-surface-1);border:1px solid var(--ks-line-strong);font-size:11px;font-weight:650;color:var(--ks-text);flex:none;margin-top:1px}
+.ks-vb-spine-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ks-vb-anchors{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+@container (max-width:560px){.ks-vb-card{padding:10px}.ks-vb-causal-grid{grid-template-columns:1fr}}
 .ks-autopilot-bar{display:flex;flex-direction:column;gap:9px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--ks-line-strong);border-left:3px solid var(--ks-accent);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-autopilot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ks-autopilot-head h2{margin:0;font-size:13.5px;font-weight:650}
@@ -2098,7 +5798,7 @@ window.__ModuleLoader__.load({
       const allAccepted = scopedTasks.length > 0 && scopedTasks.every(task => task.status === 'accepted' && !task.needsReassessment);
       const anySubmitted = scopedTasks.some(task => task.status === 'submitted');
       const changesReq = scopedTasks.some(task => task.review?.decision === 'changes_requested' && task.status !== 'accepted');
-      const review = (stopReason === 'review_changes_requested' || changesReq) ? 'failed'
+      const review = (stopReason === 'review_changes_requested' || stopReason === 'scope_violation' || changesReq) ? 'failed'
         : stopReason === 'needs_review' ? 'waiting'
         : allAccepted ? 'done'
         : (running && conductorApplies && (anySubmitted || latestTrace === 'host_verify_passed')) ? 'active'
@@ -2441,6 +6141,344 @@ window.__ModuleLoader__.load({
       }
       return tokens;
     }
+
+    function vbCharUnits(codePoint) {
+      if ((codePoint >= 0x4E00 && codePoint <= 0x9FFF) || (codePoint >= 0x3400 && codePoint <= 0x4DBF)
+        || (codePoint >= 0x3000 && codePoint <= 0x30FF) || (codePoint >= 0xFF01 && codePoint <= 0xFF60)
+        || codePoint >= 0x1F300) return 1.0;
+      if (codePoint <= 0x20 || 'il1|.,:;!()[]\'"`'.includes(String.fromCodePoint(codePoint))) return 0.36;
+      if ((codePoint >= 0x41 && codePoint <= 0x5A) || '@%&MW'.includes(String.fromCodePoint(codePoint))) return 0.66;
+      return 0.56;
+    }
+
+    function vbMeasureEm(str) {
+      let total = 0;
+      for (const ch of String(str || '')) total += vbCharUnits(ch.codePointAt(0));
+      return total;
+    }
+
+    function vbWrapLines(rawText, maxEm = 14, maxLines = 2) {
+      const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const tokens = clean.match(/[A-Za-z0-9_./:@-]+|\s+|[\s\S]/gu) || [];
+      const lines = [];
+      let current = '';
+      let currentEm = 0;
+      const flush = () => {
+        if (current.trim()) lines.push(current.trim());
+        current = '';
+        currentEm = 0;
+      };
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (/^\s+$/.test(tok)) {
+          if (current && currentEm + 0.32 <= maxEm) { current += ' '; currentEm += 0.32; }
+          continue;
+        }
+        const tokEm = vbMeasureEm(tok);
+        if (currentEm + tokEm <= maxEm) {
+          current += tok;
+          currentEm += tokEm;
+        } else if (tokEm > maxEm) {
+          for (const ch of tok) {
+            const chEm = vbCharUnits(ch.codePointAt(0));
+            if (currentEm + chEm > maxEm) {
+              flush();
+              if (lines.length >= maxLines) {
+                lines[maxLines - 1] = Array.from(lines[maxLines - 1]).slice(0, -1).join('') + '…';
+                return lines;
+              }
+            }
+            current += ch;
+            currentEm += chEm;
+          }
+        } else {
+          flush();
+          if (lines.length >= maxLines) {
+            lines[maxLines - 1] = Array.from(lines[maxLines - 1]).slice(0, -1).join('') + '…';
+            return lines;
+          }
+          current = tok;
+          currentEm = tokEm;
+        }
+      }
+      flush();
+      if (lines.length > maxLines) {
+        const kept = lines.slice(0, maxLines);
+        kept[maxLines - 1] = Array.from(kept[maxLines - 1]).slice(0, -1).join('') + '…';
+        return kept;
+      }
+      return lines;
+    }
+
+    function layoutVisualBriefGraph(brief, { direction = 'LR' } = {}) {
+      const rawNodes = Array.isArray(brief?.nodes) ? brief.nodes : [];
+      if (!rawNodes.length) {
+        return { nodes: [], edges: [], lanes: [], bounds: { minX: 0, minY: 0, maxX: 520, maxY: 180, width: 520, height: 180 }, direction };
+      }
+      const kindPrior = { entry: 0, module: 1, store: 2, gate: 2, risk: 2, outcome: 3 };
+      const nodes = rawNodes.map(n => {
+        const labelLines = vbWrapLines(n.label || n.id, direction === 'TB' ? 13 : 14.5, 2);
+        const subtitleLines = n.subtitle ? vbWrapLines(n.subtitle, direction === 'TB' ? 15 : 17, 2) : [];
+        const maxLabelPx = Math.max(0, ...labelLines.map(line => vbMeasureEm(line) * 12.5));
+        const maxSubPx = Math.max(0, ...subtitleLines.map(line => vbMeasureEm(line) * 11));
+        const headerPx = (vbMeasureEm(n.lane || '') + vbMeasureEm(n.kind || '') + 4) * 10.5;
+        const width = Math.max(168, Math.min(direction === 'TB' ? 232 : 244, Math.ceil(Math.max(maxLabelPx, maxSubPx, headerPx) + 34)));
+        const height = 26 + labelLines.length * 16 + (subtitleLines.length ? 4 + subtitleLines.length * 14 : 0) + 12;
+        return { ...n, labelLines, subtitleLines, width, height };
+      });
+      const byId = new Map(nodes.map(n => [n.id, n]));
+      const rawEdges = (Array.isArray(brief?.edges) ? brief.edges : []).filter(e => byId.has(e.from) && byId.has(e.to) && e.from !== e.to);
+      const adj = new Map(nodes.map(n => [n.id, []]));
+      rawEdges.forEach((e, idx) => adj.get(e.from)?.push({ to: e.to, idx }));
+      const visitState = new Map();
+      const backIdx = new Set();
+      const dfs = u => {
+        visitState.set(u, 1);
+        for (const { to, idx } of adj.get(u) || []) {
+          const st = visitState.get(to) || 0;
+          if (st === 1) backIdx.add(idx);
+          else if (st === 0) dfs(to);
+        }
+        visitState.set(u, 2);
+      };
+      for (const n of nodes) if (!visitState.get(n.id)) dfs(n.id);
+
+      const hasOutgoing = new Set();
+      const hasIncoming = new Set();
+      rawEdges.forEach((e, idx) => {
+        if (backIdx.has(idx)) return;
+        hasOutgoing.add(e.from);
+        hasIncoming.add(e.to);
+      });
+      const rank = new Map();
+      for (const n of nodes) {
+        if (Number.isSafeInteger(n.layer) && n.layer >= 0) rank.set(n.id, n.layer);
+        else if (!hasIncoming.has(n.id) && !hasOutgoing.has(n.id)) rank.set(n.id, kindPrior[n.kind] ?? 1);
+        else rank.set(n.id, 0);
+      }
+      const maxPasses = Math.min(nodes.length + 3, 28);
+      for (let pass = 0; pass < maxPasses; pass++) {
+        let changed = false;
+        rawEdges.forEach((e, idx) => {
+          if (backIdx.has(idx) || Number.isSafeInteger(byId.get(e.to)?.layer)) return;
+          const want = (rank.get(e.from) ?? 0) + 1;
+          if ((rank.get(e.to) ?? 0) < want && want <= nodes.length + 2) {
+            rank.set(e.to, want);
+            changed = true;
+          }
+        });
+        if (!changed) break;
+      }
+      const maxAssigned = Math.max(0, ...rank.values());
+      for (const n of nodes) {
+        if (n.kind === 'outcome' && !Number.isSafeInteger(n.layer) && !hasOutgoing.has(n.id) && maxAssigned > 0) {
+          rank.set(n.id, Math.max(rank.get(n.id) ?? 0, maxAssigned));
+        }
+      }
+      const layers = new Map();
+      for (const n of nodes) {
+        const r = rank.get(n.id) ?? 0;
+        if (!layers.has(r)) layers.set(r, []);
+        layers.get(r).push(n);
+      }
+      const sortedRanks = [...layers.keys()].sort((a, b) => a - b);
+      const laneOrder = new Map();
+      for (const n of nodes) if (n.lane && !laneOrder.has(n.lane)) laneOrder.set(n.lane, laneOrder.size);
+      const posIndex = new Map();
+      const refreshPos = () => {
+        for (const r of sortedRanks) layers.get(r).forEach((n, i) => posIndex.set(n.id, i));
+      };
+      for (const r of sortedRanks) {
+        layers.get(r).sort((a, b) => (laneOrder.get(a.lane) ?? 99) - (laneOrder.get(b.lane) ?? 99) || (kindPrior[a.kind] ?? 1) - (kindPrior[b.kind] ?? 1));
+      }
+      refreshPos();
+      for (let sweep = 0; sweep < 4; sweep++) {
+        const order = sweep % 2 === 0 ? sortedRanks : [...sortedRanks].reverse();
+        for (const r of order) {
+          const row = layers.get(r);
+          const bary = new Map();
+          for (const n of row) {
+            const neighbors = [];
+            rawEdges.forEach((e, idx) => {
+              if (backIdx.has(idx)) return;
+              if (e.to === n.id && rank.get(e.from) !== r) neighbors.push(posIndex.get(e.from) ?? 0);
+              if (e.from === n.id && rank.get(e.to) !== r) neighbors.push(posIndex.get(e.to) ?? 0);
+            });
+            bary.set(n.id, neighbors.length ? neighbors.reduce((a, b) => a + b, 0) / neighbors.length : (posIndex.get(n.id) ?? 0));
+          }
+          row.sort((a, b) => {
+            const la = laneOrder.get(a.lane) ?? 99;
+            const lb = laneOrder.get(b.lane) ?? 99;
+            if (la !== lb) return la - lb;
+            return (bary.get(a.id) - bary.get(b.id)) || ((posIndex.get(a.id) ?? 0) - (posIndex.get(b.id) ?? 0));
+          });
+          refreshPos();
+        }
+      }
+
+      const positioned = [];
+      const posById = new Map();
+      const padX = 24;
+      const padY = 24;
+      if (direction === 'LR') {
+        const rankGap = 64;
+        const nodeGap = 18;
+        const colMeta = sortedRanks.map(r => {
+          const col = layers.get(r);
+          const colW = Math.max(...col.map(n => n.width));
+          const colH = col.reduce((s, n) => s + n.height, 0) + Math.max(0, col.length - 1) * nodeGap;
+          return { r, col, colW, colH };
+        });
+        const maxColH = Math.max(...colMeta.map(m => m.colH));
+        let curX = padX;
+        for (const { r, col, colW, colH } of colMeta) {
+          let curY = padY + Math.round((maxColH - colH) / 2);
+          for (const n of col) {
+            const x = Math.round(curX + (colW - n.width) / 2);
+            const y = Math.round(curY);
+            const item = { ...n, x, y, cx: Math.round(x + n.width / 2), cy: Math.round(y + n.height / 2), rank: r };
+            positioned.push(item);
+            posById.set(item.id, item);
+            curY += n.height + nodeGap;
+          }
+          curX += colW + rankGap;
+        }
+      } else {
+        const rankGap = 50;
+        const nodeGap = 14;
+        const subGap = 14;
+        const perRow = 2;
+        const rowBlocks = sortedRanks.map(r => {
+          const list = layers.get(r);
+          const chunks = [];
+          for (let i = 0; i < list.length; i += perRow) {
+            const sub = list.slice(i, i + perRow);
+            const w = sub.reduce((s, n) => s + n.width, 0) + Math.max(0, sub.length - 1) * nodeGap;
+            const h = Math.max(...sub.map(n => n.height));
+            chunks.push({ sub, w, h });
+          }
+          return { r, chunks };
+        });
+        const maxRowW = Math.max(...rowBlocks.flatMap(b => b.chunks.map(c => c.w)));
+        let curY = padY;
+        for (const { r, chunks } of rowBlocks) {
+          chunks.forEach(({ sub, w, h }, idx) => {
+            let curX = padX + Math.round((maxRowW - w) / 2);
+            for (const n of sub) {
+              const x = Math.round(curX);
+              const y = Math.round(curY + (h - n.height) / 2);
+              const item = { ...n, x, y, cx: Math.round(x + n.width / 2), cy: Math.round(y + n.height / 2), rank: r };
+              positioned.push(item);
+              posById.set(item.id, item);
+              curX += n.width + nodeGap;
+            }
+            curY += h + (idx + 1 < chunks.length ? subGap : rankGap);
+          });
+        }
+      }
+
+      const outGroup = new Map();
+      const inGroup = new Map();
+      rawEdges.forEach((e, idx) => {
+        const idStr = 'vb-e-' + idx;
+        if (!outGroup.has(e.from)) outGroup.set(e.from, []);
+        if (!inGroup.has(e.to)) inGroup.set(e.to, []);
+        outGroup.get(e.from).push(idStr);
+        inGroup.get(e.to).push(idStr);
+      });
+      const orthogonal = brief?.mode === 'architecture';
+      const layoutEdges = rawEdges.map((e, idx) => {
+        const idStr = 'vb-e-' + idx;
+        const src = posById.get(e.from);
+        const dst = posById.get(e.to);
+        const isBack = backIdx.has(idx);
+        const outList = outGroup.get(e.from) || [idStr];
+        const inList = inGroup.get(e.to) || [idStr];
+        const outOffset = Math.round((outList.indexOf(idStr) - (outList.length - 1) / 2) * 12);
+        const inOffset = Math.round((inList.indexOf(idStr) - (inList.length - 1) / 2) * 12);
+        let sx, sy, tx, ty, pathStr, labelX, labelY;
+        if (direction === 'LR') {
+          if (isBack || src.x >= dst.x) {
+            sx = src.cx; sy = src.y; tx = dst.cx; ty = dst.y;
+            const topArc = Math.max(6, Math.min(src.y, dst.y) - 30);
+            pathStr = `M ${sx} ${sy} C ${sx} ${topArc}, ${tx} ${topArc}, ${tx} ${ty}`;
+            labelX = Math.round((sx + tx) / 2); labelY = Math.round(topArc + 8);
+          } else {
+            sx = src.x + src.width; sy = Math.max(src.y + 10, Math.min(src.y + src.height - 10, src.cy + outOffset));
+            tx = dst.x; ty = Math.max(dst.y + 10, Math.min(dst.y + dst.height - 10, dst.cy + inOffset));
+            const mx = Math.round((sx + tx) / 2);
+            if (orthogonal && Math.abs(sy - ty) > 6) {
+              const r = Math.min(8, Math.floor(Math.abs(tx - sx) / 4), Math.floor(Math.abs(ty - sy) / 2));
+              const dirY = ty > sy ? 1 : -1;
+              pathStr = `M ${sx} ${sy} L ${mx - r} ${sy} Q ${mx} ${sy} ${mx} ${sy + dirY * r} L ${mx} ${ty - dirY * r} Q ${mx} ${ty} ${mx + r} ${ty} L ${tx} ${ty}`;
+            } else if (orthogonal) {
+              pathStr = `M ${sx} ${sy} L ${tx} ${ty}`;
+            } else {
+              pathStr = `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`;
+            }
+            labelX = mx; labelY = Math.round((sy + ty) / 2) - 5;
+          }
+        } else if (isBack || src.y >= dst.y) {
+          sx = src.x + src.width; sy = src.cy; tx = dst.x + dst.width; ty = dst.cy;
+          const rightArc = Math.max(src.x + src.width, dst.x + dst.width) + 30;
+          pathStr = `M ${sx} ${sy} C ${rightArc} ${sy}, ${rightArc} ${ty}, ${tx} ${ty}`;
+          labelX = rightArc - 6; labelY = Math.round((sy + ty) / 2);
+        } else {
+          sx = Math.max(src.x + 12, Math.min(src.x + src.width - 12, src.cx + outOffset)); sy = src.y + src.height;
+          tx = Math.max(dst.x + 12, Math.min(dst.x + dst.width - 12, dst.cx + inOffset)); ty = dst.y;
+          const my = Math.round((sy + ty) / 2);
+          pathStr = `M ${sx} ${sy} C ${sx} ${my}, ${tx} ${my}, ${tx} ${ty}`;
+          labelX = Math.round((sx + tx) / 2); labelY = my - 4;
+        }
+        return { ...e, id: idStr, isBackEdge: isBack, path: pathStr, labelX, labelY };
+      });
+
+      const lanes = [];
+      for (const [laneName] of laneOrder) {
+        const members = positioned.filter(n => n.lane === laneName);
+        if (members.length < 2) continue;
+        const minX = Math.min(...members.map(n => n.x)) - 10;
+        const minY = Math.min(...members.map(n => n.y)) - 20;
+        const maxX = Math.max(...members.map(n => n.x + n.width)) + 10;
+        const maxY = Math.max(...members.map(n => n.y + n.height)) + 10;
+        lanes.push({ id: laneName, label: laneName, x: minX, y: minY, width: maxX - minX, height: maxY - minY });
+      }
+      const maxX = Math.max(360, ...positioned.map(n => n.x + n.width + padX), ...lanes.map(l => l.x + l.width + 16));
+      const maxY = Math.max(150, ...positioned.map(n => n.y + n.height + padY), ...lanes.map(l => l.y + l.height + 16));
+      return { nodes: positioned, edges: layoutEdges, lanes, bounds: { minX: 0, minY: 0, maxX, maxY, width: maxX, height: maxY }, direction };
+    }
+
+    function traceVisualBriefChain(nodes, edges, focusId) {
+      if (!focusId) return null;
+      const nodeSet = new Set([focusId]);
+      const edgeSet = new Set();
+      const fwd = new Map();
+      const rev = new Map();
+      for (const e of arr(edges)) {
+        if (!fwd.has(e.from)) fwd.set(e.from, []);
+        if (!rev.has(e.to)) rev.set(e.to, []);
+        fwd.get(e.from).push(e);
+        rev.get(e.to).push(e);
+      }
+      const walk = (start, map, nextKey) => {
+        const q = [start];
+        const seen = new Set([start]);
+        while (q.length) {
+          const cur = q.shift();
+          for (const e of map.get(cur) || []) {
+            edgeSet.add(e.id);
+            const nxt = e[nextKey];
+            nodeSet.add(nxt);
+            if (!seen.has(nxt)) { seen.add(nxt); q.push(nxt); }
+          }
+        }
+      };
+      walk(focusId, rev, 'from');
+      walk(focusId, fwd, 'to');
+      return { nodeIds: nodeSet, edgeIds: edgeSet };
+    }
+
     /* KEYSTONE_COCKPIT_HELPERS_END */
 
     /* KEYSTONE_FILE_HELPERS_START */
@@ -2918,10 +6956,28 @@ window.__ModuleLoader__.load({
       const days = Number.isSafeInteger(value?.retentionDays) ? value.retentionDays : 30;
       return { cleanup: value?.cleanup === true, retentionDays: Math.max(0, Math.min(3650, days)) };
     }
+    function seatEntryOf(v) {
+      const th = typeof v?.thinkingLevel === 'string' && ['low', 'medium', 'high', 'xhigh'].includes(v.thinkingLevel) ? v.thinkingLevel : '';
+      return {
+        agentPreset: typeof v?.agentPreset === 'string' ? v.agentPreset.trim() : '',
+        model: typeof v?.model === 'string' ? v.model.trim() : '',
+        thinkingLevel: th,
+      };
+    }
+    function seatsOf(value) {
+      return { worker: seatEntryOf(value?.worker), reviewer: seatEntryOf(value?.reviewer) };
+    }
+    function serializeSeatEntry(entry) {
+      const out = {};
+      if (entry?.agentPreset?.trim()) out.agentPreset = entry.agentPreset.trim();
+      if (entry?.model?.trim()) out.model = entry.model.trim();
+      if (entry?.thinkingLevel && ['low', 'medium', 'high', 'xhigh'].includes(entry.thinkingLevel)) out.thinkingLevel = entry.thinkingLevel;
+      return out;
+    }
     function SettingsPage({ ctx, preferences, onClose, closeLabel }) {
       const t = useT(ctx);
       const snapshot = usePreferences(preferences);
-      const [draft, setDraft] = React.useState(() => ({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive) }));
+      const [draft, setDraft] = React.useState(() => ({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive), seats: seatsOf(snapshot.value?.seats) }));
       const [baseRevision, setBaseRevision] = React.useState(snapshot.revision);
       const [dirty, setDirty] = React.useState(false);
       const [busy, setBusy] = React.useState(false);
@@ -2930,7 +6986,7 @@ window.__ModuleLoader__.load({
       const id = React.useId();
       React.useEffect(() => {
         if (!dirty) {
-          setDraft({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive) });
+          setDraft({ appearance: appearanceOf(snapshot.value?.appearance), archive: archiveOf(snapshot.value?.archive), seats: seatsOf(snapshot.value?.seats) });
           setBaseRevision(snapshot.revision);
         }
       }, [snapshot.value, snapshot.revision, dirty]);
@@ -2943,6 +6999,7 @@ window.__ModuleLoader__.load({
           const accepted = await preferences.getForm().mutate([
             { op: 'set', path: ['appearance'], value: { ...draft.appearance } },
             { op: 'set', path: ['archive'], value: { ...draft.archive } },
+            { op: 'set', path: ['seats'], value: { worker: serializeSeatEntry(draft.seats.worker), reviewer: serializeSeatEntry(draft.seats.reviewer) } },
           ], baseRevision);
           if (!accepted) { setError(uiError('business', 'CONFIG_NOT_SAVED', 'settings.failed')); return; }
           setDirty(false); setNotice('settings.saved');
@@ -3003,12 +7060,40 @@ window.__ModuleLoader__.load({
         h('h3', null, t('settings.archive')),
         h('p', { className: 'ks-help' }, t('settings.archiveHelp')),
         h('div', { className: 'ks-settings-grid' }, cleanupField, retentionField));
+      const changeSeat = (role, key, value) => {
+        setDraft(prev => ({ ...prev, seats: { ...prev.seats, [role]: { ...prev.seats[role], [key]: value } } }));
+        setDirty(true); setNotice(null);
+      };
+      const renderSeatRole = (role, titleKey) => h('div', { key: role, className: 'ks-settings-grid' },
+        h('div', { className: 'ks-field' },
+          h('label', { htmlFor: id + '-' + role + '-preset' }, t(titleKey) + ' · ' + t('settings.seatPreset')),
+          h('input', { id: id + '-' + role + '-preset', type: 'text', maxLength: 128, value: draft.seats[role].agentPreset, disabled,
+            placeholder: t('settings.seatInherit'), onChange: ev => changeSeat(role, 'agentPreset', ev.target.value) })),
+        h('div', { className: 'ks-field' },
+          h('label', { htmlFor: id + '-' + role + '-model' }, t(titleKey) + ' · ' + t('settings.seatModel')),
+          h('input', { id: id + '-' + role + '-model', type: 'text', maxLength: 128, value: draft.seats[role].model, disabled,
+            placeholder: t('settings.seatInherit'), onChange: ev => changeSeat(role, 'model', ev.target.value) })),
+        h('div', { className: 'ks-field' },
+          h('label', { htmlFor: id + '-' + role + '-thinking' }, t(titleKey) + ' · ' + t('settings.seatThinking')),
+          h('select', { id: id + '-' + role + '-thinking', value: draft.seats[role].thinkingLevel, disabled,
+            onChange: ev => changeSeat(role, 'thinkingLevel', ev.target.value) },
+            h('option', { value: '' }, t('settings.seatInherit')),
+            h('option', { value: 'low' }, 'low'),
+            h('option', { value: 'medium' }, 'medium'),
+            h('option', { value: 'high' }, 'high'),
+            h('option', { value: 'xhigh' }, 'xhigh'))));
+      const seatsCard = h('section', { className: 'ks-settings-card' },
+        h('h3', null, t('settings.seats')),
+        h('p', { className: 'ks-help' }, t('settings.seatsHelp')),
+        renderSeatRole('worker', 'settings.workerSeat'),
+        renderSeatRole('reviewer', 'settings.reviewerSeat'));
       return h('div', { className: 'ks-root' },
         h('style', null, CSS + WORKBENCH_CSS),
         h('div', { className: 'ks-shell ks-settings-page' },
           header,
           storageCard,
           appearanceCard,
+          seatsCard,
           archiveCard,
           h(ErrorBox, { error, t }),
           notice && h(Note, { tone: 'success', role: 'status' }, t(notice))));
@@ -4035,7 +8120,7 @@ window.__ModuleLoader__.load({
               h('label', { className: 'ks-label', htmlFor: 'ks-json-' + spec.id }, t('action') + ' · ' + spec.action),
               h('textarea', { id: 'ks-json-' + spec.id, className: 'ks-json', rows: 16, value: jsonText, disabled: writeBusy, onChange: event => { invalidateRebase(); setJsonText(event.target.value); } }))
               : h(FormFields, { key: resetKey, schema: contract.schema, value: draft, draft, req: formSnapshot, templates: spec.templates,
-                action: spec.action, locked: spec.locked || [], onChange: update, disabled: writeBusy, sessionId, t, skip: spec.action === 'create_requirement' ? ['template'] : [] }),
+                action: spec.action, locked: spec.locked || [], onChange: update, disabled: writeBusy, sessionId, t, skip: [...(spec.action === 'create_requirement' ? ['template'] : []), 'visualBrief', 'tracks'] }),
             spec.action === 'create_requirement' && h('p', { className: 'ks-help' }, t('policyFrozen') + ' ' + t('deliveryHint')),
             h('details', { className: 'ks-form-advanced', open: jsonMode || spec.advanced }, h('summary', null, t('advancedTools')),
               h('div', { className: 'ks-toolbar' }, h(Button, { disabled: writeBusy, onClick: switchMode }, t(jsonMode ? 'friendlyMode' : 'jsonMode')),
@@ -4137,6 +8222,7 @@ window.__ModuleLoader__.load({
               stage.completionBasis && h('p', { className: 'ks-help' }, t('completion.' + stage.completionBasis.kind)),
               h('div', { className: 'ks-stage-detail-actions' },
                 stage.status === 'pending' && h(ActionButton, { primary: true, action: 'start_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
+                stage.status === 'active' && ['scope', 'design'].includes(stage.stageKey) && !arr(req.tasks).some(tk => tk.stageId === stage.id && tk.status !== 'cancelled' && tk.auditTrack) && h(ActionButton, { action: 'scaffold_audit', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
                 stage.optional && ['pending', 'active'].includes(stage.status) && h(ActionButton, { action: 'skip_stage', seed: { stageId: stage.id }, locked: ['stageId'], open, disabled, t }),
                 ['active', 'waiting_confirmation'].includes(stage.status) && h(React.Fragment, null,
                   h(ActionButton, { action: 'add_task', seed: { stageId: stage.id, ...(stage.storyId ? { storyId: stage.storyId } : {}) }, locked: ['stageId', 'storyId'], open, disabled, t }),
@@ -4613,6 +8699,177 @@ window.__ModuleLoader__.load({
       const key = 'history.type.' + record.entityType;
       return own(MESSAGES, key) ? t(key) : (record.entityType || t('notRecorded'));
     }
+    function StageVisualBriefCard({ brief, req, onNavigate, defaultOpen = true, t }) {
+      const [expanded, setExpanded] = React.useState(defaultOpen);
+      const [direction, setDirection] = React.useState(() => (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 580) ? 'TB' : 'LR');
+      const [focusNodeId, setFocusNodeId] = React.useState(null);
+      const [zoom, setZoom] = React.useState(1);
+      const markerUid = React.useId();
+      if (!brief || !Array.isArray(brief.nodes) || brief.nodes.length === 0) return null;
+      const layout = layoutVisualBriefGraph(brief, { direction });
+      const chain = focusNodeId ? traceVisualBriefChain(layout.nodes, layout.edges, focusNodeId) : null;
+      const navigateAnchor = anchor => {
+        if (!anchor || typeof onNavigate !== 'function') return;
+        const tabByType = {
+          requirement: 'projectOverview', story: 'stories', stage: 'stages', task: 'tasks',
+          artifact: 'evidence', verification: 'evidence', criterion: 'traceability',
+          issue: 'reports', decision: 'reports', integration: 'integration',
+        };
+        const targetTab = tabByType[anchor.type];
+        if (!targetTab) return;
+        let targetScope = '*';
+        if (anchor.type === 'story') targetScope = anchor.id;
+        else if (req && ['stage', 'task', 'artifact', 'issue', 'integration'].includes(anchor.type)) {
+          const collection = anchor.type + 's';
+          const entityObj = arr(req[collection]).find(row => row.id === anchor.id);
+          if (entityObj) targetScope = entityObj.storyId || '';
+        }
+        onNavigate(targetTab, targetScope, { type: anchor.type, id: anchor.id });
+      };
+      const modeKey = 'visualBrief.mode.' + (brief.mode || 'flow');
+      const sourceKey = 'visualBrief.source.' + (brief.source === 'synthesized' ? 'synthesized' : 'agent');
+      const causalLinks = arr(brief.causalLinks);
+      const spine = arr(brief.spine);
+      return h('section', { className: 'ks-vb-card', 'aria-label': t('visualBrief.title') },
+        h('div', { className: 'ks-vb-head' },
+          h('div', { className: 'ks-toolbar' },
+            h('h4', null, t('visualBrief.title')),
+            h('span', { className: 'ks-badge info' }, own(MESSAGES, modeKey) ? t(modeKey) : brief.mode),
+            h('span', { className: 'ks-badge' }, own(MESSAGES, sourceKey) ? t(sourceKey) : brief.source)),
+          h('div', { className: 'ks-toolbar' },
+            expanded && h('div', { className: 'ks-viewtoggle', role: 'group' },
+              h('button', { type: 'button', className: 'ks-subtab', 'aria-pressed': direction === 'LR', onClick: () => setDirection('LR') }, t('visualBrief.directionLR')),
+              h('button', { type: 'button', className: 'ks-subtab', 'aria-pressed': direction === 'TB', onClick: () => setDirection('TB') }, t('visualBrief.directionTB'))),
+            expanded && focusNodeId && (() => {
+              const selNode = layout.nodes.find(n => n.id === focusNodeId);
+              return selNode?.ref && selNode.ref.type !== 'file' && onNavigate
+                ? h(Button, { small: true, onClick: () => navigateAnchor(selNode.ref) },
+                    t('visualBrief.openAnchor', { type: selNode.ref.type, label: selNode.label || selNode.ref.id }))
+                : null;
+            })(),
+            expanded && focusNodeId && h(Button, { small: true, ghost: true, onClick: () => setFocusNodeId(null) }, t('visualBrief.clearFocus')),
+            expanded && zoom !== 1 && h(Button, { small: true, ghost: true, onClick: () => setZoom(1) }, t('visualBrief.zoomReset')),
+            h(Button, { small: true, ghost: true, onClick: () => setExpanded(v => !v) }, t(expanded ? 'visualBrief.collapse' : 'visualBrief.expand')))),
+        brief.headline && h('div', { className: 'ks-vb-headline' }, brief.headline),
+        expanded && h(React.Fragment, null,
+          h('div', { className: 'ks-vb-canvas', onWheel: event => {
+            if (!event.ctrlKey && !event.metaKey) return;
+            event.preventDefault();
+            setZoom(z => Math.max(0.65, Math.min(1.8, Math.round((z + (event.deltaY < 0 ? 0.1 : -0.1)) * 100) / 100)));
+          } },
+            h('svg', {
+              className: 'ks-vb-svg',
+              viewBox: `0 0 ${layout.bounds.width} ${layout.bounds.height}`,
+              style: { width: Math.round(layout.bounds.width * zoom) + 'px', height: Math.round(layout.bounds.height * zoom) + 'px' },
+              role: 'img',
+              'aria-label': brief.headline || t('visualBrief.title'),
+            },
+              h('defs', null,
+                ['flow', 'causes', 'guards', 'depends'].map(kind => h('marker', {
+                  key: kind,
+                  id: `${markerUid}-arrow-${kind}`,
+                  viewBox: '0 0 10 10',
+                  refX: '8.5',
+                  refY: '5',
+                  markerWidth: '6.5',
+                  markerHeight: '6.5',
+                  orient: 'auto-start-reverse',
+                }, h('path', {
+                  d: 'M 1 1.5 L 8.5 5 L 1 8.5 z',
+                  fill: kind === 'causes' ? 'var(--ks-warn)' : kind === 'guards' ? 'var(--ks-success)' : kind === 'depends' ? 'var(--ks-info)' : 'var(--ks-accent)',
+                })))),
+              layout.lanes.map(lane => h('g', { key: 'lane:' + lane.id },
+                h('rect', { className: 'ks-vb-lane', x: lane.x, y: lane.y, width: lane.width, height: lane.height, rx: 10, ry: 10 }),
+                h('text', { className: 'ks-vb-lane-label', x: lane.x + 10, y: lane.y + 14 }, lane.label))),
+              layout.edges.map(edge => {
+                const isHi = chain ? chain.edgeIds.has(edge.id) : false;
+                const isDim = chain ? !isHi : false;
+                const kind = ['flow', 'causes', 'guards', 'depends'].includes(edge.kind) ? edge.kind : 'flow';
+                return h('g', { key: edge.id },
+                  h('path', {
+                    className: 'ks-vb-edge' + (isHi ? ' is-highlighted' : '') + (isDim ? ' is-dimmed' : ''),
+                    'data-kind': kind,
+                    d: edge.path,
+                    markerEnd: `url(#${markerUid}-arrow-${kind})`,
+                  }),
+                  edge.label && !isDim && h('text', {
+                    className: 'ks-vb-edge-label',
+                    x: edge.labelX,
+                    y: edge.labelY,
+                    textAnchor: 'middle',
+                  }, edge.label));
+              }),
+              layout.nodes.map(node => {
+                const isSel = focusNodeId === node.id;
+                const isHi = chain ? chain.nodeIds.has(node.id) : false;
+                const isDim = chain ? !isHi : false;
+                const kindKey = 'visualBrief.kind.' + node.kind;
+                const kindLabel = own(MESSAGES, kindKey) ? t(kindKey) : node.kind;
+                return h('g', {
+                  key: node.id,
+                  className: 'ks-vb-node' + (isSel ? ' is-selected' : '') + (isHi ? ' is-highlighted' : '') + (isDim ? ' is-dimmed' : ''),
+                  'data-kind': node.kind,
+                  'data-status': node.status || '',
+                  tabIndex: 0,
+                  role: 'button',
+                  'aria-pressed': isSel,
+                  onClick: () => setFocusNodeId(prev => prev === node.id ? null : node.id),
+                  onDoubleClick: () => { if (node.ref && node.ref.type !== 'file') navigateAnchor(node.ref); },
+                  onKeyDown: ev => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                      ev.preventDefault();
+                      setFocusNodeId(prev => prev === node.id ? null : node.id);
+                    }
+                  },
+                },
+                  h('rect', { className: 'ks-vb-node-box', x: node.x, y: node.y, width: node.width, height: node.height, rx: 8, ry: 8 }),
+                  h('rect', { className: 'ks-vb-node-bar', x: node.x, y: node.y + 4, width: 4, height: Math.max(8, node.height - 8), rx: 2, ry: 2 }),
+                  h('text', { className: 'ks-vb-node-kind', x: node.x + 12, y: node.y + 16 },
+                    node.lane ? `${kindLabel} · ${node.lane}` : kindLabel),
+                  node.labelLines.map((line, lIdx) => h('text', {
+                    key: 'l' + lIdx,
+                    className: 'ks-vb-node-title',
+                    x: node.x + 12,
+                    y: node.y + 33 + lIdx * 16,
+                  }, line)),
+                  node.subtitleLines.map((sub, sIdx) => h('text', {
+                    key: 's' + sIdx,
+                    className: 'ks-vb-node-sub',
+                    x: node.x + 12,
+                    y: node.y + 33 + node.labelLines.length * 16 + 3 + sIdx * 14,
+                  }, sub)));
+              }))),
+          h('p', { className: 'ks-help' }, t('visualBrief.chainHint') + ((req?.delivery?.kind === 'documents' || brief.mode !== 'flow') ? ' · ' + t('visualBrief.nonCodeSummary') : '')),
+          causalLinks.length > 0 && h(React.Fragment, null,
+            h('div', { className: 'ks-vb-section-title' }, t('visualBrief.causalTitle')),
+            h('div', { className: 'ks-vb-causal-grid' }, causalLinks.map((item, idx) => {
+              const linkedHit = chain && arr(item.nodeIds).some(id => chain.nodeIds.has(id));
+              return h('article', { key: idx, className: 'ks-vb-causal-card' + (linkedHit ? ' is-highlighted' : '') },
+                h('div', { className: 'ks-vb-causal-row' }, h('span', { className: 'ks-vb-causal-tag' }, t('visualBrief.why') + ' →'), h('span', null, item.why)),
+                h('div', { className: 'ks-vb-causal-row' }, h('span', { className: 'ks-vb-causal-tag' }, t('visualBrief.decision') + ' →'), h('strong', null, item.decision)),
+                h('div', { className: 'ks-vb-causal-row' }, h('span', { className: 'ks-vb-causal-tag' }, t('visualBrief.tradeoff') + ' :'), h('span', { className: 'ks-muted' }, item.tradeoff)));
+            }))),
+          spine.length > 0 && h(React.Fragment, null,
+            h('div', { className: 'ks-vb-section-title' }, t('visualBrief.spineTitle')),
+            h('ol', { className: 'ks-vb-spine' }, spine.map((stepItem, idx) => {
+              const stepHit = chain && stepItem.nodeId && chain.nodeIds.has(stepItem.nodeId);
+              return h('li', { key: idx, className: 'ks-vb-spine-item' + (stepHit ? ' is-highlighted' : '') },
+                h('span', { className: 'ks-vb-spine-idx' }, idx + 1),
+                h('div', { className: 'ks-vb-spine-main' },
+                  h('strong', null, stepItem.step),
+                  stepItem.detail && h('span', { className: 'ks-muted' }, stepItem.detail),
+                  arr(stepItem.anchors).length > 0 && h('div', { className: 'ks-vb-anchors' }, arr(stepItem.anchors).map((anc, aIdx) =>
+                    anc.type === 'file'
+                      ? h('span', { key: aIdx, className: 'ks-badge' }, anc.label || anc.id)
+                      : typeof onNavigate === 'function'
+                        ? h('button', {
+                          key: aIdx, type: 'button', className: 'ks-linkbtn',
+                          onClick: () => navigateAnchor(anc),
+                        }, `[${anc.label || (anc.type + ':' + shortId(anc.id))}]`)
+                        : h('span', { key: aIdx, className: 'ks-badge' }, anc.label || anc.id)))));
+            })))));
+    }
+
     function EvidenceView({ ctx, sessionId, req, scope, open, disabled, onNavigate, t }) {
       const artifacts = arr(req.artifacts).filter(row => recordInScope(req, row, scope));
       const verifications = sortVerificationsForDisplay(arr(req.verifications).filter(row => recordInScope(req, row, scope)));
@@ -4638,6 +8895,8 @@ window.__ModuleLoader__.load({
                 context.task && h(Status, { kind: 'task', value: context.task.status, t }),
                 context.attempt && h(Status, { kind: 'attempt', value: context.attempt.status, t }))),
             context.stage && h(Button, { small: true, ghost: true, onClick: () => onNavigate('stages', context.stage.storyId || '', { type: 'stage', id: context.stage.id }) }, displayStageTitle(req, context.stage, t))),
+          artifact.visualBrief && h(StageVisualBriefCard, { brief: artifact.visualBrief, req, onNavigate, defaultOpen: !context.history, t }),
+          artifact.gitSnapshot?.scopeViolations?.length > 0 && h('p', { className: 'ks-warnline' }, t('scope.violationWarn', { files: artifact.gitSnapshot.scopeViolations.join(', ') })),
           body ? h('div', { className: 'ks-artifact-body' }, h('h4', null, t('result.recordedContent')), h('pre', { className: 'ks-file-text' }, body))
             : h('p', { className: 'ks-help' }, t('result.noDescription')),
           artifact.outputMeta?.truncated && h('p', { className: 'ks-help' }, t('result.inlineTruncated')),
@@ -4724,6 +8983,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ks-story-head' },
             h('div', null, h('h3', null, displayStageTitle(req, stage, t)), h('p', { className: 'ks-help' }, storyLabelOf(req, checkpoint.stageId, t))),
             checkpoint.decision && checkpoint.decision !== 'pending' ? h(Status, { value: checkpoint.decision, t }) : h('span', { className: 'ks-badge warning' }, h('span', { className: 'ks-dot' }), t('stepStatus.waiting_confirmation'))),
+          report?.visualBrief && h(StageVisualBriefCard, { brief: report.visualBrief, req, onNavigate, defaultOpen: isPending(checkpoint), t }),
           report?.summary && h('p', { className: 'ks-report-summary' }, report.summary),
           stage && h(ReadinessPanel, { target: { type: 'stage', id: stage.id }, compact: true, t }),
           ctx && sessionId && isPending(checkpoint) && stage && h(CheckpointEvidencePacket, { ctx, sessionId, req, stage, t }),
@@ -4739,6 +8999,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ks-artifact-head' },
           h('div', null, h('h3', null, displayStageTitle(req, arr(req.stages).find(stage => stage.id === report.stageId), t)), h('p', { className: 'ks-help' }, storyLabelOf(req, report.stageId, t))),
           h('span', { className: 'ks-meta' }, when(report.createdAt))),
+        report.visualBrief && h(StageVisualBriefCard, { brief: report.visualBrief, req, onNavigate, defaultOpen: false, t }),
         report.summary && h('p', { className: 'ks-report-summary' }, report.summary),
         report.results && h('p', { className: 'ks-verification-evidence' }, report.results),
         report.nextSteps && h('p', { className: 'ks-help' }, h('strong', null, t('field.nextSteps') + ': '), report.nextSteps),

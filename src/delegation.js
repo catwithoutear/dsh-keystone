@@ -38,7 +38,9 @@ export class DelegationCoordinator {
     };
   }
 
-  route(parent, cwd) {
+  route(parent, cwd, seatOverride = null) {
+    const hasSeatOverride = Boolean(seatOverride && (seatOverride.agentPreset || seatOverride.model || seatOverride.thinkingLevel));
+    if (hasSeatOverride) return { executionMode: 'spawn', delegationReason: 'workflow-seat-override' };
     if (!this.capabilities(parent).workflow) return { executionMode: 'spawn', delegationReason: 'workflow-unavailable' };
     if (typeof this.ctx.subagents.registerProvider !== 'function'
       || typeof this.ctx.subagents.getProvider('spawn')?.prepareContinuable !== 'function') {
@@ -54,7 +56,7 @@ export class DelegationCoordinator {
     this.link(record, { coordinationError: mergeCoordinationError(record.attempt, diagnostic) });
   }
 
-  async prepareTeam(record, parent) {
+  async prepareTeam(record, parent, writeScopes = []) {
     if (!this.capabilities(parent).team) return;
     const service = this.service('agentTeams', parent);
     const marker = `Keystone attempt ${record.attempt.id}`;
@@ -62,6 +64,7 @@ export class DelegationCoordinator {
       subject: `Keystone ${record.attempt.taskId}`,
       description: `${marker}\nrequirementId=${record.requirementId}\ntaskId=${record.attempt.taskId}\n`
         + '只承担已保存的任务和 Story 责任。正常结果仅提交待检查；Team completed 不代表工程验收。运行时唯一分配；专家先 get 确认归属，不重复 claim。',
+      ...(Array.isArray(writeScopes) && writeScopes.length > 0 ? { writeScopes } : {}),
     };
     try {
       const task = await service.createTask(parent, request, record.controller.signal);

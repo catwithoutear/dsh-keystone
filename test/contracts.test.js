@@ -150,8 +150,18 @@ test('relation actions and relation query filters are accepted', () => {
 
 test('run contracts expose the exact isolated data schemas used by validation', () => {
   const identity = { type: 'string', minLength: 1, maxLength: 256 };
+  const seat = {
+    type: 'object',
+    additionalProperties: false,
+    required: [],
+    properties: {
+      agentPreset: { type: 'string', minLength: 0, maxLength: 128 },
+      model: { type: 'string', minLength: 0, maxLength: 128 },
+      thinkingLevel: { type: 'string', enum: ['', 'low', 'medium', 'high', 'xhigh'] },
+    },
+  };
   const expected = {
-    dispatch: { properties: { taskId: identity }, required: ['taskId'] },
+    dispatch: { properties: { taskId: identity, seat }, required: ['taskId'] },
     cancel: { properties: { attemptId: identity }, required: ['attemptId'] },
     reconcile: { properties: { attemptId: identity }, required: [] },
     wait: { properties: { afterRevision: { type: 'integer', minimum: 0 },
