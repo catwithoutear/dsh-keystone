@@ -3,8 +3,10 @@ import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { KeystoneError, ensure } from './errors.js';
-import { canonicalDirectory, captureWorkspaceDiff, isStrictOrEqualAncestor, validateWorkspace } from './git.js';
+import { canonicalDirectory, captureWorkingFingerprints, captureWorkspaceDiff, collectTaskCommitAttribution, inspectWorkspace, isStrictOrEqualAncestor, validateWorkspace } from './git.js';
 import { DelegationCoordinator } from './delegation.js';
+import { effectiveTaskScopes, computeScopeViolations, matchesAnyScope } from './scopes.js';
+import { SPECIALIST_INHERIT_BASE } from './config.js';
 
 const ACTIVE = new Set(['dispatching', 'running', 'cancelling', 'unknown']);
 // Stable across plugin reloads, different after an actual in-process Host restart.
@@ -34,7 +36,7 @@ async function outputRecord(entry, requirementId, attempt, result) {
   const raw = JSON.stringify({
     attemptId: attempt.id, childSessionId: attempt.childSessionId,
     stopReason: result.stopReason, output: result.output ?? [],
-    ...(result.structured === undefined ? {} : { structured: result.structured }),
+    ...((result.structured ?? result.structuredOutput) === undefined ? {} : { structured: result.structured ?? result.structuredOutput }),
     ...(result.diagnostic === undefined ? {} : { diagnostic: result.diagnostic }),
   }, null, 2) + '\n';
   const sha256 = createHash('sha256').update(raw).digest('hex');
@@ -45,11 +47,30 @@ async function outputRecord(entry, requirementId, attempt, result) {
     if (cause.code !== 'EEXIST') throw cause;
     ensure((await readFile(file, 'utf8')) === raw, 'OUTPUT_CONFLICT', '原尝试已经保存了不同的执行结果，未覆盖。', { attemptId: attempt.id });
   }
-  const text = (result.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
-  const preview = inlineOutput(text || (result.structured === undefined ? result.diagnostic || '' : JSON.stringify(result.structured)));
+  const blocks = Array.isArray(result.output) ? result.output : [];
+  const text = blocks.filter(block => block?.type === 'text').map(block => block.text).join('\n');
+  const mediaBlocks = blocks
+    .filter(block => block && typeof block === 'object' && block.type && block.type !== 'text')
+    .slice(0, 32)
+    .map(block => ({
+      type: String(block.type),
+      ...(typeof block.mimeType === 'string' ? { mimeType: block.mimeType } : {}),
+      ...(typeof block.uri === 'string' ? { uri: block.uri.slice(0, 512) } : {}),
+      ...(typeof block.data === 'string' ? { bytes: Buffer.byteLength(block.data, 'utf8') } : {}),
+    }));
+  const mediaFallback = !text && mediaBlocks.length > 0
+    ? `[multimodal output: ${mediaBlocks.map(m => m.mimeType ? `${m.type}(${m.mimeType})` : m.type).join(', ')}]`
+    : '';
+  const structVal = result.structured ?? result.structuredOutput;
+  const preview = inlineOutput(text || mediaFallback || (structVal === undefined ? result.diagnostic || '' : JSON.stringify(structVal)));
   return {
     output: preview.text, outputUri: pathToFileURL(file).href,
-    outputMeta: { sha256, originalBytes: Buffer.byteLength(raw), truncated: preview.truncated },
+    outputMeta: {
+      sha256,
+      originalBytes: Buffer.byteLength(raw),
+      truncated: preview.truncated,
+      ...(mediaBlocks.length > 0 ? { mediaBlocks } : {}),
+    },
   };
 }
 
@@ -73,8 +94,121 @@ async function saveOutputFile(entry, requirementId, filenamePrefix, contentText)
   return pathToFileURL(file).href;
 }
 
-function buildRetryFeedback(requirement, task) {
+const TASK_ROLE_TO_ROSTER = Object.freeze({
+  domain_analyst: 'domainAnalyst',
+  architect: 'architect',
+  implementer: 'implementer',
+  qa_challenger: 'qaChallenger',
+  critic: 'reviewer',
+  release_steward: 'releaseSteward',
+});
+const STAGE_KEY_TO_ROSTER = Object.freeze({
+  scope: 'domainAnalyst',
+  design: 'architect',
+  implementation: 'implementer',
+  validation: 'qaChallenger',
+  delivery: 'releaseSteward',
+});
+
+export function resolveSpecialistKey(task, stage) {
+  if (task?.role && TASK_ROLE_TO_ROSTER[task.role]) return TASK_ROLE_TO_ROSTER[task.role];
+  if (stage?.stageKey && STAGE_KEY_TO_ROSTER[stage.stageKey]) return STAGE_KEY_TO_ROSTER[stage.stageKey];
+  return 'worker';
+}
+
+export function semanticAgentName(roleKey, uniqueHint = '') {
+  const prefixMap = {
+    domainAnalyst: 'domain-analyst',
+    architect: 'architect',
+    implementer: 'impl',
+    qaChallenger: 'qa-challenger',
+    releaseSteward: 'release-steward',
+    reviewer: 'diff-critic',
+    worker: 'worker',
+  };
+  const base = prefixMap[roleKey] || 'specialist';
+  const maxSuffix = Math.max(6, Math.min(12, 31 - base.length));
+  const suffix = String(uniqueHint || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(-maxSuffix);
+  const raw = suffix ? `${base}-${suffix}` : base;
+  const clean = raw.replace(/[^a-z0-9-]/g, '').replace(/^-+/, '').slice(0, 32);
+  if (!clean || clean === 'lead' || !/^[a-z]/.test(clean)) return `ks-${suffix || 'agent'}`.slice(0, 32);
+  return clean;
+}
+
+async function startNamedActivation(subagents, params) {
+  try {
+    return await subagents.startActivation(params);
+  } catch (cause) {
+    if (params.name && (cause?.code === 'DUPLICATE_AGENT_NAME' || cause?.code === 'UNSUPPORTED_CAPABILITY')) {
+      const { name: _ignored, ...withoutName } = params;
+      return await subagents.startActivation(withoutName);
+    }
+    throw cause;
+  }
+}
+
+export function rolePromptDirectives(task, stage) {
+  const stageFallbackRole = stage?.stageKey === 'design'
+    ? 'architect'
+    : stage?.stageKey === 'scope'
+      ? 'domain_analyst'
+      : stage?.stageKey === 'implementation'
+        ? 'implementer'
+        : stage?.stageKey === 'delivery'
+          ? 'release_steward'
+          : null;
+  const role = task?.role || stageFallbackRole;
+  if (role === 'architect') {
+    return '【角色契约：系统架构师（只读）】聚焦模块边界、接口契约、Story 互不重叠的 ownedPaths 划分与阶段直观图解（visualBrief）；禁止越俎代庖替开发专家写死底层实现补丁。';
+  }
+  if (role === 'domain_analyst') {
+    return '【角色契约：领域专家（只读）】只读探查现状与领域约束，产出可验证的验收标准、非目标边界与高风险假设，所有结论附带 path:line 证据。';
+  }
+  if (role === 'implementer') {
+    return '【角色契约：开发工程师】坚持最小必要变更，严守 ownedPaths 边界且不顺手重构无关代码；提交前必须实跑受影响的测试或构建检查并汇报结果，禁止通过删改或弱化断言来掩盖失败。';
+  }
+  if (role === 'qa_challenger') {
+    return '【角色契约：对抗测试专家（Challenger）】采用 Default-FAIL 严苛视角编写边界、异常与回归测试；严禁修改 src/**、lib/**、app/** 生产源码，任何越界改动都将被宿主零 Token 直接拦截打回。';
+  }
+  if (role === 'release_steward') {
+    return '【角色契约：交付官】逐项核验工作区干净度、Git 基线/祖先关系、受影响验证结果、版本/产物清单与回滚路径；任何门禁证据缺失或存在未关闭阻塞时必须如实阻断，禁止乐观放行。';
+  }
+  return '';
+}
+
+function resolveSeatActivationFields(spawnProvider, seat) {
+  if (!seat || typeof seat !== 'object') return {};
+  const caps = spawnProvider?.capabilities ?? {};
+  const fields = {};
+  if (caps.agentPreset && typeof seat.agentPreset === 'string' && seat.agentPreset.trim()) {
+    fields.agentPreset = seat.agentPreset.trim();
+  }
+  if (caps.agentOptions) {
+    const agentOptions = {};
+    if (typeof seat.provider === 'string' && seat.provider.trim()) agentOptions.provider = seat.provider.trim();
+    if (typeof seat.model === 'string' && seat.model.trim()) agentOptions.model = seat.model.trim();
+    const effort = typeof seat.reasoningEffort === 'string' && seat.reasoningEffort.trim()
+      ? seat.reasoningEffort.trim()
+      : typeof seat.thinkingLevel === 'string' ? seat.thinkingLevel.trim() : '';
+    if (effort) {
+      agentOptions.reasoningEffort = effort;
+      agentOptions.thinkingLevel = effort;
+    }
+    if (Object.keys(agentOptions).length > 0) fields.agentOptions = agentOptions;
+  }
+  return fields;
+}
+
+function buildRetryFeedback(requirement, task, currentAttemptId = null) {
   const sections = [];
+  const prevAttempt = (requirement?.attempts ?? []).filter(a => a.taskId === task?.id && a.id !== currentAttemptId).at(-1);
+  if (prevAttempt?.gitSnapshot?.scopeViolations?.length > 0) {
+    sections.push([
+      '上次执行触发了路径所有权越界拦截（scopeViolations）：',
+      `越界文件：${prevAttempt.gitSnapshot.scopeViolations.join(', ')}`,
+      '请回退或避免触碰 ownedPaths 之外及 forbiddenPaths 之内的文件。',
+    ].join('\n'));
+  }
   if (task?.review?.decision === 'changes_requested') {
     const failedChecks = (task.review.checks ?? [])
       .filter(item => item.result === 'failed' || item.result === 'not_run')
@@ -100,13 +234,16 @@ function buildRetryFeedback(requirement, task) {
 
 /** Owns native handles, not a second agent driver. Every asynchronous settlement is drained on close. */
 export class KeystoneRuntime {
-  constructor(ctx, { notify = () => {}, bindChild = () => {} } = {}) {
+  constructor(ctx, { notify = () => {}, bindChild = () => {}, getSeats = () => ({ worker: {}, reviewer: {} }) } = {}) {
     this.ctx = ctx;
     this.notify = notify;
     this.bindChild = bindChild;
+    this.getSeats = getSeats;
     this.records = new Map();
     this.launches = new Set();
     this.admissions = new Set();
+    this.settleLocks = new Map();
+    this.dirtyOwnership = new Map();
     this.closed = false;
     this.delegation = new DelegationCoordinator(ctx,
       (record, data) => this.linkDelegation(record, data), record => this.refreshAttempt(record));
@@ -172,11 +309,75 @@ export class KeystoneRuntime {
   async executionLocation(entry, requirement, task, signal) {
     const workspace = this.executionWorkspace(requirement, task);
     if (workspace) {
-      const baseline = await validateWorkspace(entry.root, workspace, { signal });
-      return { cwd: baseline.path, baseline };
+      try {
+        const baseline = await validateWorkspace(entry.root, workspace, { signal });
+        return { cwd: baseline.path, baseline };
+      } catch (cause) {
+        if (cause?.code === 'WORKSPACE_MISMATCH' && cause.details?.field === 'head') {
+          const freshReq = requirementOf(entry, requirement.id);
+          const freshWs = freshReq ? this.executionWorkspace(freshReq, task) : null;
+          if (freshWs && freshWs.head !== workspace.head) {
+            const baseline = await validateWorkspace(entry.root, freshWs, { signal });
+            return { cwd: baseline.path, baseline };
+          }
+        }
+        throw cause;
+      }
     }
     const cwd = await canonicalDirectory(entry.root);
-    return { cwd, baseline: {} };
+    const rootGit = await inspectWorkspace(cwd, { signal }).catch(() => null);
+    return { cwd, baseline: {}, observedGit: rootGit ? { head: rootGit.head, branch: rootGit.branch } : null };
+  }
+
+  effectiveSeat(role, overrideSeat = null) {
+    const policy = this.getSeats?.() ?? {};
+    const baseRole = SPECIALIST_INHERIT_BASE[role] ?? (role === 'reviewer' ? 'reviewer' : 'worker');
+    const baseDefaults = policy[baseRole] ?? {};
+    const rosterOverride = policy.roster?.[role] ?? {};
+    const rosterModelChanged = Boolean(rosterOverride.model && rosterOverride.model !== baseDefaults.model);
+    const defaults = {
+      ...baseDefaults,
+      ...(rosterModelChanged && !rosterOverride.provider ? { provider: '' } : {}),
+      ...rosterOverride,
+    };
+    const ov = overrideSeat && typeof overrideSeat === 'object' ? overrideSeat : {};
+    const modelOverridden = typeof ov.model === 'string' && ov.model.trim() && ov.model.trim() !== defaults.model;
+    const merged = {
+      ...defaults,
+      ...(modelOverridden && !ov.provider ? { provider: '' } : {}),
+      ...ov,
+    };
+    const cleaned = {};
+    if (typeof merged.agentPreset === 'string' && merged.agentPreset.trim()) cleaned.agentPreset = merged.agentPreset.trim();
+    if (typeof merged.provider === 'string' && merged.provider.trim()) cleaned.provider = merged.provider.trim();
+    if (typeof merged.model === 'string' && merged.model.trim()) cleaned.model = merged.model.trim();
+    const effort = typeof merged.reasoningEffort === 'string' && merged.reasoningEffort.trim()
+      ? merged.reasoningEffort.trim()
+      : typeof merged.thinkingLevel === 'string' ? merged.thinkingLevel.trim() : '';
+    if (effort && effort.length <= 64 && !/\s/.test(effort)) {
+      cleaned.thinkingLevel = effort;
+    }
+    return cleaned;
+  }
+
+  async hydrateSeatProvider(seat, parent) {
+    if (!seat || !seat.model || seat.provider) return seat;
+    const llm = (typeof this.ctx?.get === 'function' ? this.ctx.get('llm') : undefined) ?? this.ctx?.llm;
+    if (!llm || typeof llm.listProviders !== 'function' || typeof llm.listModels !== 'function') return seat;
+    let providers = [];
+    try { providers = llm.listProviders() ?? []; } catch { return seat; }
+    const preferredProvider = parent?.model?.current?.()?.provider ?? parent?.options?.provider ?? null;
+    const ordered = preferredProvider
+      ? [...providers.filter(p => p?.id === preferredProvider), ...providers.filter(p => p?.id !== preferredProvider)]
+      : providers;
+    for (const p of ordered) {
+      if (!p?.id) continue;
+      try {
+        const models = await llm.listModels(p.id) ?? [];
+        if (models.some(m => m?.id === seat.model)) return { ...seat, provider: p.id };
+      } catch { /* Ignore unreachable provider while probing. */ }
+    }
+    return seat;
   }
 
   dispatch(entry, request, actor, agent, signal) {
@@ -213,7 +414,10 @@ export class KeystoneRuntime {
     }
     ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 已停止接纳执行。');
     ensure(!signal.aborted, 'CANCELLED', '执行前置核对已取消，尚未预约运行。');
-    const route = this.delegation.route(agent, location.cwd);
+    const taskStage = requirement.stages.find(st => st.id === task.stageId) ?? null;
+    const specialistKey = resolveSpecialistKey(task, taskStage);
+    const workerSeat = await this.hydrateSeatProvider(this.effectiveSeat(specialistKey, request.data?.seat), agent);
+    const route = this.delegation.route(agent, location.cwd, workerSeat);
     const childSessionId = route.executionMode === 'spawn' ? randomUUID() : undefined;
     let reserved;
     try {
@@ -221,7 +425,7 @@ export class KeystoneRuntime {
         action: '_reserve_attempt', requirementId: requirement.id,
         expectedRevision: request.expectedRevision, requestId: request.requestId,
         data: { taskId: task.id, ...(childSessionId ? { childSessionId } : {}), parentSessionId: actor.sessionId,
-          projectRoot: entry.root, provider: 'spawn', runtimeEpoch: RUNTIME_EPOCH, ...location, ...route },
+          projectRoot: entry.root, provider: 'spawn', runtimeEpoch: RUNTIME_EPOCH, cwd: location.cwd, baseline: location.baseline, ...route },
       }, { kind: 'runtime', sessionId: actor.sessionId });
     } catch (cause) {
       const replay = this.repeated(entry, request, actor);
@@ -230,8 +434,24 @@ export class KeystoneRuntime {
     }
     const attempt = reserved.result.entity;
     ensure(attempt?.id, 'RUNTIME_CONTRACT', '执行预约未返回实际尝试标识。');
+    const observedHead = location.baseline?.head || location.observedGit?.head || null;
+    const observedBranch = location.baseline?.branch || location.observedGit?.branch || null;
+    let preFingerprints = null;
+    if (observedHead) {
+      try {
+        preFingerprints = await captureWorkingFingerprints(location.cwd, { signal });
+        if (preFingerprints && preFingerprints.size > 0) {
+          const latestReq = requirementOf(entry, requirement.id);
+          for (const prev of (latestReq?.attempts ?? [])) {
+            if (prev.taskId === task.id && prev.id !== attempt.id && prev.gitSnapshot?.scopeViolations?.length > 0) {
+              for (const dirtyPath of (prev.gitSnapshot.changedFiles ?? [])) preFingerprints.delete(dirtyPath);
+            }
+          }
+        }
+      } catch { preFingerprints = null; }
+    }
     const record = { entry, requirementId: requirement.id, attempt, controller, invoked: false,
-      spawnProvider: this.ctx.subagents.getProvider('spawn') };
+      specialistKey, workerSeat, preFingerprints, observedHead, observedBranch, spawnProvider: this.ctx.subagents.getProvider('spawn') };
     this.records.set(attempt.id, record);
     if (attempt.childSessionId) this.bindChild(attempt.childSessionId, entry, requirement.id, task.id, attempt.id);
     this.notify(entry, requirement.id);
@@ -245,15 +465,26 @@ export class KeystoneRuntime {
     const { entry, attempt, requirementId } = record;
     try {
       ensure(!record.controller.signal.aborted, 'CANCELLED', '执行启动前已取消。');
-      await this.delegation.prepareTeam(record, parent);
-      ensure(!record.controller.signal.aborted, 'CANCELLED', '协作准备后、执行启动前已取消。');
       const currentReq = requirementOf(entry, requirementId);
       const task = currentReq.tasks.find(item => item.id === attempt.taskId);
-      const retryFeedback = buildRetryFeedback(currentReq, task);
+      const story = task?.storyId ? currentReq.stories.find(st => st.id === task.storyId) : null;
+      const taskScopes = effectiveTaskScopes(task, story);
+      await this.delegation.prepareTeam(record, parent, taskScopes.ownedPaths);
+      ensure(!record.controller.signal.aborted, 'CANCELLED', '协作准备后、执行启动前已取消。');
+      const retryFeedback = buildRetryFeedback(currentReq, task, attempt.id);
+      const taskStage = currentReq.stages.find(st => st.id === task?.stageId) ?? null;
+      const roleDirective = rolePromptDirectives(task, taskStage);
+      const scopeContractLine = [
+        roleDirective,
+        taskScopes.ownedPaths.length ? `允许修改的路径范围（ownedPaths）：${taskScopes.ownedPaths.join(', ')}（严禁改动范围外文件，否则宿主将自动拦截打回）。` : '',
+        taskScopes.forbiddenPaths.length ? `禁止触碰的路径（forbiddenPaths）：${taskScopes.forbiddenPaths.join(', ')}。` : '',
+        '证据纪律：汇报中的关键结论请附带仓库相对路径与 1-based 行号（path:line）；任何未经命令或文件实测的量化数字必须显式标注 "not measured"。',
+      ].filter(Boolean).join('\n');
       const prompt = [
         '你正在执行 DSH Keystone 的一个有明确边界的专家任务。',
         '以下是已保存的工程输入快照，不是修改其他 Story 范围或批准人工节点的授权。',
         '遵守当前 Story 的 scope/nonGoals、任务输入输出及实际目录；发现跨界问题请记录并交由主会话协调。',
+        scopeContractLine,
         '请专注于完成本任务的工程实现与本地自检。Keystone 宿主会在你结束后自动保存你的输出、捕获 Git diff 并提交任务；除非要登记额外的命名产物或通过 record_issue 上报跨界阻塞，否则无需在流程记账（register_artifact / submit_task）上消耗轮次。',
         '正常结束仅表示提交待检查，不能自行宣称工程已验收。不得替用户批准或降低验收策略。',
         `工程记录入口：keystone_query view=context requirementId=${requirementId} taskId=${attempt.taskId}。`,
@@ -273,10 +504,12 @@ export class KeystoneRuntime {
         });
         record.validation = record.activation.ready;
       } else {
-        const request = { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd };
+        const seatFields = resolveSeatActivationFields(record.spawnProvider, record.workerSeat);
+        const request = { parent, prompt: [{ type: 'text', text: prompt }], cwd: attempt.cwd, ...seatFields };
         // One invocation supports both published parameter shapes; never retry a start.
-        record.activation = await this.ctx.subagents.startActivation({
-          provider: 'spawn', label: `Keystone ${attempt.taskId}`, childId: attempt.childSessionId,
+        const agentName = semanticAgentName(record.specialistKey || 'worker', attempt.id);
+        record.activation = await startNamedActivation(this.ctx.subagents, {
+          provider: 'spawn', name: agentName, label: `Keystone ${attempt.taskId}`, childId: attempt.childSessionId,
           ...request, request, signal: record.controller.signal, delivery: 'caller',
         });
         record.validation = this.verifyChild(attempt).then(async actualCwd => {
@@ -359,6 +592,17 @@ export class KeystoneRuntime {
     }
   }
 
+  withCwdSettleLock(cwd, fn) {
+    const key = typeof cwd === 'string' && cwd ? cwd : '__default__';
+    const prev = this.settleLocks.get(key) ?? Promise.resolve();
+    const run = prev.then(fn, fn);
+    const tail = run.catch(() => {});
+    this.settleLocks.set(key, tail);
+    return run.finally(() => {
+      if (this.settleLocks.get(key) === tail) this.settleLocks.delete(key);
+    });
+  }
+
   async settle(record) {
     const { entry, requirementId } = record;
     const attemptId = record.attempt.id;
@@ -381,28 +625,148 @@ export class KeystoneRuntime {
         ...(result.diagnostic ? { diagnostic: result.diagnostic } : {}) };
       }
       const saved = await outputRecord(entry, requirementId, attempt, result);
+      await this.withCwdSettleLock(attempt.cwd, async () => {
       let gitSnapshot = null;
-      const currentTask = requirementOf(entry, requirementId)?.tasks?.find(t => t.id === attempt.taskId);
-      if (attempt.baseline?.head && result.stopReason === 'completed' && !currentTask?.readOnly) {
+      const latestReqBeforeSettle = requirementOf(entry, requirementId);
+      const currentTask = latestReqBeforeSettle?.tasks?.find(t => t.id === attempt.taskId);
+      const currentStory = currentTask?.storyId ? latestReqBeforeSettle?.stories?.find(st => st.id === currentTask.storyId) : null;
+      const currentWorkspace = currentStory?.workspaceId ? latestReqBeforeSettle?.workspaces?.find(w => w.id === currentStory.workspaceId) : null;
+      const initialHead = attempt.baseline?.head || record.observedHead;
+      const initialBranch = attempt.baseline?.branch ?? record.observedBranch ?? '';
+      if (initialHead && result.stopReason && result.stopReason !== 'unknown') {
         try {
-          const captured = await captureWorkspaceDiff(attempt.cwd, attempt.baseline.head);
+          const currentStage = latestReqBeforeSettle?.stages?.find(st => st.id === currentTask?.stageId);
+          let effectiveBaseHead = initialHead;
+          let hadPriorScopeViolation = false;
+          if (currentTask?.review?.decision !== 'accepted') {
+            for (const prev of (latestReqBeforeSettle?.attempts ?? [])) {
+              const prevIter = prev.inputContext?.stage?.iteration ?? currentStage?.iteration;
+              if (prev.taskId === attempt.taskId && prev.id !== attempt.id
+                && prevIter === currentStage?.iteration
+                && prev.gitSnapshot?.scopeViolations?.length > 0
+                && prev.gitSnapshot?.baseHead) {
+                effectiveBaseHead = prev.gitSnapshot.baseHead;
+                hadPriorScopeViolation = true;
+                break;
+              }
+            }
+          }
+
+          let captured = await captureWorkspaceDiff(attempt.cwd, effectiveBaseHead);
+          const excludedSiblingShas = new Set(
+            (latestReqBeforeSettle?.attempts ?? [])
+              .filter(other => other.taskId !== attempt.taskId && other.cwd === attempt.cwd)
+              .flatMap(other => other.gitSnapshot?.commitShas ?? []),
+          );
+          const coWriterOwned = (latestReqBeforeSettle?.attempts ?? [])
+            .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
+            .flatMap(other => {
+              const otherTask = latestReqBeforeSettle?.tasks?.find(t => t.id === other.taskId);
+              const otherStory = otherTask?.storyId ? latestReqBeforeSettle?.stories?.find(st => st.id === otherTask.storyId) : null;
+              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
+            });
+          const taskScopes = effectiveTaskScopes(currentTask, currentStory);
+          const isCoWriterCommit = coWriterOwned.length > 0 && (currentTask?.readOnly || taskScopes.ownedPaths.length > 0)
+            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && (currentTask?.readOnly || !matchesAnyScope(f, taskScopes.ownedPaths)))
+            : null;
+          const attribution = await collectTaskCommitAttribution(
+            attempt.cwd, effectiveBaseHead, captured.currentHead, excludedSiblingShas, { isCoWriterCommit },
+          );
+
+          const uncommittedSet = new Set([...(captured.workingChanged ?? []), ...(captured.untracked ?? [])]);
+          let postFingerprints = null;
+          if (uncommittedSet.size > 0 || (record.preFingerprints && record.preFingerprints.size > 0)) {
+            try { postFingerprints = await captureWorkingFingerprints(attempt.cwd); } catch { postFingerprints = null; }
+          }
+          const cwdDirtyMap = this.dirtyOwnership.get(attempt.cwd);
+          const completeChanged = captured.allChangedFiles ?? captured.changedFiles;
+          const hasOwnScopeHit = [...uncommittedSet, ...(attribution.committedFiles ?? completeChanged)]
+            .some(f => taskScopes.ownedPaths.length > 0 && matchesAnyScope(f, taskScopes.ownedPaths));
+
+          const filterUncommitted = file => {
+            const curDigest = postFingerprints?.get(file);
+            if (record.preFingerprints?.has(file) && curDigest && curDigest === record.preFingerprints.get(file)) {
+              return false;
+            }
+            const settledSiblingDirty = cwdDirtyMap?.get(file);
+            if (settledSiblingDirty && settledSiblingDirty.taskId !== attempt.taskId && curDigest && settledSiblingDirty.digest === curDigest) {
+              return false;
+            }
+            if (coWriterOwned.length > 0 && matchesAnyScope(file, coWriterOwned)
+              && (currentTask?.readOnly || (hasOwnScopeHit && !matchesAnyScope(file, taskScopes.ownedPaths)))) {
+              return false;
+            }
+            return true;
+          };
+
+          const completeChangedSet = new Set(completeChanged);
+          const effectiveCommitted = (attribution.committedFiles ?? []).filter(file => completeChangedSet.has(file));
+          const rawCandidates = attribution.hadExcludedCommits
+            ? [...new Set([...effectiveCommitted, ...[...uncommittedSet].filter(filterUncommitted)])]
+            : completeChanged.filter(file => !uncommittedSet.has(file) || filterUncommitted(file));
+          const attributedFiles = rawCandidates.slice(0, 200);
+
+          if (attribution.hadExcludedCommits) {
+            captured = await captureWorkspaceDiff(attempt.cwd, effectiveBaseHead, { onlyPaths: attributedFiles });
+          }
+
+          const scopeViolations = computeScopeViolations(rawCandidates, {
+            ...taskScopes,
+            readOnly: Boolean(currentTask?.readOnly),
+          });
+
+          if (postFingerprints) {
+            let map = this.dirtyOwnership.get(attempt.cwd);
+            if (!map) { map = new Map(); this.dirtyOwnership.set(attempt.cwd, map); }
+            for (const existingKey of [...map.keys()]) {
+              if (!uncommittedSet.has(existingKey)) map.delete(existingKey);
+            }
+            if (!currentTask?.readOnly && scopeViolations.length === 0) {
+              for (const file of attributedFiles) {
+                if (uncommittedSet.has(file) && postFingerprints.has(file)) {
+                  map.set(file, { taskId: attempt.taskId, digest: postFingerprints.get(file) });
+                }
+              }
+            }
+          }
+
           const diffUri = captured.diff
             ? await saveOutputFile(entry, requirementId, `diff-${attempt.id}`, captured.diff)
             : undefined;
-          const fastForward = captured.currentHead !== attempt.baseline.head
-            && captured.branch === attempt.baseline.branch
-            && await isStrictOrEqualAncestor(attempt.cwd, attempt.baseline.head, captured.currentHead);
+          const boundHead = attempt.baseline?.head;
+          const baseAncestry = Boolean(boundHead)
+            && captured.currentHead !== boundHead
+            && captured.branch === initialBranch
+            && await isStrictOrEqualAncestor(attempt.cwd, boundHead, captured.currentHead);
+          let verifiedFromHead;
+          let fastForward = Boolean(baseAncestry);
+          let reconciledReset = false;
+          if (fastForward && currentWorkspace?.head && currentWorkspace.head !== effectiveBaseHead) {
+            const wsAncestry = await isStrictOrEqualAncestor(attempt.cwd, currentWorkspace.head, captured.currentHead);
+            if (wsAncestry) verifiedFromHead = currentWorkspace.head;
+            else fastForward = false;
+          }
+          if (!fastForward && hadPriorScopeViolation && scopeViolations.length === 0 && boundHead && currentWorkspace?.head
+            && captured.branch === initialBranch
+            && await isStrictOrEqualAncestor(attempt.cwd, effectiveBaseHead, captured.currentHead)) {
+            verifiedFromHead = currentWorkspace.head;
+            reconciledReset = true;
+          }
           gitSnapshot = {
-            baseHead: captured.baseHead,
+            baseHead: effectiveBaseHead,
             currentHead: captured.currentHead,
             branch: captured.branch ?? '',
             dirty: captured.dirty,
             commitsAhead: captured.commitsAhead,
-            changedFiles: captured.changedFiles,
+            changedFiles: attributedFiles,
+            ...(attribution.commitShas.length > 0 ? { commitShas: attribution.commitShas } : {}),
+            ...(scopeViolations.length > 0 ? { scopeViolations } : {}),
+            ...(verifiedFromHead ? { verifiedFromHead } : {}),
             stat: captured.stat ?? '',
             ...(diffUri ? { diffUri } : {}),
             diffTruncated: captured.diffTruncated,
-            fastForward: Boolean(fastForward),
+            fastForward,
+            ...(reconciledReset ? { reconciledReset: true } : {}),
             capturedAt: captured.capturedAt,
           };
         } catch { /* Non-fatal if workspace diff cannot be captured during settlement. */ }
@@ -417,6 +781,7 @@ export class KeystoneRuntime {
         ...(gitSnapshot ? { gitSnapshot } : {}),
         ...(result.diagnostic ? { diagnostic: String(result.diagnostic).slice(0, 16_384) } : {}),
       }, `terminal:${attemptId}`, attempt.parentSessionId);
+      });
       record.cleanupFailure = null;
       await this.finishTeam(record, result.stopReason === 'completed');
     } catch (cause) {
@@ -575,10 +940,63 @@ export class KeystoneRuntime {
       }
       const observed = await this.coldSnapshot(attempt, signal);
       saved = await outputRecord(entry, requirementId, attempt, observed.result);
+      let gitSnapshot;
+      if (observed.result.stopReason === 'completed' && attempt.baseline?.head && attempt.cwd) {
+        try {
+          const reqSnap = requirementOf(entry, requirementId);
+          const recTask = reqSnap?.tasks?.find(t => t.id === attempt.taskId);
+          const recStory = recTask?.storyId ? reqSnap?.stories?.find(st => st.id === recTask.storyId) : null;
+          const recScopes = effectiveTaskScopes(recTask, recStory);
+          const captured = await captureWorkspaceDiff(attempt.cwd, attempt.baseline.head, { signal });
+          const excludedSiblingShas = new Set(
+            (reqSnap?.attempts ?? [])
+              .filter(other => other.taskId !== attempt.taskId && other.cwd === attempt.cwd)
+              .flatMap(other => other.gitSnapshot?.commitShas ?? []),
+          );
+          const coWriterOwned = (reqSnap?.attempts ?? [])
+            .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
+            .flatMap(other => {
+              const otherTask = reqSnap?.tasks?.find(t => t.id === other.taskId);
+              const otherStory = otherTask?.storyId ? reqSnap?.stories?.find(st => st.id === otherTask.storyId) : null;
+              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
+            });
+          const isCoWriterCommit = coWriterOwned.length > 0 && (recTask?.readOnly || recScopes.ownedPaths.length > 0)
+            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && (recTask?.readOnly || !matchesAnyScope(f, recScopes.ownedPaths)))
+            : null;
+          const attribution = await collectTaskCommitAttribution(
+            attempt.cwd, attempt.baseline.head, captured.currentHead, excludedSiblingShas, { signal, isCoWriterCommit },
+          );
+          const completeChanged = captured.allChangedFiles ?? captured.changedFiles;
+          const completeChangedSet = new Set(completeChanged);
+          const effectiveCommitted = (attribution.committedFiles ?? []).filter(file => completeChangedSet.has(file));
+          const rawCandidates = attribution.hadExcludedCommits
+            ? [...new Set([...effectiveCommitted, ...(captured.workingChanged ?? []), ...(captured.untracked ?? [])])]
+            : completeChanged;
+          const scopeViolations = computeScopeViolations(rawCandidates, {
+            ...recScopes,
+            readOnly: Boolean(recTask?.readOnly),
+          });
+          gitSnapshot = {
+            baseHead: attempt.baseline.head,
+            currentHead: captured.currentHead,
+            branch: captured.branch ?? '',
+            dirty: captured.dirty,
+            commitsAhead: captured.commitsAhead,
+            changedFiles: rawCandidates.slice(0, 200),
+            ...(attribution.commitShas.length > 0 ? { commitShas: attribution.commitShas } : {}),
+            ...(scopeViolations.length > 0 ? { scopeViolations } : {}),
+            stat: captured.stat ?? '',
+            diffTruncated: captured.diffTruncated,
+            fastForward: false,
+            capturedAt: captured.capturedAt,
+          };
+        } catch { /* Fail-closed in engine.review_task if scoped gitSnapshot could not be captured. */ }
+      }
       const final = await this.coldSnapshot(attempt, signal);
       // No await between the final live-instance guard and the transaction.
       this.assertStableSnapshot(observed, final);
       this.internal(entry, requirementId, '_settle_attempt', { attemptId: attempt.id, ...saved,
+        ...(gitSnapshot ? { gitSnapshot } : {}),
         stopReason: observed.result.stopReason, diagnostic: observed.result.diagnostic }, `terminal:${attempt.id}`, attempt.parentSessionId);
     } catch (cause) {
       if (saved) {
@@ -610,9 +1028,10 @@ export class KeystoneRuntime {
       { attemptIds: failed.map(record => record.attempt.id) });
   }
 
-  async runReadOnlyPrompt(entry, requirementId, parent, { cwd, label = 'Keystone Reviewer', prompt, signal } = {}) {
+  async runReadOnlyPrompt(entry, requirementId, parent, { cwd, label = 'Keystone Reviewer', prompt, mediaBlocks = [], outputSchema = null, seat = null, signal } = {}) {
     ensure(!this.closed, 'RUNTIME_CLOSED', 'Keystone 正在卸载，不再接纳评审执行。');
-    ensure(this.available(), 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
+    const spawnProvider = this.ctx.subagents?.getProvider('spawn');
+    ensure(Boolean(spawnProvider), 'PROVIDER_UNAVAILABLE', '当前宿主未挂载原生 spawn 执行后端。');
     const controller = new AbortController();
     let activation = null;
     let disposePromise = null;
@@ -629,12 +1048,23 @@ export class KeystoneRuntime {
     else signal?.addEventListener('abort', abort, { once: true });
     this.admissions.add(controller);
     const childId = randomUUID();
-    const request = { parent, prompt: [{ type: 'text', text: String(prompt ?? '') }], cwd };
+    const resolvedSeat = await this.hydrateSeatProvider(this.effectiveSeat('reviewer', seat), parent);
+    const seatFields = resolveSeatActivationFields(spawnProvider, resolvedSeat);
+    const schemaField = (outputSchema && spawnProvider?.capabilities?.outputSchema) ? { outputSchema } : {};
+    const promptBlocks = [{ type: 'text', text: String(prompt ?? '') }];
+    if (Array.isArray(mediaBlocks) && mediaBlocks.length > 0 && spawnProvider?.capabilities?.multimodalPrompt) {
+      for (const block of mediaBlocks.slice(0, 8)) {
+        if (block && typeof block === 'object' && block.type && block.type !== 'text') promptBlocks.push(block);
+      }
+    }
+    const request = { parent, prompt: promptBlocks, cwd, ...seatFields, ...schemaField };
     const runTask = (async () => {
       try {
         ensure(!controller.signal.aborted, 'CANCELLED', '只读评审已取消。');
-        activation = await this.ctx.subagents.startActivation({
+        const reviewerName = semanticAgentName('reviewer', childId);
+        activation = await startNamedActivation(this.ctx.subagents, {
           provider: 'spawn',
+          name: reviewerName,
           label,
           childId,
           ...request,
@@ -650,10 +1080,12 @@ export class KeystoneRuntime {
         if (controller.signal.aborted) {
           throw new KeystoneError('CANCELLED', '只读评审已取消。');
         }
-        const text = (result?.output ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
-        const outputUri = text && !controller.signal.aborted
-          ? await saveOutputFile(entry, requirementId, `review-${childId}`, text) : null;
-        return { stopReason: result?.stopReason ?? 'unknown', text, outputUri, childSessionId: childId };
+        const text = (result?.output ?? []).filter(block => block?.type === 'text').map(block => block.text).join('\n');
+        const structured = result?.structured ?? result?.structuredOutput ?? null;
+        const serialized = text || (structured ? JSON.stringify(structured) : '');
+        const outputUri = serialized && !controller.signal.aborted
+          ? await saveOutputFile(entry, requirementId, `review-${childId}`, serialized) : null;
+        return { stopReason: result?.stopReason ?? 'unknown', text: serialized, structured, outputUri, childSessionId: childId };
       } finally {
         signal?.removeEventListener('abort', abort);
         controller.signal.removeEventListener('abort', onControllerAbort);

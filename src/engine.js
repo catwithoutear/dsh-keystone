@@ -6,6 +6,9 @@ import { activeRelations, relationRecord, storyDependencies as storedStoryDepend
 import { buildInsight } from './insight.js';
 import { PUBLIC_ACTIONS, USER_ACTIONS, INTERNAL_ACTIONS, getContract, getRunContract, validateExecute, validateActor, validateQuery, validateRunRequest, teamFinalizationNotice, mergeCoordinationError, LIMITS } from './contracts.js';
 import { normalizeTemplate, getTemplates } from './templates.js';
+import { normalizeScopeList, effectiveTaskScopes, canCoWriteSameCwd, computeScopeViolations } from './scopes.js';
+import { resolveReportVisualBrief, synthesizeStageVisualBrief } from './visual-brief.js';
+import { synthesizeLearningProposal } from './learning.js';
 
 const id = type => `${type}-${randomUUID()}`;
 const now = () => new Date().toISOString();
@@ -15,8 +18,20 @@ const terminalStage = s => ['completed', 'skipped'].includes(s.status);
 const collections = { story: 'stories', stage: 'stages', task: 'tasks', attempt: 'attempts', artifact: 'artifacts',
   verification: 'verifications', report: 'reports', checkpoint: 'checkpoints', issue: 'issues', decision: 'decisions',
   workspace: 'workspaces', integration: 'integrations' };
-const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'verifyCommands'];
-const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'skills'];
+const baselineFields = ['title', 'goal', 'scope', 'nonGoals', 'acceptance', 'qualityChecks', 'verifyCommands', 'ownedPaths', 'forbiddenPaths'];
+const taskFields = [...baselineFields, 'inputs', 'outputs', 'assignee', 'readOnly', 'role', 'skills'];
+
+function assertVisualBriefAnchors(r, brief) {
+  if (!brief) return;
+  const verifyRef = ref => {
+    if (!ref || ref.type === 'file') return;
+    entity(r, ref.type, ref.id);
+  };
+  for (const node of brief.nodes ?? []) verifyRef(node.ref);
+  for (const item of brief.spine ?? []) {
+    for (const anchor of item.anchors ?? []) verifyRef(anchor);
+  }
+}
 // The tag is diagnostic only: old code/message/details and serialized errors stay identical.
 function admission(reasonKey, ...args) {
   try { ensure(...args); }
@@ -863,7 +878,8 @@ export class KeystoneEngine {
     ensure(r, 'NOT_FOUND', 'Requirement does not exist.', { requirementId });
     let result;
     ensure(!['readiness', 'conductor', 'diff'].includes(view), 'FORBIDDEN', `${view} requires the trusted Service observation context.`);
-    if (view === 'history') result = this.store.history(requirementId, { offset, limit });
+    if (view === 'learning_proposal') result = { proposal: synthesizeLearningProposal(r) };
+    else if (view === 'history') result = this.store.history(requirementId, { offset, limit });
     else if (view === 'events') result = this.store.events(requirementId, { offset, limit });
     else if (view === 'relations') result = this.relations(this.store.get(requirementId), { offset, limit, kind, fromType, toType });
     else if (view === 'insight') {
@@ -1099,7 +1115,7 @@ export class KeystoneEngine {
       return;
     }
     admission('readiness.runtime_not_actor', actor.kind !== 'runtime', 'FORBIDDEN', 'Runtime facts cannot masquerade as user or leader planning.');
-    if (action === 'set_archived' && actor.kind === 'user' && actor.commandId) return;
+    if (['set_archived', 'set_paused', 'cancel_requirement'].includes(action) && actor.kind === 'user' && actor.commandId) return;
     if (USER_ACTIONS.includes(action)) {
       admission('readiness.user_command_required', actor.kind === 'user' && actor.commandId, 'USER_ONLY', 'This decision requires a trusted user command.');
       return; // The host verifies this real user's canonical project, including explicit recovery takeover.
@@ -1205,6 +1221,8 @@ export class KeystoneEngine {
     const byKey = new Map();
     for (const draft of initialStories) {
       const story = { ...structuredClone(draft), id: id('story'), version: 1, status: 'planned',
+        ownedPaths: normalizeScopeList(draft.ownedPaths, '$.ownedPaths'),
+        forbiddenPaths: normalizeScopeList(draft.forbiddenPaths, '$.forbiddenPaths'),
         required: draft.required ?? true, dependencies: [], workspaceId: null, needsReassessment: false, createdAt: now() };
       delete story.clientKey; delete story.dependsOnKeys;
       r.stories.push(story);
@@ -1258,6 +1276,8 @@ export class KeystoneEngine {
   add_story(r, data) {
     ensure(!data.acceptanceIds?.length && !data.qualityCheckIds?.length, 'INVALID_INPUT', 'Criterion ids are only accepted on updates.');
     const story = { ...structuredClone(data), id: id('story'), version: 1, status: 'planned', required: data.required ?? true,
+      ownedPaths: normalizeScopeList(data.ownedPaths, '$.data.ownedPaths'),
+      forbiddenPaths: normalizeScopeList(data.forbiddenPaths, '$.data.forbiddenPaths'),
       dependencies: [], workspaceId: null, needsReassessment: false, createdAt: now() };
     r.stories.push(story);
     syncOwner(r, 'story', story, { acceptance: data.acceptanceIds, quality: data.qualityCheckIds });
@@ -1272,6 +1292,8 @@ export class KeystoneEngine {
     ensure(story.status !== 'cancelled', 'STAGE_BLOCKED', 'Cancelled Story cannot be changed.');
     ensure([...baselineFields, 'required'].some(key => Object.hasOwn(data, key)), 'INVALID_INPUT', 'A Story change is required.');
     assignFields(story, data, [...baselineFields, 'required']);
+    if (Object.hasOwn(data, 'ownedPaths')) story.ownedPaths = normalizeScopeList(data.ownedPaths, '$.data.ownedPaths');
+    if (Object.hasOwn(data, 'forbiddenPaths')) story.forbiddenPaths = normalizeScopeList(data.forbiddenPaths, '$.data.forbiddenPaths');
     if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'story', story, criterionIdsFor(data));
     story.version++;
     const impactStoryIds = invalidateStories(r, [story.id, ...(data.impactStoryIds ?? [])]);
@@ -1348,7 +1370,11 @@ export class KeystoneEngine {
     editableStage(s);
     if (data.storyId) ensure(data.storyId === s.storyId, 'INVALID_INPUT', 'Task Story does not match its activity.');
     const task = { ...structuredClone(data), id: id('task'), storyId: s.storyId, version: 1, status: 'planned',
-      readOnly: data.readOnly ?? false, skills: data.skills ?? [], dependencies: data.dependencies ?? [],
+      ownedPaths: normalizeScopeList(data.ownedPaths, '$.data.ownedPaths'),
+      forbiddenPaths: normalizeScopeList(data.forbiddenPaths, '$.data.forbiddenPaths'),
+      readOnly: data.readOnly ?? ['domain_analyst', 'architect', 'critic'].includes(data.role),
+      ...(data.role ? { role: data.role } : {}),
+      skills: data.skills ?? [], dependencies: data.dependencies ?? [],
       needsReassessment: false, attemptIds: [], artifactIds: [], review: null, submittedInputVersion: null, createdAt: now() };
     ensure(new Set(task.dependencies).size === task.dependencies.length, 'INVALID_INPUT', 'Task dependencies must be unique.');
     for (const key of task.dependencies) entity(r, 'task', key);
@@ -1379,6 +1405,8 @@ export class KeystoneEngine {
     ensure(changed || (typeof data.reason === 'string' && data.reason.trim()), 'INVALID_INPUT', 'A task change or a reason is required.');
     if (!changed) return outcome(r, task, 'task');
     assignFields(task, data, taskFields);
+    if (Object.hasOwn(data, 'ownedPaths')) task.ownedPaths = normalizeScopeList(data.ownedPaths, '$.data.ownedPaths');
+    if (Object.hasOwn(data, 'forbiddenPaths')) task.forbiddenPaths = normalizeScopeList(data.forbiddenPaths, '$.data.forbiddenPaths');
     if (Object.hasOwn(data, 'acceptance') || Object.hasOwn(data, 'qualityChecks')) syncOwner(r, 'task', task, criterionIdsFor(data));
     if (data.dependencies) {
       ensure(new Set(data.dependencies).size === data.dependencies.length, 'INVALID_INPUT', 'Task dependencies must be unique.');
@@ -1408,6 +1436,58 @@ export class KeystoneEngine {
     task.reassessmentReason = data.reason;
     touchContent(stageOf(r, task));
     return outcome(r, task, 'task');
+  }
+
+  scaffold_audit(r, data) {
+    const s = entity(r, 'stage', data.stageId);
+    editableStage(s);
+    const existingAudit = r.tasks.filter(t => t.stageId === s.id && t.status !== 'cancelled' && t.auditTrack === true);
+    ensure(existingAudit.length === 0, 'INVALID_INPUT', 'Audit tracks are already scaffolded in this activity.', { stageId: s.id, taskIds: existingAudit.map(t => t.id) });
+    const story = s.storyId ? entity(r, 'story', s.storyId) : null;
+    const defaultTracks = [
+      {
+        title: '代码拓扑与核心入口摸底',
+        focus: '梳理模块职责、入口接缝与依赖拓扑，输出不超过 15 行的结构地图并标注真实 path:line。',
+        targetPaths: story?.ownedPaths?.length ? story.ownedPaths : ['src/**', 'index.js', 'package.json'],
+      },
+      {
+        title: '高风险文件与边界冲突盘点',
+        focus: '定位耦合最紧或易越界的 3 个高风险文件，识别并发写冲突面与必须纳入 forbiddenPaths 的共享契约，每项结论必须附带 1-based path:line。',
+        targetPaths: story?.ownedPaths?.length ? story.ownedPaths : ['src/**', 'scripts/**'],
+      },
+      {
+        title: '可执行验证命令与测试覆盖核查',
+        focus: '实盘核查仓库真实可用的静态检查、单测与门禁命令，列出建议写入 verifyCommands 与 ownedPaths 的精确拆分建议；未实测项必须标注 not measured。',
+        targetPaths: ['package.json', 'scripts/**', 'test/**'],
+      },
+    ];
+    const tracks = data.tracks ?? defaultTracks;
+    const assignee = data.assignee ?? 'audit-swarm';
+    const created = [];
+    for (const [idx, spec] of tracks.entries()) {
+      const targetPaths = normalizeScopeList(spec.targetPaths, `$.data.tracks[${idx}].targetPaths`);
+      const res = this.add_task(r, {
+        stageId: s.id,
+        ...(s.storyId ? { storyId: s.storyId } : {}),
+        title: spec.title,
+        goal: spec.focus,
+        scope: targetPaths.length ? `只读摸底范围：${targetPaths.join(', ')}` : '只读摸底当前工作区',
+        nonGoals: ['严禁修改任何工作区文件（readOnly=true）', '严禁无 path:line 出处或伪造未测指标'],
+        acceptance: [
+          '所有关键发现均附带仓库相对路径与 1-based 行号（path:line）',
+          '任何未经命令或文件核实的量化指标均显式标注 not measured',
+        ],
+        qualityChecks: ['输出结构化边界建议（ownedPaths / forbiddenPaths / verifyCommands）'],
+        inputs: targetPaths.length ? targetPaths.join(', ') : (story ? story.scope : r.scope),
+        outputs: `${spec.title}核验摘要（含 path:line 与边界建议）`,
+        assignee,
+        readOnly: true,
+        ...(targetPaths.length ? { ownedPaths: targetPaths } : {}),
+      });
+      res.entity.auditTrack = true;
+      created.push(res.entity);
+    }
+    return { ...outcome(r, s, 'stage'), tasks: created };
   }
 
   start_stage(r, data) {
@@ -1493,9 +1573,11 @@ export class KeystoneEngine {
       }
     }
     const producingAttempt = task ? taskAttempts(r, task).findLast(activeAttempt) : null;
+    if (data.visualBrief) assertVisualBriefAnchors(r, data.visualBrief);
     const version = Math.max(0, ...r.artifacts.filter(item => item.stageId === s.id && (item.taskId ?? null) === (data.taskId ?? null))
       .map(item => item.version ?? 0)) + 1;
-    const artifact = { ...structuredClone(data), id: id('artifact'), storyId: s.storyId, version,
+    const artifact = { ...structuredClone(data), ...(data.visualBrief ? { visualBrief: { ...structuredClone(data.visualBrief), source: 'agent' } } : {}),
+      id: id('artifact'), storyId: s.storyId, version,
       taskVersion: task?.version ?? null, attemptOrdinal: task?.attemptIds.length ?? null,
       ...(producingAttempt ? { attemptId: producingAttempt.id } : {}),
       iteration: s.iteration, author: structuredClone(actor), createdAt: now(), applicable: true };
@@ -1599,6 +1681,19 @@ export class KeystoneEngine {
     ensure(new Set(resolved.map(item => item.criterion.id)).size === resolved.length, 'INVALID_INPUT', 'Review checks must uniquely name declared criteria.');
     if (data.decision === 'accepted') {
       ensure((task.submittedArtifactIds ?? []).some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Review requires a current submitted task artifact.');
+      const latestAttempt = taskAttempts(r, task).at(-1);
+      const taskStory = task.storyId ? r.stories.find(st => st.id === task.storyId) : null;
+      const taskScopes = effectiveTaskScopes(task, taskStory);
+      const hasScopeFence = Boolean(task.readOnly || taskScopes.ownedPaths.length > 0 || taskScopes.forbiddenPaths.length > 0);
+      if (hasScopeFence && latestAttempt?.baseline?.head && !latestAttempt.gitSnapshot) {
+        ensure(false, 'CHECK_FAILED', 'Scoped execution attempt is missing Git scope inspection evidence.', {
+          taskId: task.id, attemptId: latestAttempt.id,
+        });
+      }
+      const violations = latestAttempt?.gitSnapshot?.scopeViolations ?? [];
+      ensure(violations.length === 0, 'CHECK_FAILED', 'Task modified files outside ownedPaths or inside forbiddenPaths.', {
+        taskId: task.id, attemptId: latestAttempt?.id ?? null, scopeViolations: violations,
+      });
       for (const criterion of criteria) {
         const item = resolved.find(entry => entry.criterion.id === criterion.id);
         ensure(passing(item?.check, criterion.kind === 'acceptance'), 'CHECK_FAILED', 'Review does not pass every acceptance/quality criterion.', { taskId: task.id, criterion: criterion.text, criterionId: criterion.id });
@@ -1636,16 +1731,28 @@ export class KeystoneEngine {
         'MISSING_ARTIFACT', 'Report artifact is not a current submitted result of this activity.', { artifactId: key });
     }
     assertRequiredArtifacts(r, s, artifactIds);
+    if (data.visualBrief) assertVisualBriefAnchors(r, data.visualBrief);
     const applicable = verificationsForStage(r, s);
     const verificationIds = data.verificationIds !== undefined ? data.verificationIds : applicable.map(v => v.id);
     for (const key of verificationIds) ensure(applicable.some(v => v.id === key), 'STALE_EVIDENCE', 'Report verification is stale or belongs to another activity.', { verificationId: key });
+    const visualBrief = resolveReportVisualBrief(r, s, data, artifactIds, verificationIds);
     const report = this.saveReport(r, s, {
       ...data,
       artifactIds,
       verificationIds,
       risks: data.risks ?? [],
       nextSteps: data.nextSteps ?? '',
+      visualBrief,
     });
+    if (s.status === 'waiting_confirmation') {
+      for (const cp of r.checkpoints) {
+        if (cp.stageId === s.id && ['pending', 'deferred'].includes(cp.decision)) {
+          cp.reportId = report.id;
+          cp.reportVersion = report.version;
+          cp.updatedAt = now();
+        }
+      }
+    }
     return outcome(r, report, 'report');
   }
 
@@ -1660,6 +1767,7 @@ export class KeystoneEngine {
       results: data.results ?? data.summary,
       risks: data.risks ?? [],
       nextSteps: data.nextSteps ?? '',
+      ...(data.visualBrief ? { visualBrief: data.visualBrief } : {}),
     });
     const advanced = this.advance_stage(r, { stageId: s.id });
     return { ...advanced, report: reportResult.entity };
@@ -1671,12 +1779,22 @@ export class KeystoneEngine {
     const artifactIds = currentStageArtifacts(r, s);
     ensure(artifactIds.length > 0, 'MISSING_ARTIFACT', 'A refrozen report needs at least one current result artifact.', { stageId: s.id });
     assertRequiredArtifacts(r, s, artifactIds);
+    const verificationIds = verificationsForStage(r, s).map(v => v.id);
+    const refreshedVisualBrief = previous?.visualBrief?.source === 'agent'
+      ? structuredClone(previous.visualBrief)
+      : synthesizeStageVisualBrief(r, s, {
+        artifactIds,
+        verificationIds,
+        summary: previous?.summary ?? '',
+        risks: previous?.risks ?? [],
+      });
     const report = this.saveReport(r, s, {
       summary: previous?.summary ?? 'Refrozen activity report.',
       results: previous?.results ?? 'Refrozen against the current content and evidence versions without changing results.',
       artifactIds,
-      verificationIds: verificationsForStage(r, s).map(v => v.id),
+      verificationIds,
       risks: previous?.risks ?? [], nextSteps: previous?.nextSteps ?? '',
+      visualBrief: refreshedVisualBrief,
       ...(data.reason ? { reason: data.reason } : {}),
     });
     if (previous) report.refreshedFrom = { reportId: previous.id, version: previous.version,
@@ -1745,11 +1863,17 @@ export class KeystoneEngine {
       && checkpoint.contentVersion === s.contentVersion && checkpoint.evidenceVersion === s.evidenceVersion,
     'STALE_REPORT', 'User decision must name the exact current report and evidence versions.');
     if (data.decision === 'approved') this.assertStageExit(r, s);
+    const annotations = Array.isArray(data.annotations) && data.annotations.length > 0 ? structuredClone(data.annotations) : undefined;
     checkpoint.decision = data.decision;
     checkpoint.reason = data.reason;
+    if (annotations) checkpoint.annotations = annotations;
     checkpoint.source = { sessionId: actor.sessionId, commandId: actor.commandId };
     checkpoint.decidedAt = now();
-    checkpoint.decisionHistory.push({ decision: data.decision, reason: data.reason, source: checkpoint.source, decidedAt: checkpoint.decidedAt });
+    checkpoint.decisionHistory.push({
+      decision: data.decision, reason: data.reason,
+      ...(annotations ? { annotations } : {}),
+      source: checkpoint.source, decidedAt: checkpoint.decidedAt,
+    });
     if (data.decision === 'approved') {
       s.status = s.skipRequested ? 'skipped' : 'completed';
       s.completionBasis = { kind: 'user', checkpointId: checkpoint.id, source: checkpoint.source };
@@ -1839,10 +1963,22 @@ export class KeystoneEngine {
       if (data.childSessionId) ensure(attempt.childSessionId !== data.childSessionId, 'INVALID_INPUT', 'Native child id is already reserved in another attempt.', { attemptId: attempt.id });
       if (!task.readOnly && activeAttempt(attempt)) {
         const owner = entity(aggregate, 'task', attempt.taskId);
-        ensure(owner.readOnly || !pathsOverlap(attempt.cwd, data.cwd), 'WORKSPACE_BUSY', 'Another active or unknown writer owns this directory.', { attemptId: attempt.id, taskId: owner.id, cwd: attempt.cwd });
+        if (!owner.readOnly && pathsOverlap(attempt.cwd, data.cwd)) {
+          const sameExactWorktree = Boolean(workspace) && aggregate.id === r.id && attempt.cwd === data.cwd && attempt.status !== 'unknown';
+          const coWritable = sameExactWorktree && canCoWriteSameCwd(task, owner, story, storyOf(aggregate, owner));
+          ensure(coWritable, 'WORKSPACE_BUSY', 'Another active or unknown writer owns this directory or overlapping path scopes.', {
+            attemptId: attempt.id, taskId: owner.id, cwd: attempt.cwd,
+          });
+        }
       }
     }
-    const inputContext = this.context(r, task.id);
+    const baseContext = this.context(r, task.id);
+    const effectiveScopes = effectiveTaskScopes(task, story);
+    const inputContext = {
+      ...baseContext,
+      ...(effectiveScopes.ownedPaths.length ? { ownedPaths: effectiveScopes.ownedPaths } : {}),
+      ...(effectiveScopes.forbiddenPaths.length ? { forbiddenPaths: effectiveScopes.forbiddenPaths } : {}),
+    };
     const attempt = { ...structuredClone(data), executionMode: data.executionMode ?? 'spawn', childSessionId: data.childSessionId ?? null,
       id: id('attempt'), ordinal: task.attemptIds.length + 1,
       requestId: request.requestId, inputVersion: inputVersion(r, task), inputContext, skills: structuredClone(task.skills),
@@ -1903,7 +2039,15 @@ export class KeystoneEngine {
       attempt.output = data.output;
       if (data.outputUri) attempt.outputUri = data.outputUri;
       if (data.outputMeta) attempt.outputMeta = structuredClone(data.outputMeta);
-      if (data.gitSnapshot) attempt.gitSnapshot = structuredClone(data.gitSnapshot);
+      if (data.gitSnapshot) {
+        const snap = structuredClone(data.gitSnapshot);
+        if (snap.scopeViolations === undefined) {
+          const scopes = effectiveTaskScopes(task, task.storyId ? entity(r, 'story', task.storyId) : null);
+          const computed = computeScopeViolations(snap.changedFiles, { ...scopes, readOnly: Boolean(task.readOnly) });
+          if (computed.length) snap.scopeViolations = computed;
+        }
+        attempt.gitSnapshot = snap;
+      }
       if (data.diagnostic) attempt.diagnostic = data.diagnostic;
       attempt.endedAt = status === 'unknown' ? null : now();
       if (status !== 'unknown' && attempt.teamTaskId) {
@@ -1919,7 +2063,7 @@ export class KeystoneEngine {
       taskVersion: attempt.inputVersion.taskVersion, attemptOrdinal: attempt.ordinal, iteration: s.iteration,
       author: structuredClone(actor), createdAt: now(), applicable,
       ...(data.outputMeta ? { outputMeta: structuredClone(data.outputMeta) } : {}),
-      ...(data.gitSnapshot ? { gitSnapshot: structuredClone(data.gitSnapshot) } : {}) };
+      ...(attempt.gitSnapshot ? { gitSnapshot: structuredClone(attempt.gitSnapshot) } : data.gitSnapshot ? { gitSnapshot: structuredClone(data.gitSnapshot) } : {}) };
     r.artifacts.push(artifact);
     attempt.artifactIds ??= [];
     attempt.artifactIds.push(artifact.id);
@@ -1931,13 +2075,16 @@ export class KeystoneEngine {
         task.submittedArtifactIds = task.artifactIds.filter(key => currentArtifact(r, entity(r, 'artifact', key)));
         task.review = null;
         const story = task.storyId ? entity(r, 'story', task.storyId) : null;
-        if (!task.readOnly && data.gitSnapshot?.fastForward && story?.workspaceId) {
+        const settledSnap = attempt.gitSnapshot ?? data.gitSnapshot;
+        if (!task.readOnly && (settledSnap?.fastForward || settledSnap?.reconciledReset) && story?.workspaceId) {
           const workspace = entity(r, 'workspace', story.workspaceId);
-          if (workspace.head === data.gitSnapshot.baseHead && workspace.branch === data.gitSnapshot.branch
-            && data.gitSnapshot.currentHead !== workspace.head) {
+          const expectedHeadMatch = workspace.head === settledSnap.baseHead
+            || (settledSnap.verifiedFromHead && workspace.head === settledSnap.verifiedFromHead);
+          if (expectedHeadMatch && workspace.branch === settledSnap.branch
+            && settledSnap.currentHead !== workspace.head) {
             workspace.baseHead ??= workspace.head;
-            workspace.head = data.gitSnapshot.currentHead;
-            workspace.verifiedAt = data.gitSnapshot.capturedAt;
+            workspace.head = settledSnap.currentHead;
+            workspace.verifiedAt = settledSnap.capturedAt;
           }
         }
       } else { task.status = 'planned'; task.submittedArtifactIds = []; task.submittedInputVersion = null; }
@@ -2037,6 +2184,19 @@ export class KeystoneEngine {
     ensure(archived(r) !== data.archived, 'INVALID_INPUT', data.archived ? 'Project is already archived.' : 'Project is not archived.');
     if (data.archived) r.archive = { archivedAt: now(), archivedBy: actor.sessionId, reason: data.reason, purgedAt: null };
     else r.archive = { ...(r.archive ?? {}), archivedAt: null, archivedBy: null, reason: null };
+    return outcome(r);
+  }
+
+  cancel_requirement(r, data, actor) {
+    ensure(['active', 'paused'].includes(r.status), 'STAGE_BLOCKED', 'Only active or paused projects can be cancelled.', { status: r.status });
+    const active = r.attempts.filter(activeAttempt);
+    ensure(active.length === 0, 'WORKSPACE_BUSY', 'An execution still owns this project; reconcile or stop it before cancelling.', { attemptIds: active.map(attempt => attempt.id) });
+    r.status = 'cancelled';
+    r.cancelReason = data.reason;
+    r.cancelledAt = now();
+    if (data.archive === true) {
+      r.archive = { archivedAt: now(), archivedBy: actor.sessionId, reason: data.reason, purgedAt: null };
+    }
     return outcome(r);
   }
 

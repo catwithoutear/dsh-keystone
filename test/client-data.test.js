@@ -1982,3 +1982,49 @@ test('layoutInsightGraph, traceDependencyChain contract_with, and computeSwimlan
   assert.equal(supersededWaiting.lanes[0].bars[1].status, 'pending');
   assert.equal(supersededWaiting.lanes[0].bars[1].openEnded, true);
 });
+
+test('v0.10.3: dependency graph node dimensions reserve enough height for top row, 2-line title, and status footer', () => {
+  const sample = [
+    { id: 'r1', type: 'requirement', title: '完整需求标题示例' },
+    { id: 's1', type: 'story', parentId: 'r1', title: '真实模型成功派发与取消核对' },
+    { id: 'st1', type: 'stage', parentId: 's1', title: 'Implementation' },
+    { id: 't1', type: 'task', parentId: 'st1', title: '补齐依赖图节点高度与文本防裁剪' },
+    { id: 'c1', type: 'criterion', parentId: 's1', title: '每个节点完整展示标题与状态' },
+  ];
+  const laid = insightVm.layoutInsightGraph(sample, []);
+  assert.equal(laid.nodes.length, 5);
+  for (const node of laid.nodes) {
+    assert.ok(node.height >= 92, `node ${node.type} height (${node.height}) must fit 2-line title without vertical clipping`);
+    assert.ok(node.width >= 220, `node ${node.type} width (${node.width}) must be wide enough for readable titles`);
+  }
+});
+
+test('v0.10.4: InsightDependencies pan handler never reads dragRef.current inside async setVp updater and docks inspector in canvas', async () => {
+  const clientSrc = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
+  const start = clientSrc.indexOf('function InsightDependencies(');
+  const end = clientSrc.indexOf('function InsightTraceability(', start);
+  assert.ok(start > 0 && end > start, 'InsightDependencies block located');
+  const block = clientSrc.slice(start, end);
+  assert.equal(/setVp\s*\([^)]*=>[^;]*dragRef\.current/.test(block), false, 'setVp updater must never dereference dragRef.current (prevents React 18 pointerup white-screen crash)');
+  assert.ok(block.includes('ks-graph-inspector'), 'selected node detail card is docked inside the graph viewport as a floating inspector');
+  assert.ok(block.includes('onDoubleClick'), 'graph nodes support double-click navigation');
+});
+
+test('v0.10.5: layoutInsightGraph isolates multi-Story subtrees into non-overlapping horizontal combo lanes', () => {
+  const sample = [
+    { id: 'req-1', type: 'requirement', title: '总需求' },
+    { id: 's1', type: 'story', parentId: 'req-1', title: 'Story 1' },
+    { id: 's2', type: 'story', parentId: 'req-1', title: 'Story 2' },
+    { id: 'st1', type: 'stage', parentId: 's1', title: 'Scope' },
+    { id: 'st2', type: 'stage', parentId: 's1', title: 'Design' },
+    { id: 'st3', type: 'stage', parentId: 's1', title: 'Implementation' },
+    { id: 'st4', type: 'stage', parentId: 's1', title: 'Validation' },
+    { id: 'st5', type: 'stage', parentId: 's2', title: 'Scope' },
+    { id: 'st6', type: 'stage', parentId: 's2', title: 'Implementation' },
+    { id: 'st7', type: 'stage', parentId: 's2', title: 'Validation' },
+  ];
+  const laid = insightVm.layoutInsightGraph(sample, []);
+  assert.equal(laid.combos.length, 2);
+  const [c1, c2] = laid.combos.slice().sort((a, b) => a.x - b.x);
+  assert.ok(c1.x + c1.width < c2.x, `Story combos must not overlap: c1=[${c1.x},${c1.x + c1.width}] c2=[${c2.x},${c2.x + c2.width}]`);
+});
