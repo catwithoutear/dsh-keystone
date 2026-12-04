@@ -446,3 +446,115 @@ test('v0.10.2: all 5 stage specialists emit dedicated built-in rolePromptDirecti
   assert.ok(implSpec && /【角色契约：开发工程师】/.test(implSpec.prompt), 'implementer prompt contains built-in directive');
   assert.ok(relSpec && /【角色契约：交付官】/.test(relSpec.prompt), 'release_steward prompt contains built-in directive');
 });
+
+test('v0.10.5 Codex P1 & P2: disjoint co-writers committing before either settles & >200 changed files scope enforcement', async t => {
+  const controls = new Map();
+  const f = await fixture(t, {
+    team: true,
+    nativeShape: 'current',
+    onStart: async control => {
+      controls.set(control.spec.label, control);
+    },
+  });
+  await writeFile(path.join(f.root, 'README.md'), '# init\n');
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({
+    policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'review_branch', target: 'main' },
+  });
+  const story = (await f.mutate('add_story', { ...scopeData('Parallel Story') })).result.entity;
+  let req = await f.read();
+  const scopeStg = req.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  await f.mutate('conclude_stage', {
+    stageId: scopeStg.id,
+    summary: 'Scope ready',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:s', content: 'Scope' },
+  });
+  req = await f.read();
+  await f.mutate('skip_stage', { stageId: req.stages.find(s => s.stageKey === 'design' && !s.storyId).id, reason: 'Direct impl' });
+
+  req = await f.read();
+  const implStg = req.stages.find(s => s.storyId === story.id && s.stageKey === 'implementation');
+  await f.mutate('provision_workspace', { storyId: story.id });
+  await f.mutate('start_stage', { stageId: implStg.id });
+
+  const taskA = (await f.mutate('add_task', {
+    ...scopeData('Co-writer A'),
+    storyId: story.id, stageId: implStg.id, role: 'implementer',
+    inputs: 'README.md', outputs: 'src/a.js', assignee: 'lead',
+    ownedPaths: ['src/a.js'],
+  })).result.entity;
+  const taskB = (await f.mutate('add_task', {
+    ...scopeData('Co-writer B'),
+    storyId: story.id, stageId: implStg.id, role: 'implementer',
+    inputs: 'README.md', outputs: 'src/b.js', assignee: 'lead',
+    ownedPaths: ['src/b.js'],
+  })).result.entity;
+
+  req = await f.read();
+  const dA = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'codex-p1-a', data: { taskId: taskA.id } }, 'agent');
+  assert.equal(dA.ok, true, JSON.stringify(dA));
+  req = await f.read();
+  const dB = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'codex-p1-b', data: { taskId: taskB.id } }, 'agent');
+  assert.equal(dB.ok, true, JSON.stringify(dB));
+  await new Promise(r => setTimeout(r, 60));
+
+  const cwdA = controls.get('Keystone ' + taskA.id).spec.cwd;
+  // Both co-writers commit before either settles
+  await mkdir(path.join(cwdA, 'src'), { recursive: true });
+  await writeFile(path.join(cwdA, 'src/a.js'), 'export const a = 1;\n');
+  git(cwdA, ['add', 'src/a.js']);
+  git(cwdA, ['commit', '-m', 'task A commit']);
+
+  await writeFile(path.join(cwdA, 'src/b.js'), 'export const b = 2;\n');
+  git(cwdA, ['add', 'src/b.js']);
+  git(cwdA, ['commit', '-m', 'task B commit']);
+
+  // Settle A first, then B
+  controls.get('Keystone ' + taskA.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done A' }] });
+  await new Promise(r => setTimeout(r, 150));
+  controls.get('Keystone ' + taskB.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done B' }] });
+  await new Promise(r => setTimeout(r, 150));
+
+  req = await f.read();
+  const attA = req.attempts.find(a => a.taskId === taskA.id);
+  const attB = req.attempts.find(a => a.taskId === taskB.id);
+  assert.deepEqual(attA.gitSnapshot.scopeViolations, [], 'Task A must not flag sibling commit src/b.js as a violation');
+  assert.deepEqual(attA.gitSnapshot.changedFiles, ['src/a.js'], 'Task A attributes only src/a.js');
+  assert.deepEqual(attB.gitSnapshot.scopeViolations, [], 'Task B must have zero scope violations');
+  assert.deepEqual(attB.gitSnapshot.changedFiles, ['src/b.js'], 'Task B retains its own commit diff src/b.js');
+
+  // P2: 205 allowed files + 1 forbidden file z-forbidden.js must still trigger scope violation
+  const taskC = (await f.mutate('add_task', {
+    ...scopeData('Bulk change + forbidden'),
+    storyId: story.id, stageId: implStg.id, role: 'implementer',
+    inputs: 'README.md', outputs: 'bulk/**', assignee: 'lead',
+    ownedPaths: ['bulk/**'],
+  })).result.entity;
+  req = await f.read();
+  const dC = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'codex-p2-c', data: { taskId: taskC.id } }, 'agent');
+  assert.equal(dC.ok, true, JSON.stringify(dC));
+  await new Promise(r => setTimeout(r, 60));
+
+  const cwdC = controls.get('Keystone ' + taskC.id).spec.cwd;
+  await mkdir(path.join(cwdC, 'bulk'), { recursive: true });
+  for (let i = 0; i < 205; i++) {
+    await writeFile(path.join(cwdC, 'bulk', 'f' + String(i).padStart(3, '0') + '.txt'), 'ok\n');
+  }
+  await writeFile(path.join(cwdC, 'z-forbidden.js'), 'bad\n');
+  git(cwdC, ['add', 'bulk', 'z-forbidden.js']);
+  git(cwdC, ['commit', '-m', 'bulk + forbidden']);
+
+  controls.get('Keystone ' + taskC.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done C' }] });
+  await new Promise(r => setTimeout(r, 200));
+
+  req = await f.read();
+  const attC = req.attempts.find(a => a.taskId === taskC.id);
+  assert.ok(attC.gitSnapshot.scopeViolations.some(v => v.path === 'z-forbidden.js'), '201st+ forbidden file must still be caught by scope enforcement');
+});

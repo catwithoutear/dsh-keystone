@@ -658,8 +658,19 @@ export class KeystoneRuntime {
               .filter(other => other.taskId !== attempt.taskId && other.cwd === attempt.cwd)
               .flatMap(other => other.gitSnapshot?.commitShas ?? []),
           );
+          const coWriterOwned = (latestReqBeforeSettle?.attempts ?? [])
+            .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
+            .flatMap(other => {
+              const otherTask = latestReqBeforeSettle?.tasks?.find(t => t.id === other.taskId);
+              const otherStory = otherTask?.storyId ? latestReqBeforeSettle?.stories?.find(st => st.id === otherTask.storyId) : null;
+              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
+            });
+          const taskScopes = effectiveTaskScopes(currentTask, currentStory);
+          const isCoWriterCommit = !currentTask?.readOnly && taskScopes.ownedPaths.length > 0 && coWriterOwned.length > 0
+            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && !matchesAnyScope(f, taskScopes.ownedPaths))
+            : null;
           const attribution = await collectTaskCommitAttribution(
-            attempt.cwd, effectiveBaseHead, captured.currentHead, excludedSiblingShas,
+            attempt.cwd, effectiveBaseHead, captured.currentHead, excludedSiblingShas, { isCoWriterCommit },
           );
 
           const uncommittedSet = new Set([...(captured.workingChanged ?? []), ...(captured.untracked ?? [])]);
@@ -668,15 +679,8 @@ export class KeystoneRuntime {
             try { postFingerprints = await captureWorkingFingerprints(attempt.cwd); } catch { postFingerprints = null; }
           }
           const cwdDirtyMap = this.dirtyOwnership.get(attempt.cwd);
-          const coWriterOwned = (latestReqBeforeSettle?.attempts ?? [])
-            .filter(other => other.id !== attempt.id && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
-            .flatMap(other => {
-              const otherTask = latestReqBeforeSettle?.tasks?.find(t => t.id === other.taskId);
-              const otherStory = otherTask?.storyId ? latestReqBeforeSettle?.stories?.find(st => st.id === otherTask.storyId) : null;
-              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
-            });
-          const taskScopes = effectiveTaskScopes(currentTask, currentStory);
-          const hasOwnScopeHit = [...uncommittedSet, ...(attribution.committedFiles ?? captured.changedFiles)]
+          const completeChanged = captured.allChangedFiles ?? captured.changedFiles;
+          const hasOwnScopeHit = [...uncommittedSet, ...(attribution.committedFiles ?? completeChanged)]
             .some(f => taskScopes.ownedPaths.length > 0 && matchesAnyScope(f, taskScopes.ownedPaths));
 
           const filterUncommitted = file => {
@@ -697,14 +701,14 @@ export class KeystoneRuntime {
 
           const rawCandidates = attribution.hadExcludedCommits
             ? [...new Set([...(attribution.committedFiles ?? []), ...[...uncommittedSet].filter(filterUncommitted)])]
-            : captured.changedFiles.filter(file => !uncommittedSet.has(file) || filterUncommitted(file));
+            : completeChanged.filter(file => !uncommittedSet.has(file) || filterUncommitted(file));
           const attributedFiles = rawCandidates.slice(0, 200);
 
           if (attribution.hadExcludedCommits) {
             captured = await captureWorkspaceDiff(attempt.cwd, effectiveBaseHead, { onlyPaths: attributedFiles });
           }
 
-          const scopeViolations = computeScopeViolations(attributedFiles, {
+          const scopeViolations = computeScopeViolations(rawCandidates, {
             ...taskScopes,
             readOnly: Boolean(currentTask?.readOnly),
           });

@@ -444,36 +444,47 @@ async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
     diffNames = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
   } catch (cause) { rethrowCancelled(cause); diffNames = []; }
 
-  const changedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])].slice(0, 200);
-  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, rethrowCancelled };
+  const allChangedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])];
+  const changedFiles = allChangedFiles.slice(0, 200);
+  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled };
 }
 
-export async function collectTaskCommitAttribution(directory, baseHead, currentHead, excludedShas = new Set(), { signal } = {}) {
+export async function collectTaskCommitAttribution(directory, baseHead, currentHead, excludedShas = new Set(), { signal, isCoWriterCommit = null } = {}) {
   if (typeof baseHead !== 'string' || !COMMIT.test(baseHead) || typeof currentHead !== 'string' || !COMMIT.test(currentHead) || baseHead === currentHead) {
     return { commitShas: [], committedFiles: [], hadExcludedCommits: false };
   }
   const canonicalPath = await canonicalDirectory(directory);
   const revRaw = await git(canonicalPath, ['rev-list', `${baseHead}..${currentHead}`], { signal });
   const allShas = revRaw ? revRaw.split(/\r?\n/).map(x => x.trim()).filter(x => COMMIT.test(x)) : [];
-  const commitShas = allShas.filter(sha => !excludedShas.has(sha)).slice(0, 200);
-  const hadExcludedCommits = commitShas.length < allShas.length;
-  if (!hadExcludedCommits) {
-    return { commitShas, committedFiles: null, hadExcludedCommits: false };
+  const needPerCommitInspection = typeof isCoWriterCommit === 'function';
+  let commitShas = allShas.filter(sha => !excludedShas.has(sha));
+  let hadExcludedCommits = commitShas.length < allShas.length;
+
+  if (!hadExcludedCommits && !needPerCommitInspection) {
+    return { commitShas: commitShas.slice(0, 200), committedFiles: null, hadExcludedCommits: false };
   }
+
+  const keptShas = [];
   const fileSet = new Set();
   for (const sha of commitShas) {
     const namesRaw = await git(canonicalPath, ['-c', 'core.quotePath=false', 'diff-tree', '--no-renames', '--root', '--no-commit-id', '-r', '-m', '-z', '--name-only', sha], { signal, raw: true });
-    if (namesRaw) {
-      for (const name of namesRaw.split('\0')) {
-        if (name) fileSet.add(name);
-      }
+    const commitFiles = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
+    if (needPerCommitInspection && commitFiles.length > 0 && isCoWriterCommit(commitFiles)) {
+      hadExcludedCommits = true;
+      continue;
     }
+    keptShas.push(sha);
+    for (const name of commitFiles) fileSet.add(name);
   }
-  return { commitShas, committedFiles: [...fileSet].slice(0, 200), hadExcludedCommits: true };
+  return {
+    commitShas: keptShas.slice(0, 200),
+    committedFiles: hadExcludedCommits ? [...fileSet] : null,
+    hadExcludedCommits,
+  };
 }
 
 export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024, onlyPaths = null } = {}) {
-  const { current, dirty, hasBase, baseRef, workingChanged, untracked, changedFiles, rethrowCancelled } = await collectWorkspaceChanges(directory, baseHead, { signal });
+  const { current, dirty, hasBase, baseRef, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled } = await collectWorkspaceChanges(directory, baseHead, { signal });
 
   let commitsAhead = 0;
   if (hasBase) {
@@ -496,6 +507,7 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
       workingChanged,
       untracked,
       changedFiles: [],
+      allChangedFiles: [],
       fileStats: [],
       stat: '',
       diff: '',
@@ -517,9 +529,10 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
   try { diffClipped = await gitBounded(diffRoot, [...prefixArgs, 'diff', baseRef, ...pathTail], { signal, maxBytes }); }
   catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
 
-  const effectiveChanged = scopedPaths
-    ? changedFiles.filter(f => scopedPaths.includes(f))
-    : changedFiles;
+  const effectiveAllChanged = scopedPaths
+    ? allChangedFiles.filter(f => scopedPaths.includes(f))
+    : allChangedFiles;
+  const effectiveChanged = effectiveAllChanged.slice(0, 200);
 
   return {
     baseHead: hasBase ? baseHead : current.head,
