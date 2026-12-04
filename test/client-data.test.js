@@ -2009,3 +2009,22 @@ test('v0.10.4: InsightDependencies pan handler never reads dragRef.current insid
   assert.ok(block.includes('ks-graph-inspector'), 'selected node detail card is docked inside the graph viewport as a floating inspector');
   assert.ok(block.includes('onDoubleClick'), 'graph nodes support double-click navigation');
 });
+
+test('v0.10.5: layoutInsightGraph isolates multi-Story subtrees into non-overlapping horizontal combo lanes', () => {
+  const sample = [
+    { id: 'req-1', type: 'requirement', title: '总需求' },
+    { id: 's1', type: 'story', parentId: 'req-1', title: 'Story 1' },
+    { id: 's2', type: 'story', parentId: 'req-1', title: 'Story 2' },
+    { id: 'st1', type: 'stage', parentId: 's1', title: 'Scope' },
+    { id: 'st2', type: 'stage', parentId: 's1', title: 'Design' },
+    { id: 'st3', type: 'stage', parentId: 's1', title: 'Implementation' },
+    { id: 'st4', type: 'stage', parentId: 's1', title: 'Validation' },
+    { id: 'st5', type: 'stage', parentId: 's2', title: 'Scope' },
+    { id: 'st6', type: 'stage', parentId: 's2', title: 'Implementation' },
+    { id: 'st7', type: 'stage', parentId: 's2', title: 'Validation' },
+  ];
+  const laid = insightVm.layoutInsightGraph(sample, []);
+  assert.equal(laid.combos.length, 2);
+  const [c1, c2] = laid.combos.slice().sort((a, b) => a.x - b.x);
+  assert.ok(c1.x + c1.width < c2.x, `Story combos must not overlap: c1=[${c1.x},${c1.x + c1.width}] c2=[${c2.x},${c2.x + c2.width}]`);
+});
