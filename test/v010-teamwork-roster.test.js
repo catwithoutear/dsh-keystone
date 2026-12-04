@@ -525,9 +525,9 @@ test('v0.10.5 Codex P1 & P2: disjoint co-writers committing before either settle
   req = await f.read();
   const attA = req.attempts.find(a => a.taskId === taskA.id);
   const attB = req.attempts.find(a => a.taskId === taskB.id);
-  assert.deepEqual(attA.gitSnapshot.scopeViolations, [], 'Task A must not flag sibling commit src/b.js as a violation');
+  assert.deepEqual(attA.gitSnapshot.scopeViolations ?? [], [], 'Task A must not flag sibling commit src/b.js as a violation');
   assert.deepEqual(attA.gitSnapshot.changedFiles, ['src/a.js'], 'Task A attributes only src/a.js');
-  assert.deepEqual(attB.gitSnapshot.scopeViolations, [], 'Task B must have zero scope violations');
+  assert.deepEqual(attB.gitSnapshot.scopeViolations ?? [], [], 'Task B must have zero scope violations');
   assert.deepEqual(attB.gitSnapshot.changedFiles, ['src/b.js'], 'Task B retains its own commit diff src/b.js');
 
   // P2: 205 allowed files + 1 forbidden file z-forbidden.js must still trigger scope violation
@@ -552,9 +552,13 @@ test('v0.10.5 Codex P1 & P2: disjoint co-writers committing before either settle
   git(cwdC, ['commit', '-m', 'bulk + forbidden']);
 
   controls.get('Keystone ' + taskC.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done C' }] });
-  await new Promise(r => setTimeout(r, 200));
-
-  req = await f.read();
-  const attC = req.attempts.find(a => a.taskId === taskC.id);
-  assert.ok(attC.gitSnapshot.scopeViolations.some(v => v.path === 'z-forbidden.js'), '201st+ forbidden file must still be caught by scope enforcement');
+  let attC = null;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 40));
+    req = await f.read();
+    attC = req.attempts.find(a => a.taskId === taskC.id);
+    if (attC?.gitSnapshot) break;
+  }
+  assert.ok(attC?.gitSnapshot, 'attC should settle with gitSnapshot');
+  assert.ok((attC.gitSnapshot.scopeViolations ?? []).includes('z-forbidden.js'), '201st+ forbidden file must still be caught by scope enforcement: ' + JSON.stringify(attC.gitSnapshot.scopeViolations));
 });

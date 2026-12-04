@@ -543,6 +543,7 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
     workingChanged,
     untracked,
     changedFiles: effectiveChanged,
+    allChangedFiles: effectiveAllChanged,
     fileStats: parseDiffNumstat(numstatClipped.text),
     stat: statClipped.text.trim(),
     diff: diffClipped.text,
