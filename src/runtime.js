@@ -147,16 +147,31 @@ async function startNamedActivation(subagents, params) {
   }
 }
 
-function rolePromptDirectives(task, stage) {
-  const role = task?.role || (stage?.stageKey === 'design' ? 'architect' : stage?.stageKey === 'scope' ? 'domain_analyst' : null);
+export function rolePromptDirectives(task, stage) {
+  const stageFallbackRole = stage?.stageKey === 'design'
+    ? 'architect'
+    : stage?.stageKey === 'scope'
+      ? 'domain_analyst'
+      : stage?.stageKey === 'implementation'
+        ? 'implementer'
+        : stage?.stageKey === 'delivery'
+          ? 'release_steward'
+          : null;
+  const role = task?.role || stageFallbackRole;
   if (role === 'architect') {
     return '【角色契约：系统架构师（只读）】聚焦模块边界、接口契约、Story 互不重叠的 ownedPaths 划分与阶段直观图解（visualBrief）；禁止越俎代庖替开发专家写死底层实现补丁。';
   }
   if (role === 'domain_analyst') {
     return '【角色契约：领域专家（只读）】只读探查现状与领域约束，产出可验证的验收标准、非目标边界与高风险假设，所有结论附带 path:line 证据。';
   }
+  if (role === 'implementer') {
+    return '【角色契约：开发工程师】坚持最小必要变更，严守 ownedPaths 边界且不顺手重构无关代码；提交前必须实跑受影响的测试或构建检查并汇报结果，禁止通过删改或弱化断言来掩盖失败。';
+  }
   if (role === 'qa_challenger') {
     return '【角色契约：对抗测试专家（Challenger）】采用 Default-FAIL 严苛视角编写边界、异常与回归测试；严禁修改 src/**、lib/**、app/** 生产源码，任何越界改动都将被宿主零 Token 直接拦截打回。';
+  }
+  if (role === 'release_steward') {
+    return '【角色契约：交付官】逐项核验工作区干净度、Git 基线/祖先关系、受影响验证结果、版本/产物清单与回滚路径；任何门禁证据缺失或存在未关闭阻塞时必须如实阻断，禁止乐观放行。';
   }
   return '';
 }

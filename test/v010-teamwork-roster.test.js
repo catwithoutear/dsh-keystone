@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { fixture, scopeData } from './host-fixtures.js';
 import { seatPolicy } from '../src/config.js';
 import { effectiveTaskScopes, findOverlappingOwnedPaths, QA_CHALLENGER_FORBIDDEN_PATHS } from '../src/scopes.js';
-import { resolveSpecialistKey, semanticAgentName } from '../src/runtime.js';
+import { resolveSpecialistKey, rolePromptDirectives, semanticAgentName } from '../src/runtime.js';
 import { synthesizeLearningProposal } from '../src/learning.js';
 
 function git(cwd, args) {
@@ -379,4 +379,70 @@ test('v0.10.0 Iteration 2 Adversarial Closure: update_task role, monorepo src/**
   assert.ok(clientSrc.includes("'visualBrief', 'tracks', 'annotations'"), 'ActionForm skips annotations from FormFields');
   assert.ok(clientSrc.includes("patchSeat(role, { provider: '', model: '', thinkingLevel: '' }, isRoster)"), 'Clearing model also clears orphaned thinkingLevel');
   assert.ok(clientSrc.includes("settings.inheritFromReviewer"), 'Roster rows display parent Worker/Reviewer inherit label');
+});
+
+test('v0.10.2: all 5 stage specialists emit dedicated built-in rolePromptDirectives (explicit role & stage fallback)', async t => {
+  assert.match(rolePromptDirectives({ role: 'domain_analyst' }, null), /领域专家（只读）/);
+  assert.match(rolePromptDirectives({}, { stageKey: 'scope' }), /领域专家（只读）/);
+
+  assert.match(rolePromptDirectives({ role: 'architect' }, null), /系统架构师（只读）/);
+  assert.match(rolePromptDirectives({}, { stageKey: 'design' }), /系统架构师（只读）/);
+
+  assert.match(rolePromptDirectives({ role: 'implementer' }, null), /开发工程师.*最小必要变更.*严守 ownedPaths/);
+  assert.match(rolePromptDirectives({}, { stageKey: 'implementation' }), /开发工程师.*禁止通过删改或弱化断言来掩盖失败/);
+
+  assert.match(rolePromptDirectives({ role: 'qa_challenger' }, null), /对抗测试专家（Challenger）/);
+  // validation stage without explicit qa_challenger role should not falsely claim src/** write fence
+  assert.equal(rolePromptDirectives({}, { stageKey: 'validation' }), '');
+
+  assert.match(rolePromptDirectives({ role: 'release_steward' }, null), /交付官.*工作区干净度.*回滚路径/);
+  assert.match(rolePromptDirectives({}, { stageKey: 'delivery' }), /交付官.*禁止乐观放行/);
+
+  // Verify live runtime dispatch injects implementer and release_steward directives into subagent prompt
+  const dispatchedPrompts = [];
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => {
+      const promptText = Array.isArray(control.spec.prompt) ? control.spec.prompt.map(b => b.text || '').join('\n') : String(control.spec.prompt || '');
+      dispatchedPrompts.push({ label: control.spec.label, prompt: promptText });
+      control.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'ok' }] });
+    },
+  });
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] } });
+  const req0 = await f.read();
+  const scopeStg = req0.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+
+  const implTask = (await f.mutate('add_task', {
+    ...scopeData('实现核心模块'),
+    stageId: scopeStg.id,
+    role: 'implementer',
+    inputs: 'README.md',
+    outputs: 'src/core.js',
+    assignee: 'lead',
+  })).result.entity;
+
+  const relTask = (await f.mutate('add_task', {
+    ...scopeData('发布前最终核验'),
+    stageId: scopeStg.id,
+    role: 'release_steward',
+    inputs: 'package.json',
+    outputs: 'dist/release.tgz',
+    assignee: 'lead',
+  })).result.entity;
+
+  let req = await f.read();
+  const r1 = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'disp-impl-0102', data: { taskId: implTask.id } }, 'agent');
+  assert.equal(r1.ok, true, JSON.stringify(r1));
+  await new Promise(r => setTimeout(r, 40));
+
+  req = await f.read();
+  const r2 = await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'disp-rel-0102', data: { taskId: relTask.id } }, 'agent');
+  assert.equal(r2.ok, true, JSON.stringify(r2));
+  await new Promise(r => setTimeout(r, 40));
+
+  const implSpec = dispatchedPrompts.find(item => item.label.includes(implTask.id));
+  const relSpec = dispatchedPrompts.find(item => item.label.includes(relTask.id));
+  assert.ok(implSpec && /【角色契约：开发工程师】/.test(implSpec.prompt), 'implementer prompt contains built-in directive');
+  assert.ok(relSpec && /【角色契约：交付官】/.test(relSpec.prompt), 'release_steward prompt contains built-in directive');
 });
