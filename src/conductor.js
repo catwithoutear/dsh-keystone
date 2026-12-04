@@ -799,7 +799,9 @@ export class KeystoneConductor {
                   `宿主实跑验证任务「${task.title}」：${verifyRes.allPassed ? '全部通过' : '存在失败'}`, { taskId: task.id });
 
                 if (verifyRes.allPassed) {
-                  record.failureSignatures.delete(task.id);
+                  if (record.failureSignatures.get(task.id)?.sig?.startsWith('verify:')) {
+                    record.failureSignatures.delete(task.id);
+                  }
                 } else {
                   const rawFailedSummary = verifyRes.results
                     .filter(item => !item.passed)

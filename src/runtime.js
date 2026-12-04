@@ -633,12 +633,12 @@ export class KeystoneRuntime {
       const currentWorkspace = currentStory?.workspaceId ? latestReqBeforeSettle?.workspaces?.find(w => w.id === currentStory.workspaceId) : null;
       const initialHead = attempt.baseline?.head || record.observedHead;
       const initialBranch = attempt.baseline?.branch ?? record.observedBranch ?? '';
-      if (initialHead && result.stopReason === 'completed') {
+      if (initialHead && result.stopReason && result.stopReason !== 'unknown') {
         try {
           const currentStage = latestReqBeforeSettle?.stages?.find(st => st.id === currentTask?.stageId);
           let effectiveBaseHead = initialHead;
           let hadPriorScopeViolation = false;
-          if (!currentTask?.readOnly && currentTask?.review?.decision !== 'accepted') {
+          if (currentTask?.review?.decision !== 'accepted') {
             for (const prev of (latestReqBeforeSettle?.attempts ?? [])) {
               const prevIter = prev.inputContext?.stage?.iteration ?? currentStage?.iteration;
               if (prev.taskId === attempt.taskId && prev.id !== attempt.id

@@ -516,11 +516,19 @@ test('v0.10.5 Codex P1 & P2: disjoint co-writers committing before either settle
   git(cwdA, ['add', 'src/b.js']);
   git(cwdA, ['commit', '-m', 'task B commit']);
 
-  // Settle A first, then B
+  // Settle A first, then B (poll deterministically for CI stability)
   controls.get('Keystone ' + taskA.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done A' }] });
-  await new Promise(r => setTimeout(r, 150));
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    if (req.attempts.find(a => a.taskId === taskA.id)?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
   controls.get('Keystone ' + taskB.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'done B' }] });
-  await new Promise(r => setTimeout(r, 150));
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    if (req.attempts.find(a => a.taskId === taskB.id)?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
 
   req = await f.read();
   const attA = req.attempts.find(a => a.taskId === taskA.id);
@@ -635,7 +643,11 @@ test('v0.10.5 Codex Round 2 P2: read-only sibling excludes active writer commit 
   }
   assert.deepEqual(attReader?.gitSnapshot?.scopeViolations ?? [], [], 'Read-only task must exclude active writer commit src/a.js');
   controls.get('Keystone ' + writerTask.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'write ok' }] });
-  await new Promise(r => setTimeout(r, 120));
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    if (req.attempts.find(a => a.taskId === writerTask.id)?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
 
   // Verify fail-closed in review_task when a scoped Git attempt lacks gitSnapshot
   const qaTask = (await f.mutate('add_task', {
@@ -671,4 +683,61 @@ test('v0.10.5 Codex Round 2 P2: read-only sibling excludes active writer commit 
     }, { kind: 'agent', sessionId: f.leader.id });
   } catch (e) { caught = e; }
   assert.equal(caught?.code, 'CHECK_FAILED', 'review_task must fail closed with CHECK_FAILED: ' + (caught?.code + ': ' + caught?.message));
+});
+
+test('v0.10.5 Codex Round 3 P2: failed attempt captures scope violation baseline for retry & read-only retry preserves violation baseline', async t => {
+  const controls = [];
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => { controls.push(control); },
+  });
+  await writeFile(path.join(f.root, 'README.md'), '# init\n');
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] } });
+  let req = await f.read();
+  const scopeStg = req.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+
+  // Unbound writer commits forbidden.txt then fails; no-op retry must still inherit violation baseline & flag forbidden.txt
+  const wTask = (await f.mutate('add_task', {
+    ...scopeData('Writer error then retry'),
+    stageId: scopeStg.id, role: 'implementer',
+    inputs: 'README.md', outputs: 'allowed/ok.js', assignee: 'lead',
+    ownedPaths: ['allowed/**'],
+  })).result.entity;
+
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r3-w1', data: { taskId: wTask.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.length < 1; i++) await new Promise(r => setTimeout(r, 20));
+  await writeFile(path.join(f.root, 'forbidden.txt'), 'oops\n');
+  git(f.root, ['add', 'forbidden.txt']);
+  git(f.root, ['commit', '-m', 'rogue commit before error']);
+  controls[0].finish({ stopReason: 'error', diagnostic: 'crashed' });
+  let att1 = null;
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    att1 = req.attempts.find(a => a.taskId === wTask.id);
+    if (att1?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
+  assert.ok((att1?.gitSnapshot?.scopeViolations ?? []).includes('forbidden.txt'), 'failed attempt must capture scopeViolations');
+
+  // No-op retry
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r3-w2', data: { taskId: wTask.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.length < 2; i++) await new Promise(r => setTimeout(r, 20));
+  controls[1].finish({ stopReason: 'completed', output: [{ type: 'text', text: 'noop retry' }] });
+  let att2 = null;
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    att2 = req.attempts.filter(a => a.taskId === wTask.id).at(-1);
+    if (att2 && att2.id !== att1.id && att2.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
+  assert.ok((att2?.gitSnapshot?.scopeViolations ?? []).includes('forbidden.txt'), 'no-op retry after failed violating attempt must retain violation baseline');
 });
