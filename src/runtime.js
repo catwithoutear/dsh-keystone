@@ -666,8 +666,8 @@ export class KeystoneRuntime {
               return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
             });
           const taskScopes = effectiveTaskScopes(currentTask, currentStory);
-          const isCoWriterCommit = !currentTask?.readOnly && taskScopes.ownedPaths.length > 0 && coWriterOwned.length > 0
-            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && !matchesAnyScope(f, taskScopes.ownedPaths))
+          const isCoWriterCommit = coWriterOwned.length > 0 && (currentTask?.readOnly || taskScopes.ownedPaths.length > 0)
+            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && (currentTask?.readOnly || !matchesAnyScope(f, taskScopes.ownedPaths)))
             : null;
           const attribution = await collectTaskCommitAttribution(
             attempt.cwd, effectiveBaseHead, captured.currentHead, excludedSiblingShas, { isCoWriterCommit },
@@ -692,8 +692,8 @@ export class KeystoneRuntime {
             if (settledSiblingDirty && settledSiblingDirty.taskId !== attempt.taskId && curDigest && settledSiblingDirty.digest === curDigest) {
               return false;
             }
-            if (!currentTask?.readOnly && hasOwnScopeHit && coWriterOwned.length > 0
-              && matchesAnyScope(file, coWriterOwned) && !matchesAnyScope(file, taskScopes.ownedPaths)) {
+            if (coWriterOwned.length > 0 && matchesAnyScope(file, coWriterOwned)
+              && (currentTask?.readOnly || (hasOwnScopeHit && !matchesAnyScope(file, taskScopes.ownedPaths)))) {
               return false;
             }
             return true;
@@ -938,10 +938,61 @@ export class KeystoneRuntime {
       }
       const observed = await this.coldSnapshot(attempt, signal);
       saved = await outputRecord(entry, requirementId, attempt, observed.result);
+      let gitSnapshot;
+      if (observed.result.stopReason === 'completed' && attempt.baseline?.head && attempt.cwd) {
+        try {
+          const reqSnap = requirementOf(entry, requirementId);
+          const recTask = reqSnap?.tasks?.find(t => t.id === attempt.taskId);
+          const recStory = recTask?.storyId ? reqSnap?.stories?.find(st => st.id === recTask.storyId) : null;
+          const recScopes = effectiveTaskScopes(recTask, recStory);
+          const captured = await captureWorkspaceDiff(attempt.cwd, attempt.baseline.head, { signal });
+          const excludedSiblingShas = new Set(
+            (reqSnap?.attempts ?? [])
+              .filter(other => other.taskId !== attempt.taskId && other.cwd === attempt.cwd)
+              .flatMap(other => other.gitSnapshot?.commitShas ?? []),
+          );
+          const coWriterOwned = (reqSnap?.attempts ?? [])
+            .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
+            .flatMap(other => {
+              const otherTask = reqSnap?.tasks?.find(t => t.id === other.taskId);
+              const otherStory = otherTask?.storyId ? reqSnap?.stories?.find(st => st.id === otherTask.storyId) : null;
+              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
+            });
+          const isCoWriterCommit = coWriterOwned.length > 0 && (recTask?.readOnly || recScopes.ownedPaths.length > 0)
+            ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && (recTask?.readOnly || !matchesAnyScope(f, recScopes.ownedPaths)))
+            : null;
+          const attribution = await collectTaskCommitAttribution(
+            attempt.cwd, attempt.baseline.head, captured.currentHead, excludedSiblingShas, { signal, isCoWriterCommit },
+          );
+          const completeChanged = captured.allChangedFiles ?? captured.changedFiles;
+          const rawCandidates = attribution.hadExcludedCommits
+            ? [...new Set([...(attribution.committedFiles ?? []), ...(captured.workingChanged ?? []), ...(captured.untracked ?? [])])]
+            : completeChanged;
+          const scopeViolations = computeScopeViolations(rawCandidates, {
+            ...recScopes,
+            readOnly: Boolean(recTask?.readOnly),
+          });
+          gitSnapshot = {
+            baseHead: attempt.baseline.head,
+            currentHead: captured.currentHead,
+            branch: captured.branch ?? '',
+            dirty: captured.dirty,
+            commitsAhead: captured.commitsAhead,
+            changedFiles: rawCandidates.slice(0, 200),
+            ...(attribution.commitShas.length > 0 ? { commitShas: attribution.commitShas } : {}),
+            ...(scopeViolations.length > 0 ? { scopeViolations } : {}),
+            stat: captured.stat ?? '',
+            diffTruncated: captured.diffTruncated,
+            fastForward: false,
+            capturedAt: captured.capturedAt,
+          };
+        } catch { /* Fail-closed in engine.review_task if scoped gitSnapshot could not be captured. */ }
+      }
       const final = await this.coldSnapshot(attempt, signal);
       // No await between the final live-instance guard and the transaction.
       this.assertStableSnapshot(observed, final);
       this.internal(entry, requirementId, '_settle_attempt', { attemptId: attempt.id, ...saved,
+        ...(gitSnapshot ? { gitSnapshot } : {}),
         stopReason: observed.result.stopReason, diagnostic: observed.result.diagnostic }, `terminal:${attempt.id}`, attempt.parentSessionId);
     } catch (cause) {
       if (saved) {

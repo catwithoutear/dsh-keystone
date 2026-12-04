@@ -562,3 +562,113 @@ test('v0.10.5 Codex P1 & P2: disjoint co-writers committing before either settle
   assert.ok(attC?.gitSnapshot, 'attC should settle with gitSnapshot');
   assert.ok((attC.gitSnapshot.scopeViolations ?? []).includes('z-forbidden.js'), '201st+ forbidden file must still be caught by scope enforcement: ' + JSON.stringify(attC.gitSnapshot.scopeViolations));
 });
+
+test('v0.10.5 Codex Round 2 P2: read-only sibling excludes active writer commit & scoped attempt without gitSnapshot is blocked in review_task', async t => {
+  const controls = new Map();
+  const f = await fixture(t, {
+    team: true,
+    nativeShape: 'current',
+    onStart: async control => {
+      controls.set(control.spec.label, control);
+    },
+  });
+  await writeFile(path.join(f.root, 'README.md'), '# init\n');
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({
+    policy: { mode: 'autonomous', checkpoints: [] },
+    delivery: { kind: 'review_branch', target: 'main' },
+  });
+  const story = (await f.mutate('add_story', { ...scopeData('Reader + Writer Story') })).result.entity;
+  let req = await f.read();
+  const scopeStg = req.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  await f.mutate('conclude_stage', {
+    stageId: scopeStg.id, summary: 'Scope ready',
+    artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:s', content: 'Scope' },
+  });
+  req = await f.read();
+  await f.mutate('skip_stage', { stageId: req.stages.find(s => s.stageKey === 'design' && !s.storyId).id, reason: 'Direct impl' });
+
+  req = await f.read();
+  const implStg = req.stages.find(s => s.storyId === story.id && s.stageKey === 'implementation');
+  await f.mutate('provision_workspace', { storyId: story.id });
+  await f.mutate('start_stage', { stageId: implStg.id });
+
+  const writerTask = (await f.mutate('add_task', {
+    ...scopeData('Active Writer'),
+    storyId: story.id, stageId: implStg.id, role: 'implementer',
+    inputs: 'README.md', outputs: 'src/a.js', assignee: 'lead',
+    ownedPaths: ['src/a.js'],
+  })).result.entity;
+  const readerTask = (await f.mutate('add_task', {
+    ...scopeData('Read-only Auditor'),
+    storyId: story.id, stageId: implStg.id, role: 'architect',
+    inputs: 'README.md', outputs: 'docs/audit.md', assignee: 'lead',
+  })).result.entity;
+  assert.equal(readerTask.readOnly, true);
+
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r2-w', data: { taskId: writerTask.id } }, 'agent')).ok, true);
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r2-r', data: { taskId: readerTask.id } }, 'agent')).ok, true);
+  await new Promise(r => setTimeout(r, 60));
+
+  const cwd = controls.get('Keystone ' + writerTask.id).spec.cwd;
+  await mkdir(path.join(cwd, 'src'), { recursive: true });
+  await writeFile(path.join(cwd, 'src/a.js'), 'export const a = 42;\n');
+  git(cwd, ['add', 'src/a.js']);
+  git(cwd, ['commit', '-m', 'writer commit before reader settles']);
+
+  // Reader settles BEFORE active writer
+  controls.get('Keystone ' + readerTask.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'read ok' }] });
+  let attReader = null;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 40));
+    req = await f.read();
+    attReader = req.attempts.find(a => a.taskId === readerTask.id);
+    if (attReader?.gitSnapshot) break;
+  }
+  assert.deepEqual(attReader?.gitSnapshot?.scopeViolations ?? [], [], 'Read-only task must exclude active writer commit src/a.js');
+  controls.get('Keystone ' + writerTask.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'write ok' }] });
+  await new Promise(r => setTimeout(r, 120));
+
+  // Verify fail-closed in review_task when a scoped Git attempt lacks gitSnapshot
+  const qaTask = (await f.mutate('add_task', {
+    ...scopeData('QA Challenger Recovery'),
+    storyId: story.id, stageId: implStg.id, role: 'qa_challenger',
+    inputs: 'src/a.js', outputs: 'test/a.test.js', assignee: 'lead',
+    ownedPaths: ['test/**'],
+  })).result.entity;
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r2-qa', data: { taskId: qaTask.id } }, 'agent')).ok, true);
+  await new Promise(r => setTimeout(r, 60));
+  controls.get('Keystone ' + qaTask.id).finish({ stopReason: 'completed', output: [{ type: 'text', text: 'qa done' }] });
+  await new Promise(r => setTimeout(r, 150));
+
+  // Strip gitSnapshot on the settled attempt to simulate missing recovery scope evidence
+  let rObj = null;
+  for (let i = 0; i < 40; i++) {
+    rObj = structuredClone(await f.read());
+    const tObj = rObj.tasks.find(x => x.id === qaTask.id);
+    if (tObj?.status === 'submitted') break;
+    await new Promise(r => setTimeout(r, 40));
+  }
+  const entry = [...f.service.entries.values()][0];
+  const qaAtt = rObj.attempts.find(a => a.taskId === qaTask.id);
+  assert.ok(qaAtt?.baseline?.head, 'qaAtt has Git baseline head');
+  delete qaAtt.gitSnapshot;
+  const qaCriteria = rObj.criteria.filter(c => c.targetType === 'task' && c.targetId === qaTask.id);
+  let caught = null;
+  try {
+    entry.engine.review_task(rObj, {
+      taskId: qaTask.id, decision: 'accepted', summary: 'attempt accept without scope evidence',
+      checks: qaCriteria.map(c => ({ criterionId: c.id, result: 'passed', evidence: 'ok' })),
+    }, { kind: 'agent', sessionId: f.leader.id });
+  } catch (e) { caught = e; }
+  assert.equal(caught?.code, 'CHECK_FAILED', 'review_task must fail closed with CHECK_FAILED: ' + (caught?.code + ': ' + caught?.message));
+});

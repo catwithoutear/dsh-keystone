@@ -1682,6 +1682,14 @@ export class KeystoneEngine {
     if (data.decision === 'accepted') {
       ensure((task.submittedArtifactIds ?? []).some(key => submittedArtifact(r, task, entity(r, 'artifact', key))), 'MISSING_ARTIFACT', 'Review requires a current submitted task artifact.');
       const latestAttempt = taskAttempts(r, task).at(-1);
+      const taskStory = task.storyId ? r.stories.find(st => st.id === task.storyId) : null;
+      const taskScopes = effectiveTaskScopes(task, taskStory);
+      const hasScopeFence = Boolean(task.readOnly || taskScopes.ownedPaths.length > 0 || taskScopes.forbiddenPaths.length > 0);
+      if (hasScopeFence && latestAttempt?.baseline?.head && !latestAttempt.gitSnapshot) {
+        ensure(false, 'CHECK_FAILED', 'Scoped execution attempt is missing Git scope inspection evidence.', {
+          taskId: task.id, attemptId: latestAttempt.id,
+        });
+      }
       const violations = latestAttempt?.gitSnapshot?.scopeViolations ?? [];
       ensure(violations.length === 0, 'CHECK_FAILED', 'Task modified files outside ownedPaths or inside forbiddenPaths.', {
         taskId: task.id, attemptId: latestAttempt?.id ?? null, scopeViolations: violations,
