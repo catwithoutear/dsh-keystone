@@ -1998,3 +1998,14 @@ test('v0.10.3: dependency graph node dimensions reserve enough height for top ro
     assert.ok(node.width >= 220, `node ${node.type} width (${node.width}) must be wide enough for readable titles`);
   }
 });
+
+test('v0.10.4: InsightDependencies pan handler never reads dragRef.current inside async setVp updater and docks inspector in canvas', async () => {
+  const clientSrc = await readFile(new URL('../client.src.js', import.meta.url), 'utf8');
+  const start = clientSrc.indexOf('function InsightDependencies(');
+  const end = clientSrc.indexOf('function InsightTraceability(', start);
+  assert.ok(start > 0 && end > start, 'InsightDependencies block located');
+  const block = clientSrc.slice(start, end);
+  assert.equal(/setVp\s*\([^)]*=>[^;]*dragRef\.current/.test(block), false, 'setVp updater must never dereference dragRef.current (prevents React 18 pointerup white-screen crash)');
+  assert.ok(block.includes('ks-graph-inspector'), 'selected node detail card is docked inside the graph viewport as a floating inspector');
+  assert.ok(block.includes('onDoubleClick'), 'graph nodes support double-click navigation');
+});

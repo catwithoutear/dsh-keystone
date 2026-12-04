@@ -5688,7 +5688,7 @@ window.__ModuleLoader__.load({
 .ks-graph-node[data-node-status="waiting_confirmation"]::before,.ks-graph-node[data-node-status="submitted"]::before{background:var(--ks-warn)}
 .ks-graph-node[data-node-status="failed"]::before,.ks-graph-node[data-node-status="cancelled"]::before{background:var(--ks-danger)}
 .ks-graph-node:hover{border-color:var(--ks-line-strong);box-shadow:var(--ks-shadow-md);z-index:2}
-.ks-graph-node.is-selected{border-color:var(--ks-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--ks-accent) 28%,transparent),var(--ks-shadow-md);z-index:3}
+.ks-graph-node.is-selected{border-color:var(--ks-accent);background:color-mix(in srgb,var(--ks-accent) 8%,var(--ks-surface-1));box-shadow:0 0 0 2px color-mix(in srgb,var(--ks-accent) 32%,transparent),var(--ks-shadow-md);z-index:3}
 .ks-graph-node.is-highlighted{border-color:var(--ks-accent)}
 .ks-graph-node.is-dimmed{opacity:.32}
 .ks-graph-node-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;min-height:18px;font-size:10.5px;line-height:1.2;color:var(--ks-text-muted)}
@@ -5699,6 +5699,9 @@ window.__ModuleLoader__.load({
 .ks-graph-node-foot>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ks-graph-node-foot>span:last-child{flex:none}
 .ks-graph-minimap{position:absolute;right:10px;bottom:10px;z-index:4;width:156px;height:104px;border:1px solid var(--ks-line-strong);border-radius:8px;background:color-mix(in srgb,var(--ks-surface-1) 92%,transparent);backdrop-filter:blur(4px);box-shadow:var(--ks-shadow-md);overflow:hidden;cursor:crosshair}
+.ks-graph-inspector{position:absolute;left:10px;bottom:10px;z-index:5;width:min(420px,calc(100% - 184px));max-height:56%;overflow:auto;margin:0;border:1px solid var(--ks-line-strong);border-radius:10px;background:color-mix(in srgb,var(--ks-surface-1) 96%,transparent);backdrop-filter:blur(8px);box-shadow:var(--ks-shadow-lg);cursor:default;user-select:text}
+.ks-graph-inspector-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ks-graph-inspector-head h4{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .ks-coverage-summary{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-coverage-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--ks-surface-3);gap:1px}
 .ks-coverage-seg{height:100%;min-width:3px;transition:width 200ms var(--ks-ease-out)}
@@ -10876,6 +10879,7 @@ window.__ModuleLoader__.load({
     function InsightDependencies({ state, req, onNavigate, navigation, t }) {
       const box = React.useRef(null);
       const dragRef = React.useRef(null);
+      const wasDraggingRef = React.useRef(false);
       const [query, setQuery] = React.useState('');
       const [showGraph, setShowGraph] = React.useState(false);
       const [expanded, setExpanded] = React.useState(() => new Set());
@@ -11018,16 +11022,31 @@ window.__ModuleLoader__.load({
       };
 
       const onPointerDown = event => {
-        if (event.button !== 0 || event.target.closest('button, .ks-graph-toolbar, .ks-graph-minimap')) return;
-        dragRef.current = { startX: event.clientX - vp.x, startY: event.clientY - vp.y, moved: false };
+        if (event.button !== 0 || event.target.closest('button, .ks-graph-toolbar, .ks-graph-minimap, .ks-graph-inspector')) return;
+        wasDraggingRef.current = false;
+        dragRef.current = { startX: event.clientX - vp.x, startY: event.clientY - vp.y, downX: event.clientX, downY: event.clientY, moved: false, pointerId: event.pointerId };
+        try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch {}
         setDragging(true);
       };
       const onPointerMove = event => {
-        if (!dragRef.current) return;
-        dragRef.current.moved = true;
-        setVp(prev => ({ ...prev, x: event.clientX - dragRef.current.startX, y: event.clientY - dragRef.current.startY }));
+        const drag = dragRef.current;
+        if (!drag) return;
+        if (!drag.moved && Math.hypot(event.clientX - drag.downX, event.clientY - drag.downY) > 4) {
+          drag.moved = true;
+          wasDraggingRef.current = true;
+        }
+        const nextX = Math.round(event.clientX - drag.startX);
+        const nextY = Math.round(event.clientY - drag.startY);
+        setVp(prev => ({ ...prev, x: nextX, y: nextY }));
       };
-      const onPointerUp = () => { dragRef.current = null; setDragging(false); };
+      const onPointerUp = event => {
+        const drag = dragRef.current;
+        if (drag?.pointerId != null) {
+          try { event?.currentTarget?.releasePointerCapture?.(drag.pointerId); } catch {}
+        }
+        dragRef.current = null;
+        setDragging(false);
+      };
       const zoomBy = factor => {
         const el = box.current;
         const cx = (el?.clientWidth || 640) / 2;
@@ -11080,8 +11099,11 @@ window.__ModuleLoader__.load({
             ref: box,
             role: 'region',
             'aria-label': t('insight.dependenciesHelp', { nodes: visible.length, edges: edges.length }),
-            onPointerDown, onPointerMove, onPointerUp, onPointerLeave: onPointerUp,
-            onClick: event => { if (event.target === box.current) setSelectedId(null); },
+            onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp,
+            onClick: event => {
+              if (wasDraggingRef.current) { wasDraggingRef.current = false; return; }
+              if (!event.target.closest('.ks-graph-node, .ks-graph-toolbar, .ks-graph-minimap, .ks-graph-inspector')) setSelectedId(null);
+            },
           },
             h('div', { className: 'ks-graph-toolbar' },
               h(IconButton, { label: t('insight.zoomOut'), onClick: () => zoomBy(0.84) }, h(Glyph, { name: 'zoomOut', size: 15 })),
@@ -11140,6 +11162,11 @@ window.__ModuleLoader__.load({
                       });
                     }
                   },
+                  onDoubleClick: event => {
+                    event.stopPropagation();
+                    setSelectedId(node.id);
+                    openSelected(node);
+                  },
                 },
                   h('div', { className: 'ks-graph-node-top' },
                     h('span', { className: 'ks-graph-node-kind' }, h(Glyph, { name: typeGlyph[node.type] || 'file', size: 11 }), t('insight.type.' + (node.type || 'task'))),
@@ -11167,9 +11194,41 @@ window.__ModuleLoader__.load({
                 key: 'mm-' + n.id, x: n.x, y: n.y, width: n.width, height: n.height, rx: 4,
                 fill: n.id === selectedId ? 'var(--ks-accent)' : 'var(--ks-line-strong)',
                 opacity: n.id === selectedId ? 0.9 : 0.6,
-              })))),
-        selected && h('div', { className: 'ks-insight-detail' },
-          h('h4', null, selected.title || selected.id),
+              }))),
+            selected && h('div', {
+          className: (dense ? '' : 'ks-graph-inspector ') + 'ks-insight-detail',
+          onPointerDown: event => event.stopPropagation(),
+          onClick: event => event.stopPropagation(),
+        },
+          h('div', { className: 'ks-graph-inspector-head' },
+            h('h4', null, selected.title || selected.id),
+            h(IconButton, { label: t('close'), onClick: () => setSelectedId(null) }, h(Glyph, { name: 'close', size: 14 }))),
+          h('div', { className: 'ks-meta' },
+            h(Status, { value: selected.status, kind: ['story', 'stage', 'task', 'requirement'].includes(selected.type) ? selected.type : undefined, t }),
+            h('span', null, t('insight.type.' + (selected.type || 'task'))),
+            selected.version != null && h('span', null, t('version') + ' ' + selected.version),
+            hasChildren(selected.id) && h('span', null, t('insight.children', { count: (children.get(selected.id) ?? []).length })),
+            selectedChain && selectedChain.upstreamIds.size > 0 && h('span', null, t('insight.upstream') + ': ' + selectedChain.upstreamIds.size),
+            selectedChain && selectedChain.downstreamIds.size > 0 && h('span', null, t('insight.downstream') + ': ' + selectedChain.downstreamIds.size),
+            selectedChain && selectedChain.blockingEdgeIds.size > 0 && h('span', { className: 'ks-badge error' }, t('insight.blockingPath'))),
+          h(Values, { t, pairs: [['field.id', selected.id],
+            ['insight.timelineEntity', (nodes.find(node => node.id === selected.parentId)?.title || selected.parentId)]] }),
+          h('div', { className: 'ks-toolbar' },
+            hasChildren(selected.id) && h(Button, { small: true, onClick: () => setExpanded(previous => {
+              const next = new Set(previous);
+              if (next.has(selected.id)) next.delete(selected.id); else next.add(selected.id);
+              return next;
+            }) }, t(expanded.has(selected.id) ? 'insight.collapseChildren' : 'insight.expandChildren')),
+            h(Button, { small: true, onClick: () => center(selected.id) }, t('insight.center')),
+            onNavigate && h(Button, { small: true, onClick: () => openSelected(selected) }, t('insight.openObject'))))),
+        dense && selected && h('div', {
+          className: (dense ? '' : 'ks-graph-inspector ') + 'ks-insight-detail',
+          onPointerDown: event => event.stopPropagation(),
+          onClick: event => event.stopPropagation(),
+        },
+          h('div', { className: 'ks-graph-inspector-head' },
+            h('h4', null, selected.title || selected.id),
+            h(IconButton, { label: t('close'), onClick: () => setSelectedId(null) }, h(Glyph, { name: 'close', size: 14 }))),
           h('div', { className: 'ks-meta' },
             h(Status, { value: selected.status, kind: ['story', 'stage', 'task', 'requirement'].includes(selected.type) ? selected.type : undefined, t }),
             h('span', null, t('insight.type.' + (selected.type || 'task'))),
