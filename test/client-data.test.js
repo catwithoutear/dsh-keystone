@@ -1982,3 +1982,19 @@ test('layoutInsightGraph, traceDependencyChain contract_with, and computeSwimlan
   assert.equal(supersededWaiting.lanes[0].bars[1].status, 'pending');
   assert.equal(supersededWaiting.lanes[0].bars[1].openEnded, true);
 });
+
+test('v0.10.3: dependency graph node dimensions reserve enough height for top row, 2-line title, and status footer', () => {
+  const sample = [
+    { id: 'r1', type: 'requirement', title: '完整需求标题示例' },
+    { id: 's1', type: 'story', parentId: 'r1', title: '真实模型成功派发与取消核对' },
+    { id: 'st1', type: 'stage', parentId: 's1', title: 'Implementation' },
+    { id: 't1', type: 'task', parentId: 'st1', title: '补齐依赖图节点高度与文本防裁剪' },
+    { id: 'c1', type: 'criterion', parentId: 's1', title: '每个节点完整展示标题与状态' },
+  ];
+  const laid = insightVm.layoutInsightGraph(sample, []);
+  assert.equal(laid.nodes.length, 5);
+  for (const node of laid.nodes) {
+    assert.ok(node.height >= 92, `node ${node.type} height (${node.height}) must fit 2-line title without vertical clipping`);
+    assert.ok(node.width >= 220, `node ${node.type} width (${node.width}) must be wide enough for readable titles`);
+  }
+});

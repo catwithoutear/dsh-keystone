@@ -5681,7 +5681,7 @@ window.__ModuleLoader__.load({
 .ks-graph-edge.is-highlighted{stroke-width:2.4;opacity:1}
 .ks-graph-edge-label{fill:var(--ks-text-muted);font-size:10px;font-weight:550;paint-order:stroke;stroke:var(--ks-surface-1);stroke-width:4px;stroke-linejoin:round}
 .ks-graph-edge-label.is-dimmed{opacity:.2}
-.ks-graph-node{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:7px 9px 7px 11px;border:1px solid var(--ks-line);border-radius:9px;background:var(--ks-surface-1);color:var(--ks-text);text-align:left;cursor:pointer;box-shadow:var(--ks-shadow-sm);overflow:hidden;transition:border-color var(--ks-motion) ease-out,box-shadow var(--ks-motion) ease-out,opacity var(--ks-motion) ease-out,transform 120ms ease-out}
+.ks-graph-node{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:8px 10px 8px 12px;border:1px solid var(--ks-line);border-radius:9px;background:var(--ks-surface-1);color:var(--ks-text);text-align:left;cursor:pointer;box-shadow:var(--ks-shadow-sm);overflow:hidden;transition:border-color var(--ks-motion) ease-out,box-shadow var(--ks-motion) ease-out,opacity var(--ks-motion) ease-out,transform 120ms ease-out}
 .ks-graph-node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--ks-idle)}
 .ks-graph-node[data-node-status="completed"]::before,.ks-graph-node[data-node-status="accepted"]::before,.ks-graph-node[data-node-status="delivered"]::before,.ks-graph-node[data-node-status="passed"]::before,.ks-graph-node[data-node-status="active"]::before{background:var(--ks-success)}
 .ks-graph-node[data-node-status="active"]::before,.ks-graph-node[data-node-status="running"]::before{background:var(--ks-info)}
@@ -5691,10 +5691,13 @@ window.__ModuleLoader__.load({
 .ks-graph-node.is-selected{border-color:var(--ks-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--ks-accent) 28%,transparent),var(--ks-shadow-md);z-index:3}
 .ks-graph-node.is-highlighted{border-color:var(--ks-accent)}
 .ks-graph-node.is-dimmed{opacity:.32}
-.ks-graph-node-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ks-text-muted)}
-.ks-graph-node-kind{display:inline-flex;align-items:center;gap:4px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
-.ks-graph-node-title{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.ks-graph-node-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ks-text-muted)}
+.ks-graph-node-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;min-height:18px;font-size:10.5px;line-height:1.2;color:var(--ks-text-muted)}
+.ks-graph-node-top .ks-pill{height:18px;min-width:18px;padding:0 6px;font-size:10.5px;flex:none}
+.ks-graph-node-kind{display:inline-flex;align-items:center;gap:4px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.ks-graph-node-title{font-size:12.5px;font-weight:600;line-height:1.35;flex:1 1 auto;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ks-graph-node-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;min-width:0;font-size:11px;line-height:1.25;color:var(--ks-text-muted)}
+.ks-graph-node-foot>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ks-graph-node-foot>span:last-child{flex:none}
 .ks-graph-minimap{position:absolute;right:10px;bottom:10px;z-index:4;width:156px;height:104px;border:1px solid var(--ks-line-strong);border-radius:8px;background:color-mix(in srgb,var(--ks-surface-1) 92%,transparent);backdrop-filter:blur(4px);box-shadow:var(--ks-shadow-md);overflow:hidden;cursor:crosshair}
 .ks-coverage-summary{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-card);background:var(--ks-surface-2)}
 .ks-coverage-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--ks-surface-3);gap:1px}
@@ -10436,7 +10439,7 @@ window.__ModuleLoader__.load({
     }
 
     /* KEYSTONE_INSIGHT_HELPERS_START */
-    const GRAPH_NODE_SIZES = Object.freeze({ requirement: [248, 68], story: [228, 64], stage: [204, 62], task: [212, 64], criterion: [236, 54] });
+    const GRAPH_NODE_SIZES = Object.freeze({ requirement: [268, 102], story: [252, 98], stage: [224, 96], task: [236, 98], criterion: [252, 96] });
     function graphChildren(model) {
       const children = new Map();
       for (const node of model?.graph?.nodes ?? []) {
@@ -10522,7 +10525,7 @@ window.__ModuleLoader__.load({
 
     function layoutInsightGraph(rawNodes, rawEdges) {
       const nodes = arr(rawNodes).map(node => {
-        const size = GRAPH_NODE_SIZES[node.type] || [210, 62];
+        const size = GRAPH_NODE_SIZES[node.type] || [236, 96];
         return { ...node, width: size[0], height: size[1] };
       });
       if (!nodes.length) return { nodes: [], edges: [], combos: [], bounds: { minX: 0, minY: 0, maxX: 600, maxY: 360, width: 600, height: 360 } };
