@@ -4801,16 +4801,16 @@ window.__ModuleLoader__.load({
             "独立审查席位（Diff Reviewer）"
       ],
       "settings.seatPreset": [
-            "Agent preset",
-            "专家预设（agentPreset）"
+            "Preset",
+            "预设模式"
       ],
       "settings.seatModel": [
-            "Model override",
-            "模型（model）"
+            "Model",
+            "模型"
       ],
       "settings.seatThinking": [
-            "Reasoning effort",
-            "思考档位（reasoningEffort）"
+            "Reasoning",
+            "思考档位"
       ],
       "settings.seatInherit": [
             "Inherit host default",
@@ -4909,24 +4909,24 @@ window.__ModuleLoader__.load({
             "按阶段微调 5 类专家席位（可选；留空自动继承上方主力执行 / 深度审查槽）"
       ],
       "settings.roster.domainAnalyst": [
-            "Domain Analyst · Scope",
-            "领域顾问 · 立项阶段"
+            "Domain Analyst",
+            "领域顾问"
       ],
       "settings.roster.architect": [
-            "System Architect · Design",
-            "系统架构师 · 设计阶段"
+            "System Architect",
+            "系统架构师"
       ],
       "settings.roster.implementer": [
-            "Implementer · Implementation",
-            "开发工程师 · 实现阶段"
+            "Implementer",
+            "开发工程师"
       ],
       "settings.roster.qaChallenger": [
-            "QA Challenger · Validation (no src/**)",
-            "对抗测试员 · 验证阶段（禁改源码）"
+            "QA Challenger",
+            "对抗测试员"
       ],
       "settings.roster.releaseSteward": [
-            "Release Steward · Delivery",
-            "交付官 · 交付阶段"
+            "Release Steward",
+            "交付官"
       ],
       "visualBrief.addNote": [
             "+ Annotate",
@@ -5001,12 +5001,64 @@ window.__ModuleLoader__.load({
             "通用"
       ],
       "settings.inheritFromWorker": [
-            "Inherit Worker seat",
-            "继承主力执行席位"
+            "Follow Worker",
+            "跟随执行槽"
       ],
       "settings.inheritFromReviewer": [
-            "Inherit Diff Reviewer seat",
-            "继承深度审查席位"
+            "Follow Reviewer",
+            "跟随审查槽"
+      ],
+      "settings.seatWorkerDesc": [
+            "Default for Implementation & Delivery",
+            "默认用于实现与交付阶段"
+      ],
+      "settings.seatReviewerDesc": [
+            "Default for Scope, Design, Validation & Diff Review",
+            "默认用于立项、设计、验证与独立审查"
+      ],
+      "settings.seatCustomized": [
+            "Custom",
+            "已自定义"
+      ],
+      "settings.seatReset": [
+            "Reset",
+            "重置"
+      ],
+      "settings.rosterColRole": [
+            "Stage specialist",
+            "阶段专家"
+      ],
+      "settings.rosterCount": [
+            "{count}/5 customized",
+            "已微调 {count}/5"
+      ],
+      "settings.rosterAllInherit": [
+            "All inherited",
+            "全部继承上方席位"
+      ],
+      "settings.rosterMeta.domainAnalyst": [
+            "Scope · Read-only · Inherits Reviewer",
+            "立项 · 只读 · 继承审查槽"
+      ],
+      "settings.rosterMeta.architect": [
+            "Design · Read-only · Inherits Reviewer",
+            "设计 · 只读 · 继承审查槽"
+      ],
+      "settings.rosterMeta.implementer": [
+            "Implementation · Inherits Worker",
+            "实现 · 继承执行槽"
+      ],
+      "settings.rosterMeta.qaChallenger": [
+            "Validation · No src/** · Inherits Reviewer",
+            "验证 · 禁改源码 · 继承审查槽"
+      ],
+      "settings.rosterMeta.releaseSteward": [
+            "Delivery · Inherits Worker",
+            "交付 · 继承执行槽"
+      ],
+      "settings.followDefault": [
+            "Follow default",
+            "跟随默认"
       ]
 } /* KEYSTONE_MESSAGES_END */;
     const DICTS = {
@@ -5397,6 +5449,27 @@ window.__ModuleLoader__.load({
 .ks-settings-card code{display:block;padding:6px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;margin:4px 0}
 .ks-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ks-settings-card .ks-toolbar{margin-top:10px}
+.ks-seat-stack{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ks-seat-card{border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-1);padding:12px}
+.ks-seat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ks-seat-title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ks-seat-title{font-size:13px;font-weight:600;color:var(--ks-text)}
+.ks-seat-sub{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
+.ks-seat-row-3{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.ks-seat-row-3 .ks-field{margin:0}
+.ks-seat-row-3 label{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-bottom:4px}
+.ks-roster-details{margin-top:12px;border:1px solid var(--ks-line);border-radius:var(--ks-radius-control);background:var(--ks-surface-1);overflow:hidden}
+.ks-roster-details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ks-text);list-style:none}
+.ks-roster-details>summary::-webkit-details-marker{display:none}
+.ks-roster-table{border-top:1px solid var(--ks-line);padding:0 12px 10px}
+.ks-roster-head,.ks-roster-row{display:grid;grid-template-columns:minmax(165px,1.2fr) minmax(0,1.8fr) minmax(0,0.9fr) minmax(0,0.95fr);gap:10px;align-items:center}
+.ks-roster-head{padding:8px 0 6px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-tertiary);border-bottom:1px solid var(--ks-line)}
+.ks-roster-row{padding:8px 0;border-bottom:1px solid var(--ks-line-faint)}
+.ks-roster-row:last-child{border-bottom:0;padding-bottom:2px}
+.ks-roster-role{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ks-roster-role-name{font-size:12.5px;font-weight:600;color:var(--ks-text)}
+.ks-roster-role-meta{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.ks-roster-row select,.ks-seat-row-3 select{width:100%;min-width:0;text-overflow:ellipsis}
 .ks-note+.ks-note{margin-top:8px}
 .ks-technical{font-size:12px;margin-top:8px}
 .ks-technical>summary{cursor:pointer;color:var(--dsw-alias-label-tertiary);padding:4px 0}
@@ -5407,7 +5480,7 @@ window.__ModuleLoader__.load({
 .ks-policy{font-weight:550}
 .ks-stage-detail-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .ks-file-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-@container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid{grid-template-columns:1fr}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}
+@container (max-width:820px){.ks-shell{padding:0 14px 36px}.ks-lanes{grid-template-columns:repeat(min(2,var(--ks-lane-count)),minmax(0,1fr))}.ks-pipe-group{grid-template-columns:1fr;gap:3px}.ks-pipe-label{padding-top:0}.ks-project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.ks-form-grid{grid-template-columns:1fr}.ks-settings-grid,.ks-seat-row-3,.ks-roster-row{grid-template-columns:1fr}.ks-roster-head{display:none}.ks-keyvalues{grid-template-columns:1fr;gap:2px}.ks-keyvalues dd{margin-bottom:6px}}
 @container (max-width:560px){.ks-shell{padding:0 10px 30px}.ks-lanes{grid-template-columns:1fr}.ks-top{flex-wrap:wrap}.ks-top .ks-toolbar{margin-left:0;width:100%}.ks-project-header h1{font-size:17px}.ks-tabs{gap:0}.ks-tab{padding:7px 8px}.ks-focus-row{align-items:flex-start;flex-direction:column;gap:4px}.ks-list-view .ks-lane-list{grid-template-columns:1fr}.ks-project-grid{grid-template-columns:1fr}}
 @media (max-height:640px){.ks-welcome{margin-top:8vh}}
 .ks-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:0 0 16px}
@@ -7357,7 +7430,8 @@ window.__ModuleLoader__.load({
         const provName = prov?.name || catalog.defaultModel.provider;
         return t('settings.seatInherit') + ' · ' + (provName ? provName + ' / ' + modName : modName);
       })();
-      const renderSeatRole = (role, titleKey, isRoster = false) => {
+      const isSeatCustom = entry => Boolean(entry?.agentPreset || entry?.model || entry?.thinkingLevel);
+      const buildSeatControls = (role, isRoster) => {
         const entry = isRoster ? (draft.seats.roster?.[role] || seatEntryOf(null)) : draft.seats[role];
         const parentBase = isRoster ? ROSTER_INHERIT_BASE[role] : null;
         const parentSeat = parentBase ? draft.seats[parentBase] : null;
@@ -7365,10 +7439,8 @@ window.__ModuleLoader__.load({
           : parentBase === 'worker' ? t('settings.inheritFromWorker') : t('settings.seatInherit');
         const inheritModelLabel = (() => {
           if (!isRoster) return defaultInheritModelLabel;
-          if (parentSeat?.model) {
-            return inheritPrefix + ' · ' + (parentSeat.provider ? parentSeat.provider + ' / ' + parentSeat.model : parentSeat.model);
-          }
-          return inheritPrefix + ' (' + defaultInheritModelLabel + ')';
+          if (parentSeat?.model) return inheritPrefix + ' · ' + parentSeat.model;
+          return inheritPrefix;
         })();
         const resolved = resolveSeatSelection(entry);
         const presetKnown = !entry.agentPreset || arr(catalog.presets).some(p => p.id === entry.agentPreset);
@@ -7377,50 +7449,84 @@ window.__ModuleLoader__.load({
           : ['off', 'low', 'medium', 'high', 'xhigh', 'max'].map(eid => ({ id: eid, name: eid }));
         const effortKnown = !entry.thinkingLevel || modelEfforts.some(e => e.id === entry.thinkingLevel);
         const defaultEffortId = resolved.modelInfo?.reasoning?.defaultEffort || '';
-        return h('div', { key: role, className: 'ks-settings-grid', style: { marginTop: 8 } },
-          h('div', { className: 'ks-field' },
-            h('label', { htmlFor: id + '-' + role + '-preset' }, t(titleKey) + ' · ' + t('settings.seatPreset')),
-            h('select', { id: id + '-' + role + '-preset', value: entry.agentPreset, disabled,
-              onChange: ev => patchSeat(role, { agentPreset: ev.target.value }, isRoster) },
-              h('option', { value: '' }, isRoster ? (parentSeat?.agentPreset ? inheritPrefix + ' · ' + parentSeat.agentPreset : inheritPrefix) : t('settings.seatInherit')),
-              !presetKnown && h('option', { value: entry.agentPreset }, t('settings.seatSavedCustom', { value: entry.agentPreset })),
-              arr(catalog.presets).map(preset => h('option', { key: preset.id, value: preset.id },
-                (preset.name && preset.name !== preset.id ? preset.name + ' (' + preset.id + ')' : preset.id)
-                + (preset.isDefault ? t('settings.seatDefaultSuffix') : ''))))),
-          h('div', { className: 'ks-field' },
-            h('label', { htmlFor: id + '-' + role + '-model' }, t(titleKey) + ' · ' + t('settings.seatModel')),
-            h('select', { id: id + '-' + role + '-model', value: resolved.selectValue, disabled,
-              onChange: ev => {
-                const raw = ev.target.value;
-                if (!raw) { patchSeat(role, { provider: '', model: '', thinkingLevel: '' }, isRoster); return; }
-                const sep = raw.indexOf('\n');
-                const nextProvider = sep >= 0 ? raw.slice(0, sep) : '';
-                const nextModel = sep >= 0 ? raw.slice(sep + 1) : raw;
-                const nextProvObj = nonEmptyProviders.find(p => p.id === nextProvider);
-                const nextModObj = nextProvObj?.models.find(m => m.id === nextModel);
-                const nextEfforts = Array.isArray(nextModObj?.reasoning?.efforts) ? nextModObj.reasoning.efforts : null;
-                const keepEffort = !entry.thinkingLevel || !nextEfforts || nextEfforts.length === 0 || nextEfforts.some(e => e.id === entry.thinkingLevel);
-                patchSeat(role, { provider: nextProvider, model: nextModel, ...(keepEffort ? {} : { thinkingLevel: '' }) }, isRoster);
-              } },
-              h('option', { value: '' }, inheritModelLabel),
-              resolved.customLabel && h('option', { value: resolved.selectValue }, t('settings.seatSavedCustom', { value: resolved.customLabel })),
-              nonEmptyProviders.map(prov => h('optgroup', { key: prov.id, label: prov.name || prov.id },
-                prov.models.map(mod => {
-                  const isDef = catalog.defaultModel?.provider === prov.id && catalog.defaultModel?.model === mod.id;
-                  const label = (mod.name && mod.name !== mod.id ? mod.name + ' (' + mod.id + ')' : mod.id)
-                    + (isDef ? t('settings.seatDefaultSuffix') : '');
-                  return h('option', { key: prov.id + '\n' + mod.id, value: prov.id + '\n' + mod.id }, label);
-                }))))),
-          h('div', { className: 'ks-field' },
-            h('label', { htmlFor: id + '-' + role + '-thinking' }, t(titleKey) + ' · ' + t('settings.seatThinking')),
-            h('select', { id: id + '-' + role + '-thinking', value: entry.thinkingLevel, disabled,
-              onChange: ev => patchSeat(role, { thinkingLevel: ev.target.value }, isRoster) },
-              h('option', { value: '' }, defaultEffortId ? t('settings.seatThinkingModelDefault', { effort: defaultEffortId }) : (isRoster && parentSeat?.thinkingLevel ? inheritPrefix + ' · ' + parentSeat.thinkingLevel : inheritPrefix)),
-              !effortKnown && h('option', { value: entry.thinkingLevel }, t('settings.seatSavedCustom', { value: entry.thinkingLevel })),
-              modelEfforts.map(eff => h('option', { key: eff.id, value: eff.id }, eff.name && eff.name !== eff.id ? eff.name + ' (' + eff.id + ')' : eff.id)))));
+        const modelSelect = h('select', {
+          id: id + '-' + role + '-model',
+          'aria-label': t('settings.seatModel'),
+          value: resolved.selectValue, disabled,
+          onChange: ev => {
+            const raw = ev.target.value;
+            if (!raw) { patchSeat(role, { provider: '', model: '', thinkingLevel: '' }, isRoster); return; }
+            const sep = raw.indexOf('\n');
+            const nextProvider = sep >= 0 ? raw.slice(0, sep) : '';
+            const nextModel = sep >= 0 ? raw.slice(sep + 1) : raw;
+            const nextProvObj = nonEmptyProviders.find(p => p.id === nextProvider);
+            const nextModObj = nextProvObj?.models.find(m => m.id === nextModel);
+            const nextEfforts = Array.isArray(nextModObj?.reasoning?.efforts) ? nextModObj.reasoning.efforts : null;
+            const keepEffort = !entry.thinkingLevel || !nextEfforts || nextEfforts.length === 0 || nextEfforts.some(e => e.id === entry.thinkingLevel);
+            patchSeat(role, { provider: nextProvider, model: nextModel, ...(keepEffort ? {} : { thinkingLevel: '' }) }, isRoster);
+          },
+        },
+          h('option', { value: '' }, inheritModelLabel),
+          resolved.customLabel && h('option', { value: resolved.selectValue }, t('settings.seatSavedCustom', { value: resolved.customLabel })),
+          nonEmptyProviders.map(prov => h('optgroup', { key: prov.id, label: prov.name || prov.id },
+            prov.models.map(mod => {
+              const isDef = catalog.defaultModel?.provider === prov.id && catalog.defaultModel?.model === mod.id;
+              const label = (mod.name && mod.name !== mod.id ? mod.name + ' (' + mod.id + ')' : mod.id)
+                + (isDef ? t('settings.seatDefaultSuffix') : '');
+              return h('option', { key: prov.id + '\n' + mod.id, value: prov.id + '\n' + mod.id }, label);
+            }))));
+        const thinkingSelect = h('select', {
+          id: id + '-' + role + '-thinking',
+          'aria-label': t('settings.seatThinking'),
+          value: entry.thinkingLevel, disabled,
+          onChange: ev => patchSeat(role, { thinkingLevel: ev.target.value }, isRoster),
+        },
+          h('option', { value: '' }, defaultEffortId
+            ? t('settings.seatThinkingModelDefault', { effort: defaultEffortId })
+            : (isRoster ? (parentSeat?.thinkingLevel ? inheritPrefix + ' · ' + parentSeat.thinkingLevel : t('settings.followDefault')) : t('settings.followDefault'))),
+          !effortKnown && h('option', { value: entry.thinkingLevel }, t('settings.seatSavedCustom', { value: entry.thinkingLevel })),
+          modelEfforts.map(eff => h('option', { key: eff.id, value: eff.id }, eff.name && eff.name !== eff.id ? eff.name + ' (' + eff.id + ')' : eff.id)));
+        const presetSelect = h('select', {
+          id: id + '-' + role + '-preset',
+          'aria-label': t('settings.seatPreset'),
+          value: entry.agentPreset, disabled,
+          onChange: ev => patchSeat(role, { agentPreset: ev.target.value }, isRoster),
+        },
+          h('option', { value: '' }, isRoster ? (parentSeat?.agentPreset ? inheritPrefix + ' · ' + parentSeat.agentPreset : t('settings.followDefault')) : t('settings.followDefault')),
+          !presetKnown && h('option', { value: entry.agentPreset }, t('settings.seatSavedCustom', { value: entry.agentPreset })),
+          arr(catalog.presets).map(preset => h('option', { key: preset.id, value: preset.id },
+            (preset.name && preset.name !== preset.id ? preset.name + ' (' + preset.id + ')' : preset.id)
+            + (preset.isDefault ? t('settings.seatDefaultSuffix') : ''))));
+        return { entry, custom: isSeatCustom(entry), modelSelect, thinkingSelect, presetSelect };
       };
+      const renderCoreSeatCard = (role, titleKey, descKey) => {
+        const ctrl = buildSeatControls(role, false);
+        return h('div', { key: role, className: 'ks-seat-card' },
+          h('div', { className: 'ks-seat-head' },
+            h('div', { className: 'ks-seat-title-wrap' },
+              h('span', { className: 'ks-seat-title' }, t(titleKey)),
+              h('span', { className: 'ks-seat-sub' }, t(descKey))),
+            h('div', { className: 'ks-toolbar', style: { marginTop: 0 } },
+              h('span', { className: 'ks-badge' + (ctrl.custom ? ' info' : '') }, t(ctrl.custom ? 'settings.seatCustomized' : 'settings.seatInherit')),
+              ctrl.custom && h(Button, { small: true, ghost: true, disabled, onClick: () => patchSeat(role, { agentPreset: '', provider: '', model: '', thinkingLevel: '' }, false) }, t('settings.seatReset')))),
+          h('div', { className: 'ks-seat-row-3' },
+            h('div', { className: 'ks-field' }, h('label', { htmlFor: id + '-' + role + '-model' }, t('settings.seatModel')), ctrl.modelSelect),
+            h('div', { className: 'ks-field' }, h('label', { htmlFor: id + '-' + role + '-thinking' }, t('settings.seatThinking')), ctrl.thinkingSelect),
+            h('div', { className: 'ks-field' }, h('label', { htmlFor: id + '-' + role + '-preset' }, t('settings.seatPreset')), ctrl.presetSelect)));
+      };
+      const renderRosterRow = role => {
+        const ctrl = buildSeatControls(role, true);
+        return h('div', { key: role, className: 'ks-roster-row' },
+          h('div', { className: 'ks-roster-role' },
+            h('span', { className: 'ks-roster-role-name' }, t('settings.roster.' + role)),
+            h('span', { className: 'ks-roster-role-meta' }, t('settings.rosterMeta.' + role))),
+          ctrl.modelSelect,
+          ctrl.thinkingSelect,
+          ctrl.presetSelect);
+      };
+      const rosterCustomCount = ROSTER_ROLES.filter(role => isSeatCustom(draft.seats.roster?.[role])).length;
       const seatsCard = h('section', { className: 'ks-settings-card' },
-        h('div', { className: 'ks-toolbar' },
+        h('div', { className: 'ks-toolbar', style: { marginTop: 0 } },
           h('h3', { style: { margin: 0 } }, t('settings.seats')),
           h('span', { className: 'ks-spacer' }),
           h(Button, { small: true, ghost: true, disabled: busy || catalog.status === 'loading', onClick: catalog.refresh },
@@ -7431,11 +7537,21 @@ window.__ModuleLoader__.load({
           : totalCatalogModels > 0 || arr(catalog.presets).length > 0
             ? t('settings.catalogSummary', { providers: nonEmptyProviders.length, models: totalCatalogModels, presets: arr(catalog.presets).length })
             : t('settings.catalogEmpty')),
-        renderSeatRole('worker', 'settings.workerSeat', false),
-        renderSeatRole('reviewer', 'settings.reviewerSeat', false),
-        h('details', { className: 'ks-tech', style: { marginTop: 12 } },
-          h('summary', null, t('settings.rosterToggle')),
-          ROSTER_ROLES.map(role => renderSeatRole(role, 'settings.roster.' + role, true))));
+        h('div', { className: 'ks-seat-stack' },
+          renderCoreSeatCard('worker', 'settings.workerSeat', 'settings.seatWorkerDesc'),
+          renderCoreSeatCard('reviewer', 'settings.reviewerSeat', 'settings.seatReviewerDesc')),
+        h('details', { className: 'ks-roster-details' },
+          h('summary', null,
+            h('span', null, t('settings.rosterToggle')),
+            h('span', { className: 'ks-badge' + (rosterCustomCount > 0 ? ' info' : '') },
+              rosterCustomCount > 0 ? t('settings.rosterCount', { count: rosterCustomCount }) : t('settings.rosterAllInherit'))),
+          h('div', { className: 'ks-roster-table' },
+            h('div', { className: 'ks-roster-head' },
+              h('span', null, t('settings.rosterColRole')),
+              h('span', null, t('settings.seatModel')),
+              h('span', null, t('settings.seatThinking')),
+              h('span', null, t('settings.seatPreset'))),
+            ROSTER_ROLES.map(renderRosterRow))));
       return h('div', { className: 'ks-root' },
         h('style', null, CSS + WORKBENCH_CSS),
         h('div', { className: 'ks-shell ks-settings-page' },
