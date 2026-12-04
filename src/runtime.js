@@ -699,8 +699,10 @@ export class KeystoneRuntime {
             return true;
           };
 
+          const completeChangedSet = new Set(completeChanged);
+          const effectiveCommitted = (attribution.committedFiles ?? []).filter(file => completeChangedSet.has(file));
           const rawCandidates = attribution.hadExcludedCommits
-            ? [...new Set([...(attribution.committedFiles ?? []), ...[...uncommittedSet].filter(filterUncommitted)])]
+            ? [...new Set([...effectiveCommitted, ...[...uncommittedSet].filter(filterUncommitted)])]
             : completeChanged.filter(file => !uncommittedSet.has(file) || filterUncommitted(file));
           const attributedFiles = rawCandidates.slice(0, 200);
 
@@ -965,8 +967,10 @@ export class KeystoneRuntime {
             attempt.cwd, attempt.baseline.head, captured.currentHead, excludedSiblingShas, { signal, isCoWriterCommit },
           );
           const completeChanged = captured.allChangedFiles ?? captured.changedFiles;
+          const completeChangedSet = new Set(completeChanged);
+          const effectiveCommitted = (attribution.committedFiles ?? []).filter(file => completeChangedSet.has(file));
           const rawCandidates = attribution.hadExcludedCommits
-            ? [...new Set([...(attribution.committedFiles ?? []), ...(captured.workingChanged ?? []), ...(captured.untracked ?? [])])]
+            ? [...new Set([...effectiveCommitted, ...(captured.workingChanged ?? []), ...(captured.untracked ?? [])])]
             : completeChanged;
           const scopeViolations = computeScopeViolations(rawCandidates, {
             ...recScopes,

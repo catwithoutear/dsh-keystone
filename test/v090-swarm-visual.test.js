@@ -281,8 +281,10 @@ test('P1: scopes grammar, disjoint parallel co-writers in same Story worktree, t
         activeWorkers++;
         maxConcurrentWorkers = Math.max(maxConcurrentWorkers, activeWorkers);
         await new Promise(resolve => {
-          barrier.resolvers.push(resolve);
-          if (barrier.resolvers.length === 2) barrier.resolvers.splice(0).forEach(fn => fn());
+          const timer = setTimeout(resolve, 1500);
+          const done = () => { clearTimeout(timer); resolve(); };
+          barrier.resolvers.push(done);
+          if (barrier.resolvers.length >= 2) barrier.resolvers.splice(0).forEach(fn => fn());
         });
         await writeFile(path.join(cwd, 'src', 'alpha', 'a.js'), 'export const a = 2;\n');
         await withGitIndex(async () => {
@@ -298,8 +300,10 @@ test('P1: scopes grammar, disjoint parallel co-writers in same Story worktree, t
         activeWorkers++;
         maxConcurrentWorkers = Math.max(maxConcurrentWorkers, activeWorkers);
         await new Promise(resolve => {
-          barrier.resolvers.push(resolve);
-          if (barrier.resolvers.length === 2) barrier.resolvers.splice(0).forEach(fn => fn());
+          const timer = setTimeout(resolve, 1500);
+          const done = () => { clearTimeout(timer); resolve(); };
+          barrier.resolvers.push(done);
+          if (barrier.resolvers.length >= 2) barrier.resolvers.splice(0).forEach(fn => fn());
         });
         // Wait briefly so alpha settles first, testing multi-writer workspace.head fast-forward ancestry!
         await new Promise(r => setTimeout(r, 40));

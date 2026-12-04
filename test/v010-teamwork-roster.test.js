@@ -741,3 +741,88 @@ test('v0.10.5 Codex Round 3 P2: failed attempt captures scope violation baseline
   }
   assert.ok((att2?.gitSnapshot?.scopeViolations ?? []).includes('forbidden.txt'), 'no-op retry after failed violating attempt must retain violation baseline');
 });
+
+test('v0.10.5 Codex Round 4 P2: reverting an out-of-scope commit after a sibling commit clears scopeViolations', async t => {
+  const controls = new Map();
+  const f = await fixture(t, {
+    team: true,
+    nativeShape: 'current',
+    onStart: async control => { controls.set(control.spec.label + ':' + controls.size, control); },
+  });
+  await writeFile(path.join(f.root, 'README.md'), '# init\n');
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] }, delivery: { kind: 'review_branch', target: 'main' } });
+  const story = (await f.mutate('add_story', { ...scopeData('Revert Violation Story') })).result.entity;
+  let req = await f.read();
+  const scopeStg = req.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+  await f.mutate('conclude_stage', { stageId: scopeStg.id, summary: 'ok', artifact: { kind: 'scope-brief', title: 'Scope', uri: 'inline:s', content: 'Scope' } });
+  req = await f.read();
+  await f.mutate('skip_stage', { stageId: req.stages.find(s => s.stageKey === 'design' && !s.storyId).id, reason: 'Direct impl' });
+  req = await f.read();
+  const implStg = req.stages.find(s => s.storyId === story.id && s.stageKey === 'implementation');
+  await f.mutate('provision_workspace', { storyId: story.id });
+  await f.mutate('start_stage', { stageId: implStg.id });
+
+  const taskA = (await f.mutate('add_task', { ...scopeData('Task A'), storyId: story.id, stageId: implStg.id, role: 'implementer', inputs: 'README.md', outputs: 'a.txt', assignee: 'lead', ownedPaths: ['a.txt'] })).result.entity;
+  const taskB = (await f.mutate('add_task', { ...scopeData('Task B'), storyId: story.id, stageId: implStg.id, role: 'implementer', inputs: 'README.md', outputs: 'b.txt', assignee: 'lead', ownedPaths: ['b.txt'] })).result.entity;
+
+  // Attempt 1 of A commits forbidden.txt -> scopeViolations: ['forbidden.txt']
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r4-a1', data: { taskId: taskA.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.size < 1; i++) await new Promise(r => setTimeout(r, 20));
+  const cA1 = [...controls.values()][0];
+  await writeFile(path.join(cA1.spec.cwd, 'forbidden.txt'), 'bad\n');
+  git(cA1.spec.cwd, ['add', 'forbidden.txt']);
+  git(cA1.spec.cwd, ['commit', '-m', 'bad commit']);
+  const badSha = git(cA1.spec.cwd, ['rev-parse', 'HEAD']);
+  cA1.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'bad' }] });
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    if (req.attempts.find(a => a.taskId === taskA.id)?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
+  assert.ok((req.attempts.find(a => a.taskId === taskA.id)?.gitSnapshot?.scopeViolations ?? []).includes('forbidden.txt'));
+
+  // Sibling task B commits permitted b.txt and settles cleanly
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r4-b1', data: { taskId: taskB.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.size < 2; i++) await new Promise(r => setTimeout(r, 20));
+  const cB1 = [...controls.values()][1];
+  await writeFile(path.join(cB1.spec.cwd, 'b.txt'), 'ok b\n');
+  git(cB1.spec.cwd, ['add', 'b.txt']);
+  git(cB1.spec.cwd, ['commit', '-m', 'good b commit']);
+  cB1.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'good b' }] });
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    if (req.attempts.find(a => a.taskId === taskB.id)?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
+
+  // Reject A, then Attempt 2 of A reverts badSha and writes a.txt -> scopeViolations must be empty!
+  req = await f.read();
+  const aCriteria = req.criteria.filter(c => c.targetType === 'task' && c.targetId === taskA.id);
+  await f.mutate('review_task', { taskId: taskA.id, decision: 'changes_requested', summary: 'revert forbidden', checks: aCriteria.map(c => ({ criterionId: c.id, result: 'failed', evidence: 'forbidden.txt' })) });
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r4-a2', data: { taskId: taskA.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.size < 3; i++) await new Promise(r => setTimeout(r, 20));
+  const cA2 = [...controls.values()][2];
+  git(cA2.spec.cwd, ['revert', '--no-edit', badSha]);
+  await writeFile(path.join(cA2.spec.cwd, 'a.txt'), 'ok a\n');
+  git(cA2.spec.cwd, ['add', 'a.txt']);
+  git(cA2.spec.cwd, ['commit', '-m', 'good a commit']);
+  cA2.finish({ stopReason: 'completed', output: [{ type: 'text', text: 'fixed a' }] });
+  let attA2 = null;
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    const list = req.attempts.filter(a => a.taskId === taskA.id);
+    if (list.length >= 2 && list.at(-1).gitSnapshot) { attA2 = list.at(-1); break; }
+    await new Promise(r => setTimeout(r, 30));
+  }
+  assert.deepEqual(attA2?.gitSnapshot?.scopeViolations ?? [], [], 'Reverting forbidden.txt after sibling commit must clear scopeViolations');
+});
