@@ -140,7 +140,8 @@ test('v0.10.0 P0 & P1: QA Challenger anti-cheat src/** write fence, overlapping 
           await mkdir(path.join(cwd, 'src'), { recursive: true });
           await writeFile(path.join(cwd, 'src/app.js'), 'export const answer = 999;\n');
         } else {
-          // Attempt 2..4: Only edits test/edge.test.js (legal), but failing command keeps failing identically!
+          // Attempt 2..4: Revert illegal src/app.js edit and only edit test/edge.test.js (legal), while verify command keeps failing identically
+          if (qaAttempt === 2) git(cwd, ['checkout', '--', 'src/app.js']);
           await mkdir(path.join(cwd, 'test'), { recursive: true });
           await writeFile(path.join(cwd, 'test/edge.test.js'), `// attempt ${qaAttempt}\n`);
         }
@@ -825,4 +826,50 @@ test('v0.10.5 Codex Round 4 P2: reverting an out-of-scope commit after a sibling
     await new Promise(r => setTimeout(r, 30));
   }
   assert.deepEqual(attA2?.gitSnapshot?.scopeViolations ?? [], [], 'Reverting forbidden.txt after sibling commit must clear scopeViolations');
+});
+
+test('v0.10.5 Codex Round 5 P2: untracked directories enumerate individual files for ownedPaths & QA Challenger fences', async t => {
+  const controls = [];
+  const f = await fixture(t, {
+    nativeShape: 'current',
+    onStart: async control => { controls.push(control); },
+  });
+  await writeFile(path.join(f.root, 'README.md'), '# init\n');
+  git(f.root, ['init', '-b', 'main']);
+  git(f.root, ['config', 'user.email', 'test@example.com']);
+  git(f.root, ['config', 'user.name', 'Test']);
+  git(f.root, ['add', '.']);
+  git(f.root, ['commit', '-m', 'init']);
+
+  await f.create({ policy: { mode: 'autonomous', checkpoints: [] } });
+  let req = await f.read();
+  const scopeStg = req.stages.find(s => s.stageKey === 'scope' && !s.storyId);
+  await f.mutate('start_stage', { stageId: scopeStg.id });
+
+  const qaTask = (await f.mutate('add_task', {
+    ...scopeData('QA untracked dirs'),
+    stageId: scopeStg.id, role: 'qa_challenger',
+    inputs: 'README.md', outputs: 'test/new.test.js', assignee: 'lead',
+    ownedPaths: ['test/**'],
+  })).result.entity;
+
+  req = await f.read();
+  assert.equal((await f.raw({ type: 'run', action: 'dispatch', requirementId: f.requirementId, expectedRevision: req.revision, requestId: 'r5-qa', data: { taskId: qaTask.id } }, 'agent')).ok, true);
+  for (let i = 0; i < 40 && controls.length < 1; i++) await new Promise(r => setTimeout(r, 20));
+
+  // Create wholly untracked directories test/ and src/
+  await mkdir(path.join(f.root, 'test'), { recursive: true });
+  await writeFile(path.join(f.root, 'test/new.test.js'), 'export const ok = true;\n');
+  await mkdir(path.join(f.root, 'src'), { recursive: true });
+  await writeFile(path.join(f.root, 'src/production.js'), 'export const bad = true;\n');
+
+  controls[0].finish({ stopReason: 'completed', output: [{ type: 'text', text: 'qa untracked' }] });
+  let att = null;
+  for (let i = 0; i < 60; i++) {
+    req = await f.read();
+    att = req.attempts.find(a => a.taskId === qaTask.id);
+    if (att?.gitSnapshot) break;
+    await new Promise(r => setTimeout(r, 30));
+  }
+  assert.deepEqual(att?.gitSnapshot?.scopeViolations ?? [], ['src/production.js'], 'untracked test/new.test.js must pass ownedPaths while untracked src/production.js must trigger QA fence');
 });

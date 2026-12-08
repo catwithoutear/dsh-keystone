@@ -349,7 +349,7 @@ export async function isStrictOrEqualAncestor(directory, olderCommit, newerCommi
 }
 
 export async function isWorkspaceDirty(directory, { signal } = {}) {
-  const statusRaw = await git(directory, ['status', '--porcelain'], { signal, preserveLeading: true });
+  const statusRaw = await git(directory, ['status', '--porcelain', '--untracked-files=all'], { signal, preserveLeading: true });
   return Boolean(statusRaw && statusRaw.split(/\r?\n/).some(Boolean));
 }
 
@@ -407,7 +407,7 @@ function parseDiffNumstat(raw) {
 
 async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
   const current = await inspectWorkspace(directory, { signal });
-  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z'], { signal, raw: true });
+  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z', '--untracked-files=all'], { signal, raw: true });
   const untracked = [];
   const workingChanged = [];
   let dirty = false;
