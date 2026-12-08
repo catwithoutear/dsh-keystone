@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdir, realpath, stat } from 'node:fs/promises';
+import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { KeystoneError } from './errors.js';
 
@@ -348,7 +349,7 @@ export async function isStrictOrEqualAncestor(directory, olderCommit, newerCommi
 }
 
 export async function isWorkspaceDirty(directory, { signal } = {}) {
-  const statusRaw = await git(directory, ['status', '--porcelain'], { signal, preserveLeading: true });
+  const statusRaw = await git(directory, ['status', '--porcelain', '--untracked-files=all'], { signal, preserveLeading: true });
   return Boolean(statusRaw && statusRaw.split(/\r?\n/).some(Boolean));
 }
 
@@ -406,7 +407,7 @@ function parseDiffNumstat(raw) {
 
 async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
   const current = await inspectWorkspace(directory, { signal });
-  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z'], { signal, raw: true });
+  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z', '--untracked-files=all'], { signal, raw: true });
   const untracked = [];
   const workingChanged = [];
   let dirty = false;
@@ -423,7 +424,10 @@ async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
         if (filePath) untracked.push(filePath);
       } else {
         if (filePath) workingChanged.push(filePath);
-        if (x === 'R' || x === 'C' || y === 'R' || y === 'C') i++;
+        if (x === 'R' || x === 'C' || y === 'R' || y === 'C') {
+          const origPath = tokens[++i];
+          if (origPath) workingChanged.push(origPath);
+        }
       }
     }
   }
@@ -436,33 +440,99 @@ async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
   const baseRef = hasBase ? baseHead : 'HEAD';
   let diffNames = [];
   try {
-    const namesRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '-z', '--name-only', baseRef], { signal, raw: true });
+    const namesRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '-z', '--name-only', baseRef], { signal, raw: true });
     diffNames = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
   } catch (cause) { rethrowCancelled(cause); diffNames = []; }
 
-  const changedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])].slice(0, 200);
-  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, rethrowCancelled };
+  const allChangedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])];
+  const changedFiles = allChangedFiles.slice(0, 200);
+  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled };
 }
 
-export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024 } = {}) {
-  const { current, dirty, hasBase, baseRef, changedFiles, rethrowCancelled } = await collectWorkspaceChanges(directory, baseHead, { signal });
+export async function collectTaskCommitAttribution(directory, baseHead, currentHead, excludedShas = new Set(), { signal, isCoWriterCommit = null } = {}) {
+  if (typeof baseHead !== 'string' || !COMMIT.test(baseHead) || typeof currentHead !== 'string' || !COMMIT.test(currentHead) || baseHead === currentHead) {
+    return { commitShas: [], committedFiles: [], hadExcludedCommits: false };
+  }
+  const canonicalPath = await canonicalDirectory(directory);
+  const revRaw = await git(canonicalPath, ['rev-list', `${baseHead}..${currentHead}`], { signal });
+  const allShas = revRaw ? revRaw.split(/\r?\n/).map(x => x.trim()).filter(x => COMMIT.test(x)) : [];
+  const needPerCommitInspection = typeof isCoWriterCommit === 'function';
+  let commitShas = allShas.filter(sha => !excludedShas.has(sha));
+  let hadExcludedCommits = commitShas.length < allShas.length;
+
+  if (!hadExcludedCommits && !needPerCommitInspection) {
+    return { commitShas: commitShas.slice(0, 200), committedFiles: null, hadExcludedCommits: false };
+  }
+
+  const keptShas = [];
+  const fileSet = new Set();
+  for (const sha of commitShas) {
+    const namesRaw = await git(canonicalPath, ['-c', 'core.quotePath=false', 'diff-tree', '--no-renames', '--root', '--no-commit-id', '-r', '-m', '-z', '--name-only', sha], { signal, raw: true });
+    const commitFiles = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
+    if (needPerCommitInspection && commitFiles.length > 0 && isCoWriterCommit(commitFiles)) {
+      hadExcludedCommits = true;
+      continue;
+    }
+    keptShas.push(sha);
+    for (const name of commitFiles) fileSet.add(name);
+  }
+  return {
+    commitShas: keptShas.slice(0, 200),
+    committedFiles: hadExcludedCommits ? [...fileSet] : null,
+    hadExcludedCommits,
+  };
+}
+
+export async function captureWorkspaceDiff(directory, baseHead, { signal, maxBytes = 32 * 1024, onlyPaths = null } = {}) {
+  const { current, dirty, hasBase, baseRef, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled } = await collectWorkspaceChanges(directory, baseHead, { signal });
 
   let commitsAhead = 0;
-  let statClipped = { text: '', truncated: false };
-  let numstatClipped = { text: '', truncated: false };
-  let diffClipped = { text: '', truncated: false };
   if (hasBase) {
     try {
       const countRaw = await git(current.path, ['rev-list', '--count', `${baseHead}..HEAD`], { signal });
       commitsAhead = Math.max(0, Number.parseInt(countRaw, 10) || 0);
     } catch (cause) { rethrowCancelled(cause); commitsAhead = 0; }
   }
-  try { statClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', '--stat', baseRef], { signal, maxBytes: 8 * 1024 }); }
+
+  const scopedPaths = Array.isArray(onlyPaths)
+    ? [...new Set(onlyPaths.filter(p => typeof p === 'string' && p.length > 0 && !p.includes('\0')))].slice(0, 200)
+    : null;
+  if (scopedPaths && scopedPaths.length === 0) {
+    return {
+      baseHead: hasBase ? baseHead : current.head,
+      currentHead: current.head,
+      branch: current.branch,
+      dirty,
+      commitsAhead,
+      workingChanged,
+      untracked,
+      changedFiles: [],
+      allChangedFiles: [],
+      fileStats: [],
+      stat: '',
+      diff: '',
+      diffTruncated: false,
+      capturedAt: new Date().toISOString(),
+    };
+  }
+
+  const prefixArgs = scopedPaths ? ['--literal-pathspecs', '-c', 'core.quotePath=false'] : ['-c', 'core.quotePath=false'];
+  const pathTail = scopedPaths ? ['--', ...scopedPaths] : [];
+  const diffRoot = scopedPaths ? current.repository : current.path;
+  let statClipped = { text: '', truncated: false };
+  let numstatClipped = { text: '', truncated: false };
+  let diffClipped = { text: '', truncated: false };
+  try { statClipped = await gitBounded(diffRoot, [...prefixArgs, 'diff', '--stat', baseRef, ...pathTail], { signal, maxBytes: 8 * 1024 }); }
   catch (cause) { rethrowCancelled(cause); statClipped = { text: '', truncated: false }; }
-  try { numstatClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', '-z', '--numstat', baseRef], { signal, maxBytes: 16 * 1024 }); }
+  try { numstatClipped = await gitBounded(diffRoot, [...prefixArgs, 'diff', '-z', '--numstat', baseRef, ...pathTail], { signal, maxBytes: 16 * 1024 }); }
   catch (cause) { rethrowCancelled(cause); numstatClipped = { text: '', truncated: false }; }
-  try { diffClipped = await gitBounded(current.path, ['-c', 'core.quotePath=false', 'diff', baseRef], { signal, maxBytes }); }
+  try { diffClipped = await gitBounded(diffRoot, [...prefixArgs, 'diff', baseRef, ...pathTail], { signal, maxBytes }); }
   catch (cause) { rethrowCancelled(cause); diffClipped = { text: '', truncated: false }; }
+
+  const effectiveAllChanged = scopedPaths
+    ? allChangedFiles.filter(f => scopedPaths.includes(f))
+    : allChangedFiles;
+  const effectiveChanged = effectiveAllChanged.slice(0, 200);
 
   return {
     baseHead: hasBase ? baseHead : current.head,
@@ -470,7 +540,10 @@ export async function captureWorkspaceDiff(directory, baseHead, { signal, maxByt
     branch: current.branch,
     dirty,
     commitsAhead,
-    changedFiles,
+    workingChanged,
+    untracked,
+    changedFiles: effectiveChanged,
+    allChangedFiles: effectiveAllChanged,
     fileStats: parseDiffNumstat(numstatClipped.text),
     stat: statClipped.text.trim(),
     diff: diffClipped.text,
@@ -500,4 +573,27 @@ export async function captureWorkspaceFileDiff(directory, baseHead, filePath, { 
     diffTruncated: clipped.truncated,
     capturedAt,
   };
+}
+
+/** Snapshot dirty/untracked file digests prior to launching an attempt in a shared worktree. */
+export async function captureWorkingFingerprints(directory, { signal } = {}) {
+  const { current, workingChanged, untracked } = await collectWorkspaceChanges(directory, null, { signal });
+  const map = new Map();
+  const candidates = [...new Set([...workingChanged, ...untracked])].slice(0, 200);
+  for (const rel of candidates) {
+    if (rel.includes('\0') || rel.startsWith('/') || rel.split(/[\\/]/).includes('..')) continue;
+    try {
+      const full = path.join(current.repository, rel);
+      const st = await stat(full);
+      if (st.isFile() && st.size <= 4 * 1024 * 1024) {
+        const buf = await readFile(full);
+        map.set(rel, `sha256:${createHash('sha256').update(buf).digest('hex')}`);
+      } else {
+        map.set(rel, `stat:${st.mode}:${st.size}:${Math.trunc(st.mtimeMs)}`);
+      }
+    } catch {
+      map.set(rel, 'missing');
+    }
+  }
+  return map;
 }

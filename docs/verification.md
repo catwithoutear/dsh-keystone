@@ -594,3 +594,13 @@ TypeError: this.ctx.agents.roots is not a function
 - Docker 默认英文界面；中文界面在同一 client 代码上已由 0.4.1 的历史中文验证覆盖，本轮未在容器内切换语言再跑一遍。
 - 容器 Node 24.22.2 与 desktop 24.21.0 的补丁级差异未单独做 A/B；dsh 代码与 desktop 完全相同。
 - 无 commit/push/远程发布；0.4.1 归档与源码基线保留，可回装。
+
+
+## v0.9.0 阶段可视化简报与 Swarm 合约门禁验证
+
+- **静态契约与构建门禁**：`node scripts/build-client.mjs --check` 与 `node scripts/check.mjs` 全部通过（22 个 JS 入口/模块语法校验、0 运行时依赖、`client.src.js` 零硬编码 `#hex/rgb()/rgba()` 颜色字面量、中英文 `MESSAGES` 键集合 1:1 对齐、SVG 安全清洗门禁通过）。
+- **全量单元与并发回归测试**：`node --test test/*.js` 共执行 569 项测试（532 通过、0 失败、37 按平台条件跳过），其中 `test/v090-swarm-visual.test.js` 覆盖：
+  1. `visualBrief` 结构契约校验、伪造 `source` 拦截、越界锚点 ID 拒绝与零幻觉自动合成；
+  2. `layoutVisualBriefGraph` 与 `StageVisualBriefCard` 在含环与中英文混排标签下的 LR/TB 无重叠 SVG 渲染；
+  3. `src/scopes.js` 乘积自动机相交判定、同 Story worktree 互斥 `ownedPaths` 并发双写与逐提交 SHA 精确归因、DSH `agentTeams` `writeScopes` 透传、以及零 Token 越界自动打回重做闭环；
+  4. 异构 `workerSeat` / `reviewerSeat` 路由、原生 `outputSchema` 结构化审查、`scaffold_audit` 三轨只读并发摸底与多模态块保留/转发。

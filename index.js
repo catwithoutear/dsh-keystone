@@ -18,6 +18,13 @@ async function handleUiAction(ctx, service, request) {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
   let body;
   try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: { code: 'INVALID_INPUT', message: 'Invalid JSON body.' } }, 400); }
+  if (body?.payload?.type === 'host_catalog') {
+    try {
+      return jsonResponse({ ok: true, result: await service.hostCatalog() });
+    } catch (error) {
+      return jsonResponse({ ok: false, error: { code: error?.code || 'CATALOG_FAILED', message: error?.message || String(error) } }, 500);
+    }
+  }
   const sessionId = body?.sessionId;
   const payload = body?.payload;
   if (typeof sessionId !== 'string' || !payload || typeof payload !== 'object') {

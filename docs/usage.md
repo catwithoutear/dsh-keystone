@@ -141,3 +141,11 @@ Story 说明可观察目标、范围、非目标、验收和依赖。**交付 > 
 禁用/卸载释放工具、Slots、监听和原生句柄，保留数据。损坏/高版本拒绝打开，不重置为空。公共请求 1 MiB、普通文本 64 KiB、单工程聚合 16 MiB；原生内联摘要 32 KiB，全文单独记录字节数与 SHA。总览只含摘要/计数，详情与可续页历史另查。
 
 规则覆盖插件管理的入口和责任，不阻止任意 shell 修改，也不增加操作系统沙箱。worktree 不自动隔离端口、进程或外部数据库；观察超时不表示工程成功或失败。
+
+
+## 阶段可视化简报（Stage Visual Brief）与 Swarm 席位契约（v0.9.0）
+
+- **阶段可视化简报（`visualBrief`）**：在 `conclude_stage` 或 `report_stage` 提交阶段成果时，可传入结构化 `visualBrief`（包含 `headline`、`mode`、`nodes`/`edges` 节点边拓扑、`causalLinks` 因果权衡卡片 `why -> decision -> tradeoff`、以及关联真实工程实体的 `spine` 逻辑锚点）；若未显式传入，宿主会根据当前已登记的 Story、Task、Artifact、Verification 与 Git 快照事实自动合成确定性简报（标注 `source: "synthesized"`，绝不虚构未登记实体）。工作台在人工确认卡与成果页通过纯原生自适应 SVG 引擎渲染拓扑图（支持 LR/TB 方向切换与节点点击溯源）。
+- **声明式路径边界与同 Worktree 分片并发（`ownedPaths` / `forbiddenPaths`）**：Story 与 Task 支持 `ownedPaths` 与 `forbiddenPaths` glob 规则。同一 Story worktree 内同时显式声明 `ownedPaths` 且路径自动机证明互不相交的写入任务可安全并发执行，结算时按独立 Git commit SHA 归因变更，越界修改在结算后零 Token 自动拦截打回并同步至 DSH `agentTeams` 的 `writeScopes`。
+- **异构 Worker / Verifier 席位与原生结构化审查**：设置页与 `autopilot` / `dispatch` 支持独立配置 `workerSeat` 与 `reviewerSeat`（`agentPreset`、`model`、`thinkingLevel`）。独立 Diff Reviewer 在宿主支持时优先启用原生 `outputSchema`，强制核对 `path:line` 证据与未测指标 `"not measured"` 披露，并在具备多模态能力时自动转发任务关联的视觉设计图引用。
+- **并行只读摸底脚手架（`scaffold_audit`）**：在活跃的 `scope` 或 `design` 阶段可执行 `scaffold_audit`（或点击工作台「一键创建并行摸底」），幂等生成 3 个只读摸底轨道（架构入口、契约状态流、风险验证边界），由 Conductor 并发派发并汇总进阶段简报。

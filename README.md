@@ -8,6 +8,8 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 - **自动推进到人工确认点（Autopilot Conductor）**：支持按 DAG 与目录写锁自动创建/复用 Git worktree（`provision_workspace`）、开启就绪阶段、派发受管专家任务、触发宿主实跑门禁、拉起独立只读 Diff Reviewer 并汇总收尾，直到人工检查点停下（`autopilot` / `autopilot_stop`）。概览驾驶舱以 **准备 → 执行 → 宿主验证 → 评审 → 检查点** 5 枚状态胶囊反映当前范围真实进展，不伪造完成百分比。
 - **宿主实跑门禁（`host_run`）**：需求、Story 与任务均可选填 `verifyCommands`。调用 `keystone_run action=verify` 时由 Keystone 宿主在已绑定工作区直接运行命令，锁定退出码、耗时、超时标记、真实 `gitHead` / `gitDirty` 与完整输出 SHA-256 为不可伪造凭据；Agent 自报无法伪造 `basis: "host_run"`。
+- **阶段直观图解导读台（Stage Visual Brief）**：支持在汇报与成果中挂载受锚点校验的架构拓扑、因果权衡三元组（`痛点 → 抉择 → 代价`）与逻辑梳理主干，缺省时由宿主基于已登记事实零幻觉合成，并以零依赖原生 SVG 分层引擎置顶渲染于人工确认点，消除非代码阶段长文审阅盲区。
+- **文件级路径所有权与异构团队编排**：支持 `ownedPaths` / `forbiddenPaths` 同仓不相交写任务并发派发与宿主零 Token 越界拦截、`scaffold_audit` 多轨并行只读摸底，以及 `worker` / `reviewer` 异构模型席位与原生 `outputSchema` 反证评审。
 - **零维护税执行与一屏检查点审阅台**：原生专家正常结束时宿主自动保存结果、捕获 `gitSnapshot` 并在严格快进祖先成立时更新绑定工作区 `HEAD`（不失效既有验收）。成果页置顶展示宿主实跑凭据与当前门禁汇总；待确认检查点同卡并排呈现任务汇总、`host_run` 明细、可点击跳转的文件芯片与 `+N/-M` 变更统计、支持行内（Unified）/双栏并排（Side-by-Side）切换与双行号/词级高亮/语法着色的按需 Diff 审阅器（支持右侧宽抽屉审阅），以及直达「批准检查点 / 退回修改」入口。
 - **可审计事实与严格人机权限**：SQLite schema 5 统一存储（`<DSH_HOME>/keystone/keystone.sqlite`），每次业务写入同事务追加领域事件、审计历史、`expectedRevision` CAS 校验与 `(session_id, request_id)` 幂等回执。人工确认（`checkpoint_decide`）、负责人移交（`transfer_leader`）与 `user_acceptance` 仅限真实用户命令；未知执行永不静默归零或触发整树 `drainDescendants`。
 
@@ -52,7 +54,7 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 ## 安装与兼容
 
-- **当前版本**：**0.8.1**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
+- **当前版本**：**0.9.0**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
 - **运行时支持范围**：DSH **`>=0.2.2-alpha.2 <0.2.3-0`**（已在 desktop `0.2.2-rc.1-4e7f363` 与 `0.2.2-rc.3` 隔离镜像离线安装渲染验证）、**Node `>=22.13.0`**（依赖 `node:sqlite`，已在 Node 22 与离线 `node:24-bookworm` 验证）、可选 peer `@deepseek-ai/schemastery >=3.18.6-alpha.1 <4`。
 - **零运行时依赖**：运行时与前端均零第三方依赖，工作台 `client.js`（~579 KB）通过纯 Node [scripts/build-client.mjs](<scripts/build-client.mjs>) 生成（已移除 `@antv/g6` 与 `esbuild`）；发行包内容由 [package.json](<package.json>) `files` 白名单严格控制（只包含 3 份公开文档 `docs/{requirements,usage,verification}.md`）。
 - **desktop API 差异处理**：当 desktop 运行时缺失 `AgentRegistry.roots()` 时以持久 `header.origin !== 'subagent'` 与当前存活实例校验根会话入口；缺失 `subagents.drainChildren()` 时仅中断精确子会话并保留 `unknown`，绝不调用整树 `drainDescendants()`。
