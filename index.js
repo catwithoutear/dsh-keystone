@@ -62,7 +62,7 @@ export function apply(ctx, config) {
       }));
       disposers.push(...registerTools(ctx, service));
       disposers.push(ctx.inject(['connection'], scope => scope.effect(() => scope.connection.fetch.register({
-        path: '/api/keystone/action', methods: ['POST'],
+        path: '/api/keystone/action', methods: ['POST'], requestBody: 'buffered',
         fetch: request => handleUiAction(scope, service, request),
       }), 'keystone: ui action route')));
       const prompt = ctx.get('systemPrompt');
