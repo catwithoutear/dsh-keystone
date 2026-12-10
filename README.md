@@ -54,7 +54,7 @@ An engineering collaboration and delivery plugin for DeepSeek Harness: persisten
 
 ## 安装与兼容
 
-- **当前版本**：**0.9.0**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
+- **当前版本**：**0.10.6**（预 1.0，`private: true`，不发布到 npm；发行包由 DSH 插件管理离线安装本地归档或源码目录，不要手工修改 profile）。
 - **运行时支持范围**：DSH **`>=0.2.2-alpha.2 <0.2.4-0`**（已验证 `0.2.2-rc.1`、`0.2.2-rc.3` 与 `0.2.3-alpha.4`）、**Node `>=22.13.0`**（DSH `0.2.3-alpha.4` 要求 Node `>=24.22.3`；依赖 `node:sqlite`）、可选 peer `@deepseek-ai/schemastery >=3.18.6-alpha.1 <4 || ^3.20.0-alpha.3`。
 - **零运行时依赖**：运行时与前端均零第三方依赖，工作台 `client.js`（~579 KB）通过纯 Node [scripts/build-client.mjs](<scripts/build-client.mjs>) 生成（已移除 `@antv/g6` 与 `esbuild`）；发行包内容由 [package.json](<package.json>) `files` 白名单严格控制（只包含 3 份公开文档 `docs/{requirements,usage,verification}.md`）。
 - **desktop API 差异处理**：当 desktop 运行时缺失 `AgentRegistry.roots()` 时以持久 `header.origin !== 'subagent'` 与当前存活实例校验根会话入口；缺失 `subagents.drainChildren()` 时仅中断精确子会话并保留 `unknown`，绝不调用整树 `drainDescendants()`。
