@@ -653,18 +653,24 @@ export class KeystoneRuntime {
           }
 
           let captured = await captureWorkspaceDiff(attempt.cwd, effectiveBaseHead);
+          const latestReqAfterCapture = requirementOf(entry, requirementId);
+          const reqSnapshots = latestReqAfterCapture && latestReqAfterCapture !== latestReqBeforeSettle
+            ? [latestReqBeforeSettle, latestReqAfterCapture]
+            : [latestReqBeforeSettle];
           const excludedSiblingShas = new Set(
-            (latestReqBeforeSettle?.attempts ?? [])
+            reqSnapshots.flatMap(snap => (snap?.attempts ?? [])
               .filter(other => other.taskId !== attempt.taskId && other.cwd === attempt.cwd)
-              .flatMap(other => other.gitSnapshot?.commitShas ?? []),
+              .flatMap(other => other.gitSnapshot?.commitShas ?? [])),
           );
-          const coWriterOwned = (latestReqBeforeSettle?.attempts ?? [])
-            .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
-            .flatMap(other => {
-              const otherTask = latestReqBeforeSettle?.tasks?.find(t => t.id === other.taskId);
-              const otherStory = otherTask?.storyId ? latestReqBeforeSettle?.stories?.find(st => st.id === otherTask.storyId) : null;
-              return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
-            });
+          const coWriterOwned = [...new Set(
+            reqSnapshots.flatMap(snap => (snap?.attempts ?? [])
+              .filter(other => other.id !== attempt.id && other.taskId !== attempt.taskId && ACTIVE.has(other.status) && other.cwd === attempt.cwd)
+              .flatMap(other => {
+                const otherTask = snap?.tasks?.find(t => t.id === other.taskId);
+                const otherStory = otherTask?.storyId ? snap?.stories?.find(st => st.id === otherTask.storyId) : null;
+                return otherTask && !otherTask.readOnly ? effectiveTaskScopes(otherTask, otherStory).ownedPaths : [];
+              })),
+          )];
           const taskScopes = effectiveTaskScopes(currentTask, currentStory);
           const isCoWriterCommit = coWriterOwned.length > 0 && (currentTask?.readOnly || taskScopes.ownedPaths.length > 0)
             ? commitFiles => commitFiles.every(f => matchesAnyScope(f, coWriterOwned) && (currentTask?.readOnly || !matchesAnyScope(f, taskScopes.ownedPaths)))
