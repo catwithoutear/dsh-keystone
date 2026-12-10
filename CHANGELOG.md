@@ -1,3 +1,18 @@
+## [0.10.6] - 2026-12-10
+
+### Added
+
+- **支持 DeepSeek Harness `0.2.3-alpha.4`**：扩展 `engines.dsh` 至 `>=0.2.2-alpha.2 <0.2.4-0`、可选 peer `@deepseek-ai/schemastery` 至 `>=3.18.6-alpha.1 <4 || ^3.20.0-alpha.3`；为 `POST /api/keystone/action` 声明 `requestBody: 'buffered'` 以适配 DSH 0.2.3+ `http-bridge`；客户端模型目录查询优先调用 `ctx.remote.models.catalog()` 并保留对 `ctx.remote.session.modelCatalog()`（DSH 0.2.2）的回退。
+
+### Fixed
+
+- **命令面板（`Cmd/Ctrl+K`）误暴露 `USER_ONLY` 生命周期动作**：从 `CommandPalette` 移除 `set_paused`、`cancel_requirement`（终止并归档）与 `set_archived`（归档工程）入口，恢复 `exposesUserOnly: false` 安全不变量；所有跨会话生命周期控制继续统一保留在顶栏 `Project actions` 菜单中（影响版本：`0.9.1`–`0.10.5`）。
+- **同工作区并发写任务结算时偶发误报 `scopeViolations`**：修复 `src/git.js` `collectWorkspaceChanges` 在 `HEAD` 读取、`git status` 与 `git diff` 之间的 TOCTOU 快照撕裂及 `src/runtime.js` 捕获前后的兄弟快照遗漏，消除并发 co-writer 提交/写入导致其他任务被误判越界并重试失败的问题（影响版本：`0.9.0`–`0.10.5`）。
+
+### Upgrade note
+
+通过 DSH 插件管理安装本地归档 `dsh-keystone-0.10.6.tgz` 并刷新页面（若从 DSH 0.2.2 升级至 DSH `0.2.3-alpha.4`，需满足宿主 Node `>=24.22.3` 并按插件管理提示重启 DSH）。无需数据库迁移，已有工程记录保持不变。注意：GitHub Actions CI 仅覆盖静态合同、单元测试与打包检查，不覆盖本机精确 desktop 渲染。
+
 ## 0.10.0
 
 - **Two-Layer Progressive Stage Specialist Roster (`domainAnalyst`, `architect`, `implementer`, `qaChallenger`, `releaseSteward`)**: Preserves simple top-level Worker / Reviewer defaults while adding collapsible per-stage specialist overrides synced with DSH's live model/preset catalog, passing DSH-compliant semantic `name` identifiers to `ctx.subagents.startActivation`.
