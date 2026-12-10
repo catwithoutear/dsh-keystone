@@ -1331,7 +1331,7 @@ mountTest('CommandPalette respects Escape stacking over SlideOverDrawer, exclude
   const dialog = mounted.document.querySelector('.ks-cmdk-dialog');
   assert.ok(dialog, 'Ctrl+K opens CommandPalette');
   const labels = [...dialog.querySelectorAll('.ks-cmdk-item')].map(el => el.textContent);
-  assert.equal(labels.some(text => /Approve checkpoint|checkpoint_decide|transfer_leader|Archive project/i.test(text)), false);
+  assert.equal(labels.some(text => /Approve checkpoint|checkpoint_decide|transfer_leader|Archive project|Pause project|Resume project|Cancel project|set_paused|cancel_requirement|set_archived/i.test(text)), false);
 
   await press('Escape');
   assert.equal(mounted.document.querySelector('.ks-cmdk-backdrop'), null, 'Escape closes CommandPalette');

@@ -11738,19 +11738,6 @@ window.__ModuleLoader__.load({
             if (actionPermitted(cap, action, {}, req)) items.push({ group: 'actions', id: 'act:' + action, label: t('action.' + action), meta: t('action'), run: () => onOpenAction(action) });
           }
         }
-        if (!req.archive?.archivedAt && !['delivered', 'cancelled'].includes(req.status)) {
-          if (actionPermitted(cap, 'set_paused', { paused: req.status !== 'paused' }, req)) {
-            items.push({ group: 'actions', id: 'act:set_paused', label: t(req.status === 'paused' ? 'resumeProject' : 'pauseProject'), meta: t('action'),
-              run: () => onOpenAction('set_paused', { paused: req.status !== 'paused', reason: '' }, { locked: ['paused'] }) });
-          }
-          if (actionPermitted(cap, 'cancel_requirement', { archive: true }, req)) {
-            items.push({ group: 'actions', id: 'act:cancel_and_archive', label: t('archive.cancelAndArchive'), meta: t('action'),
-              run: () => onOpenAction('cancel_requirement', { archive: true, reason: '' }) });
-          }
-        } else if (['delivered', 'cancelled'].includes(req.status) && !req.archive?.archivedAt && actionPermitted(cap, 'set_archived', { archived: true }, req)) {
-          items.push({ group: 'actions', id: 'act:set_archived', label: t('archive.project'), meta: t('action'),
-            run: () => onOpenAction('set_archived', { archived: true, reason: '' }, { locked: ['archived'] }) });
-        }
       }
       for (const proj of arr(projects)) {
         if (proj.id === req?.id) continue;
