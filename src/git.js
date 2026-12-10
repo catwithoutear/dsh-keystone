@@ -406,47 +406,77 @@ function parseDiffNumstat(raw) {
 }
 
 async function collectWorkspaceChanges(directory, baseHead, { signal } = {}) {
-  const current = await inspectWorkspace(directory, { signal });
-  const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z', '--untracked-files=all'], { signal, raw: true });
-  const untracked = [];
-  const workingChanged = [];
-  let dirty = false;
-  if (statusRaw) {
-    const tokens = statusRaw.split('\0');
-    for (let i = 0; i < tokens.length; i++) {
-      const entry = tokens[i];
-      if (!entry) continue;
-      dirty = true;
-      const x = entry[0];
-      const y = entry[1];
-      const filePath = entry.length >= 3 && entry[2] === ' ' ? entry.slice(3) : entry.slice(2);
-      if (x === '?' && y === '?') {
-        if (filePath) untracked.push(filePath);
-      } else {
-        if (filePath) workingChanged.push(filePath);
-        if (x === 'R' || x === 'C' || y === 'R' || y === 'C') {
-          const origPath = tokens[++i];
-          if (origPath) workingChanged.push(origPath);
-        }
-      }
-    }
-  }
-
   const rethrowCancelled = cause => {
     if (cause?.code === 'CANCELLED' || signal?.aborted) throw cause;
   };
-
   const hasBase = typeof baseHead === 'string' && COMMIT.test(baseHead);
   const baseRef = hasBase ? baseHead : 'HEAD';
-  let diffNames = [];
-  try {
-    const namesRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '-z', '--name-only', baseRef], { signal, raw: true });
-    diffNames = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
-  } catch (cause) { rethrowCancelled(cause); diffNames = []; }
 
-  const allChangedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])];
-  const changedFiles = allChangedFiles.slice(0, 200);
-  return { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled };
+  let snapshot = null;
+  for (let pass = 0; pass < 4; pass++) {
+    const current = await inspectWorkspace(directory, { signal });
+    const statusRaw = await git(current.path, ['-c', 'core.quotePath=false', 'status', '--porcelain', '-z', '--untracked-files=all'], { signal, raw: true });
+    const untracked = [];
+    const workingChanged = [];
+    let dirty = false;
+    if (statusRaw) {
+      const tokens = statusRaw.split('\0');
+      for (let i = 0; i < tokens.length; i++) {
+        const entry = tokens[i];
+        if (!entry) continue;
+        dirty = true;
+        const x = entry[0];
+        const y = entry[1];
+        const filePath = entry.length >= 3 && entry[2] === ' ' ? entry.slice(3) : entry.slice(2);
+        if (x === '?' && y === '?') {
+          if (filePath) untracked.push(filePath);
+        } else {
+          if (filePath) workingChanged.push(filePath);
+          if (x === 'R' || x === 'C' || y === 'R' || y === 'C') {
+            const origPath = tokens[++i];
+            if (origPath) workingChanged.push(origPath);
+          }
+        }
+      }
+    }
+
+    let diffNames = [];
+    try {
+      const namesRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '-z', '--name-only', baseRef], { signal, raw: true });
+      diffNames = namesRaw ? namesRaw.split('\0').filter(Boolean) : [];
+    } catch (cause) { rethrowCancelled(cause); diffNames = []; }
+
+    let headAfter = current.head;
+    if (current.head) {
+      try {
+        const rev = await git(current.path, ['rev-parse', 'HEAD'], { signal });
+        if (COMMIT.test(rev)) headAfter = rev;
+      } catch (cause) { rethrowCancelled(cause); }
+    }
+    if (headAfter !== current.head && pass < 3) continue;
+
+    if (hasBase && current.head && diffNames.length > 0) {
+      try {
+        const committedRaw = await git(current.path, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '-z', '--name-only', baseRef, current.head], { signal, raw: true });
+        const committedSet = new Set(committedRaw ? committedRaw.split('\0').filter(Boolean) : []);
+        const workingSet = new Set(workingChanged);
+        const untrackedSet = new Set(untracked);
+        for (const name of diffNames) {
+          if (!committedSet.has(name) && !workingSet.has(name) && !untrackedSet.has(name)) {
+            workingChanged.push(name);
+            workingSet.add(name);
+            dirty = true;
+          }
+        }
+      } catch (cause) { rethrowCancelled(cause); }
+    }
+
+    const allChangedFiles = [...new Set([...diffNames, ...workingChanged, ...untracked])];
+    const changedFiles = allChangedFiles.slice(0, 200);
+    snapshot = { current, dirty, hasBase, baseRef, diffNames, workingChanged, untracked, changedFiles, allChangedFiles, rethrowCancelled };
+    break;
+  }
+  return snapshot;
 }
 
 export async function collectTaskCommitAttribution(directory, baseHead, currentHead, excludedShas = new Set(), { signal, isCoWriterCommit = null } = {}) {
