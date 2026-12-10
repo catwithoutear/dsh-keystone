@@ -7293,9 +7293,13 @@ window.__ModuleLoader__.load({
               }
             } catch { /* Fall back to remote RPC services if available. */ }
           }
-          if (providers.length === 0 && typeof ctx?.remote?.session?.modelCatalog === 'function') {
+          if (providers.length === 0) {
             try {
-              const remoteModels = await ctx.remote.session.modelCatalog({}, ac.signal);
+              const remoteModels = typeof ctx?.remote?.models?.catalog === 'function'
+                ? await ctx.remote.models.catalog()
+                : typeof ctx?.remote?.session?.modelCatalog === 'function'
+                  ? await ctx.remote.session.modelCatalog({}, ac.signal)
+                  : null;
               if (remoteModels?.ok && isObject(remoteModels.value)) {
                 if (Array.isArray(remoteModels.value.groups)) providers = remoteModels.value.groups;
                 if (!defaultModel && isObject(remoteModels.value.default)) defaultModel = remoteModels.value.default;
