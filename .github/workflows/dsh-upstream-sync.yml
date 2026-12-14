@@ -1,0 +1,150 @@
+name: Upstream DSH Sync
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      include_alpha:
+        description: 'Also track -alpha/-beta canary DSH releases'
+        required: false
+        type: boolean
+        default: false
+      target_dsh:
+        description: 'Specific @deepseek-ai/dsh version to test and sync (optional)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    if: github.repository == 'catwithoutear/dsh-keystone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check upstream @deepseek-ai/dsh version
+        id: probe
+        shell: bash
+        env:
+          INCLUDE_ALPHA: ${{ inputs.include_alpha }}
+          TARGET_DSH: ${{ inputs.target_dsh }}
+        run: |
+          set +e
+          args=(--json-out /tmp/dsh-sync.json)
+          if [ "$INCLUDE_ALPHA" = "true" ]; then args+=(--include-alpha); fi
+          if [ -n "$TARGET_DSH" ]; then args+=(--target "$TARGET_DSH"); fi
+          node scripts/sync-dsh-version.mjs "${args[@]}"
+          code=$?
+          set -e
+          target=$(node -p "require('/tmp/dsh-sync.json').targetDshVersion")
+          covered=$(node -p "require('/tmp/dsh-sync.json').covered")
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "covered=$covered" >> "$GITHUB_OUTPUT"
+
+      - name: Apply range bump, run contract checks, and verify real DSH plugin install
+        if: steps.probe.outputs.covered == 'false'
+        id: verify_live
+        shell: bash
+        env:
+          TARGET_DSH: ${{ steps.probe.outputs.target }}
+        run: |
+          set -euo pipefail
+          node scripts/sync-dsh-version.mjs --apply --target "$TARGET_DSH" --json-out /tmp/dsh-sync-applied.json
+          node scripts/check.mjs
+          node --test test/*.js
+
+          mkdir -p /tmp/keystone-pack /tmp/dsh-live /tmp/dsh-home
+          npm pack --ignore-scripts --pack-destination /tmp/keystone-pack > /tmp/pack.log
+          tgz="/tmp/keystone-pack/$(tail -n 1 /tmp/pack.log)"
+
+          (
+            cd /tmp/dsh-live
+            npm init -y >/dev/null
+            npm install "@deepseek-ai/dsh@${TARGET_DSH}" --no-audit --no-fund
+            export DSH_HOME=/tmp/dsh-home
+            ./node_modules/.bin/dsh plugin --profile web add "$tgz"
+            ./node_modules/.bin/dsh --profile web --dump-config > /tmp/dump-config.yml
+            grep -q "name: dsh-keystone" /tmp/dump-config.yml
+          )
+
+      - name: Open or update automated compatibility PR when verification passes
+        if: steps.probe.outputs.covered == 'false' && steps.verify_live.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_DSH: ${{ steps.probe.outputs.target }}
+        run: |
+          set -euo pipefail
+          branch="chore/compat-dsh-${TARGET_DSH}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add package.json package-lock.json scripts/check.mjs README.md test/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "feat(compat): support DeepSeek Harness ${TARGET_DSH}"
+          git push --force-with-lease origin "$branch"
+
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          body=$(cat <<EOF
+          **New features**
+          - Verified and extended \`engines.dsh\` compatibility for \`@deepseek-ai/dsh@${TARGET_DSH}\`.
+
+          **Fixed bugs**
+          - none
+
+          **Verification evidence**
+          - \`node scripts/check.mjs\` && \`node --test test/*.js\` passed on Node 24.
+          - \`dsh plugin --profile web add\` (without version exemptions) and \`dsh --profile web --dump-config\` succeeded against live \`@deepseek-ai/dsh@${TARGET_DSH}\`.
+          - Local desktop Electron \`app.asar\` visual gate remains local-only per \`.rules/release-policy.md\`.
+          EOF
+          )
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body "$body"
+          else
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "feat(compat): support DeepSeek Harness ${TARGET_DSH}" \
+              --body "$body"
+          fi
+
+      - name: Open diagnostic issue with DSH upgrade-guide diff if verification fails
+        if: steps.probe.outputs.covered == 'false' && failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_DSH: ${{ steps.probe.outputs.target }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dsh-inspect
+          (cd /tmp/dsh-inspect && npm pack "@deepseek-ai/dsh@${TARGET_DSH}" >/dev/null && tar -xzf *.tgz) || true
+          guides=""
+          if [ -f /tmp/dsh-inspect/package/docs/upgrade-guide/README.md ]; then
+            guides=$(head -n 80 /tmp/dsh-inspect/package/docs/upgrade-guide/README.md)
+          fi
+          title="DSH ${TARGET_DSH} compatibility break requires API adaptation"
+          body=$(printf "Automated compatibility verification against \`@deepseek-ai/dsh@%s\` failed.\n\nRun: %s/%s/actions/runs/%s\n\n### Packaged Upgrade Guide Excerpt\n\n\`\`\`markdown\n%s\n\`\`\`\n" \
+            "$TARGET_DSH" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$guides")
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

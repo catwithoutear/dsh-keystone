@@ -2,6 +2,12 @@
 
 本文说明 0.4.2 支持的运行环境、desktop 与 npm 同版本构建的差异、精确 desktop 验证门禁，以及仍未覆盖的范围。详细取证过程见[验证记录](verification.md)，桌面兼容变更的过程记录见 [.changes/keystone-0.4.2-desktop-compat](../.changes/keystone-0.4.2-desktop-compat/README.md)。
 
+## DSH 0.3.0-rc.1 兼容与上游自动同步（v0.10.7，2026-12-13）
+
+- **版本范围与依赖栈**：`engines.dsh` 扩展至 `>=0.2.2-alpha.2 <0.3.1-0`，覆盖 `@deepseek-ai/dsh@0.3.0-rc.1`（宿主要求 Node `^24.22.3 || >=26.13.1`，配套 `@deepseek-ai/cordis@4.2.0`、`@deepseek-ai/schemastery@3.20.0`）。
+- **声明式 `continuable` SubagentProvider 兼容（`src/delegation.js`）**：DSH `0.3.0`（`@deepseek-ai/dsh-subagent@0.3.0-rc.1` 与 `@deepseek-ai/dsh-subagent-spawn-in-process@0.3.0-rc.1`）移除了 `SubagentProvider.prepareContinuable()`，改用声明式 `continuable: true` 与 `inheritsParentContext`。`DelegationCoordinator` 现同时识别 `continuable === true` 与旧版 `prepareContinuable`：在新版宿主上，临时单次 `workflowGuard` provider 声明 `continuable: true`，并在 `startLocalNamed` 调用 `materialize()` 之前读取 `get inheritsParentContext()` 的精确时机完成父级身份、不可变 `cwd` 与 `workingDirectory.ensure` 检查，消除升级到 `0.3.0-rc.1` 后所有同目录任务静默降级为 `workflow-guard-unavailable` 的问题，同时完整保留 `0.2.2`–`0.2.3-alpha.4` 的 `prepareContinuable()` 路径。
+- **上游自动巡检与自动 PR 工作流**：新增 `scripts/sync-dsh-version.mjs` 与 `.github/workflows/dsh-upstream-sync.yml`（每 6 小时及手动触发），自动检测 npm `@deepseek-ai/dsh` 新发布版本、更新兼容范围、执行真实 `dsh plugin --profile web add` + `--dump-config` 实装门禁，并在全绿时自动创建/更新 PR（失败时提取随包 `docs/upgrade-guide` 摘要创建诊断 Issue）。
+
 ## 原生委派接入（未发布变更，2026-11-19）
 
 以下新增行为按公开能力探测，不更改现有 `engines.dsh` 或 Team 默认模式。后续章节继续保留 0.4.2 的历史身份/验证记录，不作为本次新代码的实测证据。

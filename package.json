@@ -1,12 +1,12 @@
 {
   "name": "dsh-keystone",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "private": true,
   "description": "Engineering collaboration and delivery for DeepSeek Harness",
   "type": "module",
   "engines": {
     "node": ">=22.13.0",
-    "dsh": ">=0.2.2-alpha.2 <0.2.4-0"
+    "dsh": ">=0.2.2-alpha.2 <0.3.1-0"
   },
   "exports": {
     ".": "./index.js",

@@ -32,6 +32,6 @@ test('DSH 0.2.3-alpha.4: client.js prefers remote.models.catalog() and falls bac
 
 test('DSH 0.2.3-alpha.4: package.json engines.dsh and schemastery peer cover 0.2.3-alpha.4', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.2.4-0');
+  assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.3.1-0');
   assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'], '>=3.18.6-alpha.1 <4 || ^3.20.0-alpha.3');
 });

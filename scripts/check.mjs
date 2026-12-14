@@ -13,7 +13,7 @@ const pkg = JSON.parse(await read('package.json'));
 assert.equal(pkg.name, 'dsh-keystone');
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.private, true);
-assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.2.4-0');
+assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.3.1-0');
 assert.equal(pkg.engines.node, '>=22.13.0');
 assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'], '>=3.18.6-alpha.1 <4 || ^3.20.0-alpha.3');
 assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0, 'No new runtime dependency is needed.');

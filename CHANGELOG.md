@@ -1,3 +1,18 @@
+## [0.10.7] - 2026-12-13
+
+### Added
+
+- **支持 DeepSeek Harness `0.3.0-rc.1`**：扩展 `engines.dsh` 至 `>=0.2.2-alpha.2 <0.3.1-0`，在真实 `@deepseek-ai/dsh@0.3.0-rc.1`（Node 24、`@deepseek-ai/cordis@4.2.0`、`@deepseek-ai/schemastery@3.20.0`）与无头 Chromium 环境下完成零豁免安装、配置导出、工作台渲染与动作接口回归验证。
+- **上游 DSH 版本自动跟进工作流（`scripts/sync-dsh-version.mjs`、`.github/workflows/dsh-upstream-sync.yml`）**：每 6 小时自动巡检 npm `@deepseek-ai/dsh` 新版（支持手动指定包含 alpha/beta），自动对齐 `engines.dsh`、运行全量契约与真实宿主实装门禁并自动发起升级 PR；若遇到宿主破坏性变更导致门禁失败，自动提取随包 `docs/upgrade-guide/` 变更条目创建或更新诊断 Issue。
+
+### Fixed
+
+- **DSH `0.3.0-rc.1` 移除 `prepareContinuable()` 导致原生 Workflow 委派静默回退为 `spawn`**：`@deepseek-ai/dsh-subagent@0.3.0-rc.1` 将 `SpawnInProcessProvider` 从命令式 `prepareContinuable()` 改为声明式 `continuable = true`。`src/delegation.js` 现同时兼容声明式 `continuable: true`（在 `startLocalNamed` 读取 `inheritsParentContext` 的预创建窗口执行父级身份与工作目录守卫，并同步观察 `workingDirectory.ensure` Promise）与旧版 `prepareContinuable()`，恢复同目录单专家任务在 DSH `0.3.0+` 上的原生 Workflow 执行路径（影响版本：`0.4.3`–`0.10.6` 在 DSH `0.3.0+` 下运行）。
+
+### Upgrade note
+
+通过 DSH 插件管理安装本地归档 `dsh-keystone-0.10.7.tgz`（或更新本地源码目录后重装）并按提示重启/刷新页面；DSH `0.3.0-rc.1` 要求宿主运行于 Node `^24.22.3 || >=26.13.1`。无需数据库迁移，已有 `<DSH_HOME>/keystone/keystone.sqlite` 工程记录保持不变。
+
 ## [0.10.6] - 2026-12-10
 
 ### Added
