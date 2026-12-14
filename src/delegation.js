@@ -5,6 +5,7 @@ import { teamFinalizationNotice, mergeCoordinationError } from './contracts.js';
 const SCRIPT = 'return await agent(args.prompt, { label: args.label })';
 const sameContent = (a, b) => ['subject', 'description', 'blockedBy', 'writeScopes']
   .every(key => JSON.stringify(a[key]) === JSON.stringify(b[key]));
+const isContinuableSpawn = spawn => typeof spawn?.prepareContinuable === 'function' || spawn?.continuable === true;
 
 /** Optional native collaboration. Runtime alone owns durable execution facts. */
 export class DelegationCoordinator {
@@ -43,7 +44,7 @@ export class DelegationCoordinator {
     if (hasSeatOverride) return { executionMode: 'spawn', delegationReason: 'workflow-seat-override' };
     if (!this.capabilities(parent).workflow) return { executionMode: 'spawn', delegationReason: 'workflow-unavailable' };
     if (typeof this.ctx.subagents.registerProvider !== 'function'
-      || typeof this.ctx.subagents.getProvider('spawn')?.prepareContinuable !== 'function') {
+      || !isContinuableSpawn(this.ctx.subagents.getProvider('spawn'))) {
       return { executionMode: 'spawn', delegationReason: 'workflow-guard-unavailable' };
     }
     if (this.ctx.workingDirectory.get(parent.session) !== cwd) return { executionMode: 'spawn', delegationReason: 'workflow-cwd-mismatch' };
@@ -141,30 +142,61 @@ export class DelegationCoordinator {
   workflowGuard(record, parent) {
     const subagents = this.ctx.subagents;
     const spawn = record.spawnProvider;
-    const guard = { delegated: false, rejection: null, name: `keystone-${record.attempt.id}` };
-    ensure(typeof subagents.registerProvider === 'function' && typeof spawn?.prepareContinuable === 'function',
+    const guard = {
+      delegated: false, rejection: null, name: `keystone-${record.attempt.id}`,
+      hasCapturedCwd: false, capturedCwd: undefined,
+    };
+    ensure(typeof subagents.registerProvider === 'function' && isContinuableSpawn(spawn),
       'PROVIDER_UNAVAILABLE', 'Workflow 启动前目录守卫能力已经不可用。');
-    guard.dispose = subagents.registerProvider({
-      name: guard.name, capabilities: spawn.capabilities, inheritsParentContext: spawn.inheritsParentContext,
-      ...(spawn.agentRouteDefaults === undefined ? {} : { agentRouteDefaults: spawn.agentRouteDefaults }),
-      prepareContinuable: request => {
-        try {
-          ensure(!guard.delegated && request.parent === parent && parent.id === record.attempt.parentSessionId
-            && this.ctx.agents.get(parent.id) === parent,
-          'WORKSPACE_MISMATCH', 'Workflow 创建前的实际父身份与预约不符。');
-          ensure(request.cwd === record.attempt.cwd, 'WORKSPACE_MISMATCH', 'Workflow 捕获的执行目录与预约不符；未创建子会话。');
-          ensure(subagents.getProvider('spawn') === spawn, 'PROVIDER_CHANGED', '原生 spawn 已被移除或替换；未创建子会话。');
-          ensure(!request.signal.aborted && !record.controller.signal.aborted, 'CANCELLED', 'Workflow 创建前已取消；未创建子会话。');
-        } catch (cause) {
-          if (!guard.delegated) guard.rejection = cause;
-          throw cause;
-        }
-        // The manager already captured cwd; original preparation cannot change it.
-        // After delegation, failures belong to native startup and remain unknown.
-        guard.delegated = true;
-        return spawn.prepareContinuable.call(spawn, request);
-      },
-    });
+    const assertPreCreate = (actualParent, actualCwd, signal) => {
+      try {
+        ensure(!guard.delegated && actualParent === parent && parent.id === record.attempt.parentSessionId
+          && this.ctx.agents.get(parent.id) === parent,
+        'WORKSPACE_MISMATCH', 'Workflow 创建前的实际父身份与预约不符。');
+        ensure(actualCwd === record.attempt.cwd, 'WORKSPACE_MISMATCH', 'Workflow 捕获的执行目录与预约不符；未创建子会话。');
+        ensure(subagents.getProvider('spawn') === spawn, 'PROVIDER_CHANGED', '原生 spawn 已被移除或替换；未创建子会话。');
+        ensure(!signal?.aborted && !record.controller.signal.aborted, 'CANCELLED', 'Workflow 创建前已取消；未创建子会话。');
+      } catch (cause) {
+        if (!guard.delegated) guard.rejection = cause;
+        throw cause;
+      }
+      // The manager already captured cwd; original preparation cannot change it.
+      // After delegation, failures belong to native startup and remain unknown.
+      guard.delegated = true;
+    };
+    if (typeof spawn.prepareContinuable === 'function') {
+      guard.dispose = subagents.registerProvider({
+        name: guard.name, capabilities: spawn.capabilities, inheritsParentContext: spawn.inheritsParentContext,
+        ...(spawn.agentRouteDefaults === undefined ? {} : { agentRouteDefaults: spawn.agentRouteDefaults }),
+        prepareContinuable: request => {
+          assertPreCreate(request.parent, request.cwd, request.signal);
+          return spawn.prepareContinuable.call(spawn, request);
+        },
+      });
+    } else {
+      // DSH 0.3.0+ local providers declare `continuable: true` instead of `prepareContinuable()`.
+      // SubagentManager.startLocalNamed evaluates `currentProvider().inheritsParentContext` right after
+      // resolving `cwd` and right before `materialize()` creates any child Session.
+      const inherited = Boolean(spawn.inheritsParentContext);
+      const provider = {
+        name: guard.name,
+        continuable: true,
+        capabilities: spawn.capabilities,
+        ...(spawn.agentRouteDefaults === undefined ? {} : { agentRouteDefaults: spawn.agentRouteDefaults }),
+      };
+      Object.defineProperty(provider, 'inheritsParentContext', {
+        enumerable: true,
+        configurable: true,
+        get: () => {
+          const actualCwd = guard.hasCapturedCwd
+            ? guard.capturedCwd
+            : this.ctx.workingDirectory.get(parent.session);
+          assertPreCreate(parent, actualCwd, record.controller.signal);
+          return inherited;
+        },
+      });
+      guard.dispose = subagents.registerProvider(provider);
+    }
     return guard;
   }
 
@@ -202,11 +234,29 @@ export class DelegationCoordinator {
       // Agent scope goes away. Public global observation crosses realm filters;
       // only this exact returned run.id can establish a child binding.
       off = this.ctx.on('workflow/agent-start', receive, { global: true });
-      run = engine.start({
-        script: SCRIPT, meta: { name: 'keystone-task', description: '执行一个已预约的 Keystone 专家任务' },
-        args: { prompt, label: `Keystone ${record.attempt.taskId}` },
-        parent, signal: record.controller.signal, subagentProvider: guard.name, maxTotalAgents: 1,
-      });
+      const wd = this.service('workingDirectory', parent) ?? this.ctx.workingDirectory;
+      const origEnsure = typeof wd?.ensure === 'function' ? wd.ensure : null;
+      if (origEnsure && typeof record.spawnProvider?.prepareContinuable !== 'function') {
+        wd.ensure = function (targetAgent, ...rest) {
+          const result = origEnsure.call(this, targetAgent, ...rest);
+          if (targetAgent === parent && result && typeof result.then === 'function') {
+            result.then(dir => {
+              guard.hasCapturedCwd = true;
+              guard.capturedCwd = dir;
+            }, () => {});
+          }
+          return result;
+        };
+      }
+      try {
+        run = engine.start({
+          script: SCRIPT, meta: { name: 'keystone-task', description: '执行一个已预约的 Keystone 专家任务' },
+          args: { prompt, label: `Keystone ${record.attempt.taskId}` },
+          parent, signal: record.controller.signal, subagentProvider: guard.name, maxTotalAgents: 1,
+        });
+      } finally {
+        if (origEnsure && wd.ensure !== origEnsure) wd.ensure = origEnsure;
+      }
     } catch (cause) { off(); guard?.dispose(); cause.keystoneNotStarted = true; throw cause; }
     // Capture the result before any callback or durable link can fail.
     const result = Promise.resolve(run.result).then(async value => {

@@ -2,7 +2,21 @@
 
 本文先记录未发布的 C/D 设计与 Flow、Phase B Insight UI、Phase A4 insight 投影、Phase A3 语义关系、Phase A2 验收项身份和 Phase A1 事件日志，再保留 1.0.0 草案与 0.4.2 的历史证据。
 
-> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.8.1；发行状态以对应 GitHub Release 为准。
+> 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.10.7；发行状态以对应 GitHub Release 为准。
+
+## 2026-12-13 v0.10.7 DeepSeek Harness 0.3.0-rc.1 兼容与双插件同场实装验证（`feat/compat-dsh-0.3.0-rc.1`）
+
+基线 `35ecec4`（`v0.10.6`），分支 `feat/compat-dsh-0.3.0-rc.1`。范围：`src/delegation.js`（兼容 DSH `0.3.0-rc.1` 声明式 `continuable: true` / `inheritsParentContext` `SubagentProvider` 并保留 `0.2.2`–`0.2.3-alpha.4` 的 `prepareContinuable()` 回退）、`package.json` / `package-lock.json`（`0.10.7`，`engines.dsh: ">=0.2.2-alpha.2 <0.3.1-0"`）、`scripts/check.mjs`、`scripts/sync-dsh-version.mjs`、`.github/workflows/dsh-upstream-sync.yml`、`test/{host-fixtures,dsh-023-compat.test,dsh-030-compat.test}.js`、`README.md`、`docs/{compatibility,verification}.md` 与 `CHANGELOG.md`。
+
+- **源码与自动化测试（Node `v24.24.0` / npm `11.21.3`）**：
+  - `node scripts/build-client.mjs --check` 与 `node scripts/check.mjs`（23 入口/模块、双语 1:1、零硬编码颜色字面量、SVG 安全与 manifest 白名单）全部通过。
+  - `node --test test/*.js` 共 **592 项：555 通过、0 失败、0 取消、37 跳过**（含 4 项新增 DSH `0.3.0-rc.1` 声明式 `continuable` 委派守卫回归单测；37 项跳过为未安装可选 `linkedom`/`react` devDependencies 的 DOM 挂载探针）。
+  - `npm pack --dry-run --ignore-scripts`（白名单 **33 成员**，零运行时第三方依赖、零生命周期钩子）与 `git diff --check` 通过。
+- **真实 `@deepseek-ai/dsh@0.3.0-rc.1` 宿主实装与无头浏览器 E2E（Node `v24.24.0` / `pnpm 12.29.0` / Playwright `1.60.0` Firefox `150.0.2`）**：
+  - 在独立隔离 `DSH_HOME` 中通过 `dsh plugin --profile web add` 同时离线安装 `@catwithoutear/dsh-prompt-assist-1.4.0.tgz` 与 `dsh-keystone-0.10.7.tgz`（无任何 exact-version exemption），`pnpm` 锁文件供应链检查与 `dsh --profile web --dump-config` 校验均退出码 `0`。
+  - 启动真实 `dsh --profile web` 宿主执行 Playwright E2E 与截图核查（1440×1000）：会话输入框快捷按钮、会话视图行 `Keystone` 页签、左侧全局 `Keystone` 面板、`POST /api/keystone/action`（`requestBody: 'buffered'`）实时模型目录抓取与 **Settings → Keystone**（`Swarm seats` + 5 角色 `Stage Specialist Roster`，实测渲染 `DSH catalog: 1 providers · 1 models · 5 presets` 与 `Inherit host default · Mock / Mock 1`）均满足 `docOverflow <= 0`、`pageErrors: []`，宿主日志零 `deprecated` 警告、零 `TypeError`、零 `INFRASTRUCTURE_ERROR`。
+- **未覆盖与明确边界**：
+  - 本机 Electron/GTK 桌面原生窗口外壳与真实外部大模型 API 全链路执行未在本次无凭据沙箱中重复运行。
 
 ## 2026-12-01 v0.8.1 发版门禁验证（`chore/release-v0.8.1`）
 

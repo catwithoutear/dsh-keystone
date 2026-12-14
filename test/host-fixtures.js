@@ -26,16 +26,24 @@ export async function fixture(t, options = {}) {
   const providers = new Map();
   const registrations = [];
   const preparations = [];
-  const spawn = { name: 'spawn', inheritsParentContext: true,
-    capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
-    agentRouteDefaults: { provider: 'fixture-provider', model: 'fixture-model' },
-    async prepareContinuable(request) {
-      assert.equal(this, spawn);
-      preparations.push(request);
-      if (options.onPrepare) return options.onPrepare(request);
-      return {};
-    },
-  };
+  const spawn = options.providerMode === 'continuable'
+    ? {
+        name: 'spawn',
+        continuable: true,
+        inheritsParentContext: false,
+        capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
+      }
+    : {
+        name: 'spawn', inheritsParentContext: true,
+        capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
+        agentRouteDefaults: { provider: 'fixture-provider', model: 'fixture-model' },
+        async prepareContinuable(request) {
+          assert.equal(this, spawn);
+          preparations.push(request);
+          if (options.onPrepare) return options.onPrepare(request);
+          return {};
+        },
+      };
   providers.set('spawn', spawn);
   const leader = { id: 'leader', status: 'idle', session: { header: { id: 'leader', cwd: root }, cwd: root } };
   agents.set(leader.id, leader);
@@ -100,7 +108,14 @@ export async function fixture(t, options = {}) {
           cwd: request.cwd, signal: spec.signal });
         if (options.beforeNativePrepare) await options.beforeNativePrepare(createRequest, provider, ctx);
         if (ctx.subagents.getProvider(spec.provider) !== provider) throw Object.assign(new Error('provider changed'), { code: 'PROVIDER_CHANGED' });
-        await provider.prepareContinuable?.call(provider, createRequest);
+        if (provider.continuable === true && typeof provider.prepareContinuable !== 'function') {
+          const inherited = provider.inheritsParentContext;
+          assert.equal(typeof inherited, 'boolean');
+          preparations.push(createRequest);
+          if (options.onPrepare) await options.onPrepare(createRequest);
+        } else {
+          await provider.prepareContinuable?.call(provider, createRequest);
+        }
         const child = { id: childId, status: 'running', runtimeParentId: request.parent.id,
           session: { header: { id: childId, parentSession: createRequest.parent.id, origin: 'subagent', cwd: createRequest.cwd }, cwd: createRequest.cwd } };
         agents.set(child.id, child);
