@@ -53,12 +53,14 @@ jobs:
           set -e
           target=$(node -p "require('/tmp/dsh-sync.json').targetDshVersion")
           covered=$(node -p "require('/tmp/dsh-sync.json').covered")
+          needs_verification=$(node -p "require('/tmp/dsh-sync.json').needsVerification")
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "covered=$covered" >> "$GITHUB_OUTPUT"
+          echo "needs_verification=$needs_verification" >> "$GITHUB_OUTPUT"
 
-      - name: Apply range bump, run contract checks, and verify real DSH plugin install
-        if: steps.probe.outputs.covered == 'false'
+      - name: Verify contract and real DSH plugin install
+        if: steps.probe.outputs.needs_verification == 'true'
         id: verify_live
         shell: bash
         env:
@@ -84,28 +86,43 @@ jobs:
           )
 
       - name: Open or update automated compatibility PR when verification passes
-        if: steps.probe.outputs.covered == 'false' && steps.verify_live.outcome == 'success'
+        if: steps.verify_live.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_DSH: ${{ steps.probe.outputs.target }}
+          RANGE_COVERED: ${{ steps.probe.outputs.covered }}
         run: |
           set -euo pipefail
+          node scripts/sync-dsh-version.mjs --record-verified --target "$TARGET_DSH"
           branch="chore/compat-dsh-${TARGET_DSH}"
+          base=$(git rev-parse HEAD)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add package.json package-lock.json scripts/check.mjs README.md test/
+          git add package.json package-lock.json scripts/check.mjs scripts/dsh-verified-versions.json README.md test/
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "feat(compat): support DeepSeek Harness ${TARGET_DSH}"
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          previous_ref="refs/remotes/origin/$branch"
+          if [ -n "$existing" ] && git show-ref --verify --quiet "$previous_ref" &&
+             [ "$(git rev-parse "$previous_ref^")" = "$base" ] &&
+             git diff --cached --quiet "$previous_ref"; then
+            echo "Open PR already records the same verified candidate."
+            exit 0
+          fi
+          git commit -m "feat(compat): verify DeepSeek Harness ${TARGET_DSH}"
           git push --force-with-lease origin "$branch"
 
-          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ "$RANGE_COVERED" = "true" ]; then
+            summary="Verified @deepseek-ai/dsh@${TARGET_DSH}; the declared range is unchanged."
+          else
+            summary="Verified @deepseek-ai/dsh@${TARGET_DSH} and extended the declared range."
+          fi
           body=$(cat <<EOF
           **New features**
-          - Verified and extended \`engines.dsh\` compatibility for \`@deepseek-ai/dsh@${TARGET_DSH}\`.
+          - $summary
 
           **Fixed bugs**
           - none
@@ -113,6 +130,7 @@ jobs:
           **Verification evidence**
           - \`node scripts/check.mjs\` && \`node --test test/*.js\` passed on Node 24.
           - \`dsh plugin --profile web add\` (without version exemptions) and \`dsh --profile web --dump-config\` succeeded against live \`@deepseek-ai/dsh@${TARGET_DSH}\`.
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
           - Local desktop Electron \`app.asar\` visual gate remains local-only per \`.rules/release-policy.md\`.
           EOF
           )
@@ -122,12 +140,12 @@ jobs:
             gh pr create \
               --base main \
               --head "$branch" \
-              --title "feat(compat): support DeepSeek Harness ${TARGET_DSH}" \
+              --title "feat(compat): verify DeepSeek Harness ${TARGET_DSH}" \
               --body "$body"
           fi
 
       - name: Open diagnostic issue with DSH upgrade-guide diff if verification fails
-        if: steps.probe.outputs.covered == 'false' && failure()
+        if: failure() && steps.verify_live.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_DSH: ${{ steps.probe.outputs.target }}

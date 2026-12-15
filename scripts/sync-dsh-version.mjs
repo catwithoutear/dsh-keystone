@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Check npm for newer @deepseek-ai/dsh releases and optionally bump
- * dsh-keystone's declared compatibility range (`--apply`).
+ * dsh-keystone's declared compatibility range (`--apply`). The exact versions
+ * in the verification list are independent of that range.
  *
  * Exit codes:
  *   0  current range already covers the target DSH version (or `--apply` updated files)
@@ -15,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const apply = process.argv.includes('--apply');
+const recordVerified = process.argv.includes('--record-verified');
 const includeAlpha = process.argv.includes('--include-alpha');
 const registry = process.env.DSH_NPM_REGISTRY || 'https://registry.npmjs.org';
 
@@ -24,6 +26,10 @@ const idx = flag => {
 };
 const jsonOut = idx('--json-out');
 const targetArg = idx('--target');
+if (recordVerified && (!targetArg || apply)) {
+  console.error('--record-verified requires --target and cannot be combined with --apply');
+  process.exit(2);
+}
 
 const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -83,6 +89,8 @@ function nextPatchCeiling(version) {
   return `${v.major}.${v.minor}.${v.patch + 1}-0`;
 }
 
+const verifiedPath = path.join(root, 'scripts/dsh-verified-versions.json');
+const verifiedVersions = JSON.parse(await readFile(verifiedPath, 'utf8'));
 const pkgPath = path.join(root, 'package.json');
 const lockPath = path.join(root, 'package-lock.json');
 const checkPath = path.join(root, 'scripts/check.mjs');
@@ -122,6 +130,20 @@ if (!targetVersion) {
 }
 
 const covered = satisfies(targetVersion, oldRange);
+const verified = verifiedVersions.includes(targetVersion);
+
+// Only the workflow's successful verification step calls this mode.
+if (recordVerified) {
+  if (!covered) {
+    console.error(`Cannot record ${targetVersion}: outside engines.dsh`);
+    process.exit(2);
+  }
+  if (!verified) {
+    const versions = [...verifiedVersions, targetVersion].sort(compareVersions);
+    await writeFile(verifiedPath, `${JSON.stringify(versions, null, 2)}\n`);
+  }
+  process.exit(0);
+}
 const minMatch = /^>=\s*(\S+)\s+<\s*(\S+)$/.exec(oldRange.trim());
 const newRange = covered || !minMatch
   ? oldRange
@@ -135,6 +157,8 @@ const report = {
   previousEnginesDsh: oldRange,
   nextEnginesDsh: newRange,
   covered,
+  verified,
+  needsVerification: !covered || !verified,
   updated: false,
 };
 
