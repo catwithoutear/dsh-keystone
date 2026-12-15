@@ -4,6 +4,12 @@
 
 > 1.0.0 是未发布的草案标签，不是正式版本；没有 `v1.0.0` tag 或 GitHub Release。当前版本为 0.10.7；发行状态以对应 GitHub Release 为准。
 
+## DSH 上游版本自动验证
+
+`engines.dsh` 声明安装范围；`scripts/dsh-verified-versions.json` 单独记录通过宿主实装检查的 DSH 精确版本，初始条目 `0.3.0-rc.1` 的证据见下节。自动巡检和手动指定版本都用这个记录判断是否需要验证。范围内未验证的版本运行现有门禁，但不修改范围。合约检查、测试、隔离 Web profile 安装与配置检查全部成功后，才在待人工合并的 PR 中登记版本；失败则走诊断流程，不登记。已通过且基线、候选文件均未变化的开放 PR 不改提交。
+
+这份记录是对应候选的历史实装证据，不表示每次 Keystone 提交都在所有已记录版本上重跑，也不覆盖桌面渲染或真实模型调用。
+
 ## 2026-12-13 v0.10.7 DeepSeek Harness 0.3.0-rc.1 兼容与双插件同场实装验证（`feat/compat-dsh-0.3.0-rc.1`）
 
 基线 `35ecec4`（`v0.10.6`），分支 `feat/compat-dsh-0.3.0-rc.1`。范围：`src/delegation.js`（兼容 DSH `0.3.0-rc.1` 声明式 `continuable: true` / `inheritsParentContext` `SubagentProvider` 并保留 `0.2.2`–`0.2.3-alpha.4` 的 `prepareContinuable()` 回退）、`package.json` / `package-lock.json`（`0.10.7`，`engines.dsh: ">=0.2.2-alpha.2 <0.3.1-0"`）、`scripts/check.mjs`、`scripts/sync-dsh-version.mjs`、`.github/workflows/dsh-upstream-sync.yml`、`test/{host-fixtures,dsh-023-compat.test,dsh-030-compat.test}.js`、`README.md`、`docs/{compatibility,verification}.md` 与 `CHANGELOG.md`。
