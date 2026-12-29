@@ -1807,3 +1807,87 @@ mountTest('QuickstartDialog closes on Escape without closing the Keystone panel 
   await pressEsc();
   assert.equal(dialog(), null, 'Escape closes QuickstartDialog after busy state clears');
 });
+
+test('QA regressions: panel focus preserves scroll, choose resets scrollTop, styles mount in document.head, and npm test excludes browser scripts', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts.test, 'node --test test/*.js');
+  assert.equal(pkg.scripts.verify, 'node scripts/check.mjs && node --test test/*.js');
+
+  assert.match(source, /\.ks-root\{[^}]*scroll-padding-top:\s*64px/);
+  assert.match(source, /panelRef\.current\?\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
+  assert.match(source, /const choose = id => \{[^\n]*root\.current\.scrollTop = 0/);
+
+  // Verify apply(ctx) mounts head styles and Shortcut renders no inline <style> when document.head exists
+  const headChildren = [];
+  const head = {
+    appendChild(el) { headChildren.push(el); return el; },
+    querySelector(sel) {
+      const m = sel.match(/data-ks-style="([^"]+)"/);
+      return m ? headChildren.find(el => el.attrs?.['data-ks-style'] === m[1]) || null : null;
+    },
+  };
+  const fakeDoc = {
+    head,
+    getElementById(id) { return headChildren.find(el => el.id === id) || null; },
+    createElement(tag) {
+      const el = {
+        tagName: tag.toUpperCase(),
+        id: '',
+        textContent: '',
+        attrs: {},
+        setAttribute(k, v) { this.attrs[k] = v; },
+        remove() { const idx = headChildren.indexOf(el); if (idx >= 0) headChildren.splice(idx, 1); },
+      };
+      return el;
+    },
+  };
+  const prevDoc = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { value: fakeDoc, configurable: true });
+  try {
+    let loaded = null;
+    const ReactStub = {
+      Fragment: Symbol('Fragment'),
+      createElement(type, props, ...children) { return { type, props, children }; },
+      useState: init => [typeof init === 'function' ? init() : init, () => {}],
+      useEffect: () => {},
+      useRef: init => ({ current: init }),
+      useCallback: fn => fn,
+      useMemo: fn => fn(),
+      useContext: () => ({}),
+      useSyncExternalStore: (_sub, get) => get(),
+      createContext: v => ({ Provider: Symbol('Provider'), _default: v }),
+    };
+    runInNewContext(source, {
+      window: { __ModuleLoader__: { load(entry) { loaded = entry; } } },
+      document: fakeDoc,
+      console,
+    });
+    const plugin = loaded.factory(id => {
+      if (id === 'react') return ReactStub;
+      throw new Error(`unexpected require ${id}`);
+    });
+    const effects = [];
+    const registered = new Map();
+    const ctx = {
+      effect(fn) { const d = fn(); if (typeof d === 'function') effects.push(d); },
+      inject() {},
+      locale: { register: () => () => {}, bind: () => k => k, subscribe: () => () => {}, getSnapshot: () => 'en', get: () => 'en' },
+      slots: {
+        inject(_name, fn) { fn(); },
+        register(opts, comp) { registered.set(opts.id || opts.key, comp); },
+      },
+      layout: { selectPanel() {} },
+    };
+    plugin.apply(ctx);
+    assert.equal(headChildren.length, 2, 'apply(ctx) mounts entry and workbench <style> tags in document.head');
+    const Shortcut = registered.get('keystone-shortcut');
+    const rendered = Shortcut();
+    const hasInlineStyle = rendered.children.some(child => child && child.type === 'style');
+    assert.equal(hasInlineStyle, false, 'Shortcut must not emit inline <style> when head style is mounted');
+    for (const dispose of effects) dispose();
+    assert.equal(headChildren.length, 0, 'disposing plugin effects removes head <style> tags');
+  } finally {
+    if (prevDoc) Object.defineProperty(globalThis, 'document', prevDoc);
+    else delete globalThis.document;
+  }
+});

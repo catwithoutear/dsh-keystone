@@ -5123,7 +5123,7 @@ window.__ModuleLoader__.load({
 @keyframes ks-pop-in{from{opacity:0;transform:translateY(4px) scale(0.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes ks-panel-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ks-drawer-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
-.ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.6;isolation:isolate;-webkit-font-smoothing:antialiased}
+.ks-root{container-type:inline-size;box-sizing:border-box;display:flex;overflow-anchor:none;flex-direction:column;height:100%;min-height:0;width:100%;overflow:auto;scroll-padding-top:64px;scrollbar-gutter:stable;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.6;isolation:isolate;-webkit-font-smoothing:antialiased}
 .ks-root *{box-sizing:border-box}
 .ks-root button,.ks-root input,.ks-root select,.ks-root textarea{font:inherit;color:inherit}
 .ks-root h1,.ks-root h2,.ks-root h3,.ks-root h4,.ks-root p{margin:0}
@@ -7583,7 +7583,7 @@ window.__ModuleLoader__.load({
               h('span', null, t('settings.seatPreset'))),
             ROSTER_ROLES.map(renderRosterRow))));
       return h('div', { className: 'ks-root' },
-        h('style', null, CSS + WORKBENCH_CSS),
+        (typeof document !== 'undefined' && document.head?.querySelector?.('style[data-ks-style="workbench"]')) ? null : h('style', null, CSS + WORKBENCH_CSS),
         h('div', { className: 'ks-shell ks-settings-page' },
           header,
           storageCard,
@@ -11904,8 +11904,8 @@ window.__ModuleLoader__.load({
           sessionId, projectRoot: data.projectRoot, templates: deepCopy(data.overview.templates) });
       }, [data.writeBusy, data.pending, editor, req, sessionId, data.projectRoot, data.overview.templates, clearNavigation]);
       const panelRef = React.useRef(null);
-      React.useEffect(() => { if (req) panelRef.current?.focus(); }, [tab, req?.id]);
-      const choose = id => { clearNavigation(); data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); setExpandedStories([]); setStoryReads({}); };
+      React.useEffect(() => { if (req) panelRef.current?.focus({ preventScroll: true }); }, [tab, req?.id]);
+      const choose = id => { clearNavigation(); data.choose(id); setScope('*'); setTab('projectOverview'); setFocus('*'); setExpandedStories([]); setStoryReads({}); if (root.current) root.current.scrollTop = 0; };
       const toggleStory = React.useCallback(storyId => {
         setExpandedStories(previous => previous.includes(storyId) ? previous.filter(id => id !== storyId) : [...previous, storyId]);
       }, []);
@@ -12248,7 +12248,7 @@ window.__ModuleLoader__.load({
       }, [tab, req?.id, currentGroup[0], needs]);
       if (settingsOpen) return h(SettingsPage, { ctx, preferences, closeLabel: t('settings.back'), onClose: () => setSettingsOpen(false) });
       const storyChoices = storyScopeChoices(req, scope, t);
-      return h(ReadinessContext.Provider, { value: { state: readiness, current: readiness.current, req, cap, open, run, onNavigate, busy: data.writeBusy || !!data.pending || !!editor } }, h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
+      return h(ReadinessContext.Provider, { value: { state: readiness, current: readiness.current, req, cap, open, run, onNavigate, busy: data.writeBusy || !!data.pending || !!editor } }, h('div', { className: 'ks-root ks-density-' + appearance.density + (req ? ' ks-selected-workspace' : '') + (readOnly ? ' ks-readonly' : ''), ref: root }, (typeof document !== 'undefined' && document.head?.querySelector?.('style[data-ks-style="workbench"]')) ? null : h('style', null, CSS + WORKBENCH_CSS), h('div', { className: 'ks-shell' },
         h('header', { className: 'ks-top' },
           h(Button, { ghost: true, small: true, onClick: back, 'aria-label': req ? t('allProjects') : t('back') }, h(Glyph, { name: 'back' }), req ? t('allProjects') : t('back')),
           req ? h('h1', { className: 'ks-title', title: req.title, 'data-ks-object': 'requirement:' + req.id, tabIndex: -1 }, req.title) : h('h1', { className: 'ks-title' }, t('title')),
@@ -12414,6 +12414,20 @@ window.__ModuleLoader__.load({
     }
     /* KEYSTONE_END_VIEWS */
 
+    function mountHeadStyle(key, id, css) {
+      if (typeof document === 'undefined' || !document.head || typeof document.createElement !== 'function') return undefined;
+      let el = document.head.querySelector?.('style[data-ks-style="' + key + '"]') || document.getElementById?.(id) || null;
+      const owned = !el;
+      if (!el) {
+        el = document.createElement('style');
+        el.id = id;
+        el.setAttribute('data-ks-style', key);
+        document.head.appendChild(el);
+      }
+      el.textContent = css;
+      return () => { if (owned) el.remove?.(); };
+    }
+
     return {
       inject: ['slots', 'locale', 'layout', 'remote', 'remote.commands', 'remote.workspaceFiles'],
       apply(ctx) {
@@ -12421,6 +12435,8 @@ window.__ModuleLoader__.load({
           const dispose = ctx.locale.register(NS, DICTS);
           return typeof dispose === 'function' ? dispose : undefined;
         });
+        ctx.effect(() => mountHeadStyle('entry', 'dsh-keystone-entry-styles', ENTRY_CSS));
+        ctx.effect(() => mountHeadStyle('workbench', 'dsh-keystone-workbench-styles', CSS + WORKBENCH_CSS));
         const t = ctx.locale.bind(NS);
         const preferences = createPreferences();
         ctx.inject(['configForms'], child => {
@@ -12437,7 +12453,7 @@ window.__ModuleLoader__.load({
         function Sidebar(props) { return h(Icon, { size: props.size }); }
         function Shortcut() {
           const tr = useT(ctx);
-          return h(React.Fragment, null, h('style', null, ENTRY_CSS), h('button', { type: 'button', className: 'ks-shortcut', title: tr('title'), 'aria-label': tr('title'), onClick: () => ctx.layout.selectPanel('keystone') }, h(Icon, { size: 18 })));
+          return h(React.Fragment, null, (typeof document !== 'undefined' && document.head?.querySelector?.('style[data-ks-style="entry"]')) ? null : h('style', null, ENTRY_CSS), h('button', { type: 'button', className: 'ks-shortcut', title: tr('title'), 'aria-label': tr('title'), onClick: () => ctx.layout.selectPanel('keystone') }, h(Icon, { size: 18 })));
         }
         const entries = [
           [{ name: 'settings.section', id: 'keystone', order: 65, label: () => t('title') }, Settings],

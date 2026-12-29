@@ -36,10 +36,10 @@
     "docs/verification.md"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.js",
     "check": "node scripts/check.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "verify": "node scripts/check.mjs && node --test",
+    "verify": "node scripts/check.mjs && node --test test/*.js",
     "test:browser:graph": "node test/browser/insight-graph-click.mjs"
   },
   "dsh": {
