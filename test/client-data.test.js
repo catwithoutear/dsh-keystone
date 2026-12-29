@@ -585,13 +585,47 @@ test('native output text requires matching format and attempt identity and does 
 test('current UI actor and raw-byte full options survive the stat-read-stat sequence', async () => {
   const calls = [], signal = new AbortController().signal;
   const remote = {
-    stat: async (session, path, abort) => { calls.push({ method: 'stat', session, path, abort }); return { ok: true, value: fileMeta() }; },
-    readBytes: async (session, path, options, abort) => { calls.push({ method: 'readBytes', session, path, options, abort }); return { ok: true, value: byteResult() }; },
+    stat: async (session, path, abort) => {
+      if (typeof path !== 'string') throw Object.assign(new Error('legacy string path required'), { code: 'gateway/input-invalid' });
+      calls.push({ method: 'stat', session, path, abort });
+      return { ok: true, value: fileMeta() };
+    },
+    readBytes: async (session, path, options, abort) => {
+      if (typeof path !== 'string') throw Object.assign(new Error('legacy string path required'), { code: 'gateway/input-invalid' });
+      calls.push({ method: 'readBytes', session, path, options, abort });
+      return { ok: true, value: byteResult() };
+    },
   };
   const result = await files.readArtifactFile(remote, 'current-viewer', '/outside/result.txt', false, signal);
   assert.deepEqual(calls.map(call => call.method), ['stat', 'readBytes', 'stat']);
   for (const call of calls) { assert.equal(call.session, 'current-viewer'); assert.equal(call.path, '/outside/result.txt'); assert.equal(call.abort, signal); }
   assert.equal(Object.keys(calls[1].options).length, 0);
+  assert.equal(new TextDecoder().decode(result.data), 'ok\n');
+});
+
+test('DSH 0.4 location arguments are preferred when the host accepts them', async () => {
+  const calls = [], signal = new AbortController().signal;
+  const remote = {
+    stat: async (session, location, abort) => {
+      if (typeof location !== 'object' || typeof location.path !== 'string') throw Object.assign(new Error('location required'), { code: 'gateway/input-invalid' });
+      calls.push({ method: 'stat', session, location, abort });
+      return { ok: true, value: fileMeta() };
+    },
+    readBytes: async (session, location, options, abort) => {
+      if (typeof location !== 'object' || typeof location.path !== 'string') throw Object.assign(new Error('location required'), { code: 'gateway/input-invalid' });
+      calls.push({ method: 'readBytes', session, location, options, abort });
+      return { ok: true, value: byteResult() };
+    },
+  };
+  const result = await files.readArtifactFile(remote, 'current-viewer', '/outside/result.txt', false, signal);
+  assert.deepEqual(calls.map(call => call.method), ['stat', 'readBytes', 'stat']);
+  for (const call of calls) {
+    assert.equal(call.session, 'current-viewer');
+    assert.equal(typeof call.location, 'object');
+    assert.equal(call.location.path, '/outside/result.txt');
+    assert.equal(Object.keys(call.location).length, 1);
+    assert.equal(call.abort, signal);
+  }
   assert.equal(new TextDecoder().decode(result.data), 'ok\n');
 });
 

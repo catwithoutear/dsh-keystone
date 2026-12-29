@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('DSH 0.3.0-rc.1: package.json engines.dsh covers 0.2.2 through 0.3.0-rc.1', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.3.1-0');
+  assert.equal(pkg.engines.dsh, '>=0.2.2-alpha.2 <0.4.1-0');
   assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'], '>=3.18.6-alpha.1 <4 || ^3.20.0-alpha.3');
 });
 

@@ -1757,3 +1757,53 @@ mountTest('CommandPalette and SlideOverDrawer keep state and focus across parent
   assert.equal(inputEnterPrevented, true);
   assert.deepEqual(chosen, ['p2']);
 });
+
+mountTest('QuickstartDialog closes on Escape without closing the Keystone panel and ignores Escape during IME or busy submit', async t => {
+  const { React } = domTools;
+  const f = await hostFixture(t);
+  await f.readyTask();
+  const mounted = await mountWorkbench(t, f);
+  await mounted.click(mounted.button('All projects'));
+  await mounted.flushFrames();
+
+  const openBtn = mounted.button('New project');
+  assert.ok(openBtn, 'New project button renders on empty overview');
+  await mounted.click(openBtn);
+  await mounted.flushFrames();
+
+  const dialog = () => mounted.document.querySelector('[aria-label="Start from a requirement"]');
+  assert.ok(dialog(), 'QuickstartDialog opens');
+
+  const pressEsc = async (extra = {}) => {
+    await React.act(async () => {
+      const target = mounted.document.querySelector('.ks-root') || mounted.document.body;
+      const ev = Object.assign(new mounted.window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape', ...extra });
+      target.dispatchEvent(ev);
+    });
+  };
+
+  await pressEsc({ isComposing: true });
+  assert.ok(dialog(), 'Escape during IME composition must not close QuickstartDialog');
+
+  await pressEsc();
+  assert.equal(dialog(), null, 'Escape closes QuickstartDialog even when textarea is focused');
+  assert.ok(mounted.document.querySelector('.ks-root'), 'Workbench remains mounted after closing QuickstartDialog');
+
+  // Reopen and verify Escape is blocked while quickstart submission is in flight
+  await mounted.click(mounted.button('New project'));
+  await mounted.flushFrames();
+  await mounted.input(dialog().querySelector('textarea'), 'Ship feature X');
+  mounted.hold(payload => payload.type === 'quickstart');
+  const form = dialog().querySelector('form');
+  const formProps = form[Object.keys(form).find(key => key.startsWith('__reactProps$'))];
+  await React.act(async () => { void formProps.onSubmit({ preventDefault() {} }); });
+  const qsReq = mounted.held.find(r => r.payload.type === 'quickstart');
+  assert.ok(qsReq, 'quickstart RPC is held in flight');
+
+  await pressEsc();
+  assert.ok(dialog(), 'Escape while quickstart RPC is busy must not close QuickstartDialog');
+
+  await mounted.settle(qsReq, { ok: false, error: { code: 'INVALID_INPUT', message: 'cancelled' } });
+  await pressEsc();
+  assert.equal(dialog(), null, 'Escape closes QuickstartDialog after busy state clears');
+});

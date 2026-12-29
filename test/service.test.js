@@ -99,6 +99,23 @@ test('workspace candidates use cwd, project bindings and registry without enumer
   assert.deepEqual(withoutRegistry.result.workspaces.map(item => item.path), [f.root, boundRoot]);
 });
 
+test('DSH 0.4 workspace registry environments resolve registered directories', async t => {
+  const f = await fixture(t);
+  const boundRoot = path.join(f.root, 'environment-project');
+  await mkdir(boundRoot);
+  f.ctx.get = name => name === 'workspaceRegistry' ? {
+    list: () => [
+      { id: 'ws-env', defaultEnvironmentId: 'env-main', title: 'Environment workspace' },
+      { id: 'ws-missing', defaultEnvironmentId: 'env-missing', title: 'Skip me' },
+    ],
+    environments: { mainDirectory: id => id === 'env-main' ? boundRoot : undefined },
+  } : undefined;
+  const listed = await f.raw({ type: 'query', view: 'workspaces' });
+  assert.equal(listed.ok, true, JSON.stringify(listed));
+  assert.ok(listed.result.workspaces.some(item => item.path === boundRoot && item.title === 'Environment workspace'));
+  assert.ok(!listed.result.workspaces.some(item => item.title === 'Skip me'));
+});
+
 test('user command affordances do not grant agent mutation authority or bypass child scope', async t => {
   const f = await fixture(t);
   await f.create();

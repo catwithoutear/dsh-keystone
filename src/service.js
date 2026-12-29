@@ -35,6 +35,19 @@ function scopeAdmission(reasonKey, ...args) {
   catch (cause) { Object.defineProperty(cause, 'admissionReasonKey', { value: `readiness.${reasonKey}` }); throw cause; }
 }
 
+function registeredWorkspaceDirectory(workspace, registry) {
+  if (!workspace) return undefined;
+  if (typeof workspace.path === 'string' && workspace.path.trim() !== '') return workspace.path;
+  const environmentId = workspace.defaultEnvironmentId;
+  if (typeof environmentId !== 'string' || environmentId.trim() === '') return undefined;
+  try {
+    const directory = registry?.environments?.mainDirectory?.(environmentId);
+    return typeof directory === 'string' && directory.trim() !== '' ? directory : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Same pure binding gate for the original write and the known prefix of a read candidate. */
 function assertChildScope(binding, requirement, request, partial = false) {
   scopeAdmission('child_requirement', request.requirementId === binding.requirementId, 'FORBIDDEN', '不能改写其他需求。');
@@ -607,7 +620,7 @@ export class KeystoneService {
     const registry = typeof this.ctx.get === 'function' ? this.ctx.get('workspaceRegistry') : undefined;
     if (registry && typeof registry.list === 'function') {
       try {
-        for (const workspace of registry.list()) add(workspace?.path, workspace?.title);
+        for (const workspace of registry.list()) add(registeredWorkspaceDirectory(workspace, registry), workspace?.title);
       } catch {}
     }
     const result = [];
