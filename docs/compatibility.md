@@ -2,6 +2,13 @@
 
 本文说明 0.4.2 支持的运行环境、desktop 与 npm 同版本构建的差异、精确 desktop 验证门禁，以及仍未覆盖的范围。详细取证过程见[验证记录](verification.md)，桌面兼容变更的过程记录见 [.changes/keystone-0.4.2-desktop-compat](../.changes/keystone-0.4.2-desktop-compat/README.md)。
 
+## DSH 0.4.0-rc.1 兼容与 L3 Desktop QA 修复（`fix/dsh-040-qa-fixes`，2026-12-29）
+
+- **版本范围**：`engines.dsh` 扩展至 `>=0.2.2-alpha.2 <0.4.1-0`，覆盖 DSH `0.4.0-rc.1`（实测桌面构建 `0.4.0-rc.1-925d291`）。
+- **DSH 0.4 工作区环境解析（`src/service.js`）**：`workspaceRegistry.list()` 不再直接返回 `path` 时，通过 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 解析工作区主目录，并保留旧版 `item.path` 兼容路径。
+- **客户端交互与无障碍修复（`client.src.js` / `client.js`）**：`QuickstartDialog` 补齐 `Escape` 退场（忽略 IME 组合与提交进行中状态）；`Workbench` 切换工程/页签改用 `panelRef.current?.focus({ preventScroll: true })` 并配合 `.ks-root { scroll-padding-top: 64px }` 与 `choose()` 滚动复位，消除吸顶栏下沿裁切；样式表通过 `ctx.effect` 挂载至 `document.head` 消除输入框快捷按钮 ARIA `accName` 的 CSS 源码污染；`package.json` 的 `test`/`verify` 统一限定 `node --test test/*.js`。
+- **验证边界**：已在隔离 Linux X11 Desktop（`dsh-desktop-qa`，DSH `0.4.0-rc.1-925d291`）完成离线安装、亮/暗双主题渲染、依赖图真鼠点击展开/收起（`15→17→15`）及录屏/无损 PNG 复核；未覆盖真实模型端到端执行与日常 `~/.dsh` 热升级（详见[验证记录](verification.md)）。
+
 ## DSH 0.3.0-rc.1 兼容与上游自动同步（v0.10.7，2026-12-13）
 
 - **版本范围与依赖栈**：`engines.dsh` 扩展至 `>=0.2.2-alpha.2 <0.3.1-0`，覆盖 `@deepseek-ai/dsh@0.3.0-rc.1`（宿主要求 Node `^24.22.3 || >=26.13.1`，配套 `@deepseek-ai/cordis@4.2.0`、`@deepseek-ai/schemastery@3.20.0`）。
