@@ -28,6 +28,19 @@ function fixture(t) {
   };
 }
 
+test('sync provisions pnpm before live verification without classifying setup failures as incompatibility', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/dsh-upstream-sync.yml', import.meta.url), 'utf8');
+  const steps = workflow.split(/^      - name: /m);
+  const probe = steps.findIndex(step => step.includes('id: probe'));
+  const setup = steps.findIndex(step => /npm install .*pnpm@11\.28\.5\s*$/m.test(step));
+  const verify = steps.findIndex(step => step.includes('id: verify_live'));
+  assert.ok(probe > 0 && probe < setup && setup < verify, 'provision pnpm between probe and verify_live');
+  assert.match(steps[setup], /if: steps\.probe\.outputs\.needs_verification == 'true'/);
+  assert.match(steps[setup], /node_modules\/\.bin.*>> "\$GITHUB_PATH"/);
+  assert.ok(steps[verify].includes('dsh plugin --profile web add'));
+  assert.ok(workflow.includes("if: failure() && steps.verify_live.outcome == 'failure'"));
+});
+
 test('an in-range version is skipped only after exact verification is recorded', t => {
   const f = fixture(t);
   const known = f.report('0.3.0-rc.1');
