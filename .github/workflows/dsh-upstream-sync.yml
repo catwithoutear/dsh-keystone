@@ -59,6 +59,16 @@ jobs:
           echo "covered=$covered" >> "$GITHUB_OUTPUT"
           echo "needs_verification=$needs_verification" >> "$GITHUB_OUTPUT"
 
+      - name: Provision pnpm for DSH plugin installation
+        if: steps.probe.outputs.needs_verification == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/dsh-pnpm"
+          npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund pnpm@11.28.5
+          "$prefix/node_modules/.bin/pnpm" --version
+          echo "$prefix/node_modules/.bin" >> "$GITHUB_PATH"
+
       - name: Verify contract and real DSH plugin install
         if: steps.probe.outputs.needs_verification == 'true'
         id: verify_live
