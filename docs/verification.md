@@ -10,6 +10,19 @@
 
 这份记录是对应候选的历史实装证据，不表示每次 Keystone 提交都在所有已记录版本上重跑，也不覆盖桌面渲染或真实模型调用。
 
+## 2026-12-29 DSH 0.4.0-rc.1 隔离 Desktop Electron 验收与修复复验（`fix/dsh-040-qa-fixes`）
+
+基线 `4ebb6a5`，分支 `fix/dsh-040-qa-fixes`。范围：`package.json` / `package-lock.json`（`engines.dsh: ">=0.2.2-alpha.2 <0.4.1-0"`，`test`/`verify` 统一为 `node --test test/*.js`）、`src/service.js`（DSH 0.4 `workspaceRegistry.environments.mainDirectory` 解析）、`client.src.js` / `client.js`（`QuickstartDialog` `Escape` 守卫、`panelRef.focus({ preventScroll: true })`、`choose()` 复位 `scrollTop`、`.ks-root { scroll-padding-top: 64px }`、`document.head` 样式表挂载与卸载清理）、`scripts/check.mjs`、`test/{client-data,client-workbench,dsh-023-compat,dsh-030-compat,service}.test.js`、`README.md` 与 `docs/{compatibility,verification}.md`。
+
+- **源码与自动化测试（Node `v22.22.3`）**：
+  - `npm run build:client && node scripts/build-client.mjs --check` 通过（`client.js`，`723,019` bytes，`renderer: native-svg`）。
+  - `npm run verify`（`node scripts/check.mjs && node --test test/*.js`）通过（23 个入口/模块、双语键 1:1、零硬编码色值、SVG 安全与 manifest；非 DOM 集 `561/561` 通过；含本地 React+`linkedom` 的 `node --test test/client-workbench.test.js` **113/113 通过、0 跳过**）；`npm pack --dry-run --ignore-scripts`（白名单 **33 成员**，`424.0 kB`）与 `git diff --check` 通过。
+- **隔离 Desktop Electron 实装与视觉复验（`dsh-desktop-qa`，DSH Desktop `0.4.0-rc.1-925d291`，Xvfb `1280×820`）**：
+  - 在独立隔离 `DSH_HOME` / `electron-user-data` 中同场离线安装 `@catwithoutear/dsh-prompt-assist@1.4.1`、`dsh-keystone@0.10.7`（修复归档 SHA-256 `c45b28391846561864957a11ab2994cb641d08b7befbc3fa1230de297b15e249`）与 `dsh-redmine@0.2.8`，全程未触碰 `~/.dsh`。
+  - 实测工程目录筛选、新建工程弹窗与 `Escape` 关闭、进入种子工程时 `scrollTop === 0` 且 `.ks-tabs`（`top: 277.6 > 101`）与自动推进条（`top: 375.0 > 101`）无吸顶栏裁切；洞察依赖图真鼠点击展开与收起（`15 → 17 → 15` 节点）正常；设置页 23 个席位/专员下拉框渲染正常；`document.head` 挂载 `dsh-keystone-entry-styles` 与 `dsh-keystone-workbench-styles`，组件树 `inlineStylesInsideKsRoot === 0`，输入栏 ARIA 快照零 `.ks-shortcut{` 源码泄漏；亮/暗双主题均满足 `docOverflow === 0`、渲染器 `errors`/`console` 为空。
+- **未覆盖与明确边界**：
+  - 真实模型子代理执行与日常 `~/.dsh` 热升级未在本次隔离无凭据验收中运行；隔离 Desktop 实装证据来自本机 `dsh-desktop-qa`，GitHub Actions 仅覆盖 Node 22/24 静态检查与单元测试。
+
 ## 2026-12-13 v0.10.7 DeepSeek Harness 0.3.0-rc.1 兼容与双插件同场实装验证（`feat/compat-dsh-0.3.0-rc.1`）
 
 基线 `35ecec4`（`v0.10.6`），分支 `feat/compat-dsh-0.3.0-rc.1`。范围：`src/delegation.js`（兼容 DSH `0.3.0-rc.1` 声明式 `continuable: true` / `inheritsParentContext` `SubagentProvider` 并保留 `0.2.2`–`0.2.3-alpha.4` 的 `prepareContinuable()` 回退）、`package.json` / `package-lock.json`（`0.10.7`，`engines.dsh: ">=0.2.2-alpha.2 <0.3.1-0"`）、`scripts/check.mjs`、`scripts/sync-dsh-version.mjs`、`.github/workflows/dsh-upstream-sync.yml`、`test/{host-fixtures,dsh-023-compat.test,dsh-030-compat.test}.js`、`README.md`、`docs/{compatibility,verification}.md` 与 `CHANGELOG.md`。

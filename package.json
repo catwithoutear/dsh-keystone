@@ -6,7 +6,7 @@
   "type": "module",
   "engines": {
     "node": ">=22.13.0",
-    "dsh": ">=0.2.2-alpha.2 <0.3.1-0"
+    "dsh": ">=0.2.2-alpha.2 <0.4.1-0"
   },
   "exports": {
     ".": "./index.js",
@@ -36,10 +36,10 @@
     "docs/verification.md"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.js",
     "check": "node scripts/check.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "verify": "node scripts/check.mjs && node --test",
+    "verify": "node scripts/check.mjs && node --test test/*.js",
     "test:browser:graph": "node test/browser/insight-graph-click.mjs"
   },
   "dsh": {
